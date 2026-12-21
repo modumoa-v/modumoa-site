@@ -147,14 +147,14 @@ const jsonLd = [
         <nav class="mt-8 grid gap-3 sm:grid-cols-2" aria-label="이전·다음 글">
           {older && (
             <a href={`/daily/${older.id}/`} class:list={['rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300', !newer && 'sm:col-span-2']}>
-              <span class="text-xs font-semibold text-slate-400">← 이전 글</span>
-              <span class="mt-1 block text-sm font-bold text-slate-800">{older.data.title}</span>
+              <span class="block whitespace-nowrap text-xs font-semibold text-slate-400">← 이전 글 · {dailyLabel(older)}</span>
+              <span class="mt-1 block text-balance text-sm font-bold text-slate-800">{dailyListTitle(older)}</span>
             </a>
           )}
           {newer && (
             <a href={`/daily/${newer.id}/`} class:list={['rounded-2xl border border-slate-200 bg-white p-4 text-right transition hover:border-emerald-300', !older && 'sm:col-span-2']}>
-              <span class="text-xs font-semibold text-slate-400">다음 글 →</span>
-              <span class="mt-1 block text-sm font-bold text-slate-800">{newer.data.title}</span>
+              <span class="block whitespace-nowrap text-xs font-semibold text-slate-400">{dailyLabel(newer)} · 다음 글 →</span>
+              <span class="mt-1 block text-balance text-sm font-bold text-slate-800">{dailyListTitle(newer)}</span>
             </a>
           )}
         </nav>

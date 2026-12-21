@@ -67,7 +67,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name
 
 const FIELD = 'w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3 pr-10 text-right text-lg font-bold tabular-nums text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
 const SELECT = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
-const SEG = 'flex-1 rounded-lg px-2 py-2 text-sm font-semibold text-slate-600 transition data-[active=true]:bg-white data-[active=true]:text-violet-700 data-[active=true]:shadow-sm';
+const SEG = 'flex-auto whitespace-nowrap rounded-lg px-2 py-2 text-sm font-semibold max-sm:text-[13px] text-slate-600 transition data-[active=true]:bg-white data-[active=true]:text-violet-700 data-[active=true]:shadow-sm';
 const CHIP = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-violet-300 hover:text-violet-700 data-[active=true]:border-violet-600 data-[active=true]:bg-violet-600 data-[active=true]:text-white';
 const checked = D.checked.replace(/-/g, '. ') + '.';
 ---
