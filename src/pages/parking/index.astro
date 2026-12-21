@@ -6,6 +6,7 @@ import SampleNotice from '../../components/SampleNotice.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Faq from '../../components/Faq.astro';
 import SupportCards from '../../components/SupportCards.astro';
+import OfferCards from '../../components/OfferCards.astro';
 import { PARKING, PARKING_AMOUNTS, PARKING_IS_SAMPLE, rankParking } from '../../lib/finance';
 import { formatUpdatedAt, formatMonthDay } from '../../lib/events';
 import { won, wonShort } from '../../lib/calc';
@@ -42,7 +43,7 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
-  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
     <header class="mt-4">
@@ -97,7 +98,9 @@ const jsonLd = [
       </p>
     </section>
 
-    <SupportCards class="mt-5 min-[1800px]:hidden" />
+    <OfferCards placement="parking" class="mt-6" />
+
+    <SupportCards class="mt-5 side:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
 

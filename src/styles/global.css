@@ -5,8 +5,24 @@
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
 }
 
+/*
+ * 화면 배치 기준값 — 폭이나 사이드바 기준을 바꿀 때는 여기만 고친다.
+ *   --container-site  본문 최대 폭. 클래스 max-w-site, 컨테이너 기준 @site:
+ *   --breakpoint-side 사이드바가 뜨는 화면 폭. 클래스 side:
+ *                     (본문 폭 + 사이드바 2칸 + 스크롤바 1rem) 이상이어야 본문이 좁아지지 않는다
+ *                     예: 80rem + 15rem×2 + 1rem = 111rem → 112.5rem(1800px)
+ *   --side-w          사이드바 한 칸의 폭
+ *   --prose-w         긴 글 문단의 최대 폭
+ */
+@theme static {
+  --container-site: 80rem;
+  --breakpoint-side: 112.5rem;
+}
+
 :root {
   color-scheme: light;
+  --side-w: 15rem;
+  --prose-w: 52rem;
 }
 
 html {
@@ -144,6 +160,9 @@ details[open] .faq-chevron {
 .prose-mm > * + * {
   margin-top: 1em;
 }
+.prose-mm :is(h2, h3) {
+  scroll-margin-top: 5rem;
+}
 .prose-mm h2 {
   margin-top: 2em;
   font-size: 1.3rem;
@@ -221,7 +240,7 @@ details[open] .faq-chevron {
 }
 
 /* 사이드바가 있는 PC 화면에서는 홈 상단 배경이 본문 칸에서 잘려 보이므로 둥근 패널로 띄운다 */
-@media (min-width: 1800px) {
+@media (width >= theme(--breakpoint-side)) {
   .has-side .hero-panel {
     margin: 1.25rem 1.5rem 0;
     border: 1px solid #e2e8f0;
@@ -240,7 +259,7 @@ details[open] .faq-chevron {
 .prose-mm > blockquote,
 .prose-mm > h2,
 .prose-mm > h3 {
-  max-width: 52rem;
+  max-width: var(--prose-w);
 }
 
 /* ── 이벤트 목록 보기 (격자 ↔ 목록) ───────────────────────────── */

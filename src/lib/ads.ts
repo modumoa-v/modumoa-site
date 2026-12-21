@@ -9,7 +9,7 @@ const env = import.meta.env;
  * - infeed  : 목록 중간 (카드 12개 뒤)
  * - article : 본문 중간 (정답·요약을 읽고 난 지점)
  * - bottom  : 본문 끝
- * - side    : PC 사이드바 (1800px 이상에서만 보이는 세로형 1개)
+ * - side    : PC 사이드바 (사이드바가 뜨는 넓은 화면에서만 보이는 세로형 1개)
  */
 export type AdPlacement = 'infeed' | 'article' | 'bottom' | 'side';
 

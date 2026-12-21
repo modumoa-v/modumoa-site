@@ -2,8 +2,19 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "modumoa-site",
   "compatibility_date": "2025-12-01",
+  // 정적 사이트(dist) 앞에 작은 서버를 둔다: 방문 로그 수신(/api/log)과 관리자 화면(/admin/).
+  // 파일이 있는 주소는 서버를 거치지 않고 바로 나가고, 없는 주소만 worker/index.js 가 받는다.
+  "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
+    "binding": "ASSETS",
     "not_found_handling": "404-page"
-  }
+  },
+  // 로그 저장소 (Durable Object + SQLite). 따로 만들 것 없이 배포하면 생긴다.
+  "durable_objects": {
+    "bindings": [{ "name": "LOG_STORE", "class_name": "LogStore" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LogStore"] }]
+  // 관리자 비밀번호(ADMIN_PASSWORD)는 여기에 적지 않는다.
+  // Cloudflare 대시보드 → Settings → Variables and Secrets 에 Secret 으로 넣는다.
 }

@@ -1,0 +1,71 @@
+---
+/**
+ * 한 페이지 안의 목록을 글자로 걸러 보는 검색창 (모아보기·퀴즈 정답 목록용).
+ * 제목·주최사·경품·정답 등 줄에 적힌 글자 전체에서 찾는다. 서버로 보내는 것은 없다.
+ */
+interface Props {
+  /** 걸러 낼 목록의 id */
+  target: string;
+  placeholder?: string;
+  class?: string;
+}
+const { target, placeholder = '이 목록에서 검색: 제목, 주최사, 경품', class: className } = Astro.props;
+---
+
+<div class={className} data-list-search={target}>
+  <div class="relative">
+    <label for={`${target}-search`} class="sr-only">이 목록에서 검색</label>
+    <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
+    </svg>
+    <input
+      id={`${target}-search`}
+      type="search"
+      inputmode="search"
+      enterkeyhint="search"
+      autocomplete="off"
+      placeholder={placeholder}
+      class="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-[15px] text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-100"
+    />
+  </div>
+  <p data-list-search-status hidden class="mt-2 text-sm font-semibold text-slate-700" aria-live="polite"></p>
+</div>
+
+<script>
+  for (const box of document.querySelectorAll<HTMLElement>('[data-list-search]')) {
+    const list = document.getElementById(box.dataset.listSearch || '');
+    const input = box.querySelector<HTMLInputElement>('input');
+    const status = box.querySelector<HTMLElement>('[data-list-search-status]');
+    if (!list || !input) continue;
+    const children = Array.from(list.children) as HTMLElement[];
+    // 이벤트 줄(상세 링크가 있는 것)만 대상으로 하고, 사이에 낀 광고 칸은 검색 중에 숨긴다
+    const rows = children.filter((el) => el.querySelector('a[href^="/deal/"]'));
+    const others = children.filter((el) => !rows.includes(el));
+    const hay = new Map(rows.map((el) => [el, ((el.textContent || '') + ' ' + (el.dataset.tags || '')).toLowerCase().replace(/\s+/g, ' ')]));
+    let timer: number | undefined;
+    const run = () => {
+      const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const el of rows) {
+        const ok = terms.every((t) => hay.get(el)!.includes(t));
+        el.hidden = !ok;
+        if (ok) n += 1;
+      }
+      for (const el of others) el.hidden = terms.length > 0;
+      if (status) {
+        status.hidden = terms.length === 0;
+        status.textContent = n > 0 ? `${n}건 찾음 (이 목록 ${rows.length}건 중)` : '이 목록에는 없습니다. 홈의 전체 검색을 이용해 보세요.';
+      }
+    };
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(run, 120);
+    });
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && input.value) {
+        input.value = '';
+        run();
+      }
+    });
+  }
+</script>

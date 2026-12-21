@@ -1,6 +1,6 @@
 ---
 import type { EventItem } from '../lib/events';
-import { addedDate, badgeTags, ddayLabel, formatDateShort, platformKeys, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
+import { addedDate, badgeTags, ddayLabel, facetTokens, formatDateShort, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
 
 interface Props {
   item: EventItem;
@@ -50,7 +50,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   data-tags={item.tags.join(' ')}
   data-answer={answer ? '1' : undefined}
   data-added={addedDate(item) || undefined}
-  data-platforms={platformKeys(item).join(' ') || undefined}
+  data-facets={facetTokens(item)}
   hidden={hidden || undefined}
 >
   <div class="ec-head flex items-center justify-between gap-2">

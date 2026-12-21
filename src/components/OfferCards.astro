@@ -1,0 +1,57 @@
+---
+import { pickOffers } from '../lib/finance';
+
+/**
+ * 제휴 카드 (affiliates.json). 맞는 제휴가 없으면 아무것도 그리지 않는다.
+ * - 항상 「제휴」 표시와 광고주 이름, 수수료 안내를 붙인다.
+ * - 기간(starts·ends)이 지난 제휴는 pickOffers 가 걸러 낸다.
+ */
+interface Props {
+  /** affiliates.json 의 placements 값: event · parking · cards · calc · guide */
+  placement: string;
+  /** 이벤트 태그 (match_tags 와 겹치면 우선) */
+  tags?: string[];
+  limit?: number;
+  /** 제목을 따로 붙일 때 (MoneyLinks 안에서는 생략) */
+  heading?: string;
+  class?: string;
+}
+const { placement, tags = [], limit = 2, heading, class: className } = Astro.props;
+const offers = pickOffers(placement, tags, limit);
+---
+
+{
+  offers.length > 0 && (
+    <div class={className} data-track-section={`offers-${placement}`}>
+      {heading && <h2 class="mb-3 text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">{heading}</h2>}
+      <div class:list={['grid gap-3', offers.length > 1 && 'sm:grid-cols-2']}>
+        {offers.map((o) => (
+          <a
+            href={o.url}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            data-offer-id={o.id}
+            data-offer-network={o.network || 'direct'}
+            data-track={`제휴 ${o.id}`}
+            class="group relative rounded-2xl border border-amber-200 bg-amber-50/60 p-5 transition hover:border-amber-300 hover:shadow-md"
+          >
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800">
+              <span class="whitespace-nowrap rounded bg-amber-200 px-1.5 py-0.5 text-[10px]">제휴</span>
+              {o.advertiser}
+            </span>
+            <span class="mt-1.5 block text-base font-extrabold text-slate-900">{o.title}</span>
+            {o.benefit && <span class="mt-1.5 inline-block rounded-lg bg-white px-2 py-1 text-[13px] font-bold text-amber-900 ring-1 ring-amber-200">{o.benefit}</span>}
+            <span class="mt-1 block text-sm text-slate-600">{o.desc}</span>
+            <span class="mt-3 inline-flex items-center gap-1 whitespace-nowrap text-sm font-bold text-amber-800 transition group-hover:gap-2">
+              {o.cta || '혜택 보기'} <span aria-hidden="true">→</span>
+            </span>
+            {o.review_no && <span class="mt-2 block text-[11px] text-slate-400">{o.review_no}</span>}
+          </a>
+        ))}
+      </div>
+      <p class="mt-2 text-[11px] leading-relaxed text-slate-400">
+        「제휴」 표시가 있는 링크로 가입·신청하면 모두모아가 수수료를 받을 수 있습니다. 비교표의 순위는 제휴 여부와 관계없이 정해집니다.
+      </p>
+    </div>
+  )
+}

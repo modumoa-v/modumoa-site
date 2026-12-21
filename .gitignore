@@ -18,3 +18,7 @@ npm-debug.log*
 
 # 빌드 때 만들어지는 파일
 src/data/added.generated.json
+
+# Cloudflare 로컬 실행 상태·로컬 비밀값
+.wrangler/
+.dev.vars

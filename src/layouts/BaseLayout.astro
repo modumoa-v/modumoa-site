@@ -146,15 +146,15 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     >
     <Header tab={tab} />
     <!--
-      본문 폭은 모든 페이지가 같다(max-w-7xl = 1280px).
-      화면이 1800px 이상이라 본문 바깥에 여백이 남을 때만 [사이드바 | 본문 | 사이드바] 3단이 된다.
+      본문 폭은 모든 페이지가 같다(max-w-site). 기준값은 src/styles/global.css 맨 위의 @theme 에 있다.
+      화면이 side 기준(기본 1800px) 이상이라 본문 바깥에 여백이 남을 때만 [사이드바 | 본문 | 사이드바] 3단이 된다.
       사이드바가 본문을 밀어 좁히는 일은 없다. 그보다 좁은 화면에서는 사이드바 내용이 본문 안/아래로 들어간다.
     -->
-    <div class:list={[hasSide && 'has-side min-[1800px]:grid min-[1800px]:grid-cols-[minmax(15rem,1fr)_minmax(0,80rem)_minmax(15rem,1fr)]']}>
+    <div class:list={[hasSide && 'has-side side:grid side:grid-cols-[minmax(var(--side-w),1fr)_minmax(0,var(--container-site))_minmax(var(--side-w),1fr)]']}>
       {
         hasSide && (
-          <aside class="hidden min-[1800px]:block" aria-label="사이드바">
-            <div class="sticky top-[4.5rem] ml-auto flex w-60 flex-col gap-3 pb-8 pl-2 pr-6 pt-10">
+          <aside class="hidden side:block" aria-label="사이드바">
+            <div class="sticky top-[4.5rem] ml-auto flex w-(--side-w) flex-col gap-3 pb-8 pl-2 pr-6 pt-10">
               <slot name="side" />
               {hasSupport && <SupportCards variant="side" />}
             </div>
@@ -165,7 +165,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         <slot />
         {
           hasSupport && supportBelow && (
-            <div class="mx-auto mt-12 max-w-7xl px-4 sm:px-6 min-[1800px]:hidden">
+            <div class="mx-auto mt-12 max-w-site px-4 sm:px-6 side:hidden">
               <SupportCards />
             </div>
           )
@@ -173,8 +173,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       </main>
       {
         hasSide && (
-          <aside class="hidden min-[1800px]:block" aria-label="광고">
-            <div class="sticky top-[4.5rem] w-60 pb-8 pl-6 pr-2 pt-10">{sideAdEnabled && <AdSlot placement="side" />}</div>
+          <aside class="hidden side:block" aria-label="광고">
+            <div class="sticky top-[4.5rem] w-(--side-w) pb-8 pl-6 pr-2 pt-10">{sideAdEnabled && <AdSlot placement="side" />}</div>
           </aside>
         )
       }

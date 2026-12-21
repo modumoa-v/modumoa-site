@@ -5,18 +5,21 @@ export type GuidePost = CollectionEntry<'guides'>;
 
 /**
  * 그날의 대표 글(「○월 ○일 이벤트 정리」)인지.
- * kind: roundup 이거나, 파일명이 -event-roundup 으로 끝나면 대표 글로 본다.
+ * kind: roundup 이거나, 파일명이 -event-roundup(1차) · -event-roundup-2(2차) 로 끝나면 대표 글로 본다.
  */
-export const isRoundup = (post: DailyPost): boolean => post.data.kind === 'roundup' || /-event-roundup$/.test(post.id);
+const ROUNDUP_RE = /-event-roundup(?:-(\d+))?$/;
+export const isRoundup = (post: DailyPost): boolean => post.data.kind === 'roundup' || ROUNDUP_RE.test(post.id);
+/** 그날 몇 번째 정리인지 (1차·2차…). frontmatter 의 round → 파일명 끝 숫자 → 1 순으로 찾는다. 정리 글이 아니면 0 */
+export const roundOf = (post: DailyPost): number => (isRoundup(post) ? (post.data.round ?? Number(ROUNDUP_RE.exec(post.id)?.[1] ?? 1)) : 0);
 
-/** 같은 날짜 안에서의 순서: 이벤트 정리 → 오늘 마감 → 퀴즈 정답 → 그 외 */
+/** 같은 날짜 안에서의 순서: 이벤트 정리(늦은 차수 먼저) → 오늘 마감 → 퀴즈 정답 → 그 외 */
 const KIND_ORDER = ['closing-today', 'quiz-answers', 'weekly', 'note'];
 const rank = (post: DailyPost): number => (isRoundup(post) ? -1 : KIND_ORDER.indexOf(post.data.kind));
 
 /** 데일리 글 — 최신순, 같은 날은 대표 글 먼저 (draft 제외) */
 export async function dailyPosts(): Promise<DailyPost[]> {
   const all = await getCollection('daily', (e) => !e.data.draft);
-  return all.sort((a, b) => b.data.date.localeCompare(a.data.date) || rank(a) - rank(b) || a.id.localeCompare(b.id));
+  return all.sort((a, b) => b.data.date.localeCompare(a.data.date) || rank(a) - rank(b) || roundOf(b) - roundOf(a) || a.id.localeCompare(b.id));
 }
 
 /** 가이드 — 최근 수정순 (draft 제외) */
@@ -32,7 +35,7 @@ const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
   weekly: '주간 정리',
   note: '소식',
 };
-export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? KIND_LABEL.roundup : KIND_LABEL[post.data.kind]);
+export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? `${KIND_LABEL.roundup} ${roundOf(post)}차` : KIND_LABEL[post.data.kind]);
 
 /** 최근 글만 전용 공유 이미지를 만든다 (글이 매일 쌓여도 빌드 시간이 늘지 않게) */
 const OG_DAYS = 45;

@@ -318,19 +318,59 @@ export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DA
 
 /** 난이도 4단계 (이벤트마다 하나) */
 export const LEVELS = ['무로그인', '간단', '보통', '복잡'] as const;
-/** 참여 플랫폼 칩 — 여러 태그를 하나로 묶는다 */
-export const PLATFORMS = [
+/**
+ * 현황판 필터의 분류 기준 — 칩 구성을 바꿀 때는 여기만 고친다.
+ * 이벤트 하나에 태그가 여러 개 붙을 수 있으므로(예: 인스타 + 유튜브) 한 이벤트가 여러 칩에 함께 잡힌다.
+ * 진행 중인 이벤트가 0건인 칩은 화면에 나오지 않는다.
+ */
+export interface FacetOption {
+  key: string;
+  label: string;
+  /** 이 태그 중 하나라도 있으면 해당 */
+  tags: string[];
+  help?: string;
+}
+/** 참여하는 곳 */
+export const PLATFORMS: FacetOption[] = [
   { key: 'insta', label: '인스타', tags: ['인스타'] },
   { key: 'youtube', label: '유튜브', tags: ['유튜브'] },
-  { key: 'naver', label: '네이버', tags: ['네이버폼', '네이버블로그'] },
+  { key: 'blog', label: '네이버블로그', tags: ['네이버블로그'] },
+  { key: 'nform', label: '네이버폼', tags: ['네이버폼'] },
   { key: 'gform', label: '구글폼', tags: ['구글폼'] },
-] as const;
-export const platformKeys = (it: EventItem): string[] => PLATFORMS.filter((p) => p.tags.some((t) => it.tags.includes(t))).map((p) => p.key);
+  { key: 'kakao', label: '카카오', tags: ['카카오'] },
+];
+/** 받는 것 */
+export const REWARDS: FacetOption[] = [
+  { key: 'high', label: '고보상', tags: ['고보상'], help: '경품 표기 금액 5만 원 이상' },
+  { key: 'npay', label: '네이버페이', tags: ['네이버페이'] },
+  { key: 'gift', label: '기프티콘', tags: ['기프티콘'] },
+  { key: 'voucher', label: '상품권', tags: ['상품권'] },
+  { key: 'goods', label: '실물', tags: ['실물'] },
+];
+/** 플랫폼 칩으로 이미 나뉘어 있어 분야 칩에서는 빼는 분야 */
+export const CATEGORY_HIDDEN = ['SNS이벤트'];
+
+const keysOf = (opts: FacetOption[], it: EventItem): string[] => opts.filter((o) => o.tags.some((t) => it.tags.includes(t))).map((o) => o.key);
+export const platformKeys = (it: EventItem): string[] => keysOf(PLATFORMS, it);
+export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
+
+/** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
+export function facetTokens(it: EventItem): string {
+  return [
+    ...LEVELS.filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
+    ...platformKeys(it).map((k) => `pf:${k}`),
+    ...rewardKeys(it).map((k) => `rw:${k}`),
+    `cat:${it.category.replace(/\s+/g, '')}`,
+  ].join(' ');
+}
+const countBy = (opts: FacetOption[], keys: (it: EventItem) => string[]) =>
+  Object.fromEntries(opts.map((o) => [o.key, ACTIVE_ITEMS.filter((it) => keys(it).includes(o.key)).length])) as Record<string, number>;
 
 export const STATS = {
   newToday: ACTIVE_ITEMS.filter(isNewToday).length,
   levels: Object.fromEntries(LEVELS.map((l) => [l, ACTIVE_ITEMS.filter((it) => it.tags.includes(l)).length])) as Record<string, number>,
-  platforms: Object.fromEntries(PLATFORMS.map((p) => [p.key, ACTIVE_ITEMS.filter((it) => platformKeys(it).includes(p.key)).length])) as Record<string, number>,
+  platforms: countBy(PLATFORMS, platformKeys),
+  rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
   tenSecond: ACTIVE_ITEMS.filter((it) => it.tags.includes('10초컷')).length,
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,

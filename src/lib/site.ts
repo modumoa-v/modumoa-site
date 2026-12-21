@@ -21,7 +21,8 @@ export const INTEGRATIONS = {
   /** Cloudflare 웹 분석 토큰 (쿠키 없는 페이지뷰 집계) */
   cfBeaconToken: (env.PUBLIC_CF_BEACON_TOKEN as string | undefined) || '',
   /** 자체 로그 수집 주소 (sendBeacon 으로 JSON 을 받는 엔드포인트) */
-  logEndpoint: (env.PUBLIC_LOG_ENDPOINT as string | undefined) || '',
+  /** 자체 로그 수신 주소. 기본은 이 사이트의 Worker(/api/log). 끄려면 PUBLIC_LOG_ENDPOINT=off */
+  logEndpoint: ((v) => (v === 'off' ? '' : v || '/api/log'))(env.PUBLIC_LOG_ENDPOINT as string | undefined),
   naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string | undefined) || '',
   googleVerification: (env.PUBLIC_GOOGLE_VERIFICATION as string | undefined) || '',
   telegramUrl: (env.PUBLIC_TELEGRAM_URL as string | undefined) || '',

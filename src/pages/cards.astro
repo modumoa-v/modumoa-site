@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import SampleNotice from '../components/SampleNotice.astro';
 import AdSlot from '../components/AdSlot.astro';
+import OfferCards from '../components/OfferCards.astro';
 import Faq from '../components/Faq.astro';
 import { CARDS, CARDS_IS_SAMPLE, activeCards } from '../lib/finance';
 import { BUILD_DATE, daysBetween, ddayLabel, formatDateShort, formatUpdatedAt } from '../lib/events';
@@ -40,7 +41,7 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="cards" ogImage="/og/page/cards.png" noindex={CARDS_IS_SAMPLE} jsonLd={jsonLd}>
-  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
     <header class="mt-4">
@@ -111,6 +112,7 @@ const jsonLd = [
     </p>
 
     <div class="mt-12"><Faq items={FAQ} /></div>
+    <OfferCards placement="cards" heading="함께 볼 만한 제휴 혜택" class="mt-10" />
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

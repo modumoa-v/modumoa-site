@@ -1,8 +1,9 @@
 import parkingRaw from '../data/parking.json';
 import cardsRaw from '../data/cards.json';
 import benefitsRaw from '../data/benefits.json';
-import offersRaw from '../data/offers.json';
+import offersRaw from '../data/affiliates.json';
 import { effectiveRate, parkingInterest, type Tier } from './calc';
+import { BUILD_DATE } from './events';
 
 /* ------------------------------------------------------------------ *
  * 스키마 (자세한 설명은 저장소 루트의 DATA.md)
@@ -78,7 +79,10 @@ export interface Offer {
   id: string;
   title: string;
   desc: string;
-  cta: string;
+  /** 강조해서 보여 줄 혜택 한마디 (예: "최대 10만 원 캐시백") */
+  benefit?: string;
+  /** 버튼 문구 (없으면 "혜택 보기") */
+  cta?: string;
   url: string;
   /** 노출 위치: event(이벤트 상세·목록) · parking · cards · calc · guide */
   placements: string[];
@@ -87,7 +91,13 @@ export interface Offer {
   /** 광고주 표기 (예: "○○카드") */
   advertiser: string;
   review_no?: string;
-  active: boolean;
+  /** 제휴 네트워크: adpick · linkprice · direct (없으면 direct). 화면에는 나오지 않고 클릭 로그에만 남는다 */
+  network?: string;
+  /** 노출 기간 (YYYY-MM-DD, 둘 다 선택). 기간 밖이면 active 여도 내려간다 */
+  starts?: string;
+  ends?: string;
+  /** false 로 두면 내려간다 (없으면 노출) */
+  active?: boolean;
 }
 
 /* ------------------------------------------------------------------ *
@@ -163,13 +173,21 @@ function checkBenefits(file: BenefitsFile) {
   });
 }
 
+/** 제휴 추천 블록이 나올 수 있는 자리 */
+export const AFFILIATE_PLACEMENTS = ['event', 'parking', 'cards', 'calc', 'guide'];
+
 function checkOffers(items: Offer[]) {
-  const F = 'offers.json';
+  const F = 'affiliates.json';
   if (!Array.isArray(items)) fail(F, 'items', '배열이어야 합니다');
   items.forEach((it, i) => {
     const at = `items[${i}]${it?.id ? ` (${it.id})` : ''}`;
-    for (const k of ['id', 'title', 'desc', 'cta', 'url', 'advertiser'] as const) if (!isStr(it[k]) || !it[k]) fail(F, at, `${k} 가 비어 있습니다`);
+    for (const k of ['id', 'title', 'desc', 'url', 'advertiser'] as const) if (!isStr(it[k]) || !it[k]) fail(F, at, `${k} 가 비어 있습니다`);
     if (!Array.isArray(it.placements) || !it.placements.length) fail(F, at, 'placements 가 비어 있습니다');
+    for (const pl of it.placements) if (!AFFILIATE_PLACEMENTS.includes(pl)) fail(F, at, `placements 에 쓸 수 없는 값입니다: ${pl} (${AFFILIATE_PLACEMENTS.join(' · ')})`);
+    if (items.findIndex((x) => x?.id === it.id) !== i) fail(F, at, 'id 가 겹칩니다');
+    if (!/^https:\/\//.test(it.url)) fail(F, at, 'url 은 https:// 로 시작해야 합니다');
+    for (const k of ['starts', 'ends'] as const) if (it[k] != null && !/^\d{4}-\d{2}-\d{2}$/.test(String(it[k]))) fail(F, at, `${k} 는 YYYY-MM-DD 형식이어야 합니다`);
+    if (it.network != null && !isStr(it.network)) fail(F, at, 'network 는 글자여야 합니다 (adpick · linkprice · direct)');
   });
 }
 
@@ -236,7 +254,8 @@ export function activeCards(today: string): CardItem[] {
 
 /** 노출 위치·태그에 맞는 제휴 안내 */
 export function pickOffers(placement: string, tags: string[] = [], limit = 2): Offer[] {
-  const pool = OFFERS.filter((o) => o.active && o.placements.includes(placement));
+  const today = BUILD_DATE;
+  const pool = OFFERS.filter((o) => o.active !== false && o.placements.includes(placement) && (!o.starts || o.starts <= today) && (!o.ends || o.ends >= today));
   const score = (o: Offer) => (o.match_tags?.length ? (o.match_tags.some((t) => tags.includes(t)) ? 2 : 0) : 1);
   return pool
     .map((o) => ({ o, s: score(o) }))

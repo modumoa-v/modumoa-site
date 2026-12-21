@@ -5,6 +5,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
+import ArticleAside from '../../components/ArticleAside.astro';
 import { byId, formatDateLong, isClosed, type EventItem } from '../../lib/events';
 import { dailyPosts, dailyOgPath, dailyLabel, type DailyPost } from '../../lib/content';
 import { SITE } from '../../lib/site';
@@ -25,7 +26,8 @@ interface Props {
   older: DailyPost | null;
 }
 const { post, newer, older } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const toc = headings.filter((h) => h.depth === 2);
 const { title, description, date, kind, event_ids } = post.data;
 const path = `/daily/${post.id}/`;
 const ogImage = dailyOgPath(post);
@@ -33,6 +35,10 @@ const ogImage = dailyOgPath(post);
 // 30일이 지나 상세 페이지가 내려간 이벤트는 목록에서 뺀다
 const events = event_ids.map((id) => byId(id)).filter((it): it is EventItem => Boolean(it));
 const closedCount = events.filter(isClosed).length;
+const openCount = events.length - closedCount;
+const listLabel = kind === 'quiz-answers' ? '정답 목록' : '이벤트 목록';
+// 옆 칸에 보여 줄 다른 글 (최신순)
+const others = (await dailyPosts()).filter((p) => p.id !== post.id).slice(0, 5);
 
 const trail = [
   { name: '홈', path: '/' },
@@ -48,10 +54,11 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
-  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
-    <article class="mt-4">
+    <div class="mt-4 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
+    <article class="min-w-0">
       <header>
         <p class="flex items-center gap-2 text-xs font-bold text-emerald-700">
           <span class="rounded bg-emerald-50 px-1.5 py-0.5">{dailyLabel(post)}</span>
@@ -66,9 +73,9 @@ const jsonLd = [
 
       {
         events.length > 0 && (
-          <section class="mt-8" aria-labelledby="list-heading">
+          <section class="mt-8 scroll-mt-20" aria-labelledby="list-heading">
             <h2 id="list-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
-              {kind === 'quiz-answers' ? `정답 목록 ${events.length}건` : `이벤트 목록 ${events.length}건`}
+              {listLabel} {events.length}건
             </h2>
             {closedCount > 0 && <p class="mt-1 text-xs text-slate-500">이 글이 나온 뒤 {closedCount}건이 마감되었습니다. 마감된 이벤트는 「마감」으로 표시됩니다.</p>}
             <ol class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -85,6 +92,28 @@ const jsonLd = [
         )
       }
     </article>
+
+    <!-- 넓은 화면에서 본문 옆을 채우는 안내 칸: 이 글의 이벤트 수, 목차, 다른 글 -->
+    <ArticleAside
+      toc={toc}
+      tocExtra={events.length > 0 ? [{ href: '#list-heading', text: `${listLabel} ${events.length}건` }] : []}
+      linksHeading="다른 정리 글"
+      links={others.map((p) => ({ href: `/daily/${p.id}/`, label: p.data.title, sub: `${dailyLabel(p)} · ${formatDateLong(p.data.date)}` }))}
+      moreHref="/daily/"
+      moreLabel="오늘의 정리 전체"
+    >
+      {
+        events.length > 0 && (
+          <a slot="top" href="#list-heading" class="block rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 transition hover:border-emerald-300">
+            <span class="block text-xs font-bold text-emerald-800">이 글에 나온 이벤트</span>
+            <span class="mt-0.5 block whitespace-nowrap text-2xl font-extrabold tabular-nums text-slate-900">{openCount}<span class="ml-0.5 text-sm font-bold text-slate-500">건 진행 중</span></span>
+            {closedCount > 0 && <span class="block text-xs text-slate-500">마감 {closedCount}건 포함 전체 {events.length}건</span>}
+            <span class="mt-1.5 inline-block whitespace-nowrap text-xs font-bold text-emerald-700">목록으로 내려가기 ↓</span>
+          </a>
+        )
+      }
+    </ArticleAside>
+    </div>
 
     <nav class="mt-8 grid gap-3 sm:grid-cols-2" aria-label="이전·다음 글">
       {

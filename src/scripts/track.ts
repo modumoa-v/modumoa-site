@@ -13,7 +13,7 @@
  *
  * 개인정보를 남기지 않기 위한 규칙
  *   - 방문자를 구분하는 ID 를 만들거나 저장하지 않는다.
- *   - 주소의 쿼리스트링은 utm_* · f · lv · pf · source 만 남기고 버린다 (검색어 ?q= 포함).
+ *   - 주소의 쿼리스트링은 utm_* · f · lv · pf · rw · cat · source 만 남기고 버린다 (검색어 ?q= 포함).
  *   - 직접 입력한 글자는 메일·긴 숫자를 지우고 40자로 자른다. 금액은 구간으로만 남긴다.
  *   - 붙여 넣는 칸(textarea)은 내용을 읽지 않고 길이만 남긴다.
  *   - 외부 링크는 호스트 이름만 남긴다.
@@ -89,7 +89,7 @@ export function amountBucket(n: number): string {
   return '3억 이상';
 }
 
-const KEEP_QUERY = /^(utm_[a-z]+|f|lv|pf|source)$/;
+const KEEP_QUERY = /^(utm_[a-z]+|f|lv|pf|rw|cat|source)$/;
 /** 쿼리스트링에서 허용한 항목만 남긴 주소 */
 function cleanUrl(href: string): string {
   try {
@@ -151,6 +151,23 @@ function initSinks(): void {
   }
 }
 
+/** 자체 로그 대기열 — 4초마다, 20건이 차면, 화면을 떠날 때 한 번에 보낸다 */
+const queue: { n: string; p: string; r: string; d: Params }[] = [];
+let flushTimer: number | undefined;
+function flush(): void {
+  window.clearTimeout(flushTimer);
+  flushTimer = undefined;
+  if (!queue.length) return;
+  const body = JSON.stringify({ b: queue.splice(0, queue.length) });
+  try {
+    // text/plain 으로 보내 사전 요청(preflight) 없이 전송한다
+    navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' }));
+  } catch (err) {
+    if (debug) console.debug('[track] 전송 실패', err);
+  }
+}
+if (ENDPOINT) window.addEventListener('pagehide', flush);
+
 /** 이벤트 한 건을 기록한다. 페이지 스크립트에서도 불러 쓸 수 있다. */
 export function track(name: string, params: Params = {}): void {
   const clean: Params = { page_type: PAGE_TYPE };
@@ -170,10 +187,12 @@ export function track(name: string, params: Params = {}): void {
   // 로그 전송이 실패해도 화면 동작과 다음 기록에는 영향을 주지 않는다
   try {
     if (GA_ID) gtag('event', name, clean);
-    if (ENDPOINT && navigator.sendBeacon) {
-      const body = JSON.stringify({ n: name, p: location.pathname, r: refHost(), d: clean, ts: Date.now() });
-      // text/plain 으로 보내 사전 요청(preflight) 없이 전송한다
-      navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' }));
+    // 자체 로그는 몇 건씩 묶어 보낸다 (요청 수를 줄이기 위해). 스크롤 단계는 떠날 때의 최대 위치로 충분해 보내지 않는다
+    if (ENDPOINT && typeof navigator.sendBeacon === 'function' && name !== 'scroll_depth') {
+      queue.push({ n: name, p: location.pathname, r: refHost(), d: clean });
+      // 화면을 떠나는 기록은 기다리지 않고 바로 보낸다 (탭이 닫히면 타이머가 돌지 않는다)
+      if (queue.length >= 20 || name === 'page_leave') flush();
+      else if (flushTimer === undefined) flushTimer = window.setTimeout(flush, 4000);
     }
   } catch (err) {
     if (debug) console.debug('[track] 전송 실패', err);
@@ -193,7 +212,7 @@ function sectionOf(el: Element): string {
 }
 
 /** 화면에 적힌 문구(사이트가 쓴 글자)를 짧게 */
-const labelOf = (el: HTMLElement): string => cleanText(el.dataset.track || el.getAttribute('aria-label') || el.textContent || '', 40);
+const labelOf = (el: HTMLElement): string => cleanText(el.dataset.track || el.dataset.label || el.getAttribute('aria-label') || el.textContent || '', 40);
 
 function dealIdOf(el: Element, path = ''): number | undefined {
   const fromPath = /^\/deal\/(\d+)\//.exec(path);
@@ -241,7 +260,14 @@ function onClick(e: MouseEvent): void {
     const base = { section: sectionOf(link), label: labelOf(link), position: positionOf(link) };
     if (url.host !== location.host) {
       const affiliate = /\bsponsored\b/.test(link.rel);
-      track(affiliate ? 'affiliate_click' : 'outbound_click', { ...base, link_host: url.host, item_id: dealIdOf(link) });
+      track(affiliate ? 'affiliate_click' : 'outbound_click', {
+        ...base,
+        link_host: url.host,
+        item_id: dealIdOf(link),
+        // 제휴 카드(affiliates.json)라면 어느 제휴·어느 네트워크인지 남긴다
+        offer_id: link.dataset.offerId,
+        network: link.dataset.offerNetwork,
+      });
     } else if (/^\/deal\/\d+\//.test(url.pathname)) {
       track('deal_click', { ...base, item_id: dealIdOf(link, url.pathname), link_path: url.pathname });
     } else {
@@ -252,7 +278,8 @@ function onClick(e: MouseEvent): void {
 
   const btn = t.closest<HTMLElement>('button,[role="button"],summary');
   if (btn && btn.tagName !== 'SUMMARY') {
-    const key = btn.dataset.quick || btn.dataset.viewBtn || btn.dataset.level || btn.dataset.platform || btn.dataset.cat || btn.dataset.mode || btn.dataset.amount || btn.id || '';
+    const facetKey = btn.dataset.facet ? `${btn.dataset.facet}:${btn.dataset.value || ''}` : '';
+    const key = facetKey || btn.dataset.viewBtn || btn.dataset.mode || btn.dataset.amount || btn.id || '';
     window.setTimeout(() => {
       const pressed = btn.getAttribute('aria-pressed') ?? btn.dataset.active;
       track('button_click', {

@@ -2,26 +2,37 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import EventCard from '../components/EventCard.astro';
 import AdSlot from '../components/AdSlot.astro';
-import HubChips from '../components/HubChips.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
-import { ACTIVE_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, categoryCounts, formatMonthDay, formatUpdatedAt } from '../lib/events';
+import { ACTIVE_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt } from '../lib/events';
 import { SITE } from '../lib/site';
+import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts, dailyLabel } from '../lib/content';
 import { webSite, faqPage, itemList } from '../lib/seo';
 
-/** 첫 화면 HTML 에 담는 카드 수. 나머지는 /partials/deals-rest/ 에서 불러온다 */
-const PAGE_SIZE = 60;
-const cats = categoryCounts(ACTIVE_ITEMS);
+/** 첫 화면 HTML 에 담는 카드 수 등 목록 기준값은 src/lib/ui.ts 에 있다 */
+const PAGE_SIZE = LIST.firstPaint;
+const cats = categoryCounts(ACTIVE_ITEMS).filter((c) => !CATEGORY_HIDDEN.includes(c.name));
+const platforms = PLATFORMS.filter((o) => STATS.platforms[o.key] > 0);
+const rewards = REWARDS.filter((o) => STATS.rewards[o.key] > 0);
+
+/** 상단 숫자판 — 누르면 다른 페이지로 가지 않고 아래 목록에 그 조건을 건다 */
+const TILES = [
+  { label: '오늘 신규', count: STATS.newToday, facet: 'st', value: 'new', color: 'text-blue-600' },
+  { label: '오늘 마감', count: STATS.today, facet: 'st', value: 'today', color: 'text-rose-600' },
+  { label: '퀴즈 정답 확인', count: STATS.answers, facet: 'st', value: 'answer', color: 'text-sky-700' },
+  { label: '무로그인', count: STATS.noLogin, facet: 'lv', value: '무로그인', color: 'text-slate-900' },
+  { label: '고보상 (5만 원 이상)', count: STATS.highReward, facet: 'rw', value: 'high', color: 'text-amber-700' },
+];
 const firstItems = ACTIVE_ITEMS.slice(0, PAGE_SIZE);
 const restCount = ACTIVE_ITEMS.length - firstItems.length;
 
-const daily = (await dailyPosts()).slice(0, 3);
-const guides = (await guidePosts()).slice(0, 3);
+const daily = (await dailyPosts()).slice(0, HOME.dailyCount);
+const guides = (await guidePosts()).slice(0, HOME.guideCount);
 const dateLabel = formatMonthDay(BUILD_DATE);
 
 const title = `${SITE.name} — 오늘 마감 이벤트·퀴즈 정답·파킹통장 금리 비교`;
-const description = `${dateLabel} 기준 진행 중인 이벤트 ${STATS.total}건, 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건. 무로그인·10초컷·고보상순으로 지금 참여할 것만 골라 보세요.`;
+const description = `${dateLabel} 기준 진행 중인 이벤트 ${STATS.total}건, 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건. 난이도·플랫폼·경품별로 골라 지금 참여할 것만 빠르게 확인하세요.`;
 
 const FAQ = [
   {
@@ -37,8 +48,8 @@ const FAQ = [
     a: '주최사가 공개한 문제와 안내 자료를 바탕으로 정리한 참고용 정보입니다. 회차가 바뀌면 문제도 바뀔 수 있으니 응모 전에 원문 문제와 대조해 주세요.',
   },
   {
-    q: "'오늘·이번주 마감'은 어떤 기준인가요?",
-    a: '접속한 날짜를 기준으로 오늘부터 이번 주 일요일까지 마감되는 이벤트만 보여줍니다. 마감일은 주최사 사정에 따라 바뀔 수 있으니 원문 공지의 최신 일정을 확인해 주세요.',
+    q: "'오늘 마감'과 칩 옆 숫자는 어떤 기준인가요?",
+    a: '「오늘 마감」은 접속한 날짜에 마감되는 이벤트만 보여 줍니다. 칩 옆의 숫자는 지금 고른 다른 조건을 지킨 채 그 칩을 누르면 나오는 건수라서, 조건을 바꿀 때마다 함께 바뀝니다. 마감일은 주최사 사정에 따라 바뀔 수 있으니 원문 공지의 최신 일정을 확인해 주세요.',
   },
   {
     q: "'완료'와 '찜' 표시는 어디에 저장되나요?",
@@ -62,11 +73,9 @@ const jsonLd = [
 ];
 
 const CHIP_BASE =
-  'inline-flex min-h-10 shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3.5 text-[13px] font-semibold transition active:scale-[0.97] sm:min-h-9';
+  'inline-flex min-h-10 shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3.5 text-[13px] font-semibold transition active:scale-[0.97] disabled:pointer-events-none disabled:opacity-40 sm:min-h-9';
 const QUICK_CHIP = `${CHIP_BASE} border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white data-[active=true]:shadow-sm`;
 const FACET_CHIP = `${CHIP_BASE} border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 data-[active=true]:border-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white data-[active=true]:shadow-sm`;
-const CAT_CHIP =
-  'inline-flex min-h-9 shrink-0 select-none items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 active:scale-[0.97] data-[active=true]:border-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white sm:min-h-8';
 const VIEW_BTN =
   'inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[10px] px-2.5 text-[13px] font-semibold text-slate-500 transition hover:text-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white';
 const CHIP_ROW = 'no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5';
@@ -79,14 +88,15 @@ const LEVEL_HELP: Record<string, string> = {
   보통: '본인인증·캡처 인증·짧은 서술형',
   복잡: '여러 계정·후기·공모 등 추가 미션',
 };
-const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm transition hover:border-emerald-300 hover:shadow-md';
+const STAT =
+  'group flex flex-col rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm transition hover:border-emerald-300 hover:shadow-md disabled:pointer-events-none disabled:opacity-60 data-[active=true]:border-emerald-500 data-[active=true]:ring-2 data-[active=true]:ring-emerald-200';
 ---
 
 <BaseLayout title={title} description={description} path="/" tab="deals" jsonLd={jsonLd}>
   <!-- 현황판 -->
   <section class="hero-panel relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-white">
     <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-7xl px-4 pb-5 pt-6 sm:px-6 sm:pt-7">
+    <div class="relative mx-auto max-w-site px-4 pb-5 pt-6 sm:px-6 sm:pt-7">
       <p class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-xs font-semibold text-emerald-700 shadow-sm">
         <span class="relative flex h-1.5 w-1.5">
           <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
@@ -102,27 +112,24 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
         공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 로그인 없이 끝나는 것부터 골라 보세요.
       </p>
 
-      <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-        <a href="/events/today/" class={STAT}>
-          <span class="text-xs font-semibold text-slate-500">오늘 마감</span>
-          <span class="mt-0.5 text-2xl font-extrabold tabular-nums text-rose-600">{STATS.today}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
-        </a>
-        <a href="/events/quiz/" class={STAT}>
-          <span class="text-xs font-semibold text-slate-500">퀴즈 정답 확인</span>
-          <span class="mt-0.5 text-2xl font-extrabold tabular-nums text-sky-700">{STATS.answers}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
-        </a>
-        <a href="/events/no-login/" class={STAT}>
-          <span class="text-xs font-semibold text-slate-500">무로그인</span>
-          <span class="mt-0.5 text-2xl font-extrabold tabular-nums text-slate-900">{STATS.noLogin}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
-        </a>
-        <a href="/events/10sec/" class={STAT}>
-          <span class="text-xs font-semibold text-slate-500">10초컷</span>
-          <span class="mt-0.5 text-2xl font-extrabold tabular-nums text-emerald-700">{STATS.tenSecond}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
-        </a>
-        <a href="/events/high-reward/" class:list={[STAT, 'col-span-2 sm:col-span-1']}>
-          <span class="text-xs font-semibold text-slate-500">고보상 (5만 원 이상)</span>
-          <span class="mt-0.5 text-2xl font-extrabold tabular-nums text-amber-700">{STATS.highReward}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
-        </a>
+      <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5" role="group" aria-label="빠르게 골라 보기">
+        {TILES.map((t, i) => (
+          <button
+            type="button"
+            class:list={[STAT, i === TILES.length - 1 && 'col-span-2 sm:col-span-1']}
+            data-tile
+            data-label={`숫자판 ${t.label}`}
+            data-facet={t.facet}
+            data-value={t.value}
+            data-active="false"
+            aria-pressed="false"
+            disabled={t.count === 0}
+            title="아래 목록에서 바로 보기"
+          >
+            <span class="whitespace-nowrap text-xs font-semibold text-slate-500">{t.label}</span>
+            <span class:list={['mt-0.5 whitespace-nowrap text-2xl font-extrabold tabular-nums', t.color]}>{t.count}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
+          </button>
+        ))}
       </div>
     </div>
   </section>
@@ -158,7 +165,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
   </Fragment>
   {
     daily.length > 0 && (
-      <section class="mx-auto mt-4 max-w-7xl px-4 sm:px-6 min-[1800px]:hidden" aria-labelledby="daily-heading">
+      <section class="mx-auto mt-4 max-w-site px-4 sm:px-6 side:hidden" aria-labelledby="daily-heading">
         <div class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white py-1.5 pl-3.5 pr-2 shadow-sm">
           <h2 id="daily-heading" class="shrink-0 whitespace-nowrap text-[13px] font-extrabold tracking-tight text-slate-900">오늘의 정리</h2>
           <div class="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
@@ -180,7 +187,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
   }
 
   <!-- 검색 + 필터 -->
-  <section class="mx-auto mt-6 max-w-7xl px-4 sm:px-6" aria-label="검색 및 필터">
+  <section id="filters" class="mx-auto mt-6 max-w-site scroll-mt-20 px-4 sm:px-6" aria-label="검색 및 필터">
     <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
       <form id="search-form" role="search" class="relative" autocomplete="off">
         <label for="search-input" class="sr-only">이벤트 검색</label>
@@ -201,16 +208,19 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       </form>
 
       <!--
-        필터 칩 — 누르는 즉시 목록이 바뀐다 (새로고침 없음). 줄마다 하나씩 고르고, 켜진 칩을 다시 누르면 꺼진다.
-        줄끼리는 "그리고" 조건으로 겹친다. 예: 오늘 신규 + 간단 + 인스타
+        필터 칩 — 누르는 즉시 목록이 바뀐다 (새로고침·페이지 이동 없음).
+        줄마다 하나씩 고르고, 켜진 칩을 다시 누르면 꺼진다. 줄끼리는 "그리고" 조건으로 겹친다.
+        칩의 숫자는 "다른 줄에서 고른 조건을 지킨 채 이 칩을 누르면 몇 건인지"로 그때그때 바뀐다.
+        칩 구성은 src/lib/events.ts 의 LEVELS · PLATFORMS · REWARDS 에서 정한다.
       -->
       <div class:list={[CHIP_ROW, 'mt-3']} role="group" aria-label="빠른 필터">
-        <button type="button" class={QUICK_CHIP} data-quick="all" data-active="true" aria-pressed="true">전체</button>
-        <!-- 오늘 새로 올라온 것이 없으면 누를 수 없는 상태로 둔다 (빈 목록으로 보내지 않기 위해) -->
+        <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체</button>
         <button
           type="button"
-          class:list={[QUICK_CHIP, 'disabled:border-dashed disabled:text-slate-400 disabled:hover:border-slate-200 disabled:hover:text-slate-400']}
-          data-quick="new"
+          class={QUICK_CHIP}
+          data-facet="st"
+          data-value="new"
+          data-label="오늘 신규"
           data-active="false"
           aria-pressed="false"
           disabled={STATS.newToday === 0}
@@ -222,18 +232,13 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
               <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
             </span>
           )}
-          오늘 신규<span class={COUNT}>{STATS.newToday}</span>
+          오늘 신규<span class={COUNT} data-count>{STATS.newToday}</span>
         </button>
-        <button type="button" class={QUICK_CHIP} data-quick="soon" data-active="false" aria-pressed="false">오늘·이번주 마감</button>
-        <button type="button" class={QUICK_CHIP} data-quick="ten" data-active="false" aria-pressed="false">
-          10초컷<span class={COUNT}>{STATS.tenSecond}</span>
+        <button type="button" class={QUICK_CHIP} data-facet="st" data-value="today" data-label="오늘 마감" data-active="false" aria-pressed="false" disabled={STATS.today === 0}>
+          오늘 마감<span class={COUNT} data-count>{STATS.today}</span>
         </button>
-        <button type="button" class={QUICK_CHIP} data-quick="answer" data-active="false" aria-pressed="false">
-          정답 확인<span class={COUNT}>{STATS.answers}</span>
-        </button>
-        <button type="button" class={QUICK_CHIP} data-quick="high" data-active="false" aria-pressed="false">
-          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 10l7-7 7 7" /></svg>
-          고보상순
+        <button type="button" class={QUICK_CHIP} data-facet="st" data-value="answer" data-label="정답 확인" data-active="false" aria-pressed="false" disabled={STATS.answers === 0}>
+          정답 확인<span class={COUNT} data-count>{STATS.answers}</span>
         </button>
         <span class="mx-0.5 h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
         <button
@@ -250,54 +255,51 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       </div>
 
       <div class="mt-2 flex flex-col gap-1.5 border-t border-slate-100 pt-2.5">
-        <!-- 난이도 4단계 -->
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
           {LEVELS.map((lv) => (
-            <button type="button" class={FACET_CHIP} data-level={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
+            <button type="button" class={FACET_CHIP} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
               <span class:list={['h-2 w-2 rounded-full', LEVEL_DOT[lv]]} aria-hidden="true" />
-              {lv}<span class={COUNT}>{STATS.levels[lv]}</span>
+              {lv}<span class={COUNT} data-count>{STATS.levels[lv]}</span>
             </button>
           ))}
         </div>
-        <!-- 참여 플랫폼 -->
         <div class={CHIP_ROW} role="group" aria-label="플랫폼 필터">
           <span class={ROW_LABEL}>플랫폼</span>
-          {PLATFORMS.map((p) => (
-            <button type="button" class={FACET_CHIP} data-platform={p.key} data-label={p.label} data-active="false" aria-pressed="false">
-              {p.label}<span class={COUNT}>{STATS.platforms[p.key]}</span>
+          {platforms.map((o) => (
+            <button type="button" class={FACET_CHIP} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
+              {o.label}<span class={COUNT} data-count>{STATS.platforms[o.key]}</span>
             </button>
           ))}
         </div>
-      </div>
-
-      <!-- 분야 칩 -->
-      <div class:list={[CHIP_ROW, 'mt-1.5']} role="group" aria-label="분야 필터">
-        <span class={ROW_LABEL}>분야</span>
-        <button type="button" class={CAT_CHIP} data-cat="all" data-active="true" aria-pressed="true">전체</button>
-        {cats.map((c) => (
-          <button type="button" class={CAT_CHIP} data-cat={c.name} data-active="false" aria-pressed="false">
-            {c.name}<span class="opacity-60 tabular-nums">{c.count}</span>
-          </button>
-        ))}
+        <div class={CHIP_ROW} role="group" aria-label="경품 필터">
+          <span class={ROW_LABEL}>경품</span>
+          {rewards.map((o) => (
+            <button type="button" class={FACET_CHIP} data-facet="rw" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
+              {o.label}<span class={COUNT} data-count>{STATS.rewards[o.key]}</span>
+            </button>
+          ))}
+        </div>
+        <div class={CHIP_ROW} role="group" aria-label="분야 필터">
+          <span class={ROW_LABEL}>분야</span>
+          {cats.map((c) => (
+            <button type="button" class={FACET_CHIP} data-facet="cat" data-value={c.name.replace(/\s+/g, '')} data-label={c.name} data-active="false" aria-pressed="false">
+              {c.name}<span class={COUNT} data-count>{c.count}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
       <!-- 켜진 조건 요약 + 한 번에 지우기 -->
       <div id="active-filters" hidden class="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2">
         <p id="active-summary" class="min-w-0 truncate text-[13px] font-semibold text-slate-700"></p>
-        <button id="clear-filters" type="button" class="shrink-0 rounded-lg px-2 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-50">조건 지우기</button>
+        <button id="clear-filters" type="button" class="shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-50">조건 지우기</button>
       </div>
-    </div>
-
-    <!-- 모아보기 (허브 페이지로 가는 링크) -->
-    <div class="mt-3 flex items-center gap-2">
-      <span class="shrink-0 text-xs font-semibold text-slate-400">모아보기</span>
-      <div class="min-w-0 flex-1"><HubChips only={['today', 'quiz', 'survey', 'naverpay', 'gifticon', 'instagram', 'youtube', 'contest', 'vote']} /></div>
     </div>
   </section>
 
   <!-- 목록 -->
-  <section class="mx-auto mt-5 max-w-7xl px-4 sm:px-6" aria-label="이벤트 목록">
+  <section class="mx-auto mt-5 max-w-site px-4 sm:px-6" aria-label="이벤트 목록">
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <p class="text-sm text-slate-600" aria-live="polite">
         <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900">전체 {ACTIVE_ITEMS.length}개</span>
@@ -319,9 +321,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
         <label class="relative inline-flex items-center">
           <span class="sr-only">한 번에 볼 개수</span>
           <select id="page-size" class="h-9 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-0 pl-3 pr-8 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200">
-            <option value="24">24개씩</option>
-            <option value="60" selected>60개씩</option>
-            <option value="120">120개씩</option>
+            {LIST.pageSizes.map((n) => <option value={n} selected={n === LIST.defaultPageSize}>{n}개씩</option>)}
           </select>
           <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </label>
@@ -329,14 +329,17 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     </div>
 
     <!-- 저장해 둔 보기 방식을 첫 화면부터 적용한다 (깜빡임 방지) -->
-    <script is:inline>
+    <script is:inline define:vars={{ defaultView: LIST.defaultView }}>
       try {
-        if (localStorage.getItem('modumoa:listView:v1') === '1') document.documentElement.dataset.view = 'list';
-      } catch (e) {}
+        var v = localStorage.getItem('modumoa:listView:v1');
+        if (v === '1' || (v === null && defaultView === 'list')) document.documentElement.dataset.view = 'list';
+      } catch (e) {
+        if (defaultView === 'list') document.documentElement.dataset.view = 'list';
+      }
     </script>
-    <div id="event-grid" class="mt-3 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="event-grid" class="mt-3 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       {firstItems.map((item) => <EventCard item={item} />)}
-      <div id="infeed-ad" class="sm:col-span-2 @5xl:col-span-3 @7xl:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
+      <div id="infeed-ad" class="sm:col-span-2 @5xl:col-span-3 @site:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
     </div>
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
@@ -357,14 +360,14 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     </noscript>
   </section>
 
-  <div class="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
+  <div class="mx-auto mt-14 max-w-site px-4 sm:px-6">
     <MoneyLinks placement="event" />
   </div>
 
   <!-- 가이드 -->
   {
     guides.length > 0 && (
-      <section class="mx-auto mt-12 max-w-7xl px-4 sm:px-6" aria-labelledby="guide-heading">
+      <section class="mx-auto mt-12 max-w-site px-4 sm:px-6" aria-labelledby="guide-heading">
         <div class="flex items-end justify-between gap-3">
           <h2 id="guide-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">놓치기 쉬운 생활 혜택</h2>
           <a href="/guides/" class="shrink-0 text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap">가이드 전체 →</a>
@@ -382,7 +385,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     )
   }
 
-  <div class="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
+  <div class="mx-auto mt-12 max-w-site px-4 sm:px-6">
     <AdSlot placement="bottom" class="mb-10" />
     <Faq items={FAQ} />
   </div>
@@ -390,19 +393,21 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
 
 <script>
   import { syncAll } from '../scripts/cards';
-  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, addDays, kstToday, readFlag, readNumber, readSet, writeFlag, writeNumber } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, kstToday, readFlag, readNumber, readSet, writeFlag, writeNumber } from '../scripts/store';
 
-  const PAGE_SIZES = [24, 60, 120];
-  type Quick = 'all' | 'new' | 'ten' | 'soon' | 'answer' | 'high';
+  /** 필터 줄(st 상태 · lv 난이도 · pf 플랫폼 · rw 경품 · cat 분야)과 주소에 남길 때 쓰는 이름 */
+  const FACETS = ['st', 'lv', 'pf', 'rw', 'cat'] as const;
+  type Facet = (typeof FACETS)[number];
+  const URL_KEY: Record<Facet, string> = { st: 'f', lv: 'lv', pf: 'pf', rw: 'rw', cat: 'cat' };
 
   const grid = document.getElementById('event-grid');
   if (grid) {
     let cards = Array.from(grid.querySelectorAll<HTMLElement>('.event-card'));
     const total = Number(grid.dataset.total || cards.length);
-    const quickBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-quick]'));
-    const levelBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-level]'));
-    const platformBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-platform]'));
-    const catBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-cat]'));
+    /** 조건을 거는 단추 전부 (칩 + 상단 숫자판) */
+    const facetEls = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-facet]'));
+    const chipEls = facetEls.filter((b) => !('tile' in b.dataset));
+    const clearAllBtn = document.querySelector<HTMLButtonElement>('[data-clear-all]');
     const activeBox = document.getElementById('active-filters');
     const activeSummary = document.getElementById('active-summary');
     const clearBtn = document.getElementById('clear-filters') as HTMLButtonElement | null;
@@ -413,7 +418,6 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
     const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
     const countEl = document.getElementById('result-count');
-    const sortEl = document.getElementById('result-sort');
     const emptyEl = document.getElementById('empty-state');
     const resetBtn = document.getElementById('reset-filters') as HTMLButtonElement | null;
     const moreWrap = document.getElementById('more-wrap');
@@ -421,21 +425,29 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     const moreCount = document.getElementById('more-count');
     const adEl = document.getElementById('infeed-ad');
 
-    // 주소의 ?f= ?lv= ?pf= ?q= 로 필터 상태를 받는다 (허브 페이지 링크, 뒤로 가기 복원용)
+    // 주소의 ?f= ?lv= ?pf= ?rw= ?cat= ?q= 로 필터 상태를 받는다 (뒤로 가기 복원용)
     const params = new URLSearchParams(location.search);
-    const pick = (btns: HTMLButtonElement[], key: 'quick' | 'level' | 'platform', value: string | null) => (value && btns.some((b) => b.dataset[key] === value && !b.disabled) ? value : '');
-    let quick = (pick(quickBtns, 'quick', params.get('f')) || 'all') as Quick;
-    let level = pick(levelBtns, 'level', params.get('lv'));
-    let platform = pick(platformBtns, 'platform', params.get('pf'));
-    let cat = 'all';
+    const sel: Partial<Record<Facet, string>> = {};
+    const usable = (f: Facet, v: string | null): v is string => Boolean(v) && chipEls.some((b) => b.dataset.facet === f && b.dataset.value === v && !b.disabled);
+    for (const f of FACETS) {
+      const v = params.get(URL_KEY[f]);
+      if (usable(f, v)) sel[f] = v;
+    }
+    // 예전 주소(?f=high)는 경품 칩으로 옮긴다
+    if (params.get('f') === 'high' && usable('rw', 'high')) sel.rw = 'high';
     let query = params.get('q') || '';
     let hideDone = readFlag(HIDE_DONE_KEY);
     // 한 번에 볼 개수와 보기 방식은 이 브라우저에 기억한다
     const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
     const sizeSelect = document.getElementById('page-size') as HTMLSelectElement | null;
+    // 기준값(선택지·기본값)은 서버가 data-* 로 내려 준다 (src/lib/ui.ts)
+    const PAGE_SIZES = (grid.dataset.pageSizes || '60').split(',').map(Number);
+    const DEFAULT_SIZE = Number(grid.dataset.pageSize) || PAGE_SIZES[0];
+    const AD_AFTER = Number(grid.dataset.adAfter) || 12;
     const storedSize = readNumber(PAGE_SIZE_KEY);
-    let pageSize = storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : 60;
-    let listView = readFlag(LIST_VIEW_KEY);
+    let pageSize = storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
+    const storedView = readNumber(LIST_VIEW_KEY);
+    let listView = storedView == null ? grid.dataset.defaultView === 'list' : storedView === 1;
     if (sizeSelect) sizeSelect.value = String(pageSize);
     let limit = pageSize;
     let done = readSet(DONE_KEY);
@@ -443,8 +455,11 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
 
     const seen = readNumber(SEEN_KEY);
 
+    /** 카드마다 붙어 있는 분류 표시(data-facets)를 한 번만 풀어 둔다 */
+    const tokens = new WeakMap<HTMLElement, Set<string>>();
     function prepare(list: HTMLElement[]) {
       for (const card of list) {
+        tokens.set(card, new Set((card.dataset.facets || '').split(' ')));
         // 검색용 텍스트(카드 내용 + 전체 태그)를 한 번만 계산해 둔다
         card.dataset.hay = ((card.textContent || '') + ' ' + (card.dataset.tags || '')).toLowerCase().replace(/\s+/g, ' ').trim();
         if (seen != null && Number(card.dataset.id) > seen) card.classList.add('is-new');
@@ -478,16 +493,15 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       return restPromise;
     }
 
-    const QUICK_LABEL: Record<Quick, string> = { all: '', new: '오늘 신규', ten: '10초컷', soon: '오늘·이번주 마감', answer: '정답 확인', high: '고보상순' };
-
     /** 주소에 현재 조건을 남긴다 — 상세를 보고 뒤로 왔을 때 같은 목록이 나오게 */
     function syncUrl() {
       const p = new URLSearchParams(location.search);
-      const set = (k: string, v: string) => (v ? p.set(k, v) : p.delete(k));
-      set('f', quick === 'all' ? '' : quick);
-      set('lv', level);
-      set('pf', platform);
+      for (const f of FACETS) {
+        if (sel[f]) p.set(URL_KEY[f], sel[f]!);
+        else p.delete(URL_KEY[f]);
+      }
       p.delete('q');
+      p.delete('hub');
       const qs = p.toString();
       try {
         history.replaceState(history.state, '', location.pathname + (qs ? `?${qs}` : '') + location.hash);
@@ -495,30 +509,23 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     }
 
     function syncChips() {
-      for (const b of quickBtns) {
-        const on = b.dataset.quick === quick;
+      for (const b of facetEls) {
+        const f = b.dataset.facet as Facet;
+        // 숫자판은 그 조건 하나만 걸려 있을 때 켜진 것으로 본다
+        const on = sel[f] === b.dataset.value && (!('tile' in b.dataset) || FACETS.every((x) => x === f || !sel[x]));
         b.dataset.active = String(on);
         b.setAttribute('aria-pressed', String(on));
       }
-      for (const b of levelBtns) {
-        const on = b.dataset.level === level;
-        b.dataset.active = String(on);
-        b.setAttribute('aria-pressed', String(on));
-      }
-      for (const b of platformBtns) {
-        const on = b.dataset.platform === platform;
-        b.dataset.active = String(on);
-        b.setAttribute('aria-pressed', String(on));
-      }
-      for (const b of catBtns) {
-        const on = b.dataset.cat === cat;
-        b.dataset.active = String(on);
-        b.setAttribute('aria-pressed', String(on));
+      const picked = FACETS.filter((f) => sel[f]);
+      if (clearAllBtn) {
+        const none = picked.length === 0 && !query.trim();
+        clearAllBtn.dataset.active = String(none);
+        clearAllBtn.setAttribute('aria-pressed', String(none));
       }
       // 켜진 조건 요약
       if (activeBox && activeSummary) {
-        const platformLabel = platformBtns.find((b) => b.dataset.platform === platform)?.dataset.label || '';
-        const parts = [quick !== 'all' ? QUICK_LABEL[quick] : '', level, platformLabel, cat !== 'all' ? cat : '', query.trim() ? `"${query.trim()}"` : ''].filter(Boolean);
+        const labelOf = (f: Facet) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label || sel[f] || '';
+        const parts = [...picked.map(labelOf), query.trim() ? `"${query.trim()}"` : ''].filter(Boolean);
         activeBox.hidden = parts.length === 0;
         activeSummary.textContent = parts.join(' · ');
       }
@@ -536,38 +543,64 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       if (searchClear && searchInput) searchClear.hidden = searchInput.value.length === 0;
     }
 
+    /** 카드가 그 칩의 조건에 맞는지. 날짜에 따라 달라지는 것(오늘 신규·오늘 마감)은 접속한 날짜로 판단한다 */
+    function has(card: HTMLElement, f: string, v: string, today: string): boolean {
+      if (f === 'st') {
+        if (v === 'new') return card.dataset.added === newDate;
+        if (v === 'today') return card.dataset.deadline === today;
+        return v === 'answer' && card.dataset.answer === '1';
+      }
+      return tokens.get(card)?.has(`${f}:${v}`) ?? false;
+    }
+
     function apply() {
-      const { iso: today, dow } = kstToday();
-      const endOfWeek = addDays(today, (7 - dow) % 7);
+      const { iso: today } = kstToday();
       const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const loaded = cards.length >= total || !grid!.dataset.restUrl;
-      const filtering = quick !== 'all' || level !== '' || platform !== '' || cat !== 'all' || terms.length > 0 || hideDone;
+      const picked = FACETS.filter((f) => sel[f]);
+      const filtering = picked.length > 0 || terms.length > 0 || hideDone;
+      const counts = new Map<HTMLButtonElement, number>(chipEls.map((b) => [b, 0]));
 
       const matched: HTMLElement[] = [];
       for (const card of cards) {
-        const tags = (card.dataset.tags || '').split(' ');
         const dl = card.dataset.deadline || '';
-        let ok = dl >= today; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
-        if (ok && hideDone && done.has(Number(card.dataset.id))) ok = false;
-        if (ok && cat !== 'all' && card.dataset.category !== cat) ok = false;
-        if (ok && level && !tags.includes(level)) ok = false;
-        if (ok && platform && !(card.dataset.platforms || '').split(' ').includes(platform)) ok = false;
-        if (ok && quick === 'new' && card.dataset.added !== newDate) ok = false;
-        if (ok && quick === 'ten' && !tags.includes('10초컷')) ok = false;
-        if (ok && quick === 'soon' && !(dl >= today && dl <= endOfWeek)) ok = false;
-        if (ok && quick === 'answer' && card.dataset.answer !== '1') ok = false;
-        if (ok && terms.length) {
+        if (dl < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
+        if (hideDone && done.has(Number(card.dataset.id))) continue;
+        if (terms.length) {
           const hay = card.dataset.hay || '';
-          ok = terms.every((t) => hay.includes(t));
+          if (!terms.every((t) => hay.includes(t))) continue;
         }
-        if (ok) matched.push(card);
+        // 고른 조건 중 이 카드가 못 맞춘 줄
+        let missed: Facet | '' = '';
+        let misses = 0;
+        for (const f of picked) {
+          if (!has(card, f, sel[f]!, today)) {
+            misses += 1;
+            missed = f;
+            if (misses > 1) break;
+          }
+        }
+        if (misses === 0) matched.push(card);
+        // 칩 숫자: "다른 줄의 조건은 그대로 두고 이 칩을 누르면" 몇 건인지
+        if (misses <= 1) {
+          for (const b of chipEls) {
+            const f = b.dataset.facet || '';
+            if (misses === 1 && f !== missed) continue;
+            if (has(card, f, b.dataset.value || '', today)) counts.set(b, counts.get(b)! + 1);
+          }
+        }
+      }
+      // 나머지 카드를 다 불러온 뒤에만 숫자를 바꾼다 (그 전에는 서버가 센 전체 기준 숫자)
+      if (loaded) {
+        for (const b of chipEls) {
+          const n = counts.get(b) ?? 0;
+          const el = b.querySelector('[data-count]');
+          if (el) el.textContent = String(n);
+          b.disabled = n === 0 && sel[b.dataset.facet as Facet] !== b.dataset.value;
+        }
       }
 
-      if (quick === 'high') {
-        matched.sort((a, b) => Number(b.dataset.value || 0) - Number(a.dataset.value || 0) || (a.dataset.deadline || '').localeCompare(b.dataset.deadline || ''));
-      } else {
-        matched.sort((a, b) => (a.dataset.deadline || '').localeCompare(b.dataset.deadline || '') || Number(b.dataset.id || 0) - Number(a.dataset.id || 0));
-      }
+      matched.sort((a, b) => (a.dataset.deadline || '').localeCompare(b.dataset.deadline || '') || Number(b.dataset.id || 0) - Number(a.dataset.id || 0));
 
       const matchedSet = new Set(matched);
       for (const card of cards) if (!matchedSet.has(card)) card.hidden = true;
@@ -579,10 +612,10 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       });
       grid!.appendChild(frag);
 
-      // 인피드 광고는 13번째 카드 앞에 둔다 (결과가 적으면 목록 끝)
+      // 인피드 광고는 정해 둔 개수(AD_AFTER)만큼 카드가 나온 뒤에 둔다 (결과가 적으면 목록 끝)
       if (adEl) {
         const shownCards = matched.slice(0, limit);
-        if (shownCards.length > 12) grid!.insertBefore(adEl, shownCards[12]);
+        if (shownCards.length > AD_AFTER) grid!.insertBefore(adEl, shownCards[AD_AFTER]);
         else grid!.appendChild(adEl);
       }
 
@@ -590,7 +623,6 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       // 나머지 카드를 아직 못 불러온 상태에서는 서버가 알려 준 전체 건수를 그대로 쓴다
       const knownTotal = loaded ? matched.length : filtering ? matched.length : total;
       if (countEl) countEl.textContent = !filtering ? `전체 ${knownTotal}개` : `${matched.length}개 찾음 (전체 ${total}개 중)`;
-      if (sortEl) sortEl.textContent = quick === 'high' ? '고보상순' : quick === 'answer' ? '정답 확인 · 마감 임박순' : quick === 'new' ? '오늘 신규 · 마감 임박순' : '마감 임박순';
       if (emptyEl) emptyEl.hidden = matched.length !== 0;
       if (moreWrap && moreCount) {
         const remaining = knownTotal - shown;
@@ -628,30 +660,24 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       if (maxId > (seen ?? 0)) writeNumber(SEEN_KEY, maxId);
     }
 
-    for (const b of quickBtns) {
+    for (const b of facetEls) {
       b.addEventListener('click', () => {
-        const next = (b.dataset.quick as Quick) || 'all';
+        const f = b.dataset.facet as Facet;
+        const v = b.dataset.value || '';
+        if ('tile' in b.dataset) {
+          // 상단 숫자판: 다른 조건을 지우고 이 조건 하나만 건 뒤 목록으로 내려간다 (다시 누르면 해제)
+          const wasOn = b.dataset.active === 'true';
+          for (const x of FACETS) delete sel[x];
+          query = '';
+          if (searchInput) searchInput.value = '';
+          if (!wasOn) sel[f] = v;
+          update();
+          document.getElementById('filters')?.scrollIntoView({ block: 'start' });
+          return;
+        }
         // 켜져 있는 칩을 다시 누르면 해제한다
-        quick = next !== 'all' && next === quick ? 'all' : next;
-        update();
-      });
-    }
-    for (const b of levelBtns) {
-      b.addEventListener('click', () => {
-        level = b.dataset.level === level ? '' : b.dataset.level || '';
-        update();
-      });
-    }
-    for (const b of platformBtns) {
-      b.addEventListener('click', () => {
-        platform = b.dataset.platform === platform ? '' : b.dataset.platform || '';
-        update();
-      });
-    }
-    for (const b of catBtns) {
-      b.addEventListener('click', () => {
-        const next = b.dataset.cat || 'all';
-        cat = next !== 'all' && next === cat ? 'all' : next;
+        if (sel[f] === v) delete sel[f];
+        else sel[f] = v;
         update();
       });
     }
@@ -664,7 +690,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     }
     sizeSelect?.addEventListener('change', () => {
       const n = Number(sizeSelect.value);
-      pageSize = PAGE_SIZES.includes(n) ? n : 60;
+      pageSize = PAGE_SIZES.includes(n) ? n : DEFAULT_SIZE;
       writeNumber(PAGE_SIZE_KEY, pageSize);
       update();
     });
@@ -674,16 +700,14 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       update();
     });
     const resetAll = () => {
-      quick = 'all';
-      level = '';
-      platform = '';
-      cat = 'all';
+      for (const f of FACETS) delete sel[f];
       query = '';
       if (searchInput) searchInput.value = '';
       update();
     };
     resetBtn?.addEventListener('click', resetAll);
     clearBtn?.addEventListener('click', resetAll);
+    clearAllBtn?.addEventListener('click', resetAll);
 
     let searchTimer: number | undefined;
     searchInput?.addEventListener('input', () => {
@@ -743,7 +767,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     syncChips();
     apply();
     const warm = () => ensureAll().then(() => { apply(); markNew(); });
-    if (quick !== 'all' || level || platform || query || hideDone || pageSize > PAGE_SIZES[1]) warm();
+    if (FACETS.some((f) => sel[f]) || query || hideDone || pageSize > cards.length) warm();
     else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 2500 });
     else setTimeout(warm, 1200);
   }
