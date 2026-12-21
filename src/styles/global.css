@@ -1,8 +1,98 @@
 @import "tailwindcss";
+/* Pretendard — 글자 묶음별로 나뉜 가변 글꼴. 화면에 쓰인 묶음만 받는다 (파일은 빌드 때 /_astro/ 로 복사) */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 @theme {
-  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui,
+  --font-sans: "Pretendard Variable", Pretendard, "Pretendard Fallback Malgun", "Pretendard Fallback Noto", -apple-system,
+    BlinkMacSystemFont, system-ui,
     "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Segoe UI", Roboto, sans-serif;
+}
+
+/*
+ * 대체 글꼴 치수 맞춤 — Pretendard 가 도착하기 전 잠깐 보이는 기기 글꼴을 Pretendard 와 같은 폭·높이로 맞춘다.
+ * 맞추지 않으면 글꼴이 바뀌는 순간 줄바꿈이 달라져 그 아래 내용이 밀린다(첫 방문 때의 화면 들썩임).
+ * 기기에 그 글꼴이 없으면 local() 이 실패해 이 규칙은 없는 것과 같고, 뒤의 기기 글꼴로 넘어간다.
+ *
+ * 값은 이 사이트 8개 화면의 실제 글자(약 6만 8천 자)를 두 글꼴로 재서 정했다 (2026-12-21, Chrome).
+ *   폭 비율 = Pretendard 폭 ÷ 기기 글꼴 폭 → size-adjust
+ *     맑은 고딕: 한글 0.864 · 띄어쓰기 0.713(굵게 0.660) · 숫자·영문·문장부호 1.02(굵게 1.00)
+ *     Noto Sans KR: 한글 0.939
+ *   세로 = Pretendard 의 ascent 0.952 · descent 0.241 (÷ size-adjust) → ascent-override · descent-override
+ * Apple SD Gothic Neo(iOS·macOS)는 잴 수 없어 넣지 않았다. 글꼴이나 글자 구성이 크게 바뀌면 다시 잰다.
+ */
+/* Windows — 맑은 고딕: 숫자·영문·문장부호 */
+@font-face {
+  font-family: "Pretendard Fallback Malgun";
+  font-weight: 400;
+  src: local("Malgun Gothic"), local("맑은 고딕"), local("MalgunGothic");
+  size-adjust: 102%;
+  ascent-override: 93.3%;
+  descent-override: 23.6%;
+  line-gap-override: 0%;
+  unicode-range: U+0021-007E, U+00A0-00FF, U+2010-2027, U+2030-205E;
+}
+@font-face {
+  font-family: "Pretendard Fallback Malgun";
+  font-weight: 700;
+  src: local("Malgun Gothic Bold"), local("맑은 고딕 Bold"), local("MalgunGothicBold");
+  size-adjust: 100%;
+  ascent-override: 95.2%;
+  descent-override: 24.1%;
+  line-gap-override: 0%;
+  unicode-range: U+0021-007E, U+00A0-00FF, U+2010-2027, U+2030-205E;
+}
+/* Windows — 맑은 고딕: 한글 */
+@font-face {
+  font-family: "Pretendard Fallback Malgun";
+  font-weight: 400;
+  src: local("Malgun Gothic"), local("맑은 고딕"), local("MalgunGothic");
+  size-adjust: 86.4%;
+  ascent-override: 110.2%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
+}
+@font-face {
+  font-family: "Pretendard Fallback Malgun";
+  font-weight: 700;
+  src: local("Malgun Gothic Bold"), local("맑은 고딕 Bold"), local("MalgunGothicBold");
+  size-adjust: 86.4%;
+  ascent-override: 110.2%;
+  descent-override: 27.9%;
+  line-gap-override: 0%;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
+}
+/* Windows — 맑은 고딕: 띄어쓰기 (Pretendard 보다 훨씬 넓다) */
+@font-face {
+  font-family: "Pretendard Fallback Malgun";
+  font-weight: 400;
+  src: local("Malgun Gothic"), local("맑은 고딕"), local("MalgunGothic");
+  size-adjust: 71.3%;
+  ascent-override: 133.5%;
+  descent-override: 33.8%;
+  line-gap-override: 0%;
+  unicode-range: U+0020;
+}
+@font-face {
+  font-family: "Pretendard Fallback Malgun";
+  font-weight: 700;
+  src: local("Malgun Gothic Bold"), local("맑은 고딕 Bold"), local("MalgunGothicBold");
+  size-adjust: 66%;
+  ascent-override: 144.2%;
+  descent-override: 36.5%;
+  line-gap-override: 0%;
+  unicode-range: U+0020;
+}
+/* Android — Noto Sans CJK KR: 한글 (숫자·영문은 기기 글꼴 그대로) */
+@font-face {
+  font-family: "Pretendard Fallback Noto";
+  src: local("Noto Sans CJK KR"), local("Noto Sans CJK KR Regular"), local("NotoSansCJKkr-Regular"), local("Noto Sans KR"),
+    local("Noto Sans KR Regular"), local("NotoSansKR-Regular");
+  size-adjust: 93.9%;
+  ascent-override: 101.4%;
+  descent-override: 25.7%;
+  line-gap-override: 0%;
+  unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7AF;
 }
 
 /*
