@@ -12,9 +12,20 @@ export const isRoundup = (post: DailyPost): boolean => post.data.kind === 'round
 /** 그날 몇 번째 정리인지 (1차·2차…). frontmatter 의 round → 파일명 끝 숫자 → 1 순으로 찾는다. 정리 글이 아니면 0 */
 export const roundOf = (post: DailyPost): number => (isRoundup(post) ? (post.data.round ?? Number(ROUNDUP_RE.exec(post.id)?.[1] ?? 1)) : 0);
 
+/**
+ * 앱테크 퀴즈 정답 전용 글인지 — kind: app-quiz 이거나, kind 를 적지 않았어도
+ * 파일명이 -quiz · -app-quiz 로 끝나거나 apptech 만 있고 event_ids 가 비어 있으면 그렇게 본다.
+ */
+const QUIZ_ONLY_RE = /-(?:app-)?quiz$/;
+export const isAppQuiz = (post: DailyPost): boolean =>
+  post.data.kind === 'app-quiz' ||
+  (post.data.kind === 'note' && !isRoundup(post) && (QUIZ_ONLY_RE.test(post.id) || (post.data.apptech.length > 0 && post.data.event_ids.length === 0)));
+/** 화면에 쓰는 종류 (frontmatter 의 kind 를 파일명·내용으로 보정한 것) */
+const kindOf = (post: DailyPost): DailyPost['data']['kind'] => (isRoundup(post) ? 'roundup' : isAppQuiz(post) ? 'app-quiz' : post.data.kind);
+
 /** 같은 날짜 안에서의 순서: 이벤트 정리(늦은 차수 먼저) → 오늘 마감 → 퀴즈 정답 → 그 외 */
 const KIND_ORDER = ['closing-today', 'quiz-answers', 'app-quiz', 'weekly', 'note'];
-const rank = (post: DailyPost): number => (isRoundup(post) ? -1 : KIND_ORDER.indexOf(post.data.kind));
+const rank = (post: DailyPost): number => (isRoundup(post) ? -1 : KIND_ORDER.indexOf(kindOf(post)));
 
 /** 데일리 글 — 최신순, 같은 날은 대표 글 먼저 (draft 제외) */
 export async function dailyPosts(): Promise<DailyPost[]> {
@@ -36,7 +47,7 @@ const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
   weekly: '주간 정리',
   note: '소식',
 };
-export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? `${KIND_LABEL.roundup} ${roundOf(post)}차` : KIND_LABEL[post.data.kind]);
+export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? `${KIND_LABEL.roundup} ${roundOf(post)}차` : KIND_LABEL[kindOf(post)]);
 
 /**
  * 종류 표시(「이벤트 정리 2차」「오늘 마감」) 바로 옆에 놓는 제목.
