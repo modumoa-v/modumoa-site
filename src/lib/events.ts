@@ -1,4 +1,5 @@
 import raw from '../data/events.json';
+import { CARD, LIST, RECOMMEND } from './ui';
 
 export interface EventItem {
   id: number;
@@ -210,6 +211,25 @@ export function badgeTags(tags: string[], limit = 4): string[] {
   return out;
 }
 
+/** 카드에서 플랫폼으로 보여 주는 태그 (앞에 있는 것 하나만) */
+const CARD_PLATFORM_TAGS = ['인스타', '유튜브', '네이버블로그', '네이버폼', '구글폼', '카카오', '모두의광장', '국민생각함', '카페', '이메일'];
+/**
+ * 목록 카드에 보여 줄 태그 — 플랫폼 하나 + 난이도(「10초컷」이면 그 자리에 10초컷), 최대 CARD.maxTags 개.
+ * 플랫폼 태그가 없으면 남는 자리를 우선순위가 높은 다른 태그로 채운다. 전체 태그는 상세 화면에서 보여 준다.
+ */
+export function cardBadges(tags: string[], limit: number = CARD.maxTags): string[] {
+  const out: string[] = [];
+  const platform = CARD_PLATFORM_TAGS.find((t) => tags.includes(t));
+  if (platform) out.push(platform);
+  const level = tags.includes('10초컷') ? '10초컷' : LEVELS.find((l) => tags.includes(l));
+  if (level) out.push(level);
+  for (const t of badgeTags(tags, tags.length)) {
+    if (out.length >= limit) break;
+    if (!out.includes(t) && t !== '로그인필요') out.push(t);
+  }
+  return out.slice(0, limit);
+}
+
 export interface ConditionRow {
   label: string;
   text: string;
@@ -363,6 +383,41 @@ export function facetTokens(it: EventItem): string {
     `cat:${it.category.replace(/\s+/g, '')}`,
   ].join(' ');
 }
+/** 경품 문구에서 당첨 인원을 어림한다 — 「총 200명」이 있으면 그 값, 없으면 「○명」을 모두 더한다 */
+export function winnerCount(reward: string): number {
+  if (!reward) return 0;
+  const total = reward.match(/총\s*(\d[\d,]*)\s*명/);
+  if (total) return Number(total[1].replace(/,/g, ''));
+  let n = 0;
+  for (const m of reward.matchAll(/(\d[\d,]*)\s*명/g)) n += Number(m[1].replace(/,/g, ''));
+  return n;
+}
+
+/** 「추천순」 점수 (가중치는 src/lib/ui.ts 의 RECOMMEND) */
+export function recommendScore(it: EventItem): number {
+  let score = 0;
+  for (const l of LEVELS) if (it.tags.includes(l)) score += RECOMMEND.level[l] ?? 0;
+  if (it.tags.includes('10초컷')) score += RECOMMEND.tenSecond;
+  if (it.tags.includes('고보상')) score += RECOMMEND.highReward;
+  const winners = winnerCount(it.reward);
+  const step = RECOMMEND.winners.find(([min]) => winners >= min);
+  if (step) score += step[1];
+  return score;
+}
+
+export type SortKey = (typeof LIST.sorts)[number]['key'];
+const byDeadline = (a: EventItem, b: EventItem): number => a.deadline.localeCompare(b.deadline) || b.id - a.id;
+/**
+ * 목록 정렬 함수. 홈 스크립트(src/pages/index.astro)가 카드의 data-score · data-deadline · data-id 로 같은 순서를 낸다 —
+ * 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
+ */
+export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
+  recommend: (a, b) => recommendScore(b) - recommendScore(a) || byDeadline(a, b),
+  deadline: byDeadline,
+};
+/** 홈 목록에 쓰는 순서 — 기본 정렬(LIST.defaultSort)로 늘어놓은 진행 중 이벤트 */
+export const HOME_ITEMS: EventItem[] = [...ACTIVE_ITEMS].sort(SORTERS[LIST.defaultSort]);
+
 const countBy = (opts: FacetOption[], keys: (it: EventItem) => string[]) =>
   Object.fromEntries(opts.map((o) => [o.key, ACTIVE_ITEMS.filter((it) => keys(it).includes(o.key)).length])) as Record<string, number>;
 

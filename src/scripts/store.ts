@@ -9,6 +9,8 @@ export const LIST_VIEW_KEY = 'modumoa:listView:v1';
 export const FILTERS_OPEN_KEY = 'modumoa:filtersOpen:v2';
 /** 한 번에 보여 줄 이벤트 수 */
 export const PAGE_SIZE_KEY = 'modumoa:pageSize:v1';
+/** 이벤트 목록 정렬 ('recommend' · 'deadline') */
+export const SORT_KEY = 'modumoa:sort:v1';
 export const CHANGE_EVENT = 'modumoa:change';
 
 export function readSet(key: string): Set<number> {
@@ -66,6 +68,21 @@ export function readNumber(key: string): number | null {
 export function writeNumber(key: string, n: number): void {
   try {
     localStorage.setItem(key, String(n));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function readText(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+export function writeText(key: string, v: string): void {
+  try {
+    localStorage.setItem(key, v);
   } catch {
     /* ignore */
   }

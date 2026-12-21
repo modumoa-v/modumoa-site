@@ -1,6 +1,6 @@
 ---
 import type { EventItem } from '../lib/events';
-import { addedDate, badgeTags, ddayLabel, facetTokens, formatDateShort, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
+import { addedDate, cardBadges, ddayLabel, facetTokens, formatDateShort, recommendScore, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
 
 interface Props {
   item: EventItem;
@@ -12,7 +12,8 @@ const { item, hidden = false } = Astro.props;
 const dday = ddayLabel(item.deadline, BUILD_DATE);
 const diff = daysBetween(BUILD_DATE, item.deadline);
 const value = rewardValue(item.reward);
-const badges = badgeTags(item.tags, 4);
+// 카드에는 플랫폼 + 난이도(10초컷)만 — 나머지 태그는 상세 화면에서 보여 준다 (필터·검색은 data-tags · data-facets 로 한다)
+const badges = cardBadges(item.tags);
 const answer = hasAnswer(item);
 
 const ddayClass =
@@ -46,6 +47,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   data-id={item.id}
   data-deadline={item.deadline}
   data-value={value}
+  data-score={recommendScore(item)}
   data-category={item.category}
   data-tags={item.tags.join(' ')}
   data-answer={answer ? '1' : undefined}
@@ -56,6 +58,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   <div class="ec-head flex items-center justify-between gap-2">
     <span class="truncate text-[13px] font-semibold text-slate-500">{item.org || '주최사 미상'}</span>
     <span class="flex shrink-0 items-center gap-1">
+      {answer && <span class="whitespace-nowrap rounded-full bg-sky-600 px-1.5 py-0.5 text-[10px] font-bold text-white">정답 확인</span>}
       <span class="new-badge hidden rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white" data-new>NEW</span>
       <span class:list={['dday whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', ddayClass]} data-dday>{dday}</span>
     </span>
@@ -83,7 +86,6 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   }
 
   <div class="ec-tags mt-3 flex flex-wrap gap-1.5">
-    {answer && <span class="whitespace-nowrap rounded-md bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold leading-tight text-white">정답 확인</span>}
     {
       badges.map((b) => (
         <span class:list={['whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(b)]}>{b}</span>

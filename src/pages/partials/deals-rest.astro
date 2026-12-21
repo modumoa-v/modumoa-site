@@ -5,10 +5,11 @@ import { LIST } from '../../lib/ui';
  * 홈이 첫 화면을 그린 뒤 가져와 목록에 붙인다. 검색 색인 대상이 아니다 (public/_headers).
  */
 import EventCard from '../../components/EventCard.astro';
-import { ACTIVE_ITEMS } from '../../lib/events';
+import { HOME_ITEMS } from '../../lib/events';
 
 export const partial = true;
-const rest = ACTIVE_ITEMS.slice(LIST.firstPaint);
+// 홈의 첫 화면과 같은 순서(기본 정렬)로 이어 붙인다
+const rest = HOME_ITEMS.slice(LIST.firstPaint);
 ---
 
 {rest.map((item) => <EventCard item={item} hidden />)}

@@ -319,6 +319,15 @@ details[open] .faq-chevron {
   max-width: var(--prose-w);
 }
 
+/* 기본과 다른 정렬을 골라 둔 방문자: 다시 늘어놓기 전까지 목록을 흐리게 (src/pages/index.astro 의 인라인 스크립트가 붙였다 뗀다) */
+html[data-sort-wait] #event-grid {
+  opacity: 0.35;
+  pointer-events: none;
+}
+#event-grid {
+  transition: opacity 0.15s;
+}
+
 /* ── 이벤트 목록 보기 (격자 ↔ 목록) ───────────────────────────── */
 html[data-view='list'] #event-grid {
   grid-template-columns: minmax(0, 1fr);
