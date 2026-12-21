@@ -215,7 +215,8 @@ const STAT =
         칩의 숫자는 "다른 줄에서 고른 조건을 지킨 채 이 칩을 누르면 몇 건인지"로 그때그때 바뀐다.
         칩 구성은 src/lib/events.ts 의 LEVELS · PLATFORMS · REWARDS 에서 정한다.
       -->
-      <div class:list={[CHIP_ROW, 'mt-3']} role="group" aria-label="빠른 필터">
+      <div class="mt-3 flex items-center gap-2">
+      <div class:list={[CHIP_ROW, 'min-w-0 flex-1']} role="group" aria-label="빠른 필터">
         <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체</button>
         <button
           type="button"
@@ -255,25 +256,23 @@ const STAT =
           완료 숨김
         </button>
       </div>
+        <!-- 상세 필터(난이도·플랫폼·경품·분야) 접기·펼치기. 기본 상태는 src/lib/ui.ts 의 LIST.filtersOpen -->
+        <button
+          id="filters-toggle"
+          type="button"
+          aria-expanded="true"
+          aria-controls="detail-filters"
+          data-label="상세 필터"
+          title="난이도 · 플랫폼 · 경품 · 분야"
+          class:list={[FACET_CHIP, 'group shrink-0 aria-expanded:border-slate-300 aria-expanded:bg-slate-100 aria-expanded:text-slate-900']}
+        >
+          <span class="max-sm:hidden">상세</span>필터
+          <span id="filters-toggle-count" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
+          <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+      </div>
 
-      <!-- 상세 필터 접기·펼치기 — 줄 전체가 버튼이다. 기본 상태는 src/lib/ui.ts 의 LIST.filtersOpen -->
-      <button
-        id="filters-toggle"
-        type="button"
-        aria-expanded="true"
-        aria-controls="detail-filters"
-        data-label="상세 필터"
-        class="group mt-2 flex min-h-10 w-full items-center gap-2 border-t border-slate-100 pt-1 text-left text-xs font-bold text-slate-600 hover:text-slate-900"
-      >
-        <span class="whitespace-nowrap">상세 필터</span>
-        <span class="min-w-0 truncate font-medium text-slate-400">난이도 · 플랫폼 · 경품 · 분야</span>
-        <span id="filters-toggle-count" hidden class="whitespace-nowrap rounded-full bg-slate-900 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
-        <span class="ml-auto inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-slate-400 group-hover:text-slate-700">
-          <span data-toggle-text>접기</span>
-          <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </span>
-      </button>
-      <div id="detail-filters" data-open="auto" class="mt-1.5 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:data-[open=auto]:hidden">
+      <div id="detail-filters" data-open="auto" class="mt-2 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:data-[open=auto]:hidden">
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
           {LEVELS.map((lv) => (
@@ -573,7 +572,8 @@ const STAT =
       if (detailCount) {
         const n = picked.filter((f) => f !== 'st').length;
         detailCount.hidden = n === 0;
-        detailCount.textContent = n ? `${n}개 선택` : '';
+        detailCount.textContent = n ? String(n) : '';
+        detailCount.title = n ? `상세 필터 ${n}개 선택됨` : '';
       }
       for (const b of viewBtns) {
         const on = (b.dataset.viewBtn === 'list') === listView;
