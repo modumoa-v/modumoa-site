@@ -11,7 +11,7 @@
     "not_found_handling": "404-page",
     // 관리자 화면과 로그 수신은 항상 서버 코드(worker)가 먼저 받는다.
     // 이 줄이 없으면 브라우저로 직접 들어갈 때 없는 페이지(404)로 처리된다.
-    "run_worker_first": ["/admin", "/admin/*", "/api/*"]
+    "run_worker_first": ["/api/*"]
   },
   // 로그 저장소 (Durable Object + SQLite). 따로 만들 것 없이 배포하면 생긴다.
   "durable_objects": {

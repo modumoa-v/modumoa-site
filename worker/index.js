@@ -227,7 +227,7 @@ export default {
       if (request.method !== 'POST') return plain(405, '허용하지 않는 요청입니다.', { Allow: 'POST' });
       return handleLog(request, env, url);
     }
-    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return handleAdmin(request, env, url);
+    // 웹 관리자 화면은 닫았다 — /admin 은 없는 주소로 처리된다 (로그는 계속 쌓는다)
     // 나머지는 정적 파일 (없는 주소는 404 페이지)
     return env.ASSETS.fetch(request);
   },
