@@ -102,9 +102,30 @@ const PAGE = `<!doctype html>
       <section class="card"><h2>시간대별 페이지 조회 <small>한국 시간</small></h2><div id="hours"></div></section>
       <section class="card"><h2>머문 시간 <small id="stay-sub"></small></h2><div id="stays"></div></section>
       <section class="card"><h2>기기</h2><div id="devices"></div></section>
+      <section class="card wide">
+        <h2>수익 관련 <small>제휴 캠페인별 노출·클릭, 광고 자리별 노출</small></h2>
+        <div id="offers" class="scroll"></div>
+        <div id="adslots" style="margin-top:12px"></div>
+        <p class="meta" style="white-space:normal;margin:10px 0 0">
+          여기서는 「얼마나 보이고 눌렸는지」까지만 알 수 있습니다. 실제 전환·수익 금액은 각 네트워크의 리포트에서 확인합니다:
+          <a href="https://adpick.co.kr/" target="_blank" rel="noopener noreferrer">애드픽</a> ·
+          <a href="https://www.linkprice.com/" target="_blank" rel="noopener noreferrer">링크프라이스</a> ·
+          <a href="https://adsense.google.com/" target="_blank" rel="noopener noreferrer">애드센스</a>
+        </p>
+      </section>
       <section class="card wide"><h2>많이 본 이벤트 <small>상세 조회 + 목록에서 클릭 + 원문 이동 순</small></h2><div id="deals" class="scroll"></div></section>
+      <section class="card"><h2>들어온 경로 <small>사이트</small></h2><div id="referrers" class="scroll"></div></section>
+      <section class="card"><h2>들어온 주소 <small>사이트 + 경로</small></h2><div id="refPaths" class="scroll"></div></section>
+      <section class="card"><h2>처음 들어온 화면 <small>방문의 첫 화면</small></h2><div id="landings" class="scroll"></div></section>
+      <section class="card"><h2>검색 유입 키워드 <small>검색 사이트가 넘겨준 경우만</small></h2><div id="keywords" class="scroll"></div></section>
+      <section class="card"><h2>캠페인 링크 <small>utm_source / medium / campaign</small></h2><div id="campaigns" class="scroll"></div></section>
+      <section class="card"><h2>지역 <small>국가 · 한국은 시·도</small></h2><div id="areas" class="scroll"></div></section>
+      <section class="card"><h2>브라우저 <small>앱 안에서 연 경우 포함</small></h2><div id="browsers"></div></section>
+      <section class="card"><h2>운영체제</h2><div id="oses"></div></section>
+      <section class="card"><h2>화면 너비</h2><div id="screens"></div></section>
+      <section class="card"><h2>첫 방문·재방문 <small>방문 기준</small></h2><div id="visitors"></div></section>
+      <section class="card"><h2>한 방문에서 본 화면 수</h2><div id="depth"></div></section>
       <section class="card"><h2>많이 본 화면</h2><div id="pages" class="scroll"></div></section>
-      <section class="card"><h2>들어온 경로</h2><div id="referrers" class="scroll"></div></section>
       <section class="card"><h2>누른 버튼·필터</h2><div id="buttons" class="scroll"></div></section>
       <section class="card"><h2>검색어</h2><div id="searches" class="scroll"></div></section>
       <section class="card"><h2>사이트 안에서 이동한 곳</h2><div id="navs" class="scroll"></div></section>
@@ -208,7 +229,8 @@ const PAGE = `<!doctype html>
     var t = s.totals;
     var tiles = $('tiles'); clear(tiles);
     var label = s.range.days === 1 ? '오늘' : '최근 ' + s.range.days + '일';
-    tiles.appendChild(tile('페이지 조회', fmt(t.page_view), label));
+    tiles.appendChild(tile('방문', fmt(s.visits), '탭을 새로 열어 들어온 횟수'));
+    tiles.appendChild(tile('페이지 조회', fmt(t.page_view), s.visits ? '방문당 ' + (t.page_view / s.visits).toFixed(1) + '쪽 · ' + label : label));
     tiles.appendChild(tile('이벤트 클릭', fmt(t.deal_click), '목록에서 상세로'));
     tiles.appendChild(tile('원문·외부 이동', fmt(t.outbound_click), '참여하러 나간 횟수'));
     tiles.appendChild(tile('제휴 클릭', fmt(t.affiliate_click), '「제휴」 링크'));
@@ -228,12 +250,34 @@ const PAGE = `<!doctype html>
     bars($('stays'), s.stay.buckets.map(function (b) { return { label: b.key, full: b.key, value: b.n }; }), { unit: '회', small: true });
     $('stay-sub').textContent = s.stay.samples ? '평균 ' + s.stay.avgScroll + '%까지 내려 봄 · ' + fmt(s.stay.samples) + '회 기준' : '';
 
+    var NETWORKS = { adpick: '애드픽', linkprice: '링크프라이스', direct: '직접 제휴' };
+    var ADSLOTS = { infeed: '목록 사이', article: '글 중간', bottom: '화면 아래', side: '사이드바' };
+    simpleTable($('offers'), [{ text: '제휴 캠페인' }, { text: '네트워크', cls: 'nowrap' }, { text: '노출', num: true }, { text: '클릭', num: true }, { text: '클릭률', num: true }],
+      (s.revenue ? s.revenue.offers : []).map(function (o) {
+        return [o.id, NETWORKS[o.network] || o.network || '-', fmt(o.views), fmt(o.clicks), o.views ? (o.clicks / o.views * 100).toFixed(1) + '%' : '-'];
+      }));
+    var slotHost = $('adslots'); clear(slotHost);
+    if (s.revenue && s.revenue.adSlots.length) {
+      var inner = el('div'); inner.id = 'adslots-inner'; slotHost.appendChild(inner);
+      rank('adslots-inner', s.revenue.adSlots, '광고 자리 (노출 수)', function (k) { return ADSLOTS[k] || k; });
+    }
+
     var title = function (id) { return titles && titles[id] ? titles[id] : '이벤트 #' + id; };
     simpleTable($('deals'), [{ text: '이벤트' }, { text: '상세 조회', num: true }, { text: '목록 클릭', num: true }, { text: '원문 이동', num: true }, { text: '완료', num: true }, { text: '찜', num: true }],
       s.deals.map(function (d) { return [title(d.id), fmt(d.views), fmt(d.clicks), fmt(d.outbound), fmt(d.done), fmt(d.saved)]; }));
 
     rank('pages', s.pages, '주소');
     rank('referrers', s.referrers, '어디서');
+    rank('refPaths', s.refPaths || [], '주소');
+    rank('landings', s.landings || [], '화면');
+    rank('keywords', s.keywords || [], '검색어');
+    rank('campaigns', s.campaigns || [], '캠페인');
+    rank('areas', s.areas || [], '지역');
+    rank('browsers', s.browsers || [], '브라우저');
+    rank('oses', s.oses || [], '운영체제');
+    rank('screens', s.screens || [], '너비(px)');
+    rank('visitors', s.visitors || [], '구분');
+    rank('depth', s.depth || [], '몇 번째');
     rank('buttons', s.buttons, '버튼');
     rank('searches', s.searches, '검색어');
     rank('navs', s.navs, '주소');
@@ -252,7 +296,7 @@ const PAGE = `<!doctype html>
       }));
 
     $('stamp').textContent = kst(s.generatedAt) + ' 기준';
-    $('foot').textContent = '로그는 ' + s.keepDays + '일 동안 보관한 뒤 지웁니다. IP 주소·쿠키·방문자 번호는 저장하지 않으므로 「방문자 수」가 아니라 「횟수」만 볼 수 있습니다. 추적 거부(GPC·DNT)를 켠 방문자와 검색 로봇은 빠져 있습니다. 전체 ' + fmt(t.events) + '건.';
+    $('foot').textContent = '로그는 ' + s.keepDays + '일 동안 보관한 뒤 지웁니다. IP 주소·쿠키·방문자 번호는 저장하지 않으므로 「사람 수」가 아니라 「방문 횟수」로 집계됩니다. 지역은 국가(한국은 시·도)까지만 남깁니다. 추적 거부(GPC·DNT)를 켠 방문자와 검색 로봇은 빠져 있습니다. 전체 ' + fmt(t.events) + '건.';
     var status = $('status');
     if (s.capHit) { status.className = 'note warn'; status.textContent = '오늘 저장 한도에 도달해 이후 로그는 저장되지 않았습니다. 방문이 많이 늘었다는 뜻입니다.'; status.hidden = false; }
     else status.hidden = true;

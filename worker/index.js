@@ -8,7 +8,8 @@
  *
  * 개인정보
  *   - IP 주소, 쿠키, 방문자 번호를 읽거나 저장하지 않는다.
- *   - User-Agent 는 「모바일·태블릿·PC」 구분만 남기고 버린다.
+ *   - User-Agent 는 기기 구분(모바일·태블릿·PC)과 브라우저·운영체제 종류만 남기고 버린다.
+ *   - 지역은 Cloudflare 가 알려 주는 국가(한국은 시·도)만 남긴다.
  *   - 로그는 LOG_KEEP_DAYS 일이 지나면 지운다.
  *
  * 관리자 비밀번호
@@ -64,6 +65,39 @@ const SECURE_HEADERS = {
   'X-Frame-Options': 'DENY',
 };
 
+/** 브라우저 종류 (앱 안에서 연 경우 포함) — 어디서 공유돼 들어오는지 짐작하는 데 쓴다 */
+function browserOf(ua) {
+  if (/KAKAOTALK/i.test(ua)) return '카카오톡 앱';
+  if (/NAVER\(inapp|NAVER\//i.test(ua)) return '네이버 앱';
+  if (/Instagram/i.test(ua)) return '인스타그램 앱';
+  if (/FBAN|FBAV|FB_IAB/i.test(ua)) return '페이스북 앱';
+  if (/DaumApps/i.test(ua)) return '다음 앱';
+  if (/Line\//i.test(ua)) return '라인 앱';
+  if (/everytimeApp|BAND\//i.test(ua)) return '기타 앱';
+  if (/SamsungBrowser/i.test(ua)) return '삼성 인터넷';
+  if (/Whale/i.test(ua)) return '웨일';
+  if (/Edg(e|A|iOS)?\//i.test(ua)) return '엣지';
+  if (/Firefox|FxiOS/i.test(ua)) return '파이어폭스';
+  if (/CriOS|Chrome/i.test(ua)) return '크롬';
+  if (/Safari/i.test(ua)) return '사파리';
+  return '기타';
+}
+function osOf(ua) {
+  if (/Android/i.test(ua)) return 'Android';
+  if (/iPhone|iPad|iPod/i.test(ua)) return 'iOS';
+  if (/Windows/i.test(ua)) return 'Windows';
+  if (/Macintosh|Mac OS X/i.test(ua)) return 'macOS';
+  if (/Linux|CrOS/i.test(ua)) return 'Linux';
+  return '기타';
+}
+/** 대략적인 접속 지역 — Cloudflare 가 알려 주는 국가(한국이면 시·도까지). IP 주소 자체는 읽지도 저장하지도 않는다 */
+function areaOf(request) {
+  const cf = request.cf || {};
+  const cc = typeof cf.country === 'string' ? cf.country.slice(0, 2) : '';
+  if (!cc) return '';
+  return cc === 'KR' && typeof cf.region === 'string' && cf.region ? `KR ${cf.region.slice(0, 30)}` : cc;
+}
+
 function deviceOf(ua) {
   if (!ua) return 'unknown';
   if (/bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|scrapy|yeti|daum/i.test(ua)) return 'bot';
@@ -84,7 +118,7 @@ function cleanEvent(raw) {
     let kept = 0;
     for (const [k, v] of Object.entries(raw.d)) {
       if (kept >= 14) break;
-      if (!/^[a-z_]{1,24}$/.test(k) || DROP_KEYS.has(k)) continue;
+      if (!/^[a-z][a-z_]{0,23}$/.test(k) || DROP_KEYS.has(k)) continue;
       if (typeof v === 'string') d[k] = v.slice(0, 100);
       else if (typeof v === 'number' && Number.isFinite(v)) d[k] = v;
       else if (typeof v === 'boolean') d[k] = v;
@@ -103,7 +137,8 @@ async function handleLog(request, env, url) {
     const from = request.headers.get('Origin') || request.headers.get('Referer') || '';
     if (!from || new URL(from).host !== url.host) return done;
     if (request.headers.get('Sec-GPC') === '1') return done;
-    const device = deviceOf(request.headers.get('User-Agent') || '');
+    const ua = request.headers.get('User-Agent') || '';
+    const device = deviceOf(ua);
     if (device === 'bot') return done;
 
     const text = await request.text();
@@ -111,6 +146,9 @@ async function handleLog(request, env, url) {
     const body = JSON.parse(text);
     const list = Array.isArray(body?.b) ? body.b.slice(0, MAX_BATCH) : [body];
     const events = list.map(cleanEvent).filter(Boolean);
+    // 화면 조회에만 브라우저·운영체제·지역을 붙인다 (서버가 붙이는 값은 _ 로 시작)
+    const meta = { _br: browserOf(ua), _os: osOf(ua), _area: areaOf(request) };
+    for (const e of events) if (e.n === 'page_view') Object.assign(e.d, meta);
     if (events.length) await store(env).ingest(events, device);
   } catch {
     // 로그는 실패해도 방문자 화면에 영향을 주지 않는다
@@ -268,12 +306,24 @@ export class LogStore extends DurableObject {
     for (let i = 0; i < days; i += 1) dayList.push(addDays(from, i));
     const daily = new Map(dayList.map((d) => [d, { day: d, page_view: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
     const hours = Array.from({ length: 24 }, () => 0);
+    let visits = 0;
     const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
     const maps = {
       pages: new Map(),
       pageTypes: new Map(),
       referrers: new Map(),
       devices: new Map(),
+      refPaths: new Map(),
+      keywords: new Map(),
+      landings: new Map(),
+      campaigns: new Map(),
+      areas: new Map(),
+      browsers: new Map(),
+      oses: new Map(),
+      screens: new Map(),
+      visitors: new Map(),
+      langs: new Map(),
+      depth: new Map(),
       buttons: new Map(),
       navs: new Map(),
       outHosts: new Map(),
@@ -282,6 +332,14 @@ export class LogStore extends DurableObject {
       faqs: new Map(),
       errors: new Map(),
     };
+    const offers = new Map(); // 제휴 캠페인 id → { id, network, views, clicks }
+    const offer = (id) => {
+      if (!id) return null;
+      const k = String(id);
+      if (!offers.has(k)) offers.set(k, { id: k, network: '', views: 0, clicks: 0 });
+      return offers.get(k);
+    };
+    const adSlots = new Map(); // 광고 자리 → 노출 수
     const deals = new Map(); // id → { views, clicks, outbound, done, saved }
     const deal = (id) => {
       if (!Number.isFinite(id)) return null;
@@ -315,6 +373,21 @@ export class LogStore extends DurableObject {
             bump(maps.devices, row.dv);
             bump(maps.referrers, d.referrer_host || (row.r ? '' : '직접 방문·알 수 없음'));
             hours[new Date(row.ts + 9 * 3600_000).getUTCHours()] += 1;
+            bump(maps.refPaths, d.ref_path);
+            bump(maps.keywords, d.search_kw);
+            bump(maps.browsers, d._br);
+            bump(maps.oses, d._os);
+            bump(maps.areas, d._area);
+            bump(maps.screens, d.screen);
+            bump(maps.langs, d.lang);
+            if (d.utm_source || d.utm_campaign) bump(maps.campaigns, [d.utm_source, d.utm_medium, d.utm_campaign].filter(Boolean).join(' / '));
+            if (d.entry === 'y') {
+              visits += 1;
+              bump(maps.landings, row.p);
+              bump(maps.visitors, d.visitor);
+            }
+            // 한 방문에서 몇 번째 화면까지 봤는지 (1 · 2 · 3 · 4 · 5 이상)
+            if (Number(d.nth) > 0) bump(maps.depth, Number(d.nth) >= 5 ? '5번째 이상' : `${Number(d.nth)}번째 화면`);
             const x = deal(Number(d.item_id));
             if (x && row.p.startsWith('/deal/')) x.views += 1;
             break;
@@ -330,9 +403,23 @@ export class LogStore extends DurableObject {
             if (x) x.outbound += 1;
             break;
           }
-          case 'affiliate_click':
+          case 'affiliate_click': {
             bump(maps.affiliates, d.offer_id ? `${d.offer_id} (${d.network || 'direct'})` : d.link_host);
+            // 캠페인 카드가 아닌 제휴 링크(비교표의 공식 페이지 버튼)는 사이트 이름으로 묶는다
+            const o = offer(d.offer_id || (d.link_host ? `링크: ${d.link_host}` : ''));
+            if (o) {
+              o.clicks += 1;
+              if (d.network) o.network = String(d.network);
+            }
             break;
+          }
+          case 'ad_view': {
+            if (d.kind === 'affiliate') {
+              const o = offer(d.placement);
+              if (o) o.views += 1;
+            } else bump(adSlots, d.placement);
+            break;
+          }
           case 'button_click':
             bump(maps.buttons, `${d.label || d.button_key || '?'}${d.state ? ` · ${d.state === 'on' ? '켬' : '끔'}` : ''}`);
             break;
@@ -372,14 +459,30 @@ export class LogStore extends DurableObject {
       keepDays: LOG_KEEP_DAYS,
       capHit: this.today === to && this.todayCount >= DAILY_CAP,
       totals,
+      visits,
       stay: { samples: leaveN, avgScroll: leaveN ? Math.round(scrollSum / leaveN) : 0, buckets: STAY_ORDER.map((key) => ({ key, n: stays.get(key) })) },
       daily: [...daily.values()],
       hours,
+      revenue: {
+        offers: [...offers.values()].sort((a, b) => b.clicks - a.clicks || b.views - a.views).slice(0, 40),
+        adSlots: top(adSlots, 10),
+      },
       deals: [...deals.values()].sort((a, b) => b.views + b.clicks + b.outbound - (a.views + a.clicks + a.outbound)).slice(0, 40),
       pages: top(maps.pages, 30),
       pageTypes: top(maps.pageTypes, 12),
       referrers: top(maps.referrers, 20),
       devices: top(maps.devices, 5),
+      refPaths: top(maps.refPaths, 30),
+      keywords: top(maps.keywords, 30),
+      landings: top(maps.landings, 30),
+      campaigns: top(maps.campaigns, 20),
+      areas: top(maps.areas, 25),
+      browsers: top(maps.browsers, 12),
+      oses: top(maps.oses, 6),
+      screens: top(maps.screens, 6),
+      visitors: top(maps.visitors, 2),
+      langs: top(maps.langs, 8),
+      depth: top(maps.depth, 5),
       buttons: top(maps.buttons, 30),
       navs: top(maps.navs, 20),
       outHosts: top(maps.outHosts, 20),

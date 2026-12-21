@@ -16,7 +16,8 @@
  *   - 주소의 쿼리스트링은 utm_* · f · lv · pf · rw · cat · source 만 남기고 버린다 (검색어 ?q= 포함).
  *   - 직접 입력한 글자는 메일·긴 숫자를 지우고 40자로 자른다. 금액은 구간으로만 남긴다.
  *   - 붙여 넣는 칸(textarea)은 내용을 읽지 않고 길이만 남긴다.
- *   - 외부 링크는 호스트 이름만 남긴다.
+ *   - 외부 링크는 호스트 이름만 남긴다. 들어온 곳은 사이트 이름과 경로까지 남기고 쿼리스트링은 버린다.
+ *   - 방문 단위 정보(첫 화면 여부·몇 번째 화면·재방문 여부)는 탭에만 남는 숫자와 기존 저장 기록의 유무로만 판단한다.
  *   - 추적 거부 신호(GPC·DNT)나 「방문 통계 끄기」가 켜져 있으면 아무것도 보내지 않는다.
  */
 
@@ -104,6 +105,55 @@ function cleanUrl(href: string): string {
     return location.origin + location.pathname;
   }
 }
+/**
+ * 들어온 곳의 자세한 정보 (다른 사이트에서 왔을 때만).
+ * - ref_path: 사이트 이름 + 경로 (쿼리스트링은 버린다)
+ * - search_kw: 검색 사이트가 넘겨준 검색어 (대부분의 검색엔진은 넘겨주지 않는다)
+ */
+function refDetail(): { ref_path?: string; search_kw?: string } {
+  try {
+    if (!document.referrer) return {};
+    const u = new URL(document.referrer);
+    if (u.host === location.host) return {};
+    const kw = u.searchParams.get('query') || u.searchParams.get('q') || u.searchParams.get('wd') || u.searchParams.get('p') || '';
+    const isSearch = /(^|\.)(naver|google|daum|bing|yahoo|zum|duckduckgo|nate)\./.test(u.host);
+    return {
+      ref_path: u.pathname && u.pathname !== '/' ? (u.host + u.pathname).slice(0, 100) : undefined,
+      search_kw: isSearch && kw ? cleanText(kw, 40) : undefined,
+    };
+  } catch {
+    return {};
+  }
+}
+
+/** 이 탭에서 몇 번째로 본 화면인지 (탭을 닫으면 사라지는 숫자 — 방문자를 구분하는 번호가 아니다) */
+function pageNumber(): number {
+  if (!enabled) return 0;
+  try {
+    const n = Number(sessionStorage.getItem('modumoa:pv') || '0') + 1;
+    sessionStorage.setItem('modumoa:pv', String(n));
+    return n;
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * 전에 와 본 브라우저인지. 「와 본 적 있음」 표시 하나(예/아니오)만 남긴다 — 번호나 날짜는 남기지 않는다.
+ * 표시가 없어도 사이트의 다른 저장 기록(완료·찜 등)이 있으면 와 본 것으로 본다.
+ */
+const VISITED_KEY = 'modumoa:visited:v1';
+function isReturning(): boolean {
+  let seen = false;
+  try {
+    for (let i = 0; i < localStorage.length && !seen; i += 1) seen = (localStorage.key(i) || '').startsWith('modumoa:');
+    if (enabled) localStorage.setItem(VISITED_KEY, '1');
+  } catch {}
+  return seen;
+}
+
+const widthBucket = (w: number): string => (w < 480 ? '~479 (휴대폰)' : w < 768 ? '480~767' : w < 1024 ? '768~1023 (태블릿)' : w < 1440 ? '1024~1439' : w < 1800 ? '1440~1799' : '1800~');
+
 function refHost(): string {
   try {
     return document.referrer ? new URL(document.referrer).host : '';
@@ -396,7 +446,21 @@ function init(): void {
   initSinks();
 
   const ref = refHost();
+  // 저장 기록을 보기 전에 먼저 판단한다 (이 화면이 기록을 남기기 전)
+  const returning = isReturning();
+  const nth = pageNumber();
+  const q = new URLSearchParams(location.search);
   track('page_view', {
+    ...refDetail(),
+    // 방문의 첫 화면인지, 이 탭에서 몇 번째 화면인지
+    entry: nth === 1 ? 'y' : undefined,
+    nth: nth || undefined,
+    visitor: returning ? '재방문' : '첫 방문',
+    utm_source: q.get('utm_source') || q.get('source') || undefined,
+    utm_medium: q.get('utm_medium') || undefined,
+    utm_campaign: q.get('utm_campaign') || undefined,
+    screen: widthBucket(window.innerWidth),
+    lang: (navigator.language || '').slice(0, 5) || undefined,
     page_location: cleanUrl(location.href),
     page_title: document.title.slice(0, 100),
     item_id: dealIdOf(document.body),
