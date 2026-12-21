@@ -32,7 +32,8 @@ const guides = (await guidePosts()).slice(0, HOME.guideCount);
 const dateLabel = formatMonthDay(BUILD_DATE);
 
 const [buildYear, buildMonth] = BUILD_DATE.split('-').map(Number);
-const title = `${buildYear}년 무료 경품 이벤트 모음 · 오늘의 퀴즈 정답 · 파킹통장 금리 비교 | ${SITE.name}`;
+// 홈은 탭·검색 결과에서 사이트 이름이 먼저 보이게 이름을 앞에 둔다
+const title = `${SITE.name} | ${buildYear}년 무료 경품 이벤트 모음 · 오늘의 퀴즈 정답 · 파킹통장 금리 비교`;
 const description = `${buildYear}년 ${dateLabel} 기준 무료 경품 이벤트 모음 ${STATS.total}건. 기프티콘 이벤트·공모전 모음과 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건을 난이도·플랫폼·경품별로 골라 보세요.`;
 
 const FAQ = [
