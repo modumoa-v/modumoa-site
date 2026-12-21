@@ -53,6 +53,53 @@ export function dailyListTitle(post: DailyPost, opts: { dropDate?: boolean } = {
   return t.length >= 4 ? t : full;
 }
 
+/** 글 성격 뱃지 — 목록(/daily/)과 글 머리에 쓴다. 색은 Tailwind 클래스로 고정해 둔다 */
+export const DAILY_BADGES = {
+  '이벤트 정리': 'bg-emerald-50 text-emerald-700 ring-emerald-200',
+  '퀴즈 정답': 'bg-sky-50 text-sky-700 ring-sky-200',
+  '마감 임박': 'bg-rose-50 text-rose-700 ring-rose-200',
+  '혜택 팁': 'bg-amber-50 text-amber-800 ring-amber-200',
+} as const;
+const BADGE_DEFAULT = '이벤트 정리';
+const BADGE_BY_KIND: Partial<Record<DailyPost['data']['kind'], keyof typeof DAILY_BADGES>> = {
+  'closing-today': '마감 임박',
+  'quiz-answers': '퀴즈 정답',
+  'app-quiz': '퀴즈 정답',
+};
+/** frontmatter 의 category → tags 안의 같은 이름 → kind → 기본(이벤트 정리) 순으로 정한다 */
+export function dailyBadge(post: DailyPost): { label: string; tone: string } {
+  const known = (v?: string) => (v && v.trim() in DAILY_BADGES ? (v.trim() as keyof typeof DAILY_BADGES) : undefined);
+  const custom = post.data.category?.trim();
+  const label = known(custom) ?? custom ?? post.data.tags.map(known).find(Boolean) ?? (isRoundup(post) ? BADGE_DEFAULT : (BADGE_BY_KIND[post.data.kind] ?? BADGE_DEFAULT));
+  return { label, tone: DAILY_BADGES[label as keyof typeof DAILY_BADGES] ?? 'bg-slate-100 text-slate-700 ring-slate-200' };
+}
+
+/** 마크다운 본문을 한 줄짜리 글로 푼다 (제목·표·그림·코드는 빼고, 목록은 문장처럼 잇는다) */
+function plainText(md: string): string {
+  return md
+    .replace(/```[\s\S]*?```/g, ' ')
+    .split('\n')
+    .map((l) => l.trim())
+    .filter((l) => l && !/^(#{1,6}\s|\||!\[|<|---+$|\*\*\*+$)/.test(l))
+    .map((l) => l.replace(/^>\s?/, '').replace(/^([-*+]|\d+\.)\s+/, ''))
+    .join(' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[*_`~]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+/** 목록에 보일 본문 도입부. 본문이 짧거나 없으면 description 을 쓴다 */
+export function dailyExcerpt(post: DailyPost, max = 150): string {
+  const text = plainText(post.body ?? '');
+  const base = text.length >= 40 ? text : post.data.description;
+  if (base.length <= max) return base;
+  const cut = base.slice(0, max);
+  return cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20)).replace(/[\s,·(—–-]+$/, '') + '…';
+}
+/** 읽는 데 걸리는 시간(분) — 본문 글자 수 기준 (1분에 약 500자) */
+export const readMinutes = (post: DailyPost): number => Math.max(1, Math.round(plainText(post.body ?? '').length / 500));
+
 export interface ApptechSlot {
   name: string;
   question?: string;
