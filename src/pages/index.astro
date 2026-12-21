@@ -83,7 +83,9 @@ const VIEW_BTN =
 // 넓은 화면에서는 한 줄(넘치면 옆으로 밀기), 휴대폰에서는 잘리지 않게 줄바꿈
 const CHIP_ROW = 'no-scrollbar -mx-1 flex items-center gap-1.5 px-1 py-0.5 max-sm:flex-wrap sm:overflow-x-auto';
 const ROW_LABEL = 'w-10 shrink-0 whitespace-nowrap text-xs font-semibold text-slate-400 max-sm:w-full max-sm:pt-1';
-const COUNT = 'text-[11px] font-bold tabular-nums opacity-70';
+const COUNT = 'inline-block text-center text-[11px] font-bold tabular-nums opacity-70';
+/** 칩 숫자 칸의 폭을 전체 기준 자릿수로 고정한다 — 조건을 눌러 숫자가 줄어도 칩 폭이 변하지 않아 줄이 흔들리지 않는다 */
+const cw = (n: number | undefined) => `min-width:${String(n ?? 0).length}ch`;
 const LEVEL_DOT: Record<string, string> = { 무로그인: 'bg-sky-500', 간단: 'bg-emerald-500', 보통: 'bg-amber-500', 복잡: 'bg-rose-500' };
 const LEVEL_HELP: Record<string, string> = {
   무로그인: '로그인 없이 바로 참여',
@@ -236,19 +238,19 @@ const STAT =
               <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
             </span>
           )}
-          <span><span class="max-sm:hidden">오늘 </span>신규</span><span class={COUNT} data-count>{STATS.newToday}</span>
+          <span><span class="max-sm:hidden">오늘 </span>신규</span><span class={COUNT} data-count style={cw(STATS.newToday)}>{STATS.newToday}</span>
         </button>
         <button type="button" class={QUICK_CHIP} data-facet="st" data-value="today" data-label="오늘 마감" data-active="false" aria-pressed="false" disabled={STATS.today === 0}>
-          오늘 마감<span class={COUNT} data-count>{STATS.today}</span>
+          오늘 마감<span class={COUNT} data-count style={cw(STATS.today)}>{STATS.today}</span>
         </button>
         <button type="button" class={QUICK_CHIP} data-facet="st" data-value="answer" data-label="정답 확인" data-active="false" aria-pressed="false" disabled={STATS.answers === 0}>
-          정답 확인<span class={COUNT} data-count>{STATS.answers}</span>
+          정답 확인<span class={COUNT} data-count style={cw(STATS.answers)}>{STATS.answers}</span>
         </button>
         <button type="button" class={QUICK_CHIP} data-facet="lv" data-value="무로그인" data-label="무로그인" data-active="false" aria-pressed="false" title={LEVEL_HELP['무로그인']}>
-          무로그인<span class={COUNT} data-count>{STATS.levels['무로그인']}</span>
+          무로그인<span class={COUNT} data-count style={cw(STATS.levels['무로그인'])}>{STATS.levels['무로그인']}</span>
         </button>
         <button type="button" class={QUICK_CHIP} data-facet="rw" data-value="high" data-label="고보상" data-active="false" aria-pressed="false" title="경품 5만 원 이상">
-          고보상<span class={COUNT} data-count>{STATS.rewards.high}</span>
+          고보상<span class={COUNT} data-count style={cw(STATS.rewards.high)}>{STATS.rewards.high}</span>
         </button>
         <span class="mx-0.5 h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
         <button
@@ -284,7 +286,7 @@ const STAT =
           {LEVELS.map((lv) => (
             <button type="button" class={FACET_CHIP} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
               <span class:list={['h-2 w-2 rounded-full', LEVEL_DOT[lv]]} aria-hidden="true" />
-              {lv}<span class={COUNT} data-count>{STATS.levels[lv]}</span>
+              {lv}<span class={COUNT} data-count style={cw(STATS.levels[lv])}>{STATS.levels[lv]}</span>
             </button>
           ))}
         </div>
@@ -292,7 +294,7 @@ const STAT =
           <span class={ROW_LABEL}>플랫폼</span>
           {platforms.map((o) => (
             <button type="button" class={FACET_CHIP} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
-              {o.label}<span class={COUNT} data-count>{STATS.platforms[o.key]}</span>
+              {o.label}<span class={COUNT} data-count style={cw(STATS.platforms[o.key])}>{STATS.platforms[o.key]}</span>
             </button>
           ))}
         </div>
@@ -300,7 +302,7 @@ const STAT =
           <span class={ROW_LABEL}>경품</span>
           {rewards.map((o) => (
             <button type="button" class={FACET_CHIP} data-facet="rw" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
-              {o.label}<span class={COUNT} data-count>{STATS.rewards[o.key]}</span>
+              {o.label}<span class={COUNT} data-count style={cw(STATS.rewards[o.key])}>{STATS.rewards[o.key]}</span>
             </button>
           ))}
         </div>
@@ -308,7 +310,7 @@ const STAT =
           <span class={ROW_LABEL}>분야</span>
           {cats.map((c) => (
             <button type="button" class={FACET_CHIP} data-facet="cat" data-value={c.name.replace(/\s+/g, '')} data-label={c.name} data-active="false" aria-pressed="false">
-              {c.name}<span class={COUNT} data-count>{c.count}</span>
+              {c.name}<span class={COUNT} data-count style={cw(c.count)}>{c.count}</span>
             </button>
           ))}
         </div>
