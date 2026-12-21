@@ -59,7 +59,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="daily" ogImage="/og/page/daily.png" jsonLd={jsonLd}>
-  <div class="mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <header class="mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{dateLabel} 오늘의 정리</h1>

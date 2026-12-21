@@ -144,14 +144,14 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     >
     <Header tab={tab} />
     <!--
-      1280px 이상: [사이드바 | 본문 | 사이드바] 3단. 사이드바는 스크롤해도 따라온다(sticky).
+      1280px 이상: [사이드바 | 본문(최대 1024px) | 사이드바] 3단. 본문 폭은 모든 페이지가 같다(max-w-5xl). 사이드바는 스크롤해도 따라온다(sticky).
       그보다 좁으면 사이드바를 숨기고 후원·요청 카드를 본문 아래로 내린다.
     -->
-    <div class:list={[hasSide && 'xl:grid xl:grid-cols-[minmax(15rem,1fr)_minmax(0,72rem)_minmax(15rem,1fr)]']}>
+    <div class:list={[hasSide && 'has-side xl:grid xl:grid-cols-[minmax(15rem,1fr)_minmax(0,64rem)_minmax(15rem,1fr)]']}>
       {
         hasSide && (
           <aside class="hidden xl:block" aria-label="후원·요청">
-            <div class="sticky top-[4.5rem] ml-auto w-60 py-8 pl-5 pr-1">{hasSupport && <SupportCards variant="side" />}</div>
+            <div class="sticky top-[4.5rem] ml-auto w-60 pb-8 pl-2 pr-6 pt-10">{hasSupport && <SupportCards variant="side" />}</div>
           </aside>
         )
       }
@@ -159,7 +159,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         <slot />
         {
           hasSupport && supportBelow && (
-            <div class="mx-auto mt-12 max-w-3xl px-4 sm:px-6 xl:hidden">
+            <div class="mx-auto mt-12 max-w-5xl px-4 sm:px-6 xl:hidden">
               <SupportCards />
             </div>
           )
@@ -168,7 +168,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       {
         hasSide && (
           <aside class="hidden xl:block" aria-label="광고">
-            <div class="sticky top-[4.5rem] w-60 py-8 pl-1 pr-5">{sideAdEnabled && <AdSlot placement="side" />}</div>
+            <div class="sticky top-[4.5rem] w-60 pb-8 pl-6 pr-2 pt-10">{sideAdEnabled && <AdSlot placement="side" />}</div>
           </aside>
         )
       }
