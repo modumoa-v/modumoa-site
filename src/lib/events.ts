@@ -420,30 +420,29 @@ export function bonusScore(it: EventItem): number {
   return score;
 }
 /**
- * 참여 창구 단계 — 작을수록 참여가 가볍게 느껴진다 (순서는 src/lib/ui.ts 의 RECOMMEND.channels).
- *   form: 무로그인이거나 네이버폼·구글폼만 쓰는 것, 플랫폼·로그인 표시가 없는 것
- *   youtube: 유튜브가 들어간 것(인스타 없음) · insta: 인스타가 들어간 것
- *   other: 그 밖의 플랫폼(블로그·카카오 등)이나 별도 회원가입·로그인이 필요한 것
- * 여러 플랫폼을 함께 요구하면 그중 가장 번거로운 쪽으로 본다.
+ * 참여 창구 — 같은 난이도 안에서 놓는 순서 (순서는 src/lib/ui.ts 의 RECOMMEND.channels).
+ *   nform: 네이버폼 · gform: 구글폼(그 밖의 응모 폼 포함) · youtube: 유튜브 · insta: 인스타
+ *   site: 공식홈 — SNS·폼 표시가 없어 주최 측 누리집에서 참여하는 것 (빠른 필터 「공식홈」과 같은 기준)
+ *   other: 그 밖의 플랫폼(네이버블로그·카카오)
+ * 여러 가지를 함께 요구하면 그중 가장 번거로운 쪽으로 본다 (인스타 > 유튜브 > 블로그·카카오 > 폼).
  */
 export function channelOf(it: EventItem): (typeof RECOMMEND.channels)[number] {
-  if (it.tags.includes('무로그인')) return 'form';
   const keys = platformKeys(it);
   if (keys.includes('insta')) return 'insta';
   if (keys.includes('youtube')) return 'youtube';
-  if (keys.length) return keys.every((k) => k === 'nform' || k === 'gform') ? 'form' : 'other';
-  return it.tags.includes('로그인필요') ? 'other' : 'form';
+  if (keys.some((k) => k !== 'nform' && k !== 'gform')) return 'other';
+  if (keys.includes('nform') && !keys.includes('gform')) return 'nform';
+  if (keys.length || it.tags.includes('폼제출')) return 'gform';
+  return 'site';
 }
 /**
- * 쉬운 순서 — 작을수록 앞. 난이도가 먼저, 같은 난이도 안에서 참여 창구 단계(폼 → 유튜브 → 인스타 → 그 밖).
- * 난이도는 카드에 보이는 배지 순서와 같다: 10초컷 → 무로그인 → 간단 → 보통 → 복잡 (난이도 태그가 없으면 맨 뒤).
- * 「10초컷」끼리는 창구가 같을 때 원래 난이도가 쉬운 쪽(무로그인 → 간단)이 앞.
+ * 쉬운 순서 — 작을수록 앞. 난이도가 먼저, 같은 난이도 안에서 참여 창구(네이버폼 → 구글폼 → 유튜브 → 인스타 → 공식홈 → 그 밖).
+ * 난이도는 무로그인 → 간단 → 보통 → 복잡 네 단계다 (태그가 없으면 맨 뒤). 「10초컷」은 따로 단계를 두지 않고
+ * 원래 난이도(대부분 간단)에 합치며, 난이도·창구가 모두 같을 때만 앞에 둔다.
  */
 export function easeRank(it: EventItem): number {
   const level = LEVELS.findIndex((l) => it.tags.includes(l));
-  const levelRank = level === -1 ? LEVELS.length : level;
-  const difficulty = it.tags.includes('10초컷') ? 0 : 1 + levelRank;
-  return difficulty * 100 + RECOMMEND.channels.indexOf(channelOf(it)) * 10 + levelRank;
+  return (level === -1 ? LEVELS.length : level) * 100 + RECOMMEND.channels.indexOf(channelOf(it)) * 10 + (it.tags.includes('10초컷') ? 0 : 1);
 }
 /** 「쉬운 것부터」 점수 — 난이도 + 10초컷 + 가산점 */
 export function recommendScore(it: EventItem): number {
