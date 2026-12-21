@@ -1,5 +1,5 @@
 ---
-import { TABS, NARROW_HIDDEN_TABS, type TabKey } from '../lib/site';
+import { TABS, NARROW_HIDDEN_TABS, UTILITY_TABS, type TabKey } from '../lib/site';
 import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 
 interface Props {
@@ -11,6 +11,10 @@ const narrowParent = NARROW_HIDDEN_TABS[tab];
 const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
 const OFF = 'bg-slate-100 font-medium text-slate-600';
 const ON_NARROW = 'max-sm:bg-emerald-600 max-sm:font-semibold max-sm:text-white max-sm:shadow-sm sm:bg-slate-100 sm:font-medium sm:text-slate-600';
+// 가운데 메뉴 줄에 놓는 탭과, 오른쪽 「내 기록」 옆에 단추로 놓는 탭
+const MENU = TABS.filter((t) => !UTILITY_TABS.includes(t.key));
+const UTILITY = TABS.filter((t) => UTILITY_TABS.includes(t.key));
+const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition';
 const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (key === 'cards' && CARDS_IS_SAMPLE);
 ---
 
@@ -33,7 +37,7 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
       <!-- 데스크톱 탭 -->
       <nav class="hidden items-center gap-0.5 rounded-full bg-slate-100 p-1 lg:flex" aria-label="주요 메뉴">
         {
-          TABS.map((t) => (
+          MENU.map((t) => (
             <a
               href={t.href}
               aria-current={tab === t.key ? 'page' : undefined}
@@ -49,19 +53,33 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
         }
       </nav>
 
+      <div class="flex shrink-0 items-center gap-1.5">
+        {
+          UTILITY.map((t) => (
+            <a
+              href={t.href}
+              aria-current={tab === t.key ? 'page' : undefined}
+              class:list={[PILL, tab === t.key ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
+            >
+              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /><path d="M19 19v2H6" /></svg>
+              <span class="max-sm:hidden">{t.label}</span><span class="sm:hidden">{t.short}</span>
+            </a>
+          ))
+        }
       <a
         href="/my/"
-        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
+        class:list={[PILL, 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
       >
         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
         내 기록
       </a>
+      </div>
     </div>
 
     <!-- 모바일·태블릿 탭 -->
     <nav class="flex justify-between gap-1 pb-2.5 lg:hidden" aria-label="주요 메뉴">
       {
-        TABS.map((t) => (
+        MENU.map((t) => (
           <a
             href={t.href}
             aria-current={tab === t.key ? 'page' : undefined}
