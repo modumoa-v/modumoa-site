@@ -5,6 +5,8 @@ export const HIDE_DONE_KEY = 'modumoa:hideDone:v1';
 export const SEEN_KEY = 'modumoa:seenMaxId:v1';
 /** 이벤트 목록을 「목록」으로 볼지 (기본은 격자) */
 export const LIST_VIEW_KEY = 'modumoa:listView:v1';
+/** 상세 필터를 펼쳐 뒀는지 ('1' 펼침 · '0' 접음) */
+export const FILTERS_OPEN_KEY = 'modumoa:filtersOpen:v1';
 /** 한 번에 보여 줄 이벤트 수 */
 export const PAGE_SIZE_KEY = 'modumoa:pageSize:v1';
 export const CHANGE_EVENT = 'modumoa:change';

@@ -41,8 +41,9 @@ const closing = ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE)
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
 const quiz = quizAll.slice(0, 10);
 
-const title = `오늘의 정리 — ${dateLabel} 이벤트 정리·퀴즈 정답·오늘 마감`;
-const description = `${dateLabel} 이벤트 정리 글과 정답이 확인된 퀴즈 ${quizAll.length}건, 오늘 마감되는 이벤트를 한곳에 모았습니다. 날짜별 지난 글도 볼 수 있습니다.`;
+const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
+const title = `${fullDate} 오늘의 이벤트 정리 · 퀴즈 정답`;
+const description = `${fullDate} 이벤트 정리 글과 정답이 확인된 퀴즈 ${quizAll.length}건, 오늘 마감되는 이벤트를 한곳에 모았습니다. 날짜별 지난 글도 볼 수 있습니다.`;
 const trail = [
   { name: '홈', path: '/' },
   { name: '오늘의 정리', path },
@@ -62,7 +63,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
   <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <header class="mt-4">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{dateLabel} 오늘의 정리</h1>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{fullDate} 오늘의 이벤트 정리</h1>
       <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
         그날 새로 올라온 이벤트와 마감 임박 이벤트, 퀴즈 정답을 매일 정리합니다.
         <time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>

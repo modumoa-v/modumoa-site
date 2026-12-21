@@ -71,7 +71,9 @@ export function cleanText(s: string, max = 40): string {
     .replace(/\d[\d\s-]{5,}\d/g, '[숫자]')
     .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, max);
+    .slice(0, max)
+    // 이모지가 반으로 잘려 깨진 글자가 남지 않게
+    .replace(/[\uD800-\uDBFF]$/, '');
 }
 
 /** 금액은 구간으로만 남긴다 */

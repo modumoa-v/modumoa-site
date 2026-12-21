@@ -9,6 +9,7 @@
  * 만들어지는 파일 (src/content/daily/)
  *   <날짜>-closing-today.md   오늘 마감 무로그인 TOP 10
  *   <날짜>-quiz-answers.md    퀴즈 이벤트 정답 모음
+ *   <날짜>-app-quiz.md        앱테크·오늘의 퀴즈 정답 (틀만 만든다 — 정답을 채우고 draft 를 지우면 발행)
  *
  * 자체 수집 파이프라인에서 글을 직접 만들 때도 이 파일이 내는 frontmatter 형식을 그대로 따르면 된다.
  */
@@ -117,4 +118,45 @@ ${label} 기준으로 정답이 확인된 퀴즈 이벤트 **${quiz.length}건**
   );
 } else {
   console.log(`[new-daily] 정답이 확인된 퀴즈가 없어 quiz-answers 글을 만들지 않았습니다.`);
+}
+
+/* ---------- 3) 앱테크·오늘의 퀴즈 (틀) ---------- */
+// 정답은 사람이(또는 수집 파이프라인이) 채운다. 채우기 전에는 draft: true 라서 사이트에 나오지 않는다.
+{
+  const file = resolve(outDir, `${date}-app-quiz.md`);
+  if (existsSync(file) && !force) {
+    console.log(`[new-daily] 건너뜀 (이미 있음): ${file}`);
+  } else {
+    const yyyy = date.slice(0, 4);
+    writeFileSync(
+      file,
+      `---
+title: "${label} 오늘의 퀴즈 정답 — 토스 행운퀴즈·캐시워크 돈버는퀴즈"
+description: "${yyyy}년 ${label} 토스 행운퀴즈, 캐시워크 돈버는퀴즈 등 앱테크 오늘의 퀴즈 정답을 한곳에 정리했습니다. 회차별 문제와 정답을 확인하세요."
+date: ${date}
+kind: app-quiz
+draft: true
+apptech:
+  - name: "토스 행운퀴즈"
+    question: ""
+    answer: ""
+    note: ""
+  - name: "캐시워크 돈버는퀴즈"
+    question: ""
+    answer: ""
+    note: ""
+event_ids: []
+---
+
+${label} 앱테크 오늘의 퀴즈 정답입니다. 토스 행운퀴즈와 캐시워크 돈버는퀴즈처럼 하루에도 여러 번 열리는 퀴즈는 회차마다 문제가 다르니, 아래 정답을 앱에 나온 문제와 대조해 주세요.
+
+## 참여할 때 확인할 것
+
+- 정답은 공개된 뒤에 추가됩니다. 같은 이름의 퀴즈라도 시간대별로 문제가 다릅니다.
+- 포인트는 선착순으로 소진되는 경우가 많습니다.
+`,
+      'utf8',
+    );
+    console.log(`[new-daily] 생성(초안): ${file} — apptech 의 answer 를 채우고 draft 줄을 지우면 발행됩니다`);
+  }
 }

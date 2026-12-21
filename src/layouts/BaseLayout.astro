@@ -44,7 +44,8 @@ const {
 } = Astro.props;
 
 const canonical = new URL(path, Astro.site).toString();
-const fullTitle = path === '/' || title.length > 58 ? title : `${title} | ${SITE.name}`;
+// 사이트 이름을 뒤에 붙인다. 이미 들어 있거나(홈) 너무 긴 제목은 그대로 둔다
+const fullTitle = title.includes(`| ${SITE.name}`) || title.length > 64 ? title : `${title} | ${SITE.name}`;
 const ogImageUrl = new URL(ogImage, Astro.site).toString();
 // PC 사이드바: 한쪽에 후원·요청 카드, 반대쪽에 광고 1개. 둘 다 없으면 사이드바 자체를 만들지 않는다
 const hasSupport = Boolean(INTEGRATIONS.donateUrl || INTEGRATIONS.requestUrl);

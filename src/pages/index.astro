@@ -31,8 +31,9 @@ const daily = (await dailyPosts()).slice(0, HOME.dailyCount);
 const guides = (await guidePosts()).slice(0, HOME.guideCount);
 const dateLabel = formatMonthDay(BUILD_DATE);
 
-const title = `${SITE.name} — 오늘 마감 이벤트·퀴즈 정답·파킹통장 금리 비교`;
-const description = `${dateLabel} 기준 진행 중인 이벤트 ${STATS.total}건, 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건. 난이도·플랫폼·경품별로 골라 지금 참여할 것만 빠르게 확인하세요.`;
+const [buildYear, buildMonth] = BUILD_DATE.split('-').map(Number);
+const title = `${buildYear}년 무료 경품 이벤트 모음 · 오늘의 퀴즈 정답 · 파킹통장 금리 비교 | ${SITE.name}`;
+const description = `${buildYear}년 ${dateLabel} 기준 무료 경품 이벤트 모음 ${STATS.total}건. 기프티콘 이벤트·공모전 모음과 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건을 난이도·플랫폼·경품별로 골라 보세요.`;
 
 const FAQ = [
   {
@@ -106,7 +107,8 @@ const STAT =
         <span id="new-note" hidden class="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white">지난 방문 이후 새 이벤트 <span id="new-count">0</span>건</span>
       </p>
       <h1 class="mt-3 text-[26px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-[32px]">
-        오늘 참여할 수 있는 <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">혜택·이벤트 {STATS.total}건</span>
+        <span class="whitespace-nowrap">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">오늘 {STATS.total}건</span>
       </h1>
       <p class="mt-1.5 max-w-4xl text-[15px] leading-relaxed text-slate-600">
         공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 로그인 없이 끝나는 것부터 골라 보세요.
@@ -254,7 +256,24 @@ const STAT =
         </button>
       </div>
 
-      <div class="mt-2 flex flex-col gap-1.5 border-t border-slate-100 pt-2.5">
+      <!-- 상세 필터 접기·펼치기 — 줄 전체가 버튼이다. 기본 상태는 src/lib/ui.ts 의 LIST.filtersOpen -->
+      <button
+        id="filters-toggle"
+        type="button"
+        aria-expanded="true"
+        aria-controls="detail-filters"
+        data-label="상세 필터"
+        class="group mt-2 flex min-h-10 w-full items-center gap-2 border-t border-slate-100 pt-1 text-left text-xs font-bold text-slate-600 hover:text-slate-900"
+      >
+        <span class="whitespace-nowrap">상세 필터</span>
+        <span class="min-w-0 truncate font-medium text-slate-400">난이도 · 플랫폼 · 경품 · 분야</span>
+        <span id="filters-toggle-count" hidden class="whitespace-nowrap rounded-full bg-slate-900 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
+        <span class="ml-auto inline-flex shrink-0 items-center gap-0.5 whitespace-nowrap text-slate-400 group-hover:text-slate-700">
+          <span data-toggle-text>접기</span>
+          <svg viewBox="0 0 24 24" class="h-4 w-4 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </span>
+      </button>
+      <div id="detail-filters" data-open="auto" class="mt-1.5 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:data-[open=auto]:hidden">
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
           {LEVELS.map((lv) => (
@@ -289,6 +308,24 @@ const STAT =
           ))}
         </div>
       </div>
+
+      <!-- 저장해 둔 접기·펼치기 상태를 첫 화면부터 적용한다 (깜빡임 방지) -->
+      <script is:inline define:vars={{ filtersOpen: LIST.filtersOpen }}>
+        (function () {
+          var box = document.getElementById('detail-filters');
+          var btn = document.getElementById('filters-toggle');
+          if (!box || !btn) return;
+          var v = null;
+          try {
+            v = localStorage.getItem('modumoa:filtersOpen:v1');
+          } catch (e) {}
+          var open = v === '1' ? true : v === '0' ? false : filtersOpen === 'open' ? true : filtersOpen === 'closed' ? false : window.matchMedia('(min-width: 640px)').matches;
+          box.dataset.open = String(open);
+          btn.setAttribute('aria-expanded', String(open));
+          var t = btn.querySelector('[data-toggle-text]');
+          if (t) t.textContent = open ? '접기' : '펼치기';
+        })();
+      </script>
 
       <!-- 켜진 조건 요약 + 한 번에 지우기 -->
       <div id="active-filters" hidden class="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2">
@@ -393,7 +430,7 @@ const STAT =
 
 <script>
   import { syncAll } from '../scripts/cards';
-  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, kstToday, readFlag, readNumber, readSet, writeFlag, writeNumber } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, kstToday, readFlag, readNumber, readSet, writeFlag, writeNumber } from '../scripts/store';
 
   /** 필터 줄(st 상태 · lv 난이도 · pf 플랫폼 · rw 경품 · cat 분야)과 주소에 남길 때 쓰는 이름 */
   const FACETS = ['st', 'lv', 'pf', 'rw', 'cat'] as const;
@@ -414,6 +451,9 @@ const STAT =
     /** 「오늘 신규」 기준일 = 사이트를 마지막으로 만든 날 */
     const newDate = grid.dataset.buildDate || '';
     const hideDoneBtn = document.getElementById('hide-done-toggle') as HTMLButtonElement | null;
+    const detailBox = document.getElementById('detail-filters');
+    const detailToggle = document.getElementById('filters-toggle');
+    const detailCount = document.getElementById('filters-toggle-count');
     const searchForm = document.getElementById('search-form') as HTMLFormElement | null;
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
     const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
@@ -528,6 +568,12 @@ const STAT =
         const parts = [...picked.map(labelOf), query.trim() ? `"${query.trim()}"` : ''].filter(Boolean);
         activeBox.hidden = parts.length === 0;
         activeSummary.textContent = parts.join(' · ');
+      }
+      // 접어 둔 상세 필터 안에서 고른 조건 수
+      if (detailCount) {
+        const n = picked.filter((f) => f !== 'st').length;
+        detailCount.hidden = n === 0;
+        detailCount.textContent = n ? `${n}개 선택` : '';
       }
       for (const b of viewBtns) {
         const on = (b.dataset.viewBtn === 'list') === listView;
@@ -681,6 +727,17 @@ const STAT =
         update();
       });
     }
+    detailToggle?.addEventListener('click', () => {
+      if (!detailBox) return;
+      const open = detailBox.dataset.open !== 'true';
+      detailBox.dataset.open = String(open);
+      detailToggle.setAttribute('aria-expanded', String(open));
+      const t = detailToggle.querySelector('[data-toggle-text]');
+      if (t) t.textContent = open ? '접기' : '펼치기';
+      try {
+        localStorage.setItem(FILTERS_OPEN_KEY, open ? '1' : '0');
+      } catch {}
+    });
     for (const b of viewBtns) {
       b.addEventListener('click', () => {
         listView = b.dataset.viewBtn === 'list';

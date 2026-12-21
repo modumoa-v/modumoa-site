@@ -18,12 +18,32 @@ const daily = defineCollection({
     title: z.string().min(5).max(70),
     description: z.string().min(20).max(170),
     date: ymd,
-    /** roundup: 그날의 이벤트 정리(대표 글) · closing-today: 오늘 마감 TOP · quiz-answers: 퀴즈 정답 모음 · weekly: 주간 정리 · note: 그 외 */
-    kind: z.enum(['roundup', 'closing-today', 'quiz-answers', 'weekly', 'note']).default('note'),
+    /** roundup: 그날의 이벤트 정리(대표 글) · closing-today: 오늘 마감 TOP · quiz-answers: 퀴즈 정답 모음 · app-quiz: 앱테크·오늘의 퀴즈 · weekly: 주간 정리 · note: 그 외 */
+    kind: z.enum(['roundup', 'closing-today', 'quiz-answers', 'app-quiz', 'weekly', 'note']).default('note'),
     /** 이벤트 정리 글의 차수 (1차·2차…). 생략하면 파일명 끝 숫자(-event-roundup-2)를 쓰고, 그것도 없으면 1차 */
     round: z.number().int().min(1).max(9).optional(),
     /** events.json 의 id 목록. 적어 두면 본문 아래에 순서대로 이벤트 목록(정답 포함)이 자동으로 붙는다 */
     event_ids: z.array(z.number().int()).default([]),
+    /**
+     * 앱테크·오늘의 퀴즈 정답 (토스 행운퀴즈, 캐시워크 돈버는퀴즈 등). 어떤 글에든 넣을 수 있고,
+     * 넣으면 본문 아래에 「앱테크·오늘의 퀴즈 정답」 표와 FAQ 구조화 데이터가 자동으로 붙는다.
+     */
+    apptech: z
+      .array(
+        z.object({
+          /** 서비스·퀴즈 이름 (예: 토스 행운퀴즈) */
+          name: z.string().min(2).max(30),
+          /** 문제 (선택) */
+          question: z.string().max(200).optional(),
+          /** 정답 — 비워 두면 그 줄은 화면에 나오지 않는다 (틀만 먼저 만들어 둘 수 있다) */
+          answer: z.string().max(100).default(''),
+          /** 덧붙일 말 (선택, 예: 오전 10시 공개 · 선착순) */
+          note: z.string().max(100).optional(),
+        }),
+      )
+      .default([]),
+    /** 글 아래에 붙일 자주 묻는 질문 (선택). 넣으면 FAQ 구조화 데이터도 함께 나간다 */
+    faq: z.array(z.object({ q: z.string().min(5).max(120), a: z.string().min(5).max(500) })).default([]),
     /** true 면 빌드에서 제외 */
     draft: z.boolean().default(false),
   }),

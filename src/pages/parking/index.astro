@@ -18,7 +18,8 @@ const rows = rankParking(DEFAULT_AMOUNT);
 const top = rows[0];
 const updatedDate = PARKING.updated_at.slice(0, 10);
 
-const title = `파킹통장 금리 비교 — 내 금액 기준 실효 금리 순위 (${formatMonthDay(updatedDate)})`;
+const [updYear, updMonth] = updatedDate.split('-').map(Number);
+const title = `${updYear}년 ${updMonth}월 파킹통장 금리 비교 — 내 금액 기준 실효 금리 순위`;
 const description = PARKING_IS_SAMPLE
   ? '파킹통장 금리를 금액 구간과 한도까지 반영한 실효 금리순으로 비교합니다. 금액을 넣으면 하루·한 달 세후 이자를 바로 계산합니다.'
   : `${formatMonthDay(updatedDate)} 기준 파킹통장 ${rows.length}개 비교. 1,000만 원을 맡기면 ${top.bank} ${top.product}가 하루 세후 ${won(top.perDay)}원으로 가장 많습니다. 금액을 바꿔 순위를 다시 보세요.`;
@@ -47,7 +48,7 @@ const jsonLd = [
     <Breadcrumb trail={trail} />
 
     <header class="mt-4">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">파킹통장 금리 비교</h1>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{updYear}년 {updMonth}월 파킹통장 금리 비교</h1>
       <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
         광고에 나오는 최고금리가 아니라, 맡기는 금액 전체에 실제로 붙는 <strong class="text-slate-800">실효 금리</strong> 순서로 정렬했습니다.
         <time datetime={PARKING.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt(PARKING.updated_at)} 갱신</time>

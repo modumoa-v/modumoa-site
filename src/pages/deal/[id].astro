@@ -1,4 +1,5 @@
 ---
+import { dealDescription, dealTitle } from '../../lib/deal-seo';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventCard from '../../components/EventCard.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
@@ -70,16 +71,9 @@ summaryParts.push(
 if (item.announce) summaryParts.push(`당첨 발표는 ${formatDateLong(item.announce)}로 안내되어 있습니다.`);
 const summary = summaryParts.join(' ');
 
-// 검색 결과에서 바로 읽히도록: 정답이 있으면 제목·설명 앞쪽에 둔다
-const baseTitle = item.org && !item.title.includes(item.org) ? `${item.title} — ${item.org}` : item.title;
-const pageTitle = answer ? `${item.title} 정답·참여 방법` : `${baseTitle} 참여 방법·마감일`;
-const metaDescription = (
-  (answer ? `정답은 ${answer}. ` : '') +
-  (item.reward ? `경품 ${item.reward}, ` : '') +
-  `${formatDateLong(item.deadline)} ${closed ? '마감됨' : '마감'}. ` +
-  (method ? `${method}. ` : '') +
-  '참여 조건과 주의사항을 확인하고 원문에서 응모하세요.'
-).slice(0, 158);
+// 검색용 제목·설명 — 규칙은 src/lib/deal-seo.ts
+const pageTitle = dealTitle(item);
+const metaDescription = dealDescription(item, { answer, method, categoryLabel });
 
 const ddayClass =
   diff < 0 ? 'bg-slate-200 text-slate-500' : diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';

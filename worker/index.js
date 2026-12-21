@@ -119,7 +119,8 @@ function cleanEvent(raw) {
     for (const [k, v] of Object.entries(raw.d)) {
       if (kept >= 14) break;
       if (!/^[a-z][a-z_]{0,23}$/.test(k) || DROP_KEYS.has(k)) continue;
-      if (typeof v === 'string') d[k] = v.slice(0, 100);
+      // 이모지가 반으로 잘려 깨진 글자가 남지 않게 끝을 정리한다
+      if (typeof v === 'string') d[k] = v.slice(0, 100).replace(/[\uD800-\uDBFF]$/, '');
       else if (typeof v === 'number' && Number.isFinite(v)) d[k] = v;
       else if (typeof v === 'boolean') d[k] = v;
       else continue;

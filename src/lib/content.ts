@@ -13,7 +13,7 @@ export const isRoundup = (post: DailyPost): boolean => post.data.kind === 'round
 export const roundOf = (post: DailyPost): number => (isRoundup(post) ? (post.data.round ?? Number(ROUNDUP_RE.exec(post.id)?.[1] ?? 1)) : 0);
 
 /** 같은 날짜 안에서의 순서: 이벤트 정리(늦은 차수 먼저) → 오늘 마감 → 퀴즈 정답 → 그 외 */
-const KIND_ORDER = ['closing-today', 'quiz-answers', 'weekly', 'note'];
+const KIND_ORDER = ['closing-today', 'quiz-answers', 'app-quiz', 'weekly', 'note'];
 const rank = (post: DailyPost): number => (isRoundup(post) ? -1 : KIND_ORDER.indexOf(post.data.kind));
 
 /** 데일리 글 — 최신순, 같은 날은 대표 글 먼저 (draft 제외) */
@@ -32,6 +32,7 @@ const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
   roundup: '이벤트 정리',
   'closing-today': '오늘 마감',
   'quiz-answers': '퀴즈 정답',
+  'app-quiz': '앱테크 퀴즈',
   weekly: '주간 정리',
   note: '소식',
 };

@@ -6,10 +6,11 @@ import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
 import ArticleAside from '../../components/ArticleAside.astro';
-import { byId, formatDateLong, isClosed, type EventItem } from '../../lib/events';
+import Faq from '../../components/Faq.astro';
+import { byId, formatDateLong, isClosed, parseHint, type EventItem } from '../../lib/events';
 import { dailyPosts, dailyOgPath, dailyLabel, type DailyPost } from '../../lib/content';
 import { SITE } from '../../lib/site';
-import { article, breadcrumb, itemList, kstIso } from '../../lib/seo';
+import { article, breadcrumb, faqPage, itemList, kstIso } from '../../lib/seo';
 
 export async function getStaticPaths() {
   const posts = await dailyPosts();
@@ -28,7 +29,21 @@ interface Props {
 const { post, newer, older } = Astro.props;
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
-const { title, description, date, kind, event_ids } = post.data;
+const { title, description, date, kind, event_ids, faq } = post.data;
+// 정답이 채워진 줄만 보여 준다
+const apptech = post.data.apptech.filter((q) => q.answer.trim());
+// 검색용 제목: 제목에 연도가 없으면 글 날짜의 연도를 앞에 붙인다 (예: 2026년 12월 21일 이벤트 정리 1차 …)
+const seoTitle = /20\d{2}/.test(title) ? title : `${date.slice(0, 4)}년 ${title}`;
+const [dy, dm, dd] = date.split('-').map(Number);
+const dateLabel = `${dy}년 ${dm}월 ${dd}일`;
+// 앱테크 퀴즈는 「○○ 오늘 정답은?」 형태로 많이 찾으므로 질문·답으로도 내보낸다
+const faqAll = [
+  ...apptech.map((q) => ({
+    q: `${dateLabel} ${q.name} 정답은 무엇인가요?`,
+    a: `${q.question ? `문제: ${q.question} ` : ''}정답은 "${q.answer}"입니다.${q.note ? ` ${q.note}` : ''} 회차에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.`,
+  })),
+  ...faq,
+];
 const path = `/daily/${post.id}/`;
 const ogImage = dailyOgPath(post);
 
@@ -46,14 +61,26 @@ const trail = [
   { name: title, path },
 ];
 const published = kstIso(date, '07:00:00');
+// 목록에 정답이 보이는 퀴즈(최대 8건)도 「○○ 퀴즈 정답은?」 질문·답 구조화 데이터로 내보낸다 — 화면에 보이는 내용과 같다
+const quizFaq = events
+  .map((it) => ({ it, answer: parseHint(it).answer }))
+  .filter((x) => x.answer)
+  .slice(0, 8)
+  .map(({ it, answer }) => ({
+    q: `${it.org && !it.title.includes(it.org) ? `${it.org} ` : ''}${it.title} 정답은 무엇인가요?`,
+    a: `확인된 정답은 "${answer}"입니다. 마감은 ${formatDateLong(it.deadline)}이며, 회차나 문제가 바뀔 수 있으니 응모 전에 원문 문제와 대조해 주세요.`,
+  }));
+const faqLd = [...faqAll, ...quizFaq];
+
 const jsonLd = [
   breadcrumb(Astro.site, trail),
   article(Astro.site, { headline: title, description, path, image: ogImage, datePublished: published }),
+  ...(faqLd.length ? [faqPage(faqLd)] : []),
   ...(events.length ? [itemList(Astro.site, title, events.map((it) => ({ name: it.title, path: `/deal/${it.id}/` })))] : []),
 ];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
+<BaseLayout title={seoTitle} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
   <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
@@ -65,11 +92,35 @@ const jsonLd = [
           <time datetime={date} class="font-medium text-slate-500">{formatDateLong(date)}</time>
           <span class="font-medium text-slate-400">· {SITE.author}</span>
         </p>
-        <h1 class="mt-2 text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{title}</h1>
+        <h1 class="mt-2 text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{seoTitle}</h1>
         <p class="mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
       </header>
 
       <div class="prose-mm mt-6"><Content /></div>
+
+      {
+        apptech.length > 0 && (
+          <section id="app-quiz" class="mt-8 scroll-mt-20" aria-labelledby="app-quiz-heading">
+            <h2 id="app-quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">앱테크·오늘의 퀴즈 정답</h2>
+            <p class="mt-1 text-xs text-slate-500">{dateLabel} 기준입니다. 회차·시간대에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.</p>
+            <dl class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm">
+              {apptech.map((q) => (
+                <div class="px-4 py-3.5 sm:px-5">
+                  <dt class="text-sm font-bold text-slate-900">{q.name}</dt>
+                  <dd class="mt-1 text-sm text-slate-700">
+                    {q.question && <span class="block text-slate-600">{q.question}</span>}
+                    <span class="mt-1 inline-flex flex-wrap items-baseline gap-x-2">
+                      <span class="whitespace-nowrap rounded bg-sky-100 px-1.5 py-0.5 text-[11px] font-bold text-sky-800">정답</span>
+                      <strong class="text-base font-extrabold text-slate-900">{q.answer}</strong>
+                    </span>
+                    {q.note && <span class="mt-1 block text-xs text-slate-500">{q.note}</span>}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )
+      }
 
       {
         events.length > 0 && (
@@ -91,12 +142,16 @@ const jsonLd = [
           </section>
         )
       }
+      {faq.length > 0 && <div class="mt-10"><Faq items={faq} /></div>}
     </article>
 
     <!-- 넓은 화면에서 본문 옆을 채우는 안내 칸: 이 글의 이벤트 수, 목차, 다른 글 -->
     <ArticleAside
       toc={toc}
-      tocExtra={events.length > 0 ? [{ href: '#list-heading', text: `${listLabel} ${events.length}건` }] : []}
+      tocExtra={[
+        ...(apptech.length > 0 ? [{ href: '#app-quiz', text: '앱테크·오늘의 퀴즈 정답' }] : []),
+        ...(events.length > 0 ? [{ href: '#list-heading', text: `${listLabel} ${events.length}건` }] : []),
+      ]}
       linksHeading="다른 정리 글"
       links={others.map((p) => ({ href: `/daily/${p.id}/`, label: p.data.title, sub: `${dailyLabel(p)} · ${formatDateLong(p.data.date)}` }))}
       moreHref="/daily/"
