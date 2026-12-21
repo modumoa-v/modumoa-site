@@ -2,11 +2,11 @@
  * 기록 연동 (운영자용).
  *
  * 「내 기록」 화면을 /my/#owner 로 열어 연동 문구를 넣어 둔 브라우저만, 완료·찜으로 표시한 이벤트 번호 목록을
- * 자체 로그(/api/log)로 보낸다. 데이터 쪽은 /api/pull 로 받은 로그에서 n === 'my_sync' 이고
- * d.owner 가 약속한 문구와 같은 줄만 골라 쓴다 (형식은 DATA.md 의 「기록 연동」).
+ * 사이트 서버(/api/log)로 보낸다. 서버는 문구가 환경 변수 OWNER_MARK 와 같을 때만 완료 번호를 완료 목록에 반영하고
+ * (worker/index.js 의 applySync), 그 목록은 운영자용 /api/pull 의 completed_ids 로 내려간다. 방문 로그에는 남지 않는다.
  *
  *   - 문구를 넣지 않은 브라우저에서는 아무것도 보내지 않는다.
- *   - 보내는 것은 그때의 목록 전체다 (바뀐 것만 보내지 않는다). 받는 쪽은 가장 최근 묶음만 보면 된다.
+ *   - 보내는 것은 그때의 목록 전체다 (바뀐 것만 보내지 않는다). 완료를 풀면 서버 목록에서도 빠진다.
  *   - 직접 켠 기능이므로 「방문 통계 끄기」·추적 거부 신호와는 따로 동작한다.
  */
 import { CHANGE_EVENT, DONE_KEY, OWNER_KEY, OWNER_SENT_KEY, SAVED_KEY, readSet, readText, writeText } from './store';
@@ -16,8 +16,8 @@ const ENDPOINT = document.documentElement.dataset.logEndpoint || '';
 const CHUNK = 300;
 /** 한 번의 전송에 싣는 줄 수 (서버의 본문 크기 제한 안에 들어오게) */
 const ROWS_PER_SEND = 4;
-/** 연동 문구 형식: 영문·숫자·-·_ 로 8~40자 */
-export const OWNER_RE = /^[A-Za-z0-9_-]{8,40}$/;
+/** 연동 문구 형식: 영문·숫자·-·_ 로 12~40자 (서버의 OWNER_MARK 와 같은 값) */
+export const OWNER_RE = /^[A-Za-z0-9_-]{12,40}$/;
 
 export function ownerMark(): string {
   const v = (readText(OWNER_KEY) || '').trim();

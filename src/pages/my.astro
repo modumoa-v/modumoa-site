@@ -55,7 +55,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
       <!-- 기록 연동(운영자용): /my/#owner 로 열었거나 이미 켜 둔 브라우저에서만 보인다 -->
       <section id="owner-box" hidden class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="owner-heading">
         <h2 id="owner-heading" class="text-base font-extrabold text-slate-900">기록 연동 <span class="text-sm font-medium text-slate-400">운영자용</span></h2>
-        <p class="mt-1 text-sm text-slate-600">연동 문구를 저장하면 이 브라우저의 완료·찜 번호 목록을 사이트 서버로 보냅니다. 완료·찜을 바꿀 때마다 다시 보냅니다. 문구는 영문·숫자·-·_ 로 8~40자입니다.</p>
+        <p class="mt-1 text-sm text-slate-600">연동 문구를 저장하면 이 브라우저의 완료·찜 번호 목록을 사이트 서버로 보냅니다. 완료·찜을 바꿀 때마다 다시 보냅니다. 문구는 영문·숫자·-·_ 로 12~40자입니다.</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <input id="owner-mark" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="연동 문구" aria-label="연동 문구" class="w-full rounded-xl sm:w-auto sm:min-w-0 sm:flex-1 border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-800 focus:border-emerald-500 focus:outline-none" />
           <button id="owner-save" type="button" class={BTN}>저장하고 보내기</button>
@@ -239,7 +239,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
       if (ownerMark()) send();
       document.getElementById('owner-save')?.addEventListener('click', () => {
         const v = ownerInput.value.trim();
-        if (!OWNER_RE.test(v)) return status('문구는 영문·숫자·-·_ 로 8~40자여야 합니다.');
+        if (!OWNER_RE.test(v)) return status('문구는 영문·숫자·-·_ 로 12~40자여야 합니다.');
         writeText(OWNER_KEY, v);
         send();
       });

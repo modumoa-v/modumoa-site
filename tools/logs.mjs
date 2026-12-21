@@ -7,6 +7,10 @@
  *   npm run logs:view       조회 화면만                    (node tools/logs.mjs view)
  *   npm run logs:serve      조회 화면 + 주기적으로 자동 내려받기 (node tools/logs.mjs serve)
  *
+ *   node tools/logs.mjs check-done    서버의 완료 번호 목록이 몇 건인지 확인 (읽기만)
+ *   node tools/logs.mjs push-done     표준 입력의 {"ids":[1,2,3]} 을 서버 완료 목록에 더한다 (저장된 키가 있어야 한다)
+ *   내려받을 때마다 서버의 완료 번호 목록(completed_ids)을 .logs/completed.json 에 적어 둔다 — 형식은 DATA.md 의 「기록 연동」
+ *
  * 구조
  *   - 사이트(Cloudflare)에는 로그가 쌓이기만 한다. 웹에는 관리자 화면이 없다.
  *   - pull 은 /api/pull 에서 "마지막으로 받은 번호 다음부터"만 받아 .logs/events.ndjson 에 덧붙인다.
@@ -37,6 +41,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const DIR = resolve(root, '.logs');
 const EVENTS = resolve(DIR, 'events.ndjson');
 const STATE = resolve(DIR, 'state.json');
+const COMPLETIONS = resolve(DIR, 'completed.json');
 const KEYFILE = resolve(DIR, 'key');
 const SETTINGS = resolve(DIR, 'settings.json');
 const VIEWER = resolve(root, 'tools/log-viewer.html');
@@ -139,6 +144,54 @@ const DENIED_HELP = [
   '  · 새 서버 코드가 아직 배포되지 않았습니다.',
 ].join('\n');
 
+function validIds(ids) {
+  return Array.isArray(ids) && ids.every(id => Number.isSafeInteger(id) && id > 0);
+}
+
+function saveCompletions(ids) {
+  if (validIds(ids)) writeJson(COMPLETIONS, { v: 1, saved: [], done: ids });
+}
+
+// Never pass an operator key through command line arguments or the browser.
+async function pushDone(readOnly = false) {
+  const site = 'https://modumoai.com';
+  const auth = storedKey();
+  if (!auth || auth.key.length < 12) throw new Error('관리자 인증 설정이 필요합니다.');
+  const ids = readOnly ? [] : JSON.parse(readFileSync(0, 'utf8')).ids;
+  if (!validIds(ids) || (!readOnly && !ids.length)) throw new Error('행사 번호를 확인하세요.');
+  const headers = { Authorization: `Bearer ${auth.key}`, Accept: 'application/json' };
+  const request = async (path, init = {}) => {
+    const res = await fetch(site + path, { ...init, redirect: 'error', signal: AbortSignal.timeout(20000),
+      headers: { ...headers, ...init.headers } });
+    if ([401,403,404].includes(res.status)) {
+      process.exitCode = 3;
+      throw new Error('관리자 연결 또는 배포 확인이 필요합니다. 자동 전송을 중단합니다.');
+    }
+    if (!res.ok) throw new Error('완료 번호 동기화 실패 ' + res.status);
+    return res.json();
+  };
+  const pull = async () => {
+    // Ask only for the completion list. Do not ingest or move the traffic cursor.
+    const body = await request('/api/pull?after=9007199254740991&limit=1');
+    if (!validIds(body.completed_ids)) throw new Error('완료 목록을 지원하는 Worker 배포가 필요합니다.');
+    return new Set(body.completed_ids);
+  };
+  let remote = await pull();
+  if (readOnly) {
+    console.log(JSON.stringify({ total: remote.size }));
+    return;
+  }
+  const missing = [...new Set(ids)].filter(id => !remote.has(id));
+  for (let i = 0; i < missing.length; i += 500) {
+    await request('/api/completions', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: missing.slice(i, i + 500) }) });
+  }
+  if (missing.length) remote = await pull();
+  if (!ids.every(id => remote.has(id))) throw new Error('서버 완료 목록 재검증 실패');
+  saveCompletions([...remote]);
+  console.log(JSON.stringify({ confirmed: ids.length, added: missing.length, total: remote.size }));
+}
+
 let pulling = false;
 /**
  * 마지막으로 받은 번호 다음부터 끝까지 받는다. 입력을 기다리지 않는다.
@@ -165,6 +218,7 @@ async function pullOnce(site, key, keepDays = DEFAULT_KEEP_DAYS) {
         return { status: 'error', total, lastId: after, message: `내려받지 못했습니다 (응답 ${res.status}).` };
       }
       const body = await res.json();
+      saveCompletions(body.completed_ids);
       const rows = Array.isArray(body.rows) ? body.rows : [];
       if (rows.length) {
         appendFileSync(EVENTS, `${rows.map((r) => JSON.stringify(r)).join('\n')}\n`, 'utf8');
@@ -916,7 +970,9 @@ function openBrowser(address) {
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isMain) {
   try {
-    if (command === 'pull') await pullCommand();
+    if (command === 'check-done') await pushDone(true);
+    else if (command === 'push-done') await pushDone();
+    else if (command === 'pull') await pullCommand();
     else if (command === 'view') startServer({ auto: false });
     else if (command === 'serve') startServer({ auto: true });
     else {
@@ -924,6 +980,6 @@ if (isMain) {
     }
   } catch (err) {
     console.error(`[logs] ${err && err.message ? err.message : err}`);
-    process.exit(1);
+    process.exitCode = process.exitCode || 1;
   }
 }

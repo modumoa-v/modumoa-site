@@ -56,9 +56,14 @@ const EVENT_NAMES = new Set([
   'pwa_install',
   'js_error',
   'perf',
-  // 기록 연동(운영자용): 연동 문구를 넣은 브라우저가 보내는 완료·찜 번호 목록 (src/scripts/sync.ts)
+  // 기록 연동(운영자용): 연동 문구를 넣은 브라우저가 보내는 완료·찜 번호 목록 (src/scripts/sync.ts).
+  // 방문 로그에는 저장하지 않고, 문구가 OWNER_MARK 와 같을 때만 완료 목록(completed_web)에 반영한다.
   'my_sync',
 ]);
+/** 기록 연동 문구(환경 변수 OWNER_MARK)의 최소 길이 — 이보다 짧으면 연동을 받지 않는다 */
+const MIN_OWNER_MARK = 12;
+/** 한 묶음이 나뉠 수 있는 최대 줄 수 */
+const SYNC_PARTS_MAX = 40;
 /** my_sync 의 번호 목록(ids)은 다른 글자 항목보다 길게 받는다 */
 const SYNC_IDS_MAX = 2400;
 /** 받아도 저장하지 않는 항목 (다른 값과 겹치거나 길기만 한 것) */
@@ -157,7 +162,8 @@ async function handleLog(request, env, url) {
     // 이 사이트의 화면에서 보낸 것만 받는다
     const from = request.headers.get('Origin') || request.headers.get('Referer') || '';
     if (!from || new URL(from).host !== url.host) return done;
-    if (request.headers.get('Sec-GPC') === '1') return done;
+    // 추적 거부 신호가 켜져 있으면 방문 로그는 저장하지 않는다 (직접 켠 기록 연동만 아래에서 처리)
+    const gpc = request.headers.get('Sec-GPC') === '1';
     const ua = request.headers.get('User-Agent') || '';
     const device = deviceOf(ua);
     if (device === 'bot') return done;
@@ -166,7 +172,9 @@ async function handleLog(request, env, url) {
     if (!text || text.length > MAX_BODY) return done;
     const body = JSON.parse(text);
     const list = Array.isArray(body?.b) ? body.b.slice(0, MAX_BATCH) : [body];
-    const events = list.map(cleanEvent).filter(Boolean);
+    const cleaned = list.map(cleanEvent).filter(Boolean);
+    await applySync(env, cleaned.filter((e) => e.n === 'my_sync')).catch(() => {});
+    const events = gpc ? [] : cleaned.filter((e) => e.n !== 'my_sync');
     // 화면 조회에만 브라우저·운영체제·지역·통신사를 붙인다 (서버가 붙이는 값은 _ 로 시작)
     const cf = request.cf || {};
     const meta = { _br: browserOf(ua), _os: osOf(ua), _area: areaOf(request) };
@@ -191,6 +199,26 @@ const sha256 = async (text) => new Uint8Array(await crypto.subtle.digest('SHA-25
 const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 /** 길이를 드러내지 않고 두 값을 견준다 */
+/**
+ * 기록 연동: 운영자 브라우저가 보낸 완료 번호 목록을 완료 목록에 반영한다.
+ * 문구(d.owner)가 환경 변수 OWNER_MARK 와 같은 줄만 쓰고, 그 밖의 줄은 버린다. 찜(saved)은 쓰지 않는다.
+ */
+async function applySync(env, syncs) {
+  if (!syncs.length) return;
+  const mark = typeof env.OWNER_MARK === 'string' ? env.OWNER_MARK : '';
+  if (mark.length < MIN_OWNER_MARK) return;
+  const rows = [];
+  for (const { d } of syncs) {
+    if (d.kind !== 'done' || typeof d.owner !== 'string' || !(await sameSecret(d.owner, mark))) continue;
+    // 하루 넘게 앞선 시각은 받지 않는다 (잘못된 값이 최신 묶음으로 굳지 않게)
+    if (!Number.isSafeInteger(d.sync) || d.sync <= 0 || d.sync > Date.now() + 86400000) continue;
+    if (!Number.isInteger(d.part) || !Number.isInteger(d.parts) || d.part < 1 || d.part > d.parts || d.parts > SYNC_PARTS_MAX) continue;
+    const ids = [...new Set(String(d.ids || '').split(',').filter(Boolean).map(Number))].filter((id) => Number.isSafeInteger(id) && id > 0);
+    rows.push({ sync: d.sync, last: d.part === d.parts, ids });
+  }
+  if (rows.length) await store(env).syncDone(rows);
+}
+
 async function sameSecret(a, b) {
   const [x, y] = await Promise.all([sha256(a), sha256(b)]);
   let diff = 0;
@@ -280,6 +308,9 @@ export class LogStore extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS auth_lock (k TEXT PRIMARY KEY, until INTEGER NOT NULL)');
     // 운영자 완료 이력은 공개 방문 로그 및 35일 정리 대상과 분리한다.
     this.sql.exec('CREATE TABLE IF NOT EXISTS completed (id INTEGER PRIMARY KEY)');
+    // 운영자 브라우저의 「완료」 목록(기록 연동). sync = 그 번호가 들어 있던 가장 최근 묶음의 시각
+    this.sql.exec('CREATE TABLE IF NOT EXISTS completed_web (id INTEGER PRIMARY KEY, sync INTEGER NOT NULL)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v INTEGER NOT NULL)');
     // 나중에 늘어난 칸: 탭 방문 번호(s), 접속 IP(ip). 이미 있으면 그대로 둔다
     let cols = new Set();
     try {
@@ -332,6 +363,27 @@ export class LogStore extends DurableObject {
     return saved;
   }
 
+  /**
+   * 기록 연동: 운영자 브라우저가 보낸 완료 목록(그때의 전체)을 반영한다.
+   * 묶음(sync)의 마지막 줄을 받으면 그보다 오래된 묶음에만 있던 번호를 지운다 — 완료를 푼 것이 반영된다.
+   * 이미 받은 것보다 오래된 묶음은 버린다.
+   */
+  syncDone(rows) {
+    for (const r of rows) {
+      const latest = this.sql.exec("SELECT v FROM kv WHERE k = 'web_sync'").toArray()[0]?.v ?? 0;
+      if (r.sync < latest) continue;
+      if (r.sync > latest) this.sql.exec("INSERT INTO kv (k, v) VALUES ('web_sync', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", r.sync);
+      if (r.ids.length) {
+        this.sql.exec(
+          'INSERT INTO completed_web (id, sync) SELECT value, ? FROM json_each(?) WHERE true ON CONFLICT(id) DO UPDATE SET sync = excluded.sync',
+          r.sync,
+          JSON.stringify(r.ids),
+        );
+      }
+      if (r.last) this.sql.exec('DELETE FROM completed_web WHERE sync < ?', r.sync);
+    }
+  }
+
   complete(ids) {
     const result = this.sql.exec(
       'INSERT OR IGNORE INTO completed(id) SELECT value FROM json_each(?)',
@@ -351,7 +403,8 @@ export class LogStore extends DurableObject {
     }
     const more = rows.length > limit;
     if (more) rows.length = limit;
-    const completed_ids = this.sql.exec('SELECT id FROM completed ORDER BY id').toArray().map(row => row.id);
+    // 운영자가 올린 번호(/api/completions)와 운영자 브라우저에서 완료한 번호(기록 연동)를 합쳐서 내려 준다
+    const completed_ids = this.sql.exec('SELECT id FROM completed UNION SELECT id FROM completed_web ORDER BY id').toArray().map(row => row.id);
     return { rows, next: rows.length ? rows[rows.length - 1].id : after, more, keepDays: LOG_KEEP_DAYS, completed_ids };
   }
 
