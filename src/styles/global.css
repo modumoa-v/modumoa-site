@@ -101,6 +101,7 @@
  *   --breakpoint-side 사이드바가 뜨는 화면 폭. 클래스 side:
  *                     (본문 폭 + 사이드바 2칸 + 스크롤바 1rem) 이상이어야 본문이 좁아지지 않는다
  *                     예: 80rem + 15rem×2 + 1rem = 111rem → 112.5rem(1800px)
+ *   --breakpoint-tab  숫자판 5칸을 크게 한 번에 보여 주는 화면 폭(769px). 클래스 tab: / max-tab:(768px 이하 — 작은 카드 한 줄)
  *   --side-w          사이드바 한 칸의 폭
  *   --prose-w         긴 글 문단의 최대 폭
  */
@@ -136,6 +137,7 @@
 @theme static {
   --container-site: 80rem;
   --breakpoint-side: 112.5rem;
+  --breakpoint-tab: 48.0625rem;
 }
 
 :root {

@@ -346,6 +346,8 @@ export const LEVELS = ['무로그인', '간단', '보통', '복잡'] as const;
 export interface FacetOption {
   key: string;
   label: string;
+  /** 휴대폰처럼 좁은 화면에서 줄여 보일 이름 — label 의 앞부분이어야 한다 (예: 「폼(네이버·구글)」 → 「폼」) */
+  short?: string;
   /** 이 태그 중 하나라도 있으면 해당 */
   tags: string[];
   help?: string;
@@ -358,6 +360,13 @@ export const PLATFORMS: FacetOption[] = [
   { key: 'nform', label: '네이버폼', tags: ['네이버폼'] },
   { key: 'gform', label: '구글폼', tags: ['구글폼'] },
   { key: 'kakao', label: '카카오', tags: ['카카오'] },
+];
+/**
+ * 플랫폼 묶음 — 여러 플랫폼을 한 칩으로 거른다. 플랫폼 줄(pf)의 값으로 함께 쓰이므로 key 가 PLATFORMS 와 겹치면 안 된다.
+ * 필터 전용이다: 카드에 보이는 플랫폼 배지(cardBadges)와 정렬의 참여 창구 단계(channelOf)는 PLATFORMS 만 본다.
+ */
+export const PLATFORM_GROUPS: FacetOption[] = [
+  { key: 'form', label: '폼(네이버·구글)', short: '폼', tags: ['네이버폼', '구글폼', '폼제출'], help: '네이버폼·구글폼 등 응모 폼을 내는 이벤트' },
 ];
 /** 받는 것 */
 export const REWARDS: FacetOption[] = [
@@ -372,13 +381,15 @@ export const CATEGORY_HIDDEN = ['SNS이벤트'];
 
 const keysOf = (opts: FacetOption[], it: EventItem): string[] => opts.filter((o) => o.tags.some((t) => it.tags.includes(t))).map((o) => o.key);
 export const platformKeys = (it: EventItem): string[] => keysOf(PLATFORMS, it);
+export const platformGroupKeys = (it: EventItem): string[] => keysOf(PLATFORM_GROUPS, it);
 export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
 
-/** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
+/** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
 export function facetTokens(it: EventItem): string {
   return [
     ...LEVELS.filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
     ...platformKeys(it).map((k) => `pf:${k}`),
+    ...platformGroupKeys(it).map((k) => `pf:${k}`),
     ...rewardKeys(it).map((k) => `rw:${k}`),
     `cat:${it.category.replace(/\s+/g, '')}`,
   ].join(' ');
@@ -453,6 +464,7 @@ export const STATS = {
   newToday: ACTIVE_ITEMS.filter(isNewToday).length,
   levels: Object.fromEntries(LEVELS.map((l) => [l, ACTIVE_ITEMS.filter((it) => it.tags.includes(l)).length])) as Record<string, number>,
   platforms: countBy(PLATFORMS, platformKeys),
+  platformGroups: countBy(PLATFORM_GROUPS, platformGroupKeys),
   rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
   tenSecond: ACTIVE_ITEMS.filter((it) => it.tags.includes('10초컷')).length,
