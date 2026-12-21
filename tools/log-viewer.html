@@ -24,7 +24,7 @@
   }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--page); color: var(--text); font: 14px/1.5 "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; word-break: keep-all; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 20px 16px 60px; }
+  .wrap { max-width: 1680px; margin: 0 auto; padding: 20px 20px 60px; }
   header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
   h1 { margin: 0; font-size: 20px; font-weight: 800; white-space: nowrap; }
   h1 small { font-size: 12px; font-weight: 600; color: var(--text-2); margin-left: 8px; }
@@ -45,11 +45,16 @@
   .meta { color: var(--text-2); font-size: 12px; white-space: nowrap; }
   .note { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text-2); font-size: 13px; }
   .note.warn { color: var(--warn); font-weight: 600; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 16px; }
-  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; }
-  .tile .label { color: var(--text-2); font-size: 12px; font-weight: 600; white-space: nowrap; }
+  /* 타일은 줄마다 같은 수로 채운다 (하나만 다음 줄로 떨어지지 않게) — 12개: 6×2 → 4×3 → 3×4 → 2×6 */
+  .tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+  @media (max-width: 1280px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  @media (max-width: 860px) { .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; min-width: 0; }
+  .tile .label { color: var(--text-2); font-size: 12px; font-weight: 600; }
   .tile .value { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1.25; white-space: nowrap; }
-  .tile .sub { color: var(--text-2); font-size: 12px; white-space: nowrap; }
+  .tile .value small { font-size: 14px; font-weight: 700; margin-left: 2px; }
+  .tile .sub { color: var(--text-2); font-size: 12px; line-height: 1.4; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 12px; margin-top: 12px; }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; min-width: 0; }
   .card.wide { grid-column: 1 / -1; }
@@ -72,6 +77,18 @@
   td.key .meter { display: block; height: 4px; margin-top: 4px; background: var(--track); border-radius: 2px; overflow: hidden; }
   td.key .meter i { display: block; height: 100%; background: var(--series); border-radius: 2px; }
   td.nowrap { white-space: nowrap; }
+  /* 순위 표: 숫자 칸은 좁게 고정하고 이름 칸이 남는 폭을 모두 쓴다 (이름은 줄바꿈해 끝까지 보인다) */
+  table.rank { table-layout: fixed; }
+  table.rank th.num, table.rank td.num { width: 64px; }
+  table.rank th.pct, table.rank td.pct { width: 50px; }
+  /* 방문 목록: 칸 너비를 정해 두고, 긴 값은 한 줄로 줄여 보여 준다 (전체 값은 마우스를 올리면 보인다). 창이 좁으면 표 안에서 가로로 민다 */
+  table.fixed { table-layout: fixed; }
+  table.fixed td.ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tag { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; font-size: 11px; font-weight: 700; line-height: 18px; white-space: nowrap; color: var(--text-2); }
+  .tag.warn { color: var(--warn); border-color: currentColor; }
+  dl.facts { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 8px; margin: 0 0 8px; font-size: 12px; }
+  dl.facts dt { color: var(--text-2); font-weight: 600; }
+  dl.facts dd { margin: 0; overflow-wrap: anywhere; }
   td.dim, span.dim { color: var(--text-2); }
   .empty { color: var(--text-2); font-size: 13px; padding: 8px 0; }
   .scroll { max-height: 420px; overflow: auto; }
@@ -108,6 +125,7 @@
         <button type="button" data-days="90" aria-pressed="false">90일</button>
       </div>
       <button type="button" class="btn" id="exclude" aria-pressed="false">내 접속 제외</button>
+      <button type="button" class="btn" id="nobots" aria-pressed="false" title="데이터센터 망·자동화 도구로 보이는 방문을 모든 집계에서 뺍니다">자동 접속 제외</button>
       <button type="button" class="btn" id="pull">지금 내려받기</button>
       <span class="meta" id="stamp"></span>
     </div>
@@ -128,11 +146,11 @@
       <section class="card wide"><h2>날짜별 <small>막대: 페이지 조회</small></h2><div id="daily"></div></section>
     </div>
 
-    <h3>방문 목록 <small>최근 150건 · 줄을 누르면 그 방문에서 본 화면과 누른 것이 순서대로 펼쳐집니다</small></h3>
+    <h3>방문 목록 <small>최근 150건 · 줄을 누르면 접속 환경과, 그 방문에서 본 화면·누른 것이 순서대로 펼쳐집니다</small></h3>
     <div class="grid">
       <section class="card wide"><div id="visits" class="scroll tall"></div></section>
       <section class="card wide">
-        <h2>IP 별 접속 <small>내 접속을 빼기 전 전체 · 방문 많은 순</small></h2>
+        <h2>IP 별 접속 <small>내 접속·자동 접속을 빼기 전 전체 · 방문 많은 순</small></h2>
         <div id="ips" class="scroll"></div>
         <div style="margin-top:12px">
           <div class="chips" id="myips"></div>
@@ -150,6 +168,16 @@
       <section class="card wide"><h2>많이 본 이벤트 <small>상세 조회 + 목록에서 클릭 + 원문 이동 순</small></h2><div id="deals" class="scroll"></div></section>
       <section class="card"><h2>많이 본 화면</h2><div id="pages" class="scroll"></div></section>
       <section class="card"><h2>화면 종류</h2><div id="pageTypes"></div></section>
+      <section class="card"><h2>마지막으로 본 화면 <small>방문이 끝난 화면</small></h2><div id="exits" class="scroll"></div></section>
+      <section class="card wide"><h2>화면별 머문 시간 <small>화면을 떠날 때 남긴 기록 기준 · 시간은 구간으로만 남겨 어림값입니다</small></h2><div id="pageStay" class="scroll"></div></section>
+    </div>
+
+    <h3>속도 <small>실제 방문자의 브라우저에서 잰 값 — 중앙값 / 느린 쪽 25% 경계(75번째 백분위)</small></h3>
+    <div class="grid">
+      <section class="card wide">
+        <div id="speed" class="scroll"></div>
+        <p class="meta" id="speed-note" style="white-space:normal;margin:10px 0 0"></p>
+      </section>
     </div>
 
     <h3>행동 <small>무엇을 눌렀고, 무엇을 찾았는지</small></h3>
@@ -184,6 +212,14 @@
       <section class="card"><h2>브라우저 <small>앱 안에서 연 경우 포함</small></h2><div id="browsers"></div></section>
       <section class="card"><h2>운영체제</h2><div id="oses"></div></section>
       <section class="card"><h2>화면 너비</h2><div id="screens"></div></section>
+      <section class="card"><h2>보이는 화면 크기 <small>100px 단위</small></h2><div id="viewports" class="scroll"></div></section>
+      <section class="card"><h2>화면 배율</h2><div id="dprs"></div></section>
+      <section class="card"><h2>다크 모드</h2><div id="darks"></div></section>
+      <section class="card"><h2>터치 화면</h2><div id="touches"></div></section>
+      <section class="card"><h2>연결 종류 <small>브라우저가 알려 줄 때만</small></h2><div id="conns"></div></section>
+      <section class="card"><h2>언어</h2><div id="langs"></div></section>
+      <section class="card"><h2>시간대 <small>접속한 곳 기준</small></h2><div id="tzs" class="scroll"></div></section>
+      <section class="card"><h2>HTTP 버전</h2><div id="protos"></div></section>
       <section class="card"><h2>기기</h2><div id="devices"></div></section>
       <section class="card"><h2>첫 방문·재방문 <small>방문 기준</small></h2><div id="visitors"></div></section>
       <section class="card"><h2>한 방문에서 본 화면 수</h2><div id="depth"></div></section>
@@ -206,8 +242,22 @@
   var NETWORKS = { adpick: '애드픽', linkprice: '링크프라이스', direct: '직접 제휴' };
   var ADSLOTS = { infeed: '목록 사이', article: '글 중간', bottom: '화면 아래', side: '사이드바' };
   var VISITORS = { new: '첫 방문', returning: '재방문' };
+  var PAGE_TYPES = { home: '홈(현황판)', deal: '이벤트 상세', event_list: '전체 이벤트 목록', hub: '모아보기', daily_index: '오늘의 정리 목록', daily_post: '오늘의 정리 글', guide_index: '가이드 목록', guide: '가이드 글', parking: '파킹통장', cards: '카드 캐시백', calc: '계산기', my: '내 기록', not_found: '없는 주소(404)', info: '안내(소개·방침 등)', other: '기타' };
+  var pageType = function (k) { return PAGE_TYPES[k] || k; };
+  /** 지역 표시: 맨 앞의 국가 코드(KR, US …)를 한국어 나라 이름으로 바꾼다 */
+  var regionNames = null;
+  try { regionNames = new Intl.DisplayNames(['ko'], { type: 'region' }); } catch (e) { regionNames = null; }
+  var place = function (text) {
+    var m = /^([A-Z]{2})(\s.*)?$/.exec(String(text || ''));
+    if (!m || !regionNames) return text || '';
+    var name = m[1];
+    try { name = regionNames.of(m[1]) || m[1]; } catch (e) { name = m[1]; }
+    return (m[1] === 'KR' && m[2] ? '한국' : name) + (m[2] || '');
+  };
+  var NEW_FIELD = '아직 기록이 없습니다. 새 버전이 배포된 뒤의 방문부터 쌓입니다.';
   var days = 7;
   var exclude = false;
+  var noBots = false;
   var titles = null;
   var myIps = [];
   var openVisits = {};
@@ -217,14 +267,19 @@
   var clear = function (node) { while (node.firstChild) node.removeChild(node.firstChild); };
   var pad = function (n) { return n < 10 ? '0' + n : String(n); };
   var kstParts = function (ms) { var d = new Date(ms + 9 * 3600000); return { md: pad(d.getUTCMonth() + 1) + '.' + pad(d.getUTCDate()), hm: pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes()), s: pad(d.getUTCSeconds()) }; };
-  var kst = function (ms) { if (!ms) return '—'; var p = kstParts(ms); return p.md + ' ' + p.hm; };
+  var kst = function (ms) { if (!ms) return '없음'; var p = kstParts(ms); return p.md + ' ' + p.hm; };
   var kstTime = function (ms) { var p = kstParts(ms); return p.hm + ':' + p.s; };
-  var duration = function (sec) { if (sec < 1) return '—'; if (sec < 60) return sec + '초'; if (sec < 3600) return Math.floor(sec / 60) + '분 ' + (sec % 60) + '초'; return Math.floor(sec / 3600) + '시간 ' + Math.floor((sec % 3600) / 60) + '분'; };
+  var duration = function (sec) { if (sec === null || sec === undefined || sec < 1) return '1초 미만'; if (sec < 60) return sec + '초'; if (sec < 3600) return Math.floor(sec / 60) + '분 ' + (sec % 60) + '초'; return Math.floor(sec / 3600) + '시간 ' + Math.floor((sec % 3600) / 60) + '분'; };
+  /** 밀리초를 읽기 쉽게: 1초 미만은 ms, 그 이상은 초 */
+  var msText = function (v) { if (v === null || v === undefined) return ''; return v < 1000 ? v + 'ms' : (v / 1000).toFixed(v < 10000 ? 2 : 1) + '초'; };
+  var pct = function (v) { return v === null || v === undefined ? '없음' : v + '%'; };
 
-  function tile(label, value, sub) {
+  function tile(label, value, sub, unit) {
     var t = el('div', 'tile');
     t.appendChild(el('div', 'label', label));
-    t.appendChild(el('div', 'value', value));
+    var v = el('div', 'value', value);
+    if (unit) v.appendChild(el('small', '', unit));
+    t.appendChild(v);
     if (sub) t.appendChild(el('div', 'sub', sub));
     return t;
   }
@@ -265,26 +320,26 @@
   }
 
   /** 순위 표 (이름 + 건수 + 비율 막대) */
-  function rank(id, rows, nameHead, mapKey, countHead) {
+  function rank(id, rows, nameHead, mapKey, countHead, emptyText) {
     var host = $(id); clear(host);
     rows = (rows || []).filter(function (r) { return r.n > 0; });
-    if (!rows.length) { host.appendChild(el('p', 'empty', '아직 기록이 없습니다.')); return; }
+    if (!rows.length) { host.appendChild(el('p', 'empty', emptyText || '아직 기록이 없습니다.')); return; }
     var max = Math.max.apply(null, rows.map(function (r) { return r.n; }).concat([1]));
     var total = rows.reduce(function (a, r) { return a + r.n; }, 0);
-    var table = el('table'); var thead = el('thead'); var hr = el('tr');
-    hr.appendChild(el('th', '', nameHead)); hr.appendChild(el('th', 'num', countHead || '건수')); hr.appendChild(el('th', 'num', '비율')); thead.appendChild(hr); table.appendChild(thead);
+    var table = el('table', 'rank'); var thead = el('thead'); var hr = el('tr');
+    hr.appendChild(el('th', '', nameHead)); hr.appendChild(el('th', 'num', countHead || '건수')); hr.appendChild(el('th', 'num pct', '비율')); thead.appendChild(hr); table.appendChild(thead);
     var tbody = el('tbody');
     rows.forEach(function (r) {
       var tr = el('tr'); var td = el('td', 'key', mapKey ? mapKey(r.key) : r.key);
       var meter = el('span', 'meter'); var fill = el('i'); fill.style.width = (r.n / max * 100) + '%'; meter.appendChild(fill); td.appendChild(meter);
-      tr.appendChild(td); tr.appendChild(el('td', 'num', fmt(r.n))); tr.appendChild(el('td', 'num dim', Math.round(r.n / total * 100) + '%')); tbody.appendChild(tr);
+      tr.appendChild(td); tr.appendChild(el('td', 'num', fmt(r.n))); tr.appendChild(el('td', 'num pct dim', Math.round(r.n / total * 100) + '%')); tbody.appendChild(tr);
     });
     table.appendChild(tbody); host.appendChild(table);
   }
 
-  function simpleTable(host, heads, rows) {
+  function simpleTable(host, heads, rows, emptyText) {
     clear(host);
-    if (!rows.length) { host.appendChild(el('p', 'empty', '아직 기록이 없습니다.')); return; }
+    if (!rows.length) { host.appendChild(el('p', 'empty', emptyText || '아직 기록이 없습니다.')); return; }
     var table = el('table'); var thead = el('thead'); var hr = el('tr');
     heads.forEach(function (h) { hr.appendChild(el('th', h.num ? 'num' : '', h.text)); }); thead.appendChild(hr); table.appendChild(thead);
     var tbody = el('tbody');
@@ -342,36 +397,68 @@
     return saveIps(next);
   }
 
-  /** 방문 목록 — 줄 전체를 누르면 그 방문의 동작 순서가 펼쳐진다 */
+  /** 판정 표시: 자동 접속이면 눈에 띄게, 근거만 있으면 약하게 */
+  function verdict(v) {
+    var wrap = el('span');
+    if (v.bot) { var t = el('span', 'tag warn', '자동 접속'); t.title = (v.why || []).join(' · '); wrap.appendChild(t); }
+    else if (v.why && v.why.length) { var w = el('span', 'tag', '의심 ' + v.why.length); w.title = v.why.join(' · '); wrap.appendChild(w); }
+    return wrap;
+  }
+  var cellText = function (v) { return v === undefined || v === null || v === '' ? '' : String(v); };
+
+  /** 방문 목록 — 줄 전체를 누르면 그 방문의 접속 환경과 동작 순서가 펼쳐진다 */
   function renderVisits(list) {
     var host = $('visits'); clear(host);
     if (!list.length) { host.appendChild(el('p', 'empty', '아직 방문 기록이 없습니다. (방문 번호가 붙기 전의 옛 기록은 방문 단위로 묶이지 않습니다)')); return; }
-    var heads = ['', '시작', 'IP', '지역', '통신사·망', '기기 · 브라우저 · OS', '방문', '채널', '어디서', '들어온 화면', '화면', '머문 시간', '동작'];
-    var numCols = { 10: 1, 11: 1, 12: 1 };
-    var table = el('table'); var thead = el('thead'); var hr = el('tr');
-    heads.forEach(function (h, i) { hr.appendChild(el('th', numCols[i] ? 'num' : '', h)); });
+    // [머리글, 너비(px, 0 이면 남는 폭), 숫자 칸]
+    var cols = [['', 26], ['시작', 96], ['IP', 270], ['판정', 82], ['지역', 130], ['통신사·망', 0], ['기기 · 브라우저 · OS', 190], ['방문', 62], ['채널', 120], ['어디서', 0], ['들어온 화면', 0], ['화면', 50, 1], ['머문 시간', 92, 1], ['동작', 50, 1]];
+    var table = el('table', 'fixed'); table.style.minWidth = '1560px';
+    var group = el('colgroup');
+    cols.forEach(function (c) { var col = el('col'); if (c[1]) col.style.width = c[1] + 'px'; group.appendChild(col); });
+    table.appendChild(group);
+    var thead = el('thead'); var hr = el('tr');
+    cols.forEach(function (c) { hr.appendChild(el('th', c[2] ? 'num' : '', c[0])); });
     thead.appendChild(hr); table.appendChild(thead);
     var tbody = el('tbody');
+    /** 한 줄로 줄여 보여 주는 칸 (전체 값은 title) */
+    var ell = function (text) { var td = el('td', 'ell', text || ''); if (text) td.title = text; return td; };
     list.forEach(function (v) {
       var tr = el('tr', 'visit' + (v.mine ? ' mine' : ''));
       tr.tabIndex = 0;
       tr.setAttribute('role', 'button');
       var caret = el('td', 'nowrap'); var mark = el('span', 'caret', '▸'); caret.appendChild(mark); tr.appendChild(caret);
       tr.appendChild(el('td', 'nowrap', kst(v.start)));
-      var ipTd = el('td', 'nowrap'); ipTd.appendChild(ipCell(v.ip)); tr.appendChild(ipTd);
-      tr.appendChild(el('td', 'nowrap', v.area || '—'));
-      tr.appendChild(el('td', 'key', v.org || '—'));
-      tr.appendChild(el('td', 'nowrap', [DEVICES[v.dv] || v.dv, v.br, v.os].filter(Boolean).join(' · ')));
-      tr.appendChild(el('td', 'nowrap', VISITORS[v.visitor] || v.visitor || '—'));
-      tr.appendChild(el('td', 'nowrap', v.channel || '—'));
+      var ipTd = el('td', 'ell'); ipTd.appendChild(ipCell(v.ip)); if (v.ip) ipTd.title = v.ip; tr.appendChild(ipTd);
+      var vd = el('td', 'nowrap'); vd.appendChild(verdict(v)); tr.appendChild(vd);
+      tr.appendChild(ell(place(v.area)));
+      tr.appendChild(ell(v.org));
+      tr.appendChild(ell([DEVICES[v.dv] || v.dv, v.br, v.os].filter(Boolean).join(' · ')));
+      tr.appendChild(el('td', 'nowrap', VISITORS[v.visitor] || v.visitor || ''));
+      tr.appendChild(ell(v.channel));
       var where = [v.ref, v.kw ? '검색어 "' + v.kw + '"' : '', v.utm ? 'utm ' + v.utm : ''].filter(Boolean).join(' · ');
-      tr.appendChild(el('td', 'key', where || '—'));
-      tr.appendChild(el('td', 'key', v.landing || '—'));
+      tr.appendChild(ell(where));
+      tr.appendChild(ell(v.landing));
       tr.appendChild(el('td', 'num', fmt(v.pages)));
       tr.appendChild(el('td', 'num', duration(v.seconds)));
       tr.appendChild(el('td', 'num', fmt(v.actions)));
 
-      var detail = el('tr', 'steps'); var cell = el('td'); cell.colSpan = heads.length;
+      var detail = el('tr', 'steps'); var cell = el('td'); cell.colSpan = cols.length;
+      // 접속 환경: 값이 있는 것만 보여 준다 (옛 기록에는 없는 항목이 많다)
+      var facts = [
+        ['판정 근거', (v.why || []).join(' · ')],
+        ['브라우저 원문', v.ua],
+        ['통신사·망', [v.org, v.asn ? 'AS' + v.asn : ''].filter(Boolean).join(' · ')],
+        ['지역 · 시간대', [place(v.area), v.tz].filter(Boolean).join(' · ')],
+        ['화면', [v.vp ? '보이는 크기 ' + v.vp : '', v.dpr ? '배율 ' + v.dpr + '배' : '', v.dark === 'y' ? '다크 모드' : v.dark === 'n' ? '라이트 모드' : '', v.touch === 'y' ? '터치 화면' : v.touch === 'n' ? '터치 없음' : ''].filter(Boolean).join(' · ')],
+        ['연결', [v.conn, v.proto].filter(Boolean).join(' · ')],
+        ['언어', v.lang],
+        ['마지막 화면', v.exit && v.exit !== v.landing ? v.exit : '']
+      ].filter(function (f) { return cellText(f[1]); });
+      if (facts.length) {
+        var dl = el('dl', 'facts');
+        facts.forEach(function (f) { dl.appendChild(el('dt', '', f[0])); dl.appendChild(el('dd', '', f[1])); });
+        cell.appendChild(dl);
+      }
       var ol = el('ol');
       v.steps.forEach(function (s) {
         var li = el('li');
@@ -397,6 +484,30 @@
     table.appendChild(tbody); host.appendChild(table);
   }
 
+  /** 속도 표 — 값 한 칸에 「중앙값 / 75번째」 */
+  function renderSpeed(sp) {
+    var host = $('speed'); var note = $('speed-note');
+    if (!sp || !sp.samples) {
+      clear(host);
+      host.appendChild(el('p', 'empty', '아직 속도 기록이 없습니다. 속도는 새 버전이 배포된 뒤의 방문부터 쌓입니다.'));
+      note.textContent = '';
+      return;
+    }
+    var pair = function (m, isCls) {
+      if (!m || !m.n) return '';
+      var f = isCls ? function (v) { return (v / 1000).toFixed(2); } : msText;
+      return f(m.p50) + ' / ' + f(m.p75);
+    };
+    var line = function (group, r, nameOf) {
+      return [group, nameOf ? nameOf(r.key) : r.key, fmt(r.n) + (r.n < 20 ? ' (적음)' : ''), pair(r.lcp), pair(r.ttfb), pair(r.fcp), pair(r.cls, true), pair(r.load)];
+    };
+    var rows = [line('전체', sp.total)];
+    (sp.byType || []).forEach(function (r) { rows.push(line('화면 종류', r, pageType)); });
+    (sp.byDevice || []).forEach(function (r) { rows.push(line('기기', r, function (k) { return DEVICES[k] || k; })); });
+    simpleTable(host, [{ text: '묶음', cls: 'nowrap dim' }, { text: '구분' }, { text: '표본', num: true }, { text: '가장 큰 내용이 뜨기까지 (LCP)', num: true }, { text: '서버 첫 응답 (TTFB)', num: true }, { text: '첫 내용이 뜨기까지 (FCP)', num: true }, { text: '화면 밀림 (CLS)', num: true }, { text: '다 불러오기까지', num: true }], rows);
+    note.textContent = '기준: LCP 2.5초 이하·CLS 0.1 이하·TTFB 0.8초 이하면 양호합니다. 표본이 20건 미만이면 「적음」으로 표시하며, 몇 건의 느린 접속에 크게 흔들립니다. 화면이 뜨기 전에 떠난 방문은 일부 값이 비어 있습니다.';
+  }
+
   function renderSync(s) {
     var y = s.sync || {};
     var parts = ['최근 내려받은 시각 ' + (y.lastOk ? kst(y.lastOk) : '없음')];
@@ -416,8 +527,13 @@
     var t = s.totals;
     var tiles = $('tiles'); clear(tiles);
     var label = s.range.days === 1 ? '오늘' : '최근 ' + s.range.days + '일';
+    var m = s.summary || {};
     tiles.appendChild(tile('방문', fmt(s.visits), '탭을 새로 열어 들어온 횟수 · ' + label));
     tiles.appendChild(tile('페이지 조회', fmt(t.page_view), s.visits ? '방문당 ' + (t.page_view / s.visits).toFixed(1) + '쪽' : label));
+    tiles.appendChild(tile('이탈률', m.bounceRate === null || m.bounceRate === undefined ? '없음' : String(m.bounceRate), '한 화면만 보고 나간 방문', m.bounceRate === null || m.bounceRate === undefined ? '' : '%'));
+    tiles.appendChild(tile('방문당 머문 시간', m.medianSeconds ? duration(m.medianSeconds) : '없음', '중앙값 · 방문 ' + fmt(m.sessions || 0) + '건 기준'));
+    tiles.appendChild(tile('재방문 비율', m.returningRate === null || m.returningRate === undefined ? '없음' : String(m.returningRate), '전에 와 본 브라우저', m.returningRate === null || m.returningRate === undefined ? '' : '%'));
+    tiles.appendChild(tile('자동 접속 의심', fmt(m.botVisits || 0), s.noBots ? '집계에서 제외함 · 기록 ' + fmt(s.excludedBotEvents || 0) + '건' : '방문 수 · 집계에 포함됨'));
     tiles.appendChild(tile('이벤트 클릭', fmt(t.deal_click), '목록에서 상세로'));
     tiles.appendChild(tile('원문·외부 이동', fmt(t.outbound_click), '참여하러 나간 횟수'));
     tiles.appendChild(tile('제휴 클릭', fmt(t.affiliate_click), '「제휴」 링크'));
@@ -434,14 +550,18 @@
     bars($('daily'), s.daily.map(function (d) { return { value: d.page_view, label: d.day.slice(5).replace('-', '.'), full: d.day + ' (방문 ' + fmt(d.visits) + ')' }; }), { unit: '쪽', labelLast: true });
 
     renderVisits(s.visitList || []);
-    simpleTable($('ips'), [{ text: 'IP', cls: 'nowrap' }, { text: '지역', cls: 'nowrap' }, { text: '통신사·망' }, { text: '방문', num: true }, { text: '페이지 조회', num: true }, { text: '기록', num: true }, { text: '마지막 접속', cls: 'nowrap' }],
-      (s.ips || []).map(function (x) { return [ipCell(x.ip), x.area || '—', x.org || '—', fmt(x.visits), fmt(x.pages), fmt(x.events), kst(x.last)]; }));
+    simpleTable($('ips'), [{ text: 'IP', cls: 'nowrap' }, { text: '판정', cls: 'nowrap' }, { text: '지역', cls: 'nowrap' }, { text: '통신사·망' }, { text: '방문', num: true }, { text: '페이지 조회', num: true }, { text: '기록', num: true }, { text: '마지막 접속', cls: 'nowrap' }],
+      (s.ips || []).map(function (x) { return [ipCell(x.ip), x.bot ? el('span', 'tag warn', '자동 접속') : '', place(x.area), x.org || '', fmt(x.visits), fmt(x.pages), fmt(x.events), kst(x.last)]; }));
     renderMyIps();
 
     simpleTable($('deals'), [{ text: '이벤트' }, { text: '상세 조회', num: true }, { text: '목록 클릭', num: true }, { text: '원문 이동', num: true }, { text: '완료', num: true }, { text: '찜', num: true }],
       (s.deals || []).map(function (d) { return [dealTitle(d.id), fmt(d.views), fmt(d.clicks), fmt(d.outbound), fmt(d.done), fmt(d.saved)]; }));
     rank('pages', s.pages, '화면');
-    rank('pageTypes', s.pageTypes, '종류');
+    rank('pageTypes', s.pageTypes, '종류', pageType);
+    rank('exits', s.exits, '화면', null, '방문');
+    simpleTable($('pageStay'), [{ text: '화면' }, { text: '떠난 기록', num: true }, { text: '평균 머문 시간(어림)', num: true }, { text: '평균 내려 본 위치', num: true }],
+      (s.pageStay || []).map(function (x) { return [x.key, fmt(x.n), duration(x.avgSeconds), x.avgScroll + '%']; }));
+    renderSpeed(s.speed);
 
     rank('buttons', s.buttons, '버튼');
     rank('searches', s.searches, '검색어');
@@ -450,15 +570,23 @@
     rank('faqs', s.faqs, '질문');
 
     simpleTable($('offers'), [{ text: '캠페인' }, { text: '네트워크', cls: 'nowrap' }, { text: '노출', num: true }, { text: '클릭', num: true }, { text: '클릭률', num: true }],
-      ((s.revenue && s.revenue.offers) || []).map(function (o) { return [o.id, NETWORKS[o.network] || o.network || '—', fmt(o.views), fmt(o.clicks), o.views ? (o.clicks / o.views * 100).toFixed(1) + '%' : '—']; }));
+      ((s.revenue && s.revenue.offers) || []).map(function (o) { return [o.id, NETWORKS[o.network] || o.network || '', fmt(o.views), fmt(o.clicks), o.views ? (o.clicks / o.views * 100).toFixed(1) + '%' : '']; }));
     rank('adslots', ((s.revenue && s.revenue.adSlots) || []), '광고 자리', function (k) { return ADSLOTS[k] || k; }, '노출');
 
-    rank('areas', s.areas, '지역');
-    rank('cities', s.cities, '도시');
+    rank('areas', s.areas, '지역', place);
+    rank('cities', s.cities, '도시', place);
     rank('orgs', s.orgs, '통신사·망');
     rank('browsers', s.browsers, '브라우저');
     rank('oses', s.oses, '운영체제');
     rank('screens', s.screens, '너비');
+    rank('viewports', s.viewports, '가로×세로', null, null, NEW_FIELD);
+    rank('dprs', s.dprs, '배율', null, null, NEW_FIELD);
+    rank('darks', s.darks, '설정', null, null, NEW_FIELD);
+    rank('touches', s.touches, '구분', null, null, NEW_FIELD);
+    rank('conns', s.conns, '연결', null, null, NEW_FIELD);
+    rank('langs', s.langs, '언어');
+    rank('tzs', s.tzs, '시간대', null, null, NEW_FIELD);
+    rank('protos', s.protos, '버전', null, null, NEW_FIELD);
     rank('devices', s.devices, '기기', function (k) { return DEVICES[k] || k; });
     rank('visitors', s.visitors, '구분', function (k) { return VISITORS[k] || k; });
     rank('depth', s.depth, '몇 번째 화면');
@@ -471,6 +599,7 @@
     var foot = ['이 PC 에 받아 둔 로그 ' + fmt(s.local.rows) + '건' + (s.local.oldest ? ' (가장 오래된 기록 ' + kst(s.local.oldest) + ')' : ''), '이 PC 보관 ' + s.local.keepDays + '일'];
     if (s.sync && s.sync.site) foot.push('내려받는 곳 ' + s.sync.site);
     if (s.exclude) foot.push('내 접속 ' + fmt(s.excludedEvents) + '건 제외');
+    if (s.noBots) foot.push('자동 접속 ' + fmt(s.excludedBotEvents) + '건 제외');
     if (s.withoutIp) foot.push('IP 가 없는 옛 기록 ' + fmt(s.withoutIp) + '건');
     $('foot').textContent = foot.join(' · ');
     renderSync(s);
@@ -480,7 +609,7 @@
   function load(keepStatus) {
     var status = $('status');
     return Promise.all([
-      fetch('/stats?days=' + days + (exclude ? '&exclude=1' : '')).then(function (r) { if (!r.ok) throw new Error('응답 ' + r.status); return r.json(); }),
+      fetch('/stats?days=' + days + (exclude ? '&exclude=1' : '') + (noBots ? '&nobots=1' : '')).then(function (r) { if (!r.ok) throw new Error('응답 ' + r.status); return r.json(); }),
       titles ? Promise.resolve(titles) : fetch('/titles').then(function (r) { return r.ok ? r.json() : {}; }).catch(function () { return {}; })
     ]).then(function (out) {
       titles = out[1];
@@ -501,6 +630,9 @@
   });
   $('exclude').addEventListener('click', function () {
     exclude = !exclude; this.setAttribute('aria-pressed', exclude ? 'true' : 'false'); load();
+  });
+  $('nobots').addEventListener('click', function () {
+    noBots = !noBots; this.setAttribute('aria-pressed', noBots ? 'true' : 'false'); load();
   });
   $('pull').addEventListener('click', function () {
     var btn = this; btn.disabled = true; btn.textContent = '내려받는 중…';

@@ -297,6 +297,8 @@ function stepText(row) {
       return [d.stay, d.max_scroll !== undefined ? `${d.max_scroll}%까지 봄` : ''].filter(Boolean).join(' · ');
     case 'js_error':
       return `${d.message || ''} — ${d.file || ''}:${d.line || ''}`;
+    case 'input_use':
+      return [d.field, d.value].filter(Boolean).join(' = ');
     default:
       return Object.entries(d)
         .filter(([k]) => k !== 'page_type')
@@ -305,15 +307,73 @@ function stepText(row) {
   }
 }
 
+// ── 자동 접속(봇) 판정 ─────────────────────────────────────────────────────
+/**
+ * 데이터센터·클라우드 망 이름 — 사람이 집·회사·휴대폰에서 쓰는 망이 아닌 곳.
+ * Cloudflare 가 알려 주는 망 이름(_org)에 이 낱말이 있으면 자동 접속으로 의심한다. 필요하면 여기에 더한다.
+ */
+export const DATACENTER_ORGS = [
+  'google', 'amazon', 'aws', 'microsoft', 'azure', 'digitalocean', 'ovh', 'hetzner', 'alibaba', 'aliyun', 'tencent', 'oracle',
+  'linode', 'akamai', 'vultr', 'choopa', 'contabo', 'leaseweb', 'scaleway', 'cloudflare', 'fastly', 'm247', 'datacamp', 'cdn77',
+  'hostinger', 'ionos', 'rackspace', 'softlayer', 'huawei cloud', 'baidu', 'upcloud', 'kamatera', 'colocrossing', 'psychz',
+  'quadranet', 'zenlayer', 'gcore', 'g-core', 'clouvider', 'datapacket', 'worldstream', 'netcup', 'hosting', 'datacenter', 'data center',
+  'server', 'cloud', 'vps', 'colo',
+];
+const DATACENTER = new RegExp(`(^|[^a-z])(${DATACENTER_ORGS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'i');
+/** 자동화 도구가 남기는 User-Agent 낱말 (서버가 이미 거르는 것 밖의 것까지) */
+const BOT_UA = /headless|bot\b|bot\/|crawl|spider|python|curl|wget|scrapy|phantom|selenium|puppeteer|playwright|lighthouse|pagespeed|gtmetrix|pingdom|uptime|http-?client|okhttp|go-http|java\/|axios|node-fetch|libwww|preview/i;
+/** 한 화면만 열고 떠난 기록이 없는 방문을 의심하기까지 기다리는 시간 (아직 보고 있는 방문을 의심하지 않기 위해) */
+const QUIET_MS = 30 * 60 * 1000;
+
+/**
+ * 방문 한 건이 자동 접속인지 판정한다.
+ * 강한 근거 하나, 또는 약한 근거 둘 이상이면 자동 접속으로 본다. 근거는 화면에 그대로 보여 준다.
+ * @returns {{ bot: boolean, why: string[] }}
+ */
+export function judgeVisit(v, now = Date.now()) {
+  const strong = [];
+  const weak = [];
+  if (v.org && DATACENTER.test(v.org)) strong.push(`데이터센터 망 (${v.org})`);
+  if (v.ua && BOT_UA.test(v.ua)) strong.push('자동화 도구 User-Agent');
+  if (v.pages > 0 && !v.lang) weak.push('언어 설정 없음');
+  if (v.pages <= 1 && !v.leaves && !v.actions && now - v.end > QUIET_MS) weak.push('한 화면만 열고 떠난 기록 없음');
+  if (v.vp && /^(800x600|1000x800|1300x700)$/.test(v.vp) && v.dv === 'desktop' && v.os === 'Linux') weak.push('자동화 도구의 기본 화면 크기');
+  if (v.os === 'Linux' && v.dv === 'desktop' && !/^ko/.test(v.lang || '')) weak.push('Linux PC · 한국어 아님');
+  return { bot: strong.length > 0 || weak.length >= 2, why: [...strong, ...weak] };
+}
+
+const STAY_ORDER = ['10초 미만', '10~30초', '30~60초', '1~3분', '3~10분', '10분 이상'];
+/** 머문 시간 구간의 대푯값(초) — 화면별 평균을 어림하는 데 쓴다 */
+const STAY_SECONDS = { '10초 미만': 5, '10~30초': 20, '30~60초': 45, '1~3분': 110, '3~10분': 360, '10분 이상': 720 };
+/** 작은 값부터 늘어놓은 배열에서 q 분위 (0~1) */
+const quantile = (sorted, q) => {
+  if (!sorted.length) return null;
+  const pos = (sorted.length - 1) * q;
+  const lo = Math.floor(pos);
+  const hi = Math.ceil(pos);
+  return Math.round(sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo));
+};
+const PERF_KEYS = ['ttfb', 'fcp', 'lcp', 'load', 'cls'];
+const perfBucket = () => Object.fromEntries(PERF_KEYS.map((k) => [k, []]));
+const perfSummary = (key, b) => {
+  const out = { key, n: Math.max(...PERF_KEYS.map((k) => b[k].length), 0) };
+  for (const k of PERF_KEYS) {
+    const sorted = b[k].slice().sort((x, y) => x - y);
+    out[k] = { n: sorted.length, p50: quantile(sorted, 0.5), p75: quantile(sorted, 0.75) };
+  }
+  return out;
+};
+
 /**
  * 로그 줄 목록으로 집계를 만든다.
  * @param rows  { id, ts, n, p, r, dv, s, ip, d } 의 배열 (번호 오름차순)
- * @param opts  { days, myIps, exclude }
+ * @param opts  { days, myIps, exclude, noBots }
  */
 export function computeStats(rows, opts = {}) {
   const days = Math.min(400, Math.max(1, Number(opts.days) || 7));
   const myIps = new Set(opts.myIps || []);
   const exclude = Boolean(opts.exclude);
+  const noBots = Boolean(opts.noBots);
   const now = Date.now();
   const to = kstDay(now);
   const from = addDays(to, -(days - 1));
@@ -323,7 +383,7 @@ export function computeStats(rows, opts = {}) {
   const daily = new Map(dayList.map((d) => [d, { day: d, page_view: 0, visits: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
   const hours = Array.from({ length: 24 }, () => 0);
   const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
-  const names = ['pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors'];
+  const names = ['pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits'];
   const maps = Object.fromEntries(names.map((k) => [k, new Map()]));
   const channels = new Map(CHANNELS.map((k) => [k, 0]));
   const offers = new Map();
@@ -340,27 +400,83 @@ export function computeStats(rows, opts = {}) {
     if (!deals.has(id)) deals.set(id, { id, views: 0, clicks: 0, outbound: 0, done: 0, saved: 0 });
     return deals.get(id);
   };
-  const STAY_ORDER = ['10초 미만', '10~30초', '30~60초', '1~3분', '3~10분', '10분 이상'];
   const stays = new Map(STAY_ORDER.map((k) => [k, 0]));
   let leaveN = 0;
   let scrollSum = 0;
+  const pageStay = new Map(); // 화면 → { n, sec, scroll }
+  const perfAll = perfBucket();
+  const perfByType = new Map();
+  const perfByDevice = new Map();
+  let perfN = 0;
 
+  // ── 1차: 방문 단위로 모아 자동 접속을 먼저 가려낸다 (집계에서 뺄 수 있게) ──
   const visits = new Map(); // 탭 방문 번호 → 방문 한 건
+  const ipOrg = new Map(); // IP → 망 이름 (방문 번호가 없는 옛 기록을 판정할 때)
+  for (const row of rows) {
+    if (!row || row.ts < startMs) continue;
+    const d = row.d || {};
+    const ip = row.ip || '';
+    if (row.n === 'page_view' && ip && d._org) ipOrg.set(ip, d._org);
+    if (!row.s) continue;
+    let v = visits.get(row.s);
+    if (!v) {
+      v = { s: row.s, start: row.ts, end: row.ts, ip, mine: myIps.has(ip), dv: row.dv, area: '', org: '', br: '', os: '', visitor: '', channel: '', ref: '', kw: '', utm: '', landing: '', exit: '', pages: 0, actions: 0, leaves: 0, steps: [], more: 0, ua: '', asn: 0, tz: '', proto: '', vp: '', dpr: 0, dark: '', conn: '', touch: '', lang: '' };
+      visits.set(row.s, v);
+    }
+    v.end = Math.max(v.end, row.ts);
+    if (row.n === 'page_view') {
+      v.pages += 1;
+      v.exit = row.p;
+      if (d._area) v.area = placeOf(d);
+      if (d._org) v.org = d._org;
+      if (d._br) v.br = d._br;
+      if (d._os) v.os = d._os;
+      if (d._ua) v.ua = String(d._ua);
+      if (d._asn) v.asn = Number(d._asn) || 0;
+      if (d._tz) v.tz = String(d._tz);
+      if (d._proto) v.proto = String(d._proto);
+      if (d.vp) v.vp = String(d.vp);
+      if (d.dpr) v.dpr = Number(d.dpr) || 0;
+      if (d.dark) v.dark = String(d.dark);
+      if (d.conn) v.conn = String(d.conn);
+      if (d.touch) v.touch = String(d.touch);
+      if (d.lang) v.lang = String(d.lang);
+    } else if (row.n === 'page_leave') v.leaves += 1;
+    else if (row.n !== 'ad_view' && row.n !== 'perf') v.actions += 1;
+  }
+  let botVisits = 0;
+  for (const v of visits.values()) {
+    const j = judgeVisit(v, now);
+    v.bot = j.bot;
+    v.why = j.why;
+    if (j.bot) botVisits += 1;
+  }
+  const botIps = new Set();
+  for (const v of visits.values()) if (v.bot && v.ip) botIps.add(v.ip);
+  const isBotRow = (row) => (row.s ? Boolean(visits.get(row.s)?.bot) : Boolean(row.ip && (botIps.has(row.ip) || DATACENTER.test(ipOrg.get(row.ip) || ''))));
+
+  // ── 2차: 집계 ──
   let looseVisits = 0; // 방문 번호가 없는 옛 기록의 첫 화면 수
   const ips = new Map(); // IP → 그 IP 의 접속 요약
   let withoutIp = 0;
   let excluded = 0;
+  let excludedBots = 0;
+  let botEvents = 0;
+  const shown = new Set(); // 집계에 들어간 방문
 
   for (const row of rows) {
     if (!row || row.ts < startMs) continue;
     const d = row.d || {};
     const ip = row.ip || '';
-    // IP 표는 내 접속을 빼기 전의 전체로 만든다 (어느 것이 내 접속인지 가려 보려는 표이므로)
+    const botRow = isBotRow(row);
+    if (botRow) botEvents += 1;
+    // IP 표는 내 접속·자동 접속을 빼기 전의 전체로 만든다 (어느 것이 누구 접속인지 가려 보려는 표이므로)
     if (ip) {
-      if (!ips.has(ip)) ips.set(ip, { ip, events: 0, sids: new Set(), pages: 0, area: '', org: '', last: 0 });
+      if (!ips.has(ip)) ips.set(ip, { ip, events: 0, sids: new Set(), pages: 0, area: '', org: '', last: 0, bot: false });
       const x = ips.get(ip);
       x.events += 1;
       if (row.s) x.sids.add(row.s);
+      if (botRow) x.bot = true;
       if (row.n === 'page_view') {
         x.pages += 1;
         if (d._area) x.area = placeOf(d);
@@ -372,6 +488,10 @@ export function computeStats(rows, opts = {}) {
       excluded += 1;
       continue;
     }
+    if (noBots && botRow) {
+      excludedBots += 1;
+      continue;
+    }
 
     const slot = daily.get(kstDay(row.ts));
     totals.events += 1;
@@ -379,17 +499,14 @@ export function computeStats(rows, opts = {}) {
     if (slot && row.n !== 'visits' && row.n in slot) slot[row.n] += 1;
 
     // 방문 단위로 묶기
-    let visit = null;
-    if (row.s) {
-      visit = visits.get(row.s);
-      if (!visit) {
-        visit = { s: row.s, start: row.ts, end: row.ts, ip, mine: myIps.has(ip), dv: row.dv, area: '', org: '', br: '', os: '', visitor: '', channel: '', ref: '', kw: '', utm: '', landing: '', pages: 0, actions: 0, steps: [], more: 0 };
-        visits.set(row.s, visit);
+    const visit = row.s ? visits.get(row.s) : null;
+    if (visit) {
+      if (!shown.has(visit.s)) {
+        shown.add(visit.s);
+        visit.seen = 0;
         if (slot) slot.visits += 1;
       }
-      visit.end = Math.max(visit.end, row.ts);
-      if (row.n !== 'ad_view') {
-        if (row.n !== 'page_view' && row.n !== 'page_leave') visit.actions += 1;
+      if (row.n !== 'ad_view' && row.n !== 'perf') {
         const item = Number(d.item_id);
         if (visit.steps.length < 60) visit.steps.push({ ts: row.ts, n: row.n, p: row.p, t: stepText(row), item: d.item_id !== undefined && Number.isFinite(item) ? item : undefined });
         else visit.more += 1;
@@ -411,9 +528,16 @@ export function computeStats(rows, opts = {}) {
         bump(maps.orgs, d._org);
         bump(maps.screens, d.screen);
         bump(maps.langs, d.lang);
+        bump(maps.viewports, d.vp);
+        bump(maps.dprs, d.dpr ? `${d.dpr}배` : '');
+        bump(maps.darks, d.dark === 'y' ? '다크 모드' : d.dark === 'n' ? '라이트 모드' : '');
+        bump(maps.conns, d.conn);
+        bump(maps.touches, d.touch === 'y' ? '터치 화면' : d.touch === 'n' ? '터치 없음' : '');
+        bump(maps.tzs, d._tz);
+        bump(maps.protos, d._proto);
         const utm = [d.utm_source, d.utm_medium, d.utm_campaign].filter(Boolean).join(' / ');
         if (utm) bump(maps.campaigns, utm);
-        const isEntry = visit ? visit.pages === 0 : d.entry === 'y';
+        const isEntry = visit ? visit.seen === 0 : d.entry === 'y';
         // 들어온 경로: 방문의 첫 화면은 들어온 곳이 없으면 「직접 방문」으로, 그 뒤 화면은 밖에서 돌아온 경우만 센다
         bump(maps.referrers, d.referrer_host || (isEntry ? '직접 방문·알 수 없음' : ''));
         if (isEntry) {
@@ -433,13 +557,7 @@ export function computeStats(rows, opts = {}) {
             visit.visitor = d.visitor || '';
           }
         }
-        if (visit) {
-          visit.pages += 1;
-          if (d._area) visit.area = placeOf(d);
-          if (d._org) visit.org = d._org;
-          if (d._br) visit.br = d._br;
-          if (d._os) visit.os = d._os;
-        }
+        if (visit) visit.seen += 1;
         if (Number(d.nth) > 0) bump(maps.depth, Number(d.nth) >= 5 ? '5번째 이상' : `${Number(d.nth)}번째 화면`);
         const x = deal(Number(d.item_id));
         if (x && row.p.startsWith('/deal/')) x.views += 1;
@@ -496,8 +614,28 @@ export function computeStats(rows, opts = {}) {
           stays.set(d.stay, stays.get(d.stay) + 1);
           leaveN += 1;
           scrollSum += Number(d.max_scroll) || 0;
+          if (!pageStay.has(row.p)) pageStay.set(row.p, { n: 0, sec: 0, scroll: 0 });
+          const ps = pageStay.get(row.p);
+          ps.n += 1;
+          ps.sec += STAY_SECONDS[d.stay] || 0;
+          ps.scroll += Number(d.max_scroll) || 0;
         }
         break;
+      case 'perf': {
+        perfN += 1;
+        const type = String(d.page_type || '기타');
+        if (!perfByType.has(type)) perfByType.set(type, perfBucket());
+        if (!perfByDevice.has(row.dv)) perfByDevice.set(row.dv, perfBucket());
+        for (const k of PERF_KEYS) {
+          const v = Number(d[k]);
+          // cls 는 0 도 의미가 있는 값이다. 시간은 0 이면 재지 못한 것이다
+          if (!Number.isFinite(v) || v < 0 || (k !== 'cls' && v === 0)) continue;
+          perfAll[k].push(v);
+          perfByType.get(type)[k].push(v);
+          perfByDevice.get(row.dv)[k].push(v);
+        }
+        break;
+      }
       case 'js_error':
         bump(maps.errors, `${d.message || '?'} — ${d.file || '?'}:${d.line || '?'}`);
         break;
@@ -505,24 +643,54 @@ export function computeStats(rows, opts = {}) {
     }
   }
 
+  // 방문 요약 수치 (방문 번호가 있는 방문만)
+  const list = [...visits.values()].filter((v) => shown.has(v.s));
+  const withPages = list.filter((v) => v.seen > 0);
+  const bounced = withPages.filter((v) => v.seen === 1).length;
+  const secs = withPages.map((v) => Math.round((v.end - v.start) / 1000)).filter((n) => n > 0).sort((a, b) => a - b);
+  for (const v of withPages) bump(maps.exits, v.exit);
+  const visitorTotal = [...maps.visitors.values()].reduce((a, n) => a + n, 0);
+  const summary = {
+    sessions: withPages.length,
+    bounceRate: withPages.length ? Math.round((bounced / withPages.length) * 100) : null,
+    pagesPerVisit: withPages.length ? Math.round((withPages.reduce((a, v) => a + v.seen, 0) / withPages.length) * 10) / 10 : null,
+    medianSeconds: quantile(secs, 0.5),
+    returningRate: visitorTotal ? Math.round(((maps.visitors.get('재방문') || 0) / visitorTotal) * 100) : null,
+    botVisits,
+    botEvents,
+  };
+
   const out = {
     range: { days, from, to },
     generatedAt: now,
     exclude,
+    noBots,
     excludedEvents: excluded,
+    excludedBotEvents: excludedBots,
     withoutIp,
     totals,
-    visits: visits.size + looseVisits,
+    summary,
+    visits: shown.size + looseVisits,
     channels: CHANNELS.map((key) => ({ key, n: channels.get(key) || 0 })),
-    visitList: [...visits.values()]
+    visitList: list
       .sort((a, b) => b.start - a.start)
       .slice(0, 150)
-      .map((v) => ({ ...v, seconds: Math.round((v.end - v.start) / 1000) })),
+      .map(({ seen, leaves, ...v }) => ({ ...v, pages: seen || 0, seconds: Math.round((v.end - v.start) / 1000) })),
     ips: [...ips.values()]
-      .map((x) => ({ ip: x.ip, visits: x.sids.size, pages: x.pages, events: x.events, area: x.area, org: x.org, last: x.last, mine: myIps.has(x.ip) }))
+      .map((x) => ({ ip: x.ip, visits: x.sids.size, pages: x.pages, events: x.events, area: x.area, org: x.org, last: x.last, mine: myIps.has(x.ip), bot: x.bot }))
       .sort((a, b) => b.visits - a.visits || b.events - a.events)
       .slice(0, 40),
     stay: { samples: leaveN, avgScroll: leaveN ? Math.round(scrollSum / leaveN) : 0, buckets: STAY_ORDER.map((key) => ({ key, n: stays.get(key) })) },
+    pageStay: [...pageStay.entries()]
+      .map(([key, x]) => ({ key, n: x.n, avgSeconds: Math.round(x.sec / x.n), avgScroll: Math.round(x.scroll / x.n) }))
+      .sort((a, b) => b.n - a.n)
+      .slice(0, 25),
+    speed: {
+      samples: perfN,
+      total: perfSummary('전체', perfAll),
+      byType: [...perfByType.entries()].map(([k, b]) => perfSummary(k, b)).sort((a, b) => b.n - a.n),
+      byDevice: [...perfByDevice.entries()].map(([k, b]) => perfSummary(k, b)).sort((a, b) => b.n - a.n),
+    },
     daily: [...daily.values()],
     hours,
     revenue: {
@@ -531,7 +699,7 @@ export function computeStats(rows, opts = {}) {
     },
     deals: [...deals.values()].sort((a, b) => b.views + b.clicks + b.outbound - (a.views + a.clicks + a.outbound)).slice(0, 40),
   };
-  const limits = { pages: 30, pageTypes: 12, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15 };
+  const limits = { pages: 30, pageTypes: 14, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15, viewports: 15, dprs: 8, darks: 2, conns: 8, touches: 2, tzs: 12, protos: 5, exits: 20 };
   for (const k of names) out[k] = top(maps[k], limits[k]);
   return out;
 }
@@ -657,7 +825,7 @@ function startServer({ auto }) {
       if (req.method === 'GET' && url.pathname === '/stats') {
         const settings = loadSettings();
         const rows = loadRows();
-        const stats = computeStats(rows, { days: Number(url.searchParams.get('days')) || 7, myIps: settings.myIps, exclude: url.searchParams.get('exclude') === '1' });
+        const stats = computeStats(rows, { days: Number(url.searchParams.get('days')) || 7, myIps: settings.myIps, exclude: url.searchParams.get('exclude') === '1', noBots: url.searchParams.get('nobots') === '1' });
         return json(res, { ...stats, local: { rows: rows.length, oldest: rows.length ? rows[0].ts : 0, keepDays }, sync: syncView(), myIps: settings.myIps });
       }
       if (req.method === 'GET' && url.pathname === '/titles') {

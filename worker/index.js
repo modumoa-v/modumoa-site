@@ -12,8 +12,9 @@
  *   - 본 화면의 주소, 들어온 곳, 누른 버튼·링크 같은 동작 기록
  *   - 접속 IP 주소 (어디서 얼마나 들어오는지, 봇·운영자 본인 접속을 가려내기 위해)
  *   - 탭 방문 번호: 브라우저가 탭마다 만드는 무작위 값. 탭을 닫으면 사라지고 쿠키·기기 간 추적에는 쓰지 않는다.
- *   - User-Agent 는 기기 구분(모바일·태블릿·PC)과 브라우저·운영체제 종류만 남기고 버린다.
- *   - 지역(국가·시도·도시)과 통신사 이름은 Cloudflare 가 알려 주는 값을 그대로 남긴다.
+ *   - User-Agent 는 기기 구분(모바일·태블릿·PC)·브라우저·운영체제 종류와, 자동 접속을 가려내기 위한 원문(160자까지)을 남긴다.
+ *   - 지역(국가·시도·도시·시간대)과 통신사 이름·망 번호(ASN)는 Cloudflare 가 알려 주는 값을 그대로 남긴다.
+ *   - 화면이 뜨는 데 걸린 시간(perf) — 실제 방문자 기준 속도를 보기 위한 숫자만.
  *   - 로그는 LOG_KEEP_DAYS 일이 지나면 지운다.
  *
  * 내려받기 키
@@ -35,6 +36,7 @@ const AUTH_IP_LOCK_MS = 60 * 60 * 1000; // 키를 한 번 틀린 IP 를 잠그�
 const AUTH_MAX_FAILS = 10; // 전체에서 이만큼 틀리면
 const AUTH_WINDOW_MS = 10 * 60 * 1000; // 이 시간 동안 모두 잠근다
 const MIN_PASSWORD = 12;
+const MAX_FIELDS = 24; // 로그 한 건에 받는 항목 수
 
 const EVENT_NAMES = new Set([
   'page_view',
@@ -52,6 +54,7 @@ const EVENT_NAMES = new Set([
   'page_leave',
   'pwa_install',
   'js_error',
+  'perf',
 ]);
 /** 받아도 저장하지 않는 항목 (다른 값과 겹치거나 길기만 한 것) */
 const DROP_KEYS = new Set(['page_location', 'page_title']);
@@ -106,7 +109,7 @@ function ipOf(request) {
 
 function deviceOf(ua) {
   if (!ua) return 'unknown';
-  if (/bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|scrapy|yeti|daum/i.test(ua)) return 'bot';
+  if (/bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|scrapy|yeti|daumoa/i.test(ua)) return 'bot';
   if (/ipad|tablet|sm-t|sm-x/i.test(ua)) return 'tablet';
   if (/mobi|iphone|android/i.test(ua)) return 'mobile';
   return 'desktop';
@@ -125,7 +128,7 @@ function cleanEvent(raw) {
   if (raw.d && typeof raw.d === 'object') {
     let kept = 0;
     for (const [k, v] of Object.entries(raw.d)) {
-      if (kept >= 14) break;
+      if (kept >= MAX_FIELDS) break;
       // 브라우저가 보낸 항목 이름은 글자로 시작해야 한다 (_ 로 시작하는 이름은 서버가 붙이는 값)
       if (!/^[a-z][a-z_]{0,23}$/.test(k) || DROP_KEYS.has(k)) continue;
       if (typeof v === 'string') d[k] = clip(v, 100);
@@ -160,6 +163,11 @@ async function handleLog(request, env, url) {
     const meta = { _br: browserOf(ua), _os: osOf(ua), _area: areaOf(request) };
     if (typeof cf.asOrganization === 'string' && cf.asOrganization) meta._org = clip(cf.asOrganization, 60);
     if (typeof cf.city === 'string' && cf.city) meta._city = clip(cf.city, 40);
+    // 자동 접속을 가려내는 데 쓰는 값: User-Agent 원문, 망 번호, 시간대, HTTP 버전
+    if (ua) meta._ua = clip(ua, 160);
+    if (Number.isInteger(cf.asn) && cf.asn > 0) meta._asn = cf.asn;
+    if (typeof cf.timezone === 'string' && cf.timezone) meta._tz = clip(cf.timezone, 40);
+    if (typeof cf.httpProtocol === 'string' && cf.httpProtocol) meta._proto = clip(cf.httpProtocol, 12);
     for (const e of events) if (e.n === 'page_view') Object.assign(e.d, meta);
     if (events.length) await store(env).ingest(events, device, ipOf(request));
   } catch {
