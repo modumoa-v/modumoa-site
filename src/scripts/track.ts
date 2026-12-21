@@ -4,7 +4,7 @@
  * 무엇을 기록하나
  *   page_view · deal_click · outbound_click · affiliate_click · nav_click · button_click
  *   done_toggle · save_toggle · search · input_use · faq_open · scroll_depth
- *   ad_view · page_leave · pwa_install · js_error
+ *   ad_view · page_leave · pwa_install · js_error · perf(화면이 뜨는 데 걸린 시간, 자체 로그 전용)
  *
  * 어디로 보내나 (<html> 의 data-* 로 주입, 값이 없으면 그 경로는 꺼진다)
  *   data-ga-id        → Google 애널리틱스 4
@@ -20,6 +20,8 @@
  *   - 붙여 넣는 칸(textarea)은 내용을 읽지 않고 길이만 남긴다.
  *   - 외부 링크는 호스트 이름만 남긴다. 들어온 곳은 사이트 이름과 경로까지 남기고 쿼리스트링은 버린다.
  *   - 방문 단위 정보(첫 화면 여부·몇 번째 화면·재방문 여부)는 탭에만 남는 숫자와 기존 저장 기록의 유무로만 판단한다.
+ *   - 보이는 화면 크기·배율·다크 모드·연결 종류 같은 표시 환경과 속도 숫자는 자체 로그에만 붙이고 GA 로는 보내지 않는다.
+ *     기기를 가려내는 지문(canvas·폰트 목록 등)은 만들지 않는다.
  *   - 추적 거부 신호(GPC·DNT)나 「방문 통계 끄기」가 켜져 있으면 아무것도 보내지 않는다.
  */
 
@@ -248,28 +250,44 @@ function flush(): void {
 }
 if (ENDPOINT) window.addEventListener('pagehide', flush);
 
+/** 자체 로그에만 보내는 추가 값 (GA 로는 가지 않는다) */
+interface OwnOptions {
+  /** 자체 로그에만 붙이는 항목 */
+  own?: Params;
+  /** 이 이벤트 자체를 자체 로그에만 보낸다 */
+  ownOnly?: boolean;
+}
+
 /** 이벤트 한 건을 기록한다. 페이지 스크립트에서도 불러 쓸 수 있다. */
-export function track(name: string, params: Params = {}): void {
+export function track(name: string, params: Params = {}, opts: OwnOptions = {}): void {
   const clean: Params = { page_type: PAGE_TYPE };
   for (const [k, v] of Object.entries(params)) {
     if (v === undefined || v === '') continue;
     clean[k] = typeof v === 'string' ? v.slice(0, 100) : v;
   }
+  let own: Params = clean;
+  if (opts.own) {
+    own = { ...clean };
+    for (const [k, v] of Object.entries(opts.own)) {
+      if (v === undefined || v === '') continue;
+      own[k] = typeof v === 'string' ? v.slice(0, 100) : v;
+    }
+  }
   const send = enabled && hasSink && count < MAX_EVENTS;
   if (debug) {
-    (window.__mmLog = window.__mmLog || []).push({ name, params: clean, sent: send });
+    (window.__mmLog = window.__mmLog || []).push({ name, params: own, sent: send });
     if (window.__mmLog.length > 300) window.__mmLog.shift();
-    console.debug('[track]', name, clean, send ? '' : '(전송 안 함)');
+    console.debug('[track]', name, own, send ? '' : '(전송 안 함)');
   }
   if (!send) return;
   count += 1;
 
   // 로그 전송이 실패해도 화면 동작과 다음 기록에는 영향을 주지 않는다
   try {
-    if (GA_ID) gtag('event', name, clean);
+    if (GA_ID && !opts.ownOnly) gtag('event', name, clean);
     // 자체 로그는 몇 건씩 묶어 보낸다 (요청 수를 줄이기 위해). 스크롤 단계는 떠날 때의 최대 위치로 충분해 보내지 않는다
     if (ENDPOINT && typeof navigator.sendBeacon === 'function' && name !== 'scroll_depth') {
-      queue.push({ n: name, p: location.pathname, r: refHost(), s: sessionId() || undefined, d: clean });
+      queue.push({ n: name, p: location.pathname, r: refHost(), s: sessionId() || undefined, d: own });
       // 화면을 떠나는 기록은 기다리지 않고 바로 보낸다 (탭이 닫히면 타이머가 돌지 않는다)
       if (queue.length >= 20 || name === 'page_leave') flush();
       else if (flushTimer === undefined) flushTimer = window.setTimeout(flush, 4000);
@@ -458,6 +476,75 @@ function watchScroll(): void {
   });
 }
 
+/**
+ * 표시 환경 (자체 로그 전용). 값은 구간·종류로만 남긴다 — 기기를 가려내는 데 쓰지 않는다.
+ * - vp: 보이는 화면 크기를 100px 단위로 (예: 400x800)
+ * - dpr: 화면 배율 (1, 2, 3 …)
+ */
+function displayInfo(): Params {
+  const out: Params = {};
+  try {
+    const r = (n: number) => Math.max(100, Math.round(n / 100) * 100);
+    if (window.innerWidth && window.innerHeight) out.vp = `${r(window.innerWidth)}x${r(window.innerHeight)}`;
+    const dpr = Math.round((window.devicePixelRatio || 1) * 2) / 2;
+    if (dpr > 0 && dpr <= 5) out.dpr = dpr;
+    if (window.matchMedia) out.dark = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'y' : 'n';
+    const conn = (navigator as Navigator & { connection?: { effectiveType?: string; saveData?: boolean } }).connection;
+    if (conn?.effectiveType) out.conn = String(conn.effectiveType).slice(0, 8) + (conn.saveData ? ' 절약' : '');
+    out.touch = navigator.maxTouchPoints > 0 ? 'y' : 'n';
+  } catch {}
+  return out;
+}
+
+/**
+ * 실제 방문자 기준 속도 — 화면마다 한 번, 화면을 떠날 때 보낸다 (자체 로그 전용).
+ * 숫자만 남긴다: ttfb·fcp·lcp·dcl·load 는 밀리초, cls 는 1000 을 곱한 정수.
+ */
+function watchPerf(): void {
+  if (!ENDPOINT || !enabled || typeof PerformanceObserver !== 'function') return;
+  let lcp = 0;
+  let cls = 0;
+  let fcp = 0;
+  const observe = (type: string, fn: (e: PerformanceEntry) => void): void => {
+    try {
+      new PerformanceObserver((list) => list.getEntries().forEach(fn)).observe({ type, buffered: true });
+    } catch {
+      // 이 브라우저가 모르는 종류면 건너뛴다
+    }
+  };
+  observe('largest-contentful-paint', (e) => {
+    lcp = e.startTime;
+  });
+  observe('layout-shift', (e) => {
+    const shift = e as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+    // 방문자가 방금 누른 것 때문에 움직인 것은 세지 않는다
+    if (!shift.hadRecentInput) cls += shift.value || 0;
+  });
+  observe('paint', (e) => {
+    if (e.name === 'first-contentful-paint') fcp = e.startTime;
+  });
+
+  let sent = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden' || sent) return;
+    sent = true;
+    const ms = (n: number | undefined): number | undefined => (typeof n === 'number' && n > 0 && n < 600000 ? Math.round(n) : undefined);
+    const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const params: Params = {
+      ttfb: ms(nav?.responseStart),
+      fcp: ms(fcp),
+      lcp: ms(lcp),
+      dcl: ms(nav?.domContentLoadedEventEnd),
+      load: ms(nav?.loadEventEnd),
+      cls: Math.min(5000, Math.round(cls * 1000)),
+      nav_type: nav?.type,
+    };
+    // 화면이 한 번도 그려지지 않았으면(뒤에서 열린 탭 등) 보낼 것이 없다
+    if (params.ttfb === undefined && params.lcp === undefined) return;
+    track('perf', params, { ownOnly: true });
+  });
+}
+
 function watchAds(): void {
   if (!('IntersectionObserver' in window)) return;
   const seen = new WeakSet<Element>();
@@ -484,24 +571,30 @@ function init(): void {
   const returning = isReturning();
   const nth = pageNumber();
   const q = new URLSearchParams(location.search);
-  track('page_view', {
-    ...refDetail(),
-    // 방문의 첫 화면인지, 이 탭에서 몇 번째 화면인지
-    entry: nth === 1 ? 'y' : undefined,
-    nth: nth || undefined,
-    visitor: returning ? '재방문' : '첫 방문',
-    utm_source: q.get('utm_source') || q.get('source') || undefined,
-    utm_medium: q.get('utm_medium') || undefined,
-    utm_campaign: q.get('utm_campaign') || undefined,
-    screen: widthBucket(window.innerWidth),
-    lang: (navigator.language || '').slice(0, 5) || undefined,
-    page_location: cleanUrl(location.href),
-    page_title: document.title.slice(0, 100),
-    item_id: dealIdOf(document.body),
-    referrer_host: ref && ref !== location.host ? ref : undefined,
-    // 홈 화면에 추가해 연 경우
-    display_mode: window.matchMedia?.('(display-mode: standalone)').matches ? 'standalone' : undefined,
-  });
+  // 속도 기록은 page_leave 보다 먼저 대기열에 들어가야 같은 전송에 실린다 (watchScroll 보다 먼저 건다)
+  watchPerf();
+  track(
+    'page_view',
+    {
+      ...refDetail(),
+      // 방문의 첫 화면인지, 이 탭에서 몇 번째 화면인지
+      entry: nth === 1 ? 'y' : undefined,
+      nth: nth || undefined,
+      visitor: returning ? '재방문' : '첫 방문',
+      utm_source: q.get('utm_source') || q.get('source') || undefined,
+      utm_medium: q.get('utm_medium') || undefined,
+      utm_campaign: q.get('utm_campaign') || undefined,
+      screen: widthBucket(window.innerWidth),
+      lang: (navigator.language || '').slice(0, 5) || undefined,
+      page_location: cleanUrl(location.href),
+      page_title: document.title.slice(0, 100),
+      item_id: dealIdOf(document.body),
+      referrer_host: ref && ref !== location.host ? ref : undefined,
+      // 홈 화면에 추가해 연 경우
+      display_mode: window.matchMedia?.('(display-mode: standalone)').matches ? 'standalone' : undefined,
+    },
+    { own: displayInfo() },
+  );
 
   document.addEventListener('click', onClick, true);
   document.addEventListener('change', (e) => onInput(e, 0), true);
