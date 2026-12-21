@@ -36,6 +36,7 @@ export const INTEGRATIONS = {
 
 export const TABS = [
   { href: '/daily/', key: 'daily', label: '오늘의 정리', short: '오늘의 정리' },
+  { href: '/quiz/', key: 'quiz', label: '앱테크 퀴즈', short: '앱테크 퀴즈' },
   { href: '/', key: 'deals', label: '이벤트 현황판', short: '현황판' },
   { href: '/parking/', key: 'parking', label: '파킹통장', short: '파킹통장' },
   { href: '/cards/', key: 'cards', label: '카드 캐시백', short: '카드' },
@@ -44,3 +45,9 @@ export const TABS = [
 ] as const;
 
 export type TabKey = (typeof TABS)[number]['key'];
+
+/**
+ * 휴대폰(640px 미만) 메뉴 줄에는 자리가 없어 넣지 않는 탭 → 그 화면에서 대신 강조할 탭.
+ * 휴대폰에서는 「오늘의 정리」 맨 위의 진입 버튼으로 들어간다.
+ */
+export const NARROW_HIDDEN_TABS: Partial<Record<TabKey, TabKey>> = { quiz: 'daily' };

@@ -5,7 +5,7 @@ import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, STATS, UPDATED_AT, byId, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyLabel, dailyListTitle, isRoundup } from '../../lib/content';
+import { dailyPosts, dailyLabel, dailyListTitle, isRoundup, latestApptech } from '../../lib/content';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 /**
@@ -47,6 +47,8 @@ const closing = ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE)
   .slice(0, 10);
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
 const quiz = quizAll.slice(0, 10);
+// 맨 위 「오늘의 퀴즈 정답」(앱테크 퀴즈) 진입 버튼에 적을 숫자
+const appQuizCount = (latestApptech(posts)?.slots ?? []).filter((q) => q.answer.trim()).length;
 
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
 const title = `${fullDate} 오늘의 이벤트 정리 · 퀴즈 정답`;
@@ -76,6 +78,23 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
         <time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
       </p>
     </header>
+
+    <!-- 오늘의 퀴즈 정답으로 바로 가기 (휴대폰 메뉴 줄에는 이 탭이 없어 여기가 입구다) -->
+    <a
+      href="/quiz/"
+      class="group mt-4 flex items-center gap-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-white px-4 py-3 shadow-sm transition hover:border-sky-400 sm:px-5"
+      data-track-section="daily-quiz-entry"
+      data-label="오늘의 퀴즈 정답(앱테크) 바로 가기"
+    >
+      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-base font-extrabold text-white" aria-hidden="true">Q</span>
+      <span class="min-w-0 flex-1">
+        <span class="block text-[15px] font-extrabold text-slate-900 group-hover:text-sky-800">오늘의 퀴즈 정답</span>
+        <span class="block text-[13px] text-slate-600">
+          토스·캐시워크 등 앱테크 퀴즈{appQuizCount > 0 ? ` ${appQuizCount}개` : ' 정답'}
+        </span>
+      </span>
+      <span class="shrink-0 whitespace-nowrap rounded-xl bg-sky-600 px-3 py-2 text-[13px] font-bold text-white transition group-hover:bg-sky-700">바로 보기 <span aria-hidden="true">→</span></span>
+    </a>
 
     <!-- 대표 글: ○월 ○일 이벤트 정리 -->
     {
@@ -142,7 +161,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       quiz.length > 0 && (
         <section class="mt-9" aria-labelledby="quiz-heading">
           <div class="flex items-end justify-between gap-3">
-            <h2 id="quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">퀴즈 정답 — 마감 임박 {quiz.length}건</h2>
+            <h2 id="quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">이벤트 퀴즈 정답 — 마감 임박 {quiz.length}건</h2>
             <a href="/events/quiz/" class="shrink-0 text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap">정답 {quizAll.length}건 전체 →</a>
           </div>
           <ol class="row-grid mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">

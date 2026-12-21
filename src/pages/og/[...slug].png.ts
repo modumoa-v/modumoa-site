@@ -39,6 +39,7 @@ const DEAL_TYPES: Record<string, Card> = {
 
 const PAGES: Record<string, Card> = {
   daily: { label: '오늘의 정리', title: '퀴즈 정답 · 오늘 마감 이벤트', sub: '매일 아침 갱신', tone: 'emerald' },
+  quiz: { label: '오늘의 퀴즈 정답', title: '토스 · 캐시워크 앱테크 퀴즈 정답', sub: '앱별로 매일 정리', tone: 'sky' },
   guides: { label: '혜택 가이드', title: '지원금 · 환급금 · 웰컴키트', sub: '받는 순서와 공식 창구', tone: 'violet' },
   parking: { label: '금융 비교', title: '파킹통장 금리 비교', sub: '내 금액 기준 실효 금리 순위', tone: 'sky' },
   cards: { label: '금융 비교', title: '신용카드 신규 캐시백 비교', sub: '이용 조건·연회비·마감일', tone: 'rose' },

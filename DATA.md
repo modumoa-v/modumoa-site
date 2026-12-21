@@ -6,7 +6,7 @@
 | 파일 | 갱신 주기 | 쓰이는 곳 |
 | --- | --- | --- |
 | `src/data/events.json` | 매일 | 홈, `/deal/<id>/`, `/events/…`, `/daily/` |
-| `src/content/daily/*.md` | 매일 | `/daily/<파일명>/`, RSS |
+| `src/content/daily/*.md` | 매일 | `/daily/<파일명>/`, `/quiz/`(`apptech` 자리), RSS |
 | `src/data/parking.json` | 매주 | `/parking/`, `/parking/amount/…`, 이자 계산기 |
 | `src/data/cards.json` | 매달 | `/cards/` |
 | `src/data/benefits.json` | 제도 변경 시 | `/calc/childbirth/` |
@@ -81,6 +81,8 @@ event_ids: [1406, 1350, 1333] # events.json 의 id. 이 순서대로 본문 아�
 ```
 
 **대표 글(「○월 ○일 이벤트 정리」)**: `kind: roundup` 이거나 파일명이 `-event-roundup` 으로 끝나는 글은 그날의 대표 글로 봅니다(예: `2026-12-21-event-roundup.md`). `/daily/` 맨 위에 크게 나오고, 홈과 날짜별 목록에서도 같은 날 글 중 첫 번째로 옵니다.
+
+**오늘의 퀴즈 정답 (`/quiz/`)**: 앱테크 퀴즈 전용 화면이며 따로 넣을 데이터는 없습니다. 가장 최근 날짜 글들의 `apptech` 가 앱별 칸(토스·캐시워크·신한 쏠·KB — `src/lib/content.ts` 의 `APPTECH_APPS`)으로 자동으로 모입니다. `name` 에 앱 이름(「토스 …」「캐시워크 …」「신한 쏠 …」「KB …」)이 들어 있어야 그 칸에 들어가고, 안 맞는 줄은 「그 밖의 퀴즈」로 갑니다. 정답이 없는 앱 칸은 「아직 올라오지 않았습니다」로 표시됩니다. 폼·인스타·유튜브 등 이벤트 퀴즈 정답은 여기에 넣지 않고 지금처럼 `events.json` 의 `hint`(`정답: …`)에 적습니다(홈 「정답 확인」).
 
 **앱테크·오늘의 퀴즈 자리 (`apptech`)**: 어떤 데일리 글이든 frontmatter 에 아래처럼 적으면 본문 아래에 「앱테크·오늘의 퀴즈 정답」 표가 붙고, 「○월 ○일 토스 행운퀴즈 정답은 무엇인가요?」 형태의 FAQ 구조화 데이터(`FAQPage`)가 함께 나갑니다. 따로 글을 낼 때는 `kind: app-quiz`, 파일명 `YYYY-MM-DD-app-quiz.md` 를 씁니다 (`npm run new-daily` 가 틀을 `draft: true` 로 만들어 줍니다 — `answer` 를 채우고 `draft` 줄을 지우면 발행). `answer` 가 빈 줄은 화면에 나오지 않습니다.
 

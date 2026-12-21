@@ -12,6 +12,7 @@ Astro(정적 출력) + Tailwind CSS 로 빌드하고 Cloudflare Workers Static A
 | `/events/<모아보기>/` | 오늘 마감·무로그인·퀴즈 정답 등 검색 유입용 모아보기 13종 |
 | `/events/all/` | 전체 목록 (60건씩 페이지 나눔) |
 | `/daily/`, `/daily/<글>/` | 오늘의 정리와 날짜별 글 |
+| `/quiz/` | 오늘의 퀴즈 정답 — 앱테크 퀴즈(토스·캐시워크·신한 쏠·KB 등, 데일리 글의 `apptech`)를 앱별로. 이벤트 퀴즈 정답은 홈 「정답 확인」에 그대로 둔다 (`src/pages/quiz.astro`) |
 | `/parking/`, `/parking/amount/<만원>/` | 파킹통장 실효 금리 순위, 금액별 랜딩 |
 | `/cards/` | 신용카드 신규 캐시백 비교 |
 | `/calc/interest/`, `/calc/childbirth/` | 세후 이자 계산기, 출산·육아 지원금 계산기 |
