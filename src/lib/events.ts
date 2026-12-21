@@ -402,12 +402,27 @@ export function bonusScore(it: EventItem): number {
   return score;
 }
 /**
- * 쉬운 순서 — 작을수록 쉽다. 난이도(무로그인 → 간단 → 보통 → 복잡) 순이고, 같은 난이도 안에서는 「10초컷」이 앞.
- * 난이도 태그가 없으면 맨 뒤.
+ * 참여 창구 단계 — 작을수록 참여가 가볍게 느껴진다 (순서는 src/lib/ui.ts 의 RECOMMEND.channels).
+ *   form: 무로그인이거나 네이버폼·구글폼만 쓰는 것, 플랫폼·로그인 표시가 없는 것
+ *   youtube: 유튜브가 들어간 것(인스타 없음) · insta: 인스타가 들어간 것
+ *   other: 그 밖의 플랫폼(블로그·카카오 등)이나 별도 회원가입·로그인이 필요한 것
+ * 여러 플랫폼을 함께 요구하면 그중 가장 번거로운 쪽으로 본다.
+ */
+export function channelOf(it: EventItem): (typeof RECOMMEND.channels)[number] {
+  if (it.tags.includes('무로그인')) return 'form';
+  const keys = platformKeys(it);
+  if (keys.includes('insta')) return 'insta';
+  if (keys.includes('youtube')) return 'youtube';
+  if (keys.length) return keys.every((k) => k === 'nform' || k === 'gform') ? 'form' : 'other';
+  return it.tags.includes('로그인필요') ? 'other' : 'form';
+}
+/**
+ * 쉬운 순서 — 작을수록 앞. 참여 창구 단계 → 난이도(무로그인 → 간단 → 보통 → 복잡) → 같은 난이도 안에서는 「10초컷」이 앞.
+ * 난이도 태그가 없으면 그 단계의 맨 뒤.
  */
 export function easeRank(it: EventItem): number {
   const level = LEVELS.findIndex((l) => it.tags.includes(l));
-  return (level === -1 ? LEVELS.length : level) * 2 + (it.tags.includes('10초컷') ? 0 : 1);
+  return RECOMMEND.channels.indexOf(channelOf(it)) * 100 + (level === -1 ? LEVELS.length : level) * 2 + (it.tags.includes('10초컷') ? 0 : 1);
 }
 /** 「쉬운 것부터」 점수 — 난이도 + 10초컷 + 가산점 */
 export function recommendScore(it: EventItem): number {
@@ -423,7 +438,7 @@ export type SortKey = (typeof LIST.sorts)[number]['key'];
  * 같은 순서를 낸다 — 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
  */
 export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
-  // 마감 날짜 → 같은 날 안에서 쉬운 것 → 가산점 큰 것 → 새로 올라온 것
+  // 마감 날짜 → 같은 날 안에서 참여 창구 단계 → 쉬운 것 → 가산점 큰 것 → 새로 올라온 것
   deadline: (a, b) => a.deadline.localeCompare(b.deadline) || easeRank(a) - easeRank(b) || bonusScore(b) - bonusScore(a) || b.id - a.id,
   // 점수 높은 것 → 마감 가까운 것 → 새로 올라온 것
   easy: (a, b) => recommendScore(b) - recommendScore(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id,
