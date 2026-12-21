@@ -16,7 +16,10 @@ const dist = resolve(root, 'dist');
 const args = process.argv.slice(2);
 const dry = args.includes('--dry');
 const all = args.includes('--all');
-const key = process.env.INDEXNOW_KEY || '';
+// 키: 환경변수 → 없으면 방금 빌드한 dist/indexnow-key.txt (배포된 것과 같은 값)
+const keyFile = resolve(dist, 'indexnow-key.txt');
+const fromDist = existsSync(keyFile) ? readFileSync(keyFile, 'utf8').trim() : '';
+const key = process.env.INDEXNOW_KEY || (/^[A-Za-z0-9-]{8,128}$/.test(fromDist) && fromDist !== 'not-configured' ? fromDist : '');
 
 if (!existsSync(dist)) {
   console.error('[indexnow] dist/ 가 없습니다. 먼저 npm run build 를 실행하세요.');
