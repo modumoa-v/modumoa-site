@@ -60,7 +60,7 @@ const FAQ = [
   },
   {
     q: "'무로그인'과 난이도 4단계는 어떻게 나뉘나요?",
-    a: '무로그인은 로그인 없이 웹퀴즈·설문·단순 투표로 바로 참여하는 이벤트입니다. 간단은 인스타·유튜브·네이버·구글 등 기존 계정 로그인 후 객관식·댓글·좋아요만 하면 되는 이벤트, 보통은 본인인증이나 캡처 인증·짧은 서술형, 복잡은 서로 다른 로그인 2개 이상이나 블로그 후기·공모전·창작 등 추가 미션이 필요한 이벤트입니다.',
+    a: '무로그인은 로그인 없이 웹퀴즈·설문·단순 투표로 바로 참여하는 이벤트입니다. 간단은 인스타·유튜브·네이버·구글 등 기존 계정 로그인 후 댓글·좋아요·구독·짧은 폼만 하면 되는 이벤트, 보통은 본인인증이나 캡처 인증·짧은 서술형·신규 회원가입, 또는 인스타+폼처럼 플랫폼 2개가 겹치거나 친구 태그 1명이 필요한 이벤트, 복잡은 블로그 후기·공모전·창작, 스토리 공유·리그램·글쓰기, 친구 태그 2명 이상에 추가 미션이 필요한 이벤트입니다.',
   },
   {
     q: '퀴즈 정답은 믿어도 되나요?',
@@ -106,9 +106,9 @@ const cw = (n: number | undefined) => `min-width:${String(n ?? 0).length}ch`;
 const LEVEL_DOT: Record<string, string> = { 무로그인: 'bg-sky-500', 간단: 'bg-emerald-500', 보통: 'bg-amber-500', 복잡: 'bg-rose-500' };
 const LEVEL_HELP: Record<string, string> = {
   무로그인: '로그인 없이 바로 참여',
-  간단: '기존 계정으로 댓글·좋아요·객관식만',
-  보통: '본인인증·캡처 인증·짧은 서술형',
-  복잡: '여러 계정·후기·공모 등 추가 미션',
+  간단: '기존 계정으로 댓글·좋아요·구독·짧은 폼',
+  보통: '캡처·본인인증·회원가입·플랫폼 2개',
+  복잡: '블로그 후기·공모·창작·공유·글쓰기',
 };
 const STAT =
   'group flex flex-col rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm max-tab:min-w-fit max-tab:snap-start max-tab:rounded-xl max-tab:px-2.5 max-tab:py-1.5 max-sm:shrink-0 max-sm:basis-[calc((100%-1.125rem)/4.3)] sm:flex-1 transition hover:border-emerald-300 hover:shadow-md disabled:pointer-events-none disabled:opacity-60 data-[active=true]:border-emerald-500 data-[active=true]:ring-2 data-[active=true]:ring-emerald-200';
