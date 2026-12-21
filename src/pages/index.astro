@@ -7,7 +7,7 @@ import Faq from '../components/Faq.astro';
 import { ACTIVE_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt } from '../lib/events';
 import { SITE } from '../lib/site';
 import { HOME, LIST } from '../lib/ui';
-import { dailyPosts, guidePosts, dailyLabel } from '../lib/content';
+import { dailyPosts, guidePosts, dailyLabel, dailyListTitle } from '../lib/content';
 import { webSite, faqPage, itemList } from '../lib/seo';
 
 /** 첫 화면 HTML 에 담는 카드 수 등 목록 기준값은 src/lib/ui.ts 에 있다 */
@@ -160,7 +160,7 @@ const STAT =
                     {dailyLabel(p)}
                     <span class="font-medium text-slate-400">{formatMonthDay(p.data.date)}</span>
                   </span>
-                  <span class="mt-0.5 line-clamp-2 block text-[13px] font-semibold leading-snug text-slate-800 group-hover:text-emerald-700">{p.data.title}</span>
+                  <span class="mt-0.5 line-clamp-2 block text-[13px] font-semibold leading-snug text-slate-800 group-hover:text-emerald-700">{dailyListTitle(p, { dropDate: true })}</span>
                 </a>
               </li>
             ))}
@@ -182,7 +182,7 @@ const STAT =
                 class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-[13px] max-sm:rounded-xl max-sm:py-1.5 sm:shrink-0 sm:whitespace-nowrap font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
               >
                 <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-emerald-700">{dailyLabel(p)}</span>
-                <span class="min-w-0 sm:max-w-[18rem] sm:truncate">{p.data.title.replace(/^\d+월 \d+일\s*/, '')}</span>
+                <span class="min-w-0 sm:max-w-[18rem] sm:truncate">{dailyListTitle(p, { dropDate: true })}</span>
               </a>
             ))}
           </div>

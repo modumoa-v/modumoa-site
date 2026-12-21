@@ -5,7 +5,7 @@ import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, STATS, UPDATED_AT, byId, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyLabel, isRoundup } from '../../lib/content';
+import { dailyPosts, dailyLabel, dailyListTitle, isRoundup } from '../../lib/content';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 /**
@@ -111,7 +111,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
                     <li>
                       <a href={`/daily/${p.id}/`} class="group/p flex items-start gap-2 rounded-lg px-2 py-1.5 transition hover:bg-white">
                         <span class="mt-px shrink-0 whitespace-nowrap rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">{dailyLabel(p)}</span>
-                        <span class="min-w-0 text-[13px] font-semibold leading-snug text-slate-800 group-hover/p:text-emerald-700">{p.data.title}</span>
+                        <span class="min-w-0 text-[13px] font-semibold leading-snug text-slate-800 group-hover/p:text-emerald-700">{dailyListTitle(p)}</span>
                       </a>
                     </li>
                   ))}
@@ -184,7 +184,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
                     <a href={`/daily/${p.id}/`} class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50">
                       <span class="min-w-0">
                         <span class:list={['mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold', isRoundup(p) ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700']}>{dailyLabel(p)}</span>
-                        <span class="text-[15px] font-semibold text-slate-800">{p.data.title}</span>
+                        <span class="text-[15px] font-semibold text-slate-800">{dailyListTitle(p)}</span>
                       </span>
                       <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
                     </a>

@@ -8,7 +8,7 @@ import MoneyLinks from '../../components/MoneyLinks.astro';
 import ArticleAside from '../../components/ArticleAside.astro';
 import Faq from '../../components/Faq.astro';
 import { byId, formatDateLong, isClosed, parseHint, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyOgPath, dailyLabel, type DailyPost } from '../../lib/content';
+import { dailyPosts, dailyOgPath, dailyLabel, dailyListTitle, type DailyPost } from '../../lib/content';
 import { SITE } from '../../lib/site';
 import { article, breadcrumb, faqPage, itemList, kstIso } from '../../lib/seo';
 
@@ -169,7 +169,7 @@ const jsonLd = [
         ...(events.length > 0 ? [{ href: '#list-heading', text: `${listLabel} ${events.length}건` }] : []),
       ]}
       linksHeading="다른 정리 글"
-      links={others.map((p) => ({ href: `/daily/${p.id}/`, label: p.data.title, sub: `${dailyLabel(p)} · ${formatDateLong(p.data.date)}` }))}
+      links={others.map((p) => ({ href: `/daily/${p.id}/`, label: dailyListTitle(p, { dropDate: true }), sub: `${dailyLabel(p)} · ${formatDateLong(p.data.date)}` }))}
       moreHref="/daily/"
       moreLabel="오늘의 정리 전체"
     >

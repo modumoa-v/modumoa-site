@@ -38,6 +38,21 @@ const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
 };
 export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? `${KIND_LABEL.roundup} ${roundOf(post)}차` : KIND_LABEL[post.data.kind]);
 
+/**
+ * 종류 표시(「이벤트 정리 2차」「오늘 마감」) 바로 옆에 놓는 제목.
+ * 제목 안에 같은 말이 또 들어 있으면 그 부분을 뺀다. 날짜를 따로 보여 주는 자리에서는 dropDate 로 앞의 「○월 ○일」도 뺀다.
+ * 글 화면의 큰 제목과 검색·공유용 제목은 원래 제목을 그대로 쓴다.
+ */
+export function dailyListTitle(post: DailyPost, opts: { dropDate?: boolean } = {}): string {
+  const full = post.data.title;
+  let t = full;
+  const label = dailyLabel(post);
+  const at = t.indexOf(label);
+  if (at >= 0) t = (t.slice(0, at) + ' ' + t.slice(at + label.length).replace(/^\s*[—–\-:·|]\s*/, '')).replace(/\s+/g, ' ').trim();
+  if (opts.dropDate) t = t.replace(/^\d+월 \d+일\s*/, '');
+  return t.length >= 4 ? t : full;
+}
+
 /** 최근 글만 전용 공유 이미지를 만든다 (글이 매일 쌓여도 빌드 시간이 늘지 않게) */
 const OG_DAYS = 45;
 export function hasOwnOg(post: DailyPost): boolean {
