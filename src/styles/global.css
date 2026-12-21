@@ -27,6 +27,8 @@
 
 html {
   scroll-behavior: smooth;
+  /* 짧은 화면(계산기 등)에서도 스크롤바 자리를 비워 둔다 — 화면을 오갈 때 전체가 좌우로 들썩이지 않게 */
+  scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
 }
 
