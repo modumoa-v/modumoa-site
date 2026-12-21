@@ -3,6 +3,7 @@
  *
  *   POST /api/log    방문 로그 수신 (src/scripts/track.ts 가 보낸다)
  *   GET  /api/pull   쌓인 로그 내려받기 (운영자 전용 — tools/logs.mjs 가 쓴다)
+ *   POST /api/completions  운영자의 완료 행사 번호 합치기
  *   그 외            정적 파일 그대로 (없는 주소는 404 페이지)
  *
  * 웹에는 관리자 화면이 없다. 로그는 여기(Cloudflare)에 쌓기만 하고,
@@ -55,7 +56,11 @@ const EVENT_NAMES = new Set([
   'pwa_install',
   'js_error',
   'perf',
+  // 기록 연동(운영자용): 연동 문구를 넣은 브라우저가 보내는 완료·찜 번호 목록 (src/scripts/sync.ts)
+  'my_sync',
 ]);
+/** my_sync 의 번호 목록(ids)은 다른 글자 항목보다 길게 받는다 */
+const SYNC_IDS_MAX = 2400;
 /** 받아도 저장하지 않는 항목 (다른 값과 겹치거나 길기만 한 것) */
 const DROP_KEYS = new Set(['page_location', 'page_title']);
 
@@ -131,7 +136,11 @@ function cleanEvent(raw) {
       if (kept >= MAX_FIELDS) break;
       // 브라우저가 보낸 항목 이름은 글자로 시작해야 한다 (_ 로 시작하는 이름은 서버가 붙이는 값)
       if (!/^[a-z][a-z_]{0,23}$/.test(k) || DROP_KEYS.has(k)) continue;
-      if (typeof v === 'string') d[k] = clip(v, 100);
+      if (n === 'my_sync' && k === 'ids') {
+        // 번호와 쉼표만 받는다
+        if (typeof v !== 'string' || v.length > SYNC_IDS_MAX || !/^[0-9,]*$/.test(v)) return null;
+        d[k] = v;
+      } else if (typeof v === 'string') d[k] = clip(v, 100);
       else if (typeof v === 'number' && Number.isFinite(v)) d[k] = v;
       else if (typeof v === 'boolean') d[k] = v;
       else continue;
@@ -193,8 +202,9 @@ async function sameSecret(a, b) {
  * 키가 맞으면 로그를 내려 주고, 그 밖의 모든 경우(키 없음·틀림·잠김·설정 안 됨·다른 메서드)는
  * null 을 돌려 호출한 쪽이 사이트의 404 페이지를 그대로 내보내게 한다.
  */
-async function handlePull(request, env, url) {
-  if (request.method !== 'GET') return null;
+async function handleAdmin(request, env, url) {
+  const writing = url.pathname === '/api/completions';
+  if (request.method !== (writing ? 'POST' : 'GET')) return null;
   const secret = typeof env.ADMIN_PASSWORD === 'string' ? env.ADMIN_PASSWORD : '';
   if (secret.length < MIN_PASSWORD) return null;
   const header = request.headers.get('Authorization') || '';
@@ -210,10 +220,27 @@ async function handlePull(request, env, url) {
     return null;
   }
 
+  if (writing) {
+    if (request.headers.get('content-type')?.split(';')[0].trim() !== 'application/json' ||
+        Number(request.headers.get('content-length')) > MAX_BODY) return adminJson({ error: 'invalid_request' }, 400);
+    const text = await request.text();
+    const input = text.length <= MAX_BODY ? JSON.parse(text) : null;
+    if (!input || Object.keys(input).length !== 1 || !Array.isArray(input.ids) ||
+        !input.ids.length || input.ids.length > 500 ||
+        !input.ids.every(id => Number.isSafeInteger(id) && id > 0)) {
+      return adminJson({ error: 'invalid_ids' }, 400);
+    }
+    return adminJson(await log.complete([...new Set(input.ids)]));
+  }
   const after = Math.max(0, Math.floor(Number(url.searchParams.get('after')) || 0));
   const limit = Math.min(PULL_MAX, Math.max(1, Math.floor(Number(url.searchParams.get('limit')) || PULL_MAX)));
   const out = await log.pull(after, limit);
+  return adminJson(out);
+}
+
+function adminJson(out, status = 200) {
   return new Response(JSON.stringify(out), {
+    status,
     headers: {
       'Content-Type': 'application/json; charset=utf-8',
       'Cache-Control': 'no-store',
@@ -231,8 +258,8 @@ export default {
       if (request.method !== 'POST') return new Response('허용하지 않는 요청입니다.', { status: 405, headers: { Allow: 'POST', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       return handleLog(request, env, url);
     }
-    if (url.pathname === '/api/pull') {
-      const res = await handlePull(request, env, url).catch(() => null);
+    if (url.pathname === '/api/pull' || url.pathname === '/api/completions') {
+      const res = await handleAdmin(request, env, url).catch(() => null);
       if (res) return res;
       // 아래로 떨어져 없는 주소와 똑같이 응답한다
     }
@@ -251,6 +278,8 @@ export class LogStore extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS day (d TEXT PRIMARY KEY, first_id INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS auth_fail (ts INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS auth_lock (k TEXT PRIMARY KEY, until INTEGER NOT NULL)');
+    // 운영자 완료 이력은 공개 방문 로그 및 35일 정리 대상과 분리한다.
+    this.sql.exec('CREATE TABLE IF NOT EXISTS completed (id INTEGER PRIMARY KEY)');
     // 나중에 늘어난 칸: 탭 방문 번호(s), 접속 IP(ip). 이미 있으면 그대로 둔다
     let cols = new Set();
     try {
@@ -303,6 +332,13 @@ export class LogStore extends DurableObject {
     return saved;
   }
 
+  complete(ids) {
+    const result = this.sql.exec(
+      'INSERT OR IGNORE INTO completed(id) SELECT value FROM json_each(?)',
+      JSON.stringify(ids));
+    return { added: result.rowsWritten, ids };
+  }
+
   /** after 번 다음 로그부터 limit 건 (번호 오름차순) */
   pull(after, limit) {
     const rows = [];
@@ -315,7 +351,8 @@ export class LogStore extends DurableObject {
     }
     const more = rows.length > limit;
     if (more) rows.length = limit;
-    return { rows, next: rows.length ? rows[rows.length - 1].id : after, more, keepDays: LOG_KEEP_DAYS };
+    const completed_ids = this.sql.exec('SELECT id FROM completed ORDER BY id').toArray().map(row => row.id);
+    return { rows, next: rows.length ? rows[rows.length - 1].id : after, more, keepDays: LOG_KEEP_DAYS, completed_ids };
   }
 
   /** 이 IP(변환값)가 잠겼거나, 전체 차단기가 내려갔는지 */

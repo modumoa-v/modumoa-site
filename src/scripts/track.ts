@@ -25,6 +25,8 @@
  *   - 추적 거부 신호(GPC·DNT)나 「방문 통계 끄기」가 켜져 있으면 아무것도 보내지 않는다.
  */
 
+import './sync';
+
 export const NO_TRACK_KEY = 'modumoa:noTrack:v1';
 const DEBUG_KEY = 'modumoa:trackDebug';
 
