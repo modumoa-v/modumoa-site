@@ -1,0 +1,177 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import AdSlot from '../components/AdSlot.astro';
+import MoneyLinks from '../components/MoneyLinks.astro';
+import Faq from '../components/Faq.astro';
+import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, formatUpdatedAt, hasAnswer } from '../lib/events';
+import { dailyPosts, groupApptech, latestApptech, type ApptechSlot } from '../lib/content';
+import { breadcrumb, faqPage, webPage } from '../lib/seo';
+
+/**
+ * 「오늘의 퀴즈 정답」 — 앱테크 퀴즈(토스·캐시워크·신한 쏠·KB 등) 정답을 앱별로 한눈에 보여 준다.
+ * 데이터는 데일리 글 frontmatter 의 apptech 자리(가장 최근 날짜)를 그대로 쓴다 — 새 데이터 형식은 없다.
+ * 폼·인스타·유튜브 등 「이벤트 퀴즈」 정답은 여기 모으지 않는다. 그쪽은 현황판(홈 「정답 확인」)이 담당하고, 맨 아래에 링크만 둔다.
+ */
+const path = '/quiz/';
+const posts = await dailyPosts();
+
+const app = latestApptech(posts);
+const { apps, rest } = groupApptech(app?.slots ?? []);
+const answered = [...apps.flatMap((a) => a.slots), ...rest];
+const isToday = app?.date === BUILD_DATE;
+const appDateLabel = app ? formatMonthDay(app.date) : '';
+// 정답이 실린 글 (가장 많이 실린 글 하나)
+const sourcePostId = answered.length
+  ? [...answered.reduce((m, q) => m.set(q.postId, (m.get(q.postId) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0][0]
+  : undefined;
+
+// 맨 아래 링크용: 이벤트 퀴즈는 현황판이 담당한다 (홈 「정답 확인」과 같은 기준)
+const eventQuiz = ACTIVE_ITEMS.filter(hasAnswer);
+const eventQuizToday = eventQuiz.filter((it) => it.deadline === BUILD_DATE).length;
+
+const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${formatMonthDay(BUILD_DATE)}`;
+const title = `${fullDate} 오늘의 퀴즈 정답 — 토스·캐시워크·신한 쏠·KB 앱테크 퀴즈`;
+const description =
+  `${fullDate} 토스 행운퀴즈·캐시워크 돈버는퀴즈·신한 쏠·KB 등 앱테크 퀴즈 정답을 앱별로 정리했습니다.` +
+  (answered.length ? ` 확인된 정답 ${answered.length}개(${appDateLabel} 기준).` : '') +
+  ' 아직 올라오지 않은 앱은 그렇게 표시해 둡니다.';
+
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '오늘의 퀴즈 정답', path },
+];
+
+const FAQ = [
+  {
+    q: '토스 행운퀴즈·캐시워크 돈버는퀴즈 정답은 언제 올라오나요?',
+    a: '확인되는 대로 앱별 칸에 올립니다. 하루에도 여러 번 열리고 회차마다 문제가 달라서, 아직 확인하지 못한 앱은 「아직 올라오지 않았습니다」로 표시됩니다.',
+  },
+  {
+    q: '앱에 나온 문제와 여기 적힌 문제가 다릅니다.',
+    a: '회차·시간대·사람에 따라 문제가 다르게 나오는 퀴즈가 있습니다. 문제가 같을 때만 정답을 쓰고, 다르면 앱에 나온 문제를 기준으로 풀어 주세요.',
+  },
+  {
+    q: '폼·인스타그램·유튜브 퀴즈 이벤트 정답은 어디서 보나요?',
+    a: '이 화면은 앱테크 퀴즈 전용입니다. 주최사 폼이나 SNS 댓글로 참여하는 이벤트 퀴즈 정답은 이벤트 현황판의 「정답 확인」에서 마감일·경품과 함께 볼 수 있습니다.',
+  },
+];
+// 화면에 보이는 정답을 「○○ 정답은?」 질문·답 구조화 데이터로도 내보낸다 (데일리 글과 같은 방식)
+const faqLd = [
+  ...answered.map((q) => ({
+    q: `${app ? `${app.date.slice(0, 4)}년 ${appDateLabel} ` : ''}${q.name} 정답은 무엇인가요?`,
+    a: `${q.question ? `문제: ${q.question} ` : ''}정답은 "${q.answer}"입니다.${q.note ? ` ${q.note}` : ''} 회차에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.`,
+  })),
+  ...FAQ,
+];
+
+const jsonLd = [
+  breadcrumb(Astro.site, trail),
+  webPage(Astro.site, { type: 'CollectionPage', name: `${formatMonthDay(BUILD_DATE)} 오늘의 퀴즈 정답`, description, path, dateModified: UPDATED_AT }),
+  faqPage(faqLd),
+];
+---
+
+<BaseLayout title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+
+    <header class="mt-4">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{fullDate}<br class="sm:hidden" /> 오늘의 퀴즈 정답</h1>
+      <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
+        토스·캐시워크·신한 쏠·KB 같은 앱테크 퀴즈 정답을 앱별로 모았습니다.
+        <time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
+      </p>
+    </header>
+
+    <section id="app-quiz" class="mt-6" aria-labelledby="app-quiz-heading" data-track-section="quiz-apptech">
+      <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <h2 id="app-quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
+          앱테크 퀴즈 정답{answered.length > 0 && <span class="ml-1.5 text-sky-700">{answered.length}개</span>}
+        </h2>
+        {
+          sourcePostId && (
+            <a href={`/daily/${sourcePostId}/#app-quiz`} class="shrink-0 whitespace-nowrap text-xs font-semibold text-emerald-700 hover:underline" data-label="앱테크 정답이 실린 글">
+              정답이 실린 글 →
+            </a>
+          )
+        }
+      </div>
+      <p class="mt-1 text-[13px] leading-relaxed text-slate-500">
+        {app && (isToday ? `${appDateLabel} 기준입니다. ` : `오늘 것은 아직 올라오지 않았습니다. 가장 최근인 ${appDateLabel} 정답입니다. `)}
+        회차·시간대에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.
+      </p>
+
+      <!-- 앱별 칸: 정답이 없는 앱도 칸은 그대로 두고 「아직 올라오지 않았습니다」로 적는다 -->
+      <div class="mt-3 grid items-start gap-3 sm:grid-cols-2 @5xl:grid-cols-4">
+        {
+          apps.map((a) => (
+            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby={`app-${a.key}`}>
+              <h3 id={`app-${a.key}`} class="flex flex-wrap items-baseline gap-x-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5">
+                <span class="text-[15px] font-extrabold text-slate-900">{a.label}</span>
+                <span class="text-xs font-medium text-slate-500">{a.hint}</span>
+              </h3>
+              {a.slots.length === 0 ? (
+                <p class="px-4 py-5 text-sm font-semibold text-slate-400">아직 올라오지 않았습니다</p>
+              ) : (
+                <dl class="divide-y divide-slate-100">
+                  {a.slots.map((q: ApptechSlot) => (
+                    <div class="px-4 py-3.5">
+                      <dt class="text-sm font-bold text-slate-900">{q.name}</dt>
+                      <dd class="mt-1 text-sm text-slate-700">
+                        {q.question && <span class="block text-slate-600">{q.question}</span>}
+                        <span class="mt-1.5 inline-flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5">
+                          <span class="whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
+                          <strong class="text-[15px] font-extrabold text-sky-900">{q.answer}</strong>
+                        </span>
+                        {q.note && <span class="mt-1 block text-xs text-slate-500">{q.note}</span>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </section>
+          ))
+        }
+      </div>
+    </section>
+
+    {
+      rest.length > 0 && (
+        <section class="mt-8" aria-labelledby="rest-quiz-heading" data-track-section="quiz-rest">
+          <h2 id="rest-quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">그 밖의 퀴즈 정답 <span class="ml-0.5 text-sky-700">{rest.length}개</span></h2>
+          <dl class="mt-3 grid items-start gap-3 sm:grid-cols-2 @5xl:grid-cols-3">
+            {rest.map((q) => (
+              <div class="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm">
+                <dt class="text-sm font-bold text-slate-900">{q.name}</dt>
+                <dd class="mt-1 text-sm text-slate-700">
+                  {q.question && <span class="block text-slate-600">{q.question}</span>}
+                  <span class="mt-1.5 inline-flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5">
+                    <span class="whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
+                    <strong class="text-[15px] font-extrabold text-sky-900">{q.answer}</strong>
+                  </span>
+                  {q.note && <span class="mt-1 block text-xs text-slate-500">{q.note}</span>}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )
+    }
+
+    <AdSlot placement="article" class="mt-8" />
+
+    <div class="mt-10"><Faq items={FAQ} /></div>
+
+    <!-- 이벤트 퀴즈는 현황판이 담당한다: 링크만 가볍게 -->
+    <p class="mt-8 text-sm leading-relaxed text-slate-600" data-track-section="quiz-event-link">
+      폼·인스타그램·유튜브로 참여하는 이벤트 퀴즈 정답은 현황판에 있습니다.{' '}
+      <a href="/?f=answer#filters" class="font-bold text-emerald-700 underline" data-label="이벤트 퀴즈 정답(현황판)">
+        {eventQuizToday > 0 ? `오늘 마감 이벤트 퀴즈 ${eventQuizToday}건 포함 ` : '이벤트 퀴즈 '}정답 {eventQuiz.length}건 보기 →
+      </a>
+    </p>
+
+    <div class="mt-12"><MoneyLinks placement="event" /></div>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>

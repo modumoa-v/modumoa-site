@@ -1,11 +1,16 @@
 ---
-import { TABS, type TabKey } from '../lib/site';
+import { TABS, NARROW_HIDDEN_TABS, type TabKey } from '../lib/site';
 import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 
 interface Props {
   tab?: TabKey;
 }
 const { tab = 'deals' } = Astro.props;
+// 휴대폰 메뉴 줄에 없는 탭의 화면에서는 그 윗단계 탭을 휴대폰 폭에서만 강조한다
+const narrowParent = NARROW_HIDDEN_TABS[tab];
+const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
+const OFF = 'bg-slate-100 font-medium text-slate-600';
+const ON_NARROW = 'max-sm:bg-emerald-600 max-sm:font-semibold max-sm:text-white max-sm:shadow-sm sm:bg-slate-100 sm:font-medium sm:text-slate-600';
 const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (key === 'cards' && CARDS_IS_SAMPLE);
 ---
 
@@ -61,8 +66,9 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
             href={t.href}
             aria-current={tab === t.key ? 'page' : undefined}
             class:list={[
-              'inline-flex min-h-9 flex-auto items-center justify-center gap-1 rounded-full px-1 text-[13px] whitespace-nowrap transition-colors sm:flex-none sm:px-3.5',
-              tab === t.key ? 'bg-emerald-600 font-semibold text-white shadow-sm' : 'bg-slate-100 font-medium text-slate-600',
+              'min-h-9 flex-auto items-center justify-center gap-1 rounded-full px-1 text-[13px] whitespace-nowrap transition-colors sm:flex-none sm:px-3.5',
+              t.key in NARROW_HIDDEN_TABS ? 'hidden sm:inline-flex' : 'inline-flex',
+              tab === t.key ? ON : narrowParent === t.key ? ON_NARROW : OFF,
             ]}
           >
             {t.short}

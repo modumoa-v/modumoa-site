@@ -53,6 +53,52 @@ export function dailyListTitle(post: DailyPost, opts: { dropDate?: boolean } = {
   return t.length >= 4 ? t : full;
 }
 
+export interface ApptechSlot {
+  name: string;
+  question?: string;
+  /** 비어 있으면 아직 정답이 올라오지 않은 자리 */
+  answer: string;
+  note?: string;
+  /** 이 자리가 적힌 글 */
+  postId: string;
+}
+/**
+ * 가장 최근 날짜의 앱테크·오늘의 퀴즈 자리(frontmatter 의 apptech)를 모은다 — /quiz/ 용.
+ * 같은 날 여러 글에 같은 이름이 있으면 정답이 채워진 쪽을 쓴다. 자리가 하나도 없으면 null.
+ */
+export function latestApptech(posts: DailyPost[]): { date: string; slots: ApptechSlot[] } | null {
+  const date = posts.find((p) => p.data.apptech.length > 0)?.data.date;
+  if (!date) return null;
+  const byName = new Map<string, ApptechSlot>();
+  for (const p of posts.filter((x) => x.data.date === date)) {
+    for (const q of p.data.apptech) {
+      const prev = byName.get(q.name);
+      if (!prev || (!prev.answer.trim() && q.answer.trim())) byName.set(q.name, { ...q, postId: p.id });
+    }
+  }
+  return { date, slots: [...byName.values()] };
+}
+
+/**
+ * /quiz/ 에서 항상 칸을 보여 주는 앱. apptech 의 name 에 match 가 들어 있으면 그 앱 칸에 들어가고,
+ * 어디에도 안 맞는 줄은 「그 밖의 퀴즈」로 간다. 정답이 없는 앱은 「아직 올라오지 않았습니다」로 표시된다.
+ */
+export const APPTECH_APPS: { key: string; label: string; hint: string; match: RegExp }[] = [
+  { key: 'toss', label: '토스', hint: '행운퀴즈', match: /토스|toss/i },
+  { key: 'cashwalk', label: '캐시워크', hint: '돈버는퀴즈', match: /캐시워크|cashwalk/i },
+  { key: 'shinhan', label: '신한 쏠', hint: '쏠퀴즈', match: /신한|쏠(?:퀴즈|야구|페이|뱅크)|\bSOL/i },
+  { key: 'kb', label: 'KB', hint: 'KB Pay 오늘의 퀴즈 · 스타퀴즈', match: /KB(?!S)|국민은행|국민카드/i },
+];
+/** 앱테크 자리를 앱별로 나눈다 (정답이 채워진 줄만). rest 는 어느 앱에도 안 맞는 줄 */
+export function groupApptech(slots: ApptechSlot[]): { apps: { key: string; label: string; hint: string; slots: ApptechSlot[] }[]; rest: ApptechSlot[] } {
+  const answered = slots.filter((q) => q.answer.trim());
+  const appOf = (q: ApptechSlot) => APPTECH_APPS.find((a) => a.match.test(q.name))?.key;
+  return {
+    apps: APPTECH_APPS.map(({ key, label, hint }) => ({ key, label, hint, slots: answered.filter((q) => appOf(q) === key) })),
+    rest: answered.filter((q) => !appOf(q)),
+  };
+}
+
 /** 최근 글만 전용 공유 이미지를 만든다 (글이 매일 쌓여도 빌드 시간이 늘지 않게) */
 const OG_DAYS = 45;
 export function hasOwnOg(post: DailyPost): boolean {

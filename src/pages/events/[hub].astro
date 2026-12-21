@@ -73,6 +73,12 @@ const jsonLd = [
     </header>
 
     <div class="mt-4"><HubChips current={hub.slug} /></div>
+    {hub.slug === 'quiz' && (
+      <p class="mt-3 text-[13px] text-slate-600">
+        토스·캐시워크 같은 앱테크 퀴즈 정답은 따로 모아 둡니다.{' '}
+        <a href="/quiz/" class="whitespace-nowrap font-bold text-sky-800 underline" data-label="오늘의 퀴즈 정답(앱테크)으로">오늘의 퀴즈 정답 →</a>
+      </p>
+    )}
     {count > 8 && <ListSearch target="hub-list" class="mt-4" placeholder={asRows ? '퀴즈 제목·주최사·정답 검색' : undefined} />}
 
     {

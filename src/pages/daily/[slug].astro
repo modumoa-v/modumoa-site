@@ -96,6 +96,13 @@ const jsonLd = [
         <p class="mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
       </header>
 
+      {(kind === 'quiz-answers' || kind === 'app-quiz' || apptech.length > 0) && (
+        <p class="mt-4 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-2.5 text-[13px] leading-relaxed text-slate-700">
+          토스·캐시워크 같은 앱테크 퀴즈 정답은 앱별로 따로 모아 둡니다.{' '}
+          <a href="/quiz/" class="whitespace-nowrap font-bold text-sky-800 underline" data-label="오늘의 퀴즈 정답(앱테크)으로">오늘의 퀴즈 정답 보기 →</a>
+        </p>
+      )}
+
       <div class="prose-mm mt-6"><Content /></div>
 
       {
