@@ -236,7 +236,7 @@ const STAT =
               <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-current" />
             </span>
           )}
-          <span class="max-sm:hidden">오늘&nbsp;</span>신규<span class={COUNT} data-count>{STATS.newToday}</span>
+          <span><span class="max-sm:hidden">오늘 </span>신규</span><span class={COUNT} data-count>{STATS.newToday}</span>
         </button>
         <button type="button" class={QUICK_CHIP} data-facet="st" data-value="today" data-label="오늘 마감" data-active="false" aria-pressed="false" disabled={STATS.today === 0}>
           오늘 마감<span class={COUNT} data-count>{STATS.today}</span>
