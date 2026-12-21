@@ -1,0 +1,399 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EventCard from '../../components/EventCard.astro';
+import {
+  ACTIVE_ITEMS,
+  BUILD_DATE,
+  daysBetween,
+  ddayLabel,
+  formatDateLong,
+  participationFacts,
+  relatedItems,
+  type EventItem,
+} from '../../lib/events';
+import { SITE } from '../../lib/site';
+
+export function getStaticPaths() {
+  return ACTIVE_ITEMS.map((item) => ({
+    params: { id: String(item.id) },
+    props: { item },
+  }));
+}
+
+interface Props {
+  item: EventItem;
+}
+
+const { item } = Astro.props;
+const siteBase = Astro.site ?? new URL('https://modumoa-site.pages.dev');
+const canonicalUrl = new URL(`/deal/${item.id}/`, siteBase).toString();
+const diff = daysBetween(BUILD_DATE, item.deadline);
+const dday = ddayLabel(item.deadline, BUILD_DATE);
+const facts = participationFacts(item);
+const related = relatedItems(item, 3);
+
+const answerMatch = item.hint.match(/정답:\s*(.+)$/);
+const answer = answerMatch ? answerMatch[1].trim() : '';
+const hintMain = answer ? item.hint.replace(/\s*·\s*정답:.*$/, '').trim() : item.hint;
+
+const loginLabel = item.tags.includes('로그인필요')
+  ? '로그인 필요'
+  : item.tags.includes('무로그인')
+    ? '무로그인 참여'
+    : '원문 공지 확인';
+
+const summaryParts: string[] = [`${item.org || '주최사'}에서 진행하는 ${item.category} 이벤트입니다.`];
+if (item.reward) summaryParts.push(`보상은 ${item.reward}입니다.`);
+summaryParts.push(
+  `${formatDateLong(item.deadline)} 마감 예정이며, ` +
+    (item.tags.includes('로그인필요')
+      ? '참여 시 로그인이 필요합니다.'
+      : item.tags.includes('무로그인')
+        ? '별도 로그인 없이 참여할 수 있는 유형입니다.'
+        : '참여 조건은 원문 공지에서 확인하세요.'),
+);
+if (item.announce) summaryParts.push(`당첨 발표는 ${formatDateLong(item.announce)}로 안내되어 있습니다.`);
+const summary = summaryParts.join(' ');
+
+const metaDescription = (
+  `${item.title} — ` +
+  (item.reward ? `경품 ${item.reward}, ` : '') +
+  `마감 ${formatDateLong(item.deadline)}. 참여 방법과 주의사항을 확인하고 원문에서 바로 응모하세요.`
+).slice(0, 158);
+
+const pageTitle = item.org && !item.title.includes(item.org) ? `${item.title} — ${item.org}` : item.title;
+
+const ddayClass =
+  diff <= 0
+    ? 'bg-rose-500 text-white'
+    : diff <= 3
+      ? 'bg-amber-100 text-amber-800'
+      : 'bg-slate-100 text-slate-600';
+
+const CAUTIONS = [
+  '마감일·발표일은 주최사 사정에 따라 변경될 수 있습니다. 응모 전 원문 공지의 최신 일정을 확인하세요.',
+  '정답·참여 방법 힌트는 참고용이며, 최종 조건은 주최사 원문 공지가 기준입니다.',
+  '주민등록번호·계좌 비밀번호 등 과도한 개인정보를 요구하는 경우 응모를 피하세요.',
+  '당첨 경품이 5만 원을 초과하면 제세공과금이 발생할 수 있으며, 부담 주체는 주최사 공지에 따릅니다.',
+  '중복 응모 제한, 계정 공개 범위, 필수 해시태그·멘션 등 세부 조건이 있을 수 있습니다.',
+  '모두모아는 주최사와 무관한 정보 정리 사이트로, 응모·당첨·개인정보 처리에 관여하지 않습니다.',
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: '홈', item: new URL('/', siteBase).toString() },
+      { '@type': 'ListItem', position: 2, name: item.title, item: canonicalUrl },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: pageTitle,
+    description: metaDescription,
+    url: canonicalUrl,
+    inLanguage: 'ko-KR',
+    isPartOf: { '@type': 'WebSite', name: SITE.name, url: new URL('/', siteBase).toString() },
+  },
+];
+
+const TAG_STYLE: Record<string, string> = {
+  '10초컷': 'bg-emerald-600 text-white',
+  고보상: 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
+  무로그인: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
+  로그인필요: 'bg-slate-100 text-slate-600',
+  네이버페이: 'bg-lime-50 text-lime-700 ring-1 ring-lime-200',
+  상품권: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+  기프티콘: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+  현금: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+  실물: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
+};
+const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
+---
+
+<BaseLayout title={pageTitle} description={metaDescription} path={`/deal/${item.id}/`} tab="deals" ogType="article" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <!-- 브레드크럼 -->
+    <nav aria-label="현재 위치" class="flex items-center gap-1.5 text-xs text-slate-500">
+      <a href="/" class="font-medium hover:text-emerald-700">홈</a>
+      <span aria-hidden="true">/</span>
+      <a href="/" class="font-medium hover:text-emerald-700">일일 혜택·이벤트</a>
+      <span aria-hidden="true">/</span>
+      <span class="truncate text-slate-400" aria-current="page">{item.category}</span>
+    </nav>
+
+    <article class="mt-4">
+      <!-- 헤더 -->
+      <header class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">{item.category}</span>
+          <span class:list={['rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums', ddayClass]} id="dday-badge" data-deadline={item.deadline}>{dday}</span>
+          {item.tags.map((t) => <span class:list={['rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(t)]}>{t}</span>)}
+        </div>
+
+        <h1 class="mt-3 text-[22px] font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[28px]">{item.title}</h1>
+        <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
+          <span class="font-semibold text-slate-700">{item.org || '주최사 미상'}</span>
+          <span class="text-slate-300" aria-hidden="true">·</span>
+          <span>마감 {formatDateLong(item.deadline)}</span>
+          {item.announce && (
+            <>
+              <span class="text-slate-300" aria-hidden="true">·</span>
+              <span>발표 {formatDateLong(item.announce)}</span>
+            </>
+          )}
+        </p>
+
+        <!-- 보상 하이라이트 -->
+        <div class="mt-5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-4 sm:p-5">
+          <p class="text-xs font-bold tracking-wider text-emerald-700">경품·보상</p>
+          <p class="mt-1 text-lg font-extrabold leading-snug text-emerald-950 sm:text-xl">
+            {item.reward || '경품 정보는 원문 공지에서 확인하세요'}
+          </p>
+        </div>
+
+        <!-- CTA -->
+        <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-base font-bold text-white shadow-sm transition hover:bg-emerald-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2"
+          >
+            원문에서 참여하기
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
+          <button
+            id="done-main"
+            type="button"
+            data-done-for={item.id}
+            aria-pressed="false"
+            class="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 aria-pressed:border-emerald-500 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-700"
+          >
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            <span data-done-label>완료 표시</span>
+          </button>
+        </div>
+        <p class="mt-2 text-xs text-slate-400">'완료 표시'는 이 브라우저에만 저장되며, 목록의 '완료 숨김' 필터에 반영됩니다.</p>
+      </header>
+
+      <!-- 요약 + 핵심 정보 -->
+      <section class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="summary-heading">
+        <h2 id="summary-heading" class="text-lg font-extrabold tracking-tight text-slate-900">한눈에 보기</h2>
+        <p class="mt-2 text-[15px] leading-relaxed text-slate-700">{summary}</p>
+
+        <dl class="mt-5 grid gap-3 sm:grid-cols-2">
+          <div class="rounded-2xl bg-slate-50 p-4">
+            <dt class="text-xs font-semibold text-slate-500">마감일</dt>
+            <dd class="mt-1 text-[15px] font-bold text-slate-900">{formatDateLong(item.deadline)}</dd>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-4">
+            <dt class="text-xs font-semibold text-slate-500">당첨 발표</dt>
+            <dd class="mt-1 text-[15px] font-bold text-slate-900">{item.announce ? formatDateLong(item.announce) : '원문 공지 참고'}</dd>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-4">
+            <dt class="text-xs font-semibold text-slate-500">참여 방법</dt>
+            <dd class="mt-1 text-[15px] font-bold text-slate-900">{hintMain || '원문 공지 참고'}</dd>
+          </div>
+          <div class="rounded-2xl bg-slate-50 p-4">
+            <dt class="text-xs font-semibold text-slate-500">로그인</dt>
+            <dd class="mt-1 text-[15px] font-bold text-slate-900">{loginLabel}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- 참여 조건 및 주의사항 -->
+      <section class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="conditions-heading">
+        <h2 id="conditions-heading" class="text-lg font-extrabold tracking-tight text-slate-900">참여 조건 및 주의사항</h2>
+        <dl class="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-100">
+          {
+            facts.map((f) => (
+              <div class="grid gap-1 px-4 py-3 sm:grid-cols-[110px_1fr] sm:gap-3">
+                <dt class="text-xs font-bold text-slate-500 sm:pt-0.5">{f.label}</dt>
+                <dd class="text-sm font-medium leading-relaxed text-slate-800">{f.text}</dd>
+              </div>
+            ))
+          }
+        </dl>
+
+        <h3 class="mt-6 flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
+          <svg viewBox="0 0 24 24" class="h-4 w-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+          응모 전 꼭 확인하세요
+        </h3>
+        <ul class="mt-2 space-y-2">
+          {
+            CAUTIONS.map((c) => (
+              <li class="flex gap-2 text-sm leading-relaxed text-slate-600">
+                <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" aria-hidden="true"></span>
+                <span>{c}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <!-- 참여 힌트 -->
+      <section class="mt-5 rounded-3xl border border-sky-200 bg-sky-50/50 p-5 sm:p-7" aria-labelledby="hint-heading">
+        <h2 id="hint-heading" class="flex items-center gap-2 text-lg font-extrabold tracking-tight text-sky-950">
+          <svg viewBox="0 0 24 24" class="h-5 w-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.3h6c0-1 .4-1.8 1-2.3A7 7 0 0 0 12 2Z" /></svg>
+          참여 힌트
+        </h2>
+        <p class="mt-3 text-[15px] font-semibold leading-relaxed text-sky-950">{hintMain || '참여 방법·조건은 원문 공지에서 확인하세요.'}</p>
+        {
+          answer && (
+            <div class="mt-3 inline-flex flex-wrap items-center gap-2 rounded-xl border border-sky-300 bg-white px-4 py-2.5">
+              <span class="rounded-md bg-sky-600 px-2 py-0.5 text-xs font-bold text-white">정답</span>
+              <span class="text-lg font-extrabold text-sky-900">{answer}</span>
+            </div>
+          )
+        }
+        <p class="mt-3 text-xs text-sky-800/70">힌트·정답은 참고용이며, 문제가 바뀌거나 조건이 다를 수 있으니 응모 전 원문 공지를 확인하세요.</p>
+      </section>
+
+      <!-- 원문 링크 -->
+      <section class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="source-heading">
+        <h2 id="source-heading" class="text-lg font-extrabold tracking-tight text-slate-900">원문 공지</h2>
+        <p class="mt-2 text-sm text-slate-600">참여는 아래 원문 페이지에서 진행됩니다. 새 창으로 열립니다.</p>
+        <div class="mt-3 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <code class="block truncate text-xs text-slate-500" title={item.url}>{item.url}</code>
+          <a
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+          >
+            원문 열기
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- 하단: 관련 고단가 혜택 안내 슬롯 -->
+      <section class="mt-8" aria-labelledby="highvalue-heading">
+        <div class="flex items-center justify-between gap-2">
+          <h2 id="highvalue-heading" class="text-lg font-extrabold tracking-tight text-slate-900">고단가 혜택 안내</h2>
+          <span class="text-xs text-slate-400">HIGH VALUE</span>
+        </div>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+          <a href="/parking/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">파킹통장·금리 <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">준비중</span></span>
+            <span class="mt-1.5 block text-base font-extrabold text-slate-900">파킹통장 금리 비교표 미리보기</span>
+            <span class="mt-1 block text-sm text-slate-600">기본금리·우대 조건·한도를 한 표로 비교합니다.</span>
+            <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-emerald-700 transition group-hover:gap-2">비교표 보기 <span aria-hidden="true">→</span></span>
+          </a>
+          <a href="/cards/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 to-white p-5 shadow-sm transition hover:border-sky-300 hover:shadow-md">
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-700">카드 캐시백 <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-700">준비중</span></span>
+            <span class="mt-1.5 block text-base font-extrabold text-slate-900">카드 캐시백 비교표 미리보기</span>
+            <span class="mt-1 block text-sm text-slate-600">전월 실적·한도·캐시백률을 한 표로 비교합니다.</span>
+            <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-sky-700 transition group-hover:gap-2">비교표 보기 <span aria-hidden="true">→</span></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 비슷한 이벤트 -->
+      {
+        related.length > 0 && (
+          <section class="mt-10" aria-labelledby="related-heading">
+            <div class="flex items-center justify-between gap-2">
+              <h2 id="related-heading" class="text-lg font-extrabold tracking-tight text-slate-900">비슷한 {item.category} 이벤트</h2>
+              <a href="/" class="text-xs font-semibold text-emerald-700 hover:underline">전체 보기 →</a>
+            </div>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {related.map((it) => <EventCard item={it} />)}
+            </div>
+          </section>
+        )
+      }
+    </article>
+
+    <div class="mt-10 text-center">
+      <a href="/" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
+        <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+        전체 이벤트 목록으로
+      </a>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const DONE_KEY = 'modumoa:done:v1';
+
+  function readDone(): Set<number> {
+    try {
+      const raw = localStorage.getItem(DONE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.map(Number).filter((n) => Number.isFinite(n)) : []);
+    } catch {
+      return new Set();
+    }
+  }
+  function saveDone(done: Set<number>) {
+    try {
+      localStorage.setItem(DONE_KEY, JSON.stringify([...done]));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  let done = readDone();
+
+  function syncDoneUI() {
+    // 본문 완료 버튼
+    const main = document.getElementById('done-main');
+    if (main) {
+      const id = Number(main.dataset.doneFor);
+      const on = done.has(id);
+      main.setAttribute('aria-pressed', String(on));
+      const label = main.querySelector<HTMLElement>('[data-done-label]');
+      if (label) label.textContent = on ? '완료됨' : '완료 표시';
+    }
+    // 관련 카드 버튼
+    document.querySelectorAll<HTMLElement>('.event-card').forEach((card) => {
+      const id = Number(card.dataset.id);
+      const isDone = done.has(id);
+      card.classList.toggle('is-done', isDone);
+      const btn = card.querySelector<HTMLButtonElement>('[data-done-toggle]');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', String(isDone));
+      btn.classList.toggle('border-emerald-500', isDone);
+      btn.classList.toggle('bg-emerald-50', isDone);
+      btn.classList.toggle('text-emerald-700', isDone);
+      const label = btn.querySelector<HTMLElement>('[data-done-label]');
+      if (label) label.textContent = isDone ? '완료됨' : '완료';
+    });
+  }
+
+  function toggle(id: number) {
+    if (done.has(id)) done.delete(id);
+    else done.add(id);
+    saveDone(done);
+    syncDoneUI();
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement | null;
+    if (!t) return;
+    const main = t.closest<HTMLElement>('#done-main');
+    if (main) {
+      toggle(Number(main.dataset.doneFor));
+      return;
+    }
+    const btn = t.closest<HTMLButtonElement>('[data-done-toggle]');
+    if (btn) {
+      e.preventDefault();
+      const card = btn.closest<HTMLElement>('.event-card');
+      if (card) toggle(Number(card.dataset.id));
+    }
+  });
+
+  window.addEventListener('storage', (e) => {
+    if (e.key === DONE_KEY) {
+      done = readDone();
+      syncDoneUI();
+    }
+  });
+
+  syncDoneUI();
+</script>

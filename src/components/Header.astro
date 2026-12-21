@@ -1,0 +1,81 @@
+---
+import { TABS, type TabKey } from '../lib/site';
+
+interface Props {
+  tab?: TabKey;
+}
+const { tab = 'deals' } = Astro.props;
+---
+
+<header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <div class="flex h-14 items-center justify-between gap-3">
+      <a href="/" class="group flex shrink-0 items-center gap-2" aria-label="모두모아 홈">
+        <span
+          class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 text-white shadow-sm transition group-hover:scale-105"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 16V8.5a1 1 0 0 1 1.6-.8L12 12.5l6.4-4.8a1 1 0 0 1 1.6.8V16" />
+            <path d="M4 19h16" />
+          </svg>
+        </span>
+        <span class="flex flex-col leading-none">
+          <span class="text-lg font-extrabold tracking-tight text-slate-900">모두모아</span>
+          <span class="mt-0.5 hidden text-[11px] font-medium text-slate-500 sm:block">오늘 마감 혜택·이벤트 큐레이션</span>
+        </span>
+      </a>
+
+      <!-- 데스크톱 탭 -->
+      <nav class="hidden items-center gap-1 rounded-full bg-slate-100 p-1 md:flex" aria-label="주요 메뉴">
+        {
+          TABS.map((t) => (
+            <a
+              href={t.href}
+              aria-current={tab === t.key ? 'page' : undefined}
+              class:list={[
+                'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors',
+                tab === t.key
+                  ? 'bg-white font-semibold text-emerald-700 shadow-sm'
+                  : 'font-medium text-slate-600 hover:text-slate-900',
+              ]}
+            >
+              {t.label}
+              {!t.ready && (
+                <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-700">준비중</span>
+              )}
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+
+    <!-- 모바일 탭 -->
+    <nav class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2.5 md:hidden" aria-label="주요 메뉴">
+      {
+        TABS.map((t) => (
+          <a
+            href={t.href}
+            aria-current={tab === t.key ? 'page' : undefined}
+            class:list={[
+              'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors',
+              tab === t.key
+                ? 'bg-emerald-600 font-semibold text-white shadow-sm'
+                : 'bg-slate-100 font-medium text-slate-600',
+            ]}
+          >
+            {t.short}
+            {!t.ready && (
+              <span
+                class:list={[
+                  'rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none',
+                  tab === t.key ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700',
+                ]}>준비중</span
+              >
+            )}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>

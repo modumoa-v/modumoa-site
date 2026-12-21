@@ -1,0 +1,246 @@
+import raw from '../data/events.json';
+
+export interface EventItem {
+  id: number;
+  org: string;
+  title: string;
+  category: string;
+  reward: string;
+  won_amount: number;
+  deadline: string;
+  announce: string;
+  url: string;
+  tags: string[];
+  hint: string;
+}
+
+interface EventsFile {
+  updated_at: string;
+  total: number;
+  items: EventItem[];
+}
+
+const data = raw as unknown as EventsFile;
+
+/** 한국 시간(Asia/Seoul) 기준 YYYY-MM-DD */
+export function kstDateString(d: Date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('year')}-${get('month')}-${get('day')}`;
+}
+
+/** 빌드 시점의 한국 날짜 (정적 생성 기준) */
+export const BUILD_DATE = kstDateString();
+
+/** 데이터 갱신 시각 (ISO) */
+export const UPDATED_AT = data.updated_at;
+
+/** 원본 전체 항목 (최근 마감 참고분 포함) */
+export const ALL_ITEMS: EventItem[] = Array.isArray(data.items) ? data.items : [];
+
+/** 진행 중(마감일이 빌드 날짜와 같거나 이후)인 항목만 */
+export const ACTIVE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= BUILD_DATE).sort(
+  (a, b) => a.deadline.localeCompare(b.deadline) || b.id - a.id
+);
+
+/** 경품 텍스트에서 가장 큰 원화 금액을 어림 (정렬용) */
+export function rewardValue(reward: string): number {
+  if (!reward) return 0;
+  const vals: number[] = [];
+  for (const m of reward.matchAll(/(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(만|천)?\s*원/g)) {
+    const num = Number(m[1].replace(/,/g, ''));
+    const unit = m[2];
+    vals.push(Math.round(num * (unit === '만' ? 10000 : unit === '천' ? 1000 : 1)));
+  }
+  for (const m of reward.matchAll(/(\d+(?:\.\d+)?)\s*만(?!\s*원)/g)) {
+    vals.push(Math.round(Number(m[1]) * 10000));
+  }
+  for (const m of reward.matchAll(/(\d+(?:\.\d+)?)\s*천(?!\s*원)/g)) {
+    vals.push(Math.round(Number(m[1]) * 1000));
+  }
+  return vals.length ? Math.max(...vals) : 0;
+}
+
+/** YYYY-MM-DD → 날짜 차이(일) */
+export function daysBetween(fromISO: string, toISO: string): number {
+  const [fy, fm, fd] = fromISO.split('-').map(Number);
+  const [ty, tm, td] = toISO.split('-').map(Number);
+  const a = Date.UTC(fy, fm - 1, fd);
+  const b = Date.UTC(ty, tm - 1, td);
+  return Math.round((b - a) / 86400000);
+}
+
+/** D-day 라벨 */
+export function ddayLabel(deadline: string, today: string = BUILD_DATE): string {
+  const diff = daysBetween(today, deadline);
+  if (diff < 0) return '마감';
+  if (diff === 0) return 'D-DAY';
+  if (diff === 1) return 'D-1';
+  return `D-${diff}`;
+}
+
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+
+/** YYYY-MM-DD → "12.24 (목)" */
+export function formatDateShort(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${String(m).padStart(2, '0')}.${String(d).padStart(2, '0')} (${wd})`;
+}
+
+/** YYYY-MM-DD → "2026년 12월 24일 (목)" */
+export function formatDateLong(iso: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
+  const [y, m, d] = iso.split('-').map(Number);
+  const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+  return `${y}년 ${m}월 ${d}일 (${wd})`;
+}
+
+/** 카테고리 정렬 순서 */
+export const CATEGORY_ORDER = ['SNS이벤트', '설문·퀴즈', '공모전', '투표', '출첵·적립', '이벤트', '기타'];
+
+export function categoryCounts(items: EventItem[]): { name: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const it of items) counts.set(it.category, (counts.get(it.category) ?? 0) + 1);
+  return [...counts.entries()]
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => {
+      const ia = CATEGORY_ORDER.indexOf(a.name);
+      const ib = CATEGORY_ORDER.indexOf(b.name);
+      return (ia === -1 ? 99 : ia) - (ib === -1 ? 99 : ib) || b.count - a.count;
+    });
+}
+
+/** 카드에 표시할 핵심 뱃지 (우선순위 순) */
+const BADGE_PRIORITY = [
+  '10초컷',
+  '고보상',
+  '네이버페이',
+  '상품권',
+  '기프티콘',
+  '현금',
+  '실물',
+  '무로그인',
+  '로그인필요',
+  '인스타',
+  '유튜브',
+  '네이버블로그',
+  '네이버폼',
+  '구글폼',
+  '모두의광장',
+  '국민생각함',
+  '카페',
+  '이메일',
+  '설문',
+  '퀴즈',
+  '투표',
+  '공모',
+  '출석',
+  '댓글',
+  '팔로우',
+  '좋아요',
+  '구독',
+  '이웃추가',
+  '캡처',
+  '폼제출',
+];
+
+export function badgeTags(tags: string[], limit = 4): string[] {
+  const out: string[] = [];
+  for (const t of BADGE_PRIORITY) {
+    if (tags.includes(t) && !out.includes(t)) out.push(t);
+    if (out.length >= limit) break;
+  }
+  for (const t of tags) {
+    if (out.length >= limit) break;
+    if (!out.includes(t)) out.push(t);
+  }
+  return out;
+}
+
+export interface ConditionRow {
+  label: string;
+  text: string;
+}
+
+/** 상세 페이지 「참여 조건」 표 — 태그·힌트에서 사실만 조합 */
+export function participationFacts(item: EventItem): ConditionRow[] {
+  const rows: ConditionRow[] = [];
+  const t = item.tags;
+  const platLabels: Record<string, string> = {
+    인스타: '인스타그램',
+    유튜브: '유튜브',
+    네이버블로그: '네이버 블로그',
+    네이버폼: '네이버폼',
+    구글폼: '구글폼',
+    모두의광장: '모두의 광장',
+    국민생각함: '국민생각함',
+    카페: '네이버 카페',
+    이메일: '이메일 접수',
+  };
+  const platforms = Object.keys(platLabels).filter((k) => t.includes(k)).map((k) => platLabels[k]);
+  if (platforms.length) rows.push({ label: '참여 채널', text: platforms.join(' · ') });
+
+  const actions: string[] = [];
+  for (const [tag, label] of [
+    ['팔로우', '팔로우'],
+    ['좋아요', '좋아요'],
+    ['구독', '구독'],
+    ['이웃추가', '이웃추가'],
+    ['댓글', '댓글'],
+    ['설문', '설문 응답'],
+    ['퀴즈', '퀴즈 풀이'],
+    ['투표', '투표'],
+    ['출석', '출석 체크'],
+    ['캡처', '화면 캡처 첨부'],
+    ['폼제출', '폼 제출'],
+    ['이메일', '이메일 제출'],
+  ] as const) {
+    if (t.includes(tag)) actions.push(label);
+  }
+  if (actions.length) rows.push({ label: '참여 방법', text: actions.join(' · ') });
+
+  if (t.includes('로그인필요')) {
+    rows.push({ label: '로그인', text: '로그인(회원가입·본인인증 등)이 필요한 이벤트입니다.' });
+  } else if (t.includes('무로그인')) {
+    rows.push({ label: '로그인', text: '별도 로그인 없이 참여할 수 있는 유형입니다.' });
+  }
+
+  if (t.includes('공모')) rows.push({ label: '접수 방식', text: '공모전 — 원문 공지에서 주제·규격·접수 양식을 확인하세요.' });
+  rows.push({ label: '마감일', text: formatDateLong(item.deadline) });
+  if (item.announce) rows.push({ label: '발표일', text: formatDateLong(item.announce) });
+  if (t.includes('실물')) {
+    rows.push({ label: '경품 유형', text: '실물 경품 — 당첨 후 배송을 위한 개인정보(이름·연락처·주소) 제공이 요구될 수 있습니다.' });
+  }
+  if (t.includes('고보상')) rows.push({ label: '보상 규모', text: '원화 환산 5만 원 이상 경품이 포함된 고보상 이벤트입니다.' });
+  return rows;
+}
+
+/** 같은 카테고리의 마감 임박 이벤트 (상세 하단 추천) */
+export function relatedItems(item: EventItem, limit = 3): EventItem[] {
+  const same = ACTIVE_ITEMS.filter((it) => it.id !== item.id && it.category === item.category && it.deadline >= BUILD_DATE);
+  same.sort((a, b) => {
+    const ha = a.tags.includes('고보상') ? 0 : 1;
+    const hb = b.tags.includes('고보상') ? 0 : 1;
+    return ha - hb || a.deadline.localeCompare(b.deadline);
+  });
+  return same.slice(0, limit);
+}
+
+export function byId(id: number): EventItem | undefined {
+  return ACTIVE_ITEMS.find((it) => it.id === id);
+}
+
+export const STATS = {
+  total: ACTIVE_ITEMS.length,
+  tenSecond: ACTIVE_ITEMS.filter((it) => it.tags.includes('10초컷')).length,
+  noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
+  highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,
+  today: ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE).length,
+};

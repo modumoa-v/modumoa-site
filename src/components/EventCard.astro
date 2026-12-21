@@ -1,0 +1,94 @@
+---
+import type { EventItem } from '../lib/events';
+import { badgeTags, ddayLabel, formatDateShort, rewardValue, daysBetween, BUILD_DATE } from '../lib/events';
+
+interface Props {
+  item: EventItem;
+  /** 첫 화면에서 접혀 있는 카드(더 보기로 펼침) */
+  hidden?: boolean;
+}
+const { item, hidden = false } = Astro.props;
+
+const dday = ddayLabel(item.deadline, BUILD_DATE);
+const diff = daysBetween(BUILD_DATE, item.deadline);
+const value = rewardValue(item.reward);
+const badges = badgeTags(item.tags, 4);
+
+const ddayClass =
+  diff <= 0
+    ? 'bg-rose-500 text-white'
+    : diff <= 3
+      ? 'bg-amber-100 text-amber-800'
+      : 'bg-slate-100 text-slate-600';
+
+const TAG_STYLE: Record<string, string> = {
+  '10초컷': 'bg-emerald-600 text-white',
+  고보상: 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
+  무로그인: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
+  로그인필요: 'bg-slate-100 text-slate-600',
+  네이버페이: 'bg-lime-50 text-lime-700 ring-1 ring-lime-200',
+  상품권: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+  기프티콘: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+  현금: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
+  실물: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
+};
+const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
+---
+
+<article
+  class="event-card cv-auto group relative flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-md"
+  data-id={item.id}
+  data-deadline={item.deadline}
+  data-value={value}
+  data-category={item.category}
+  data-tags={item.tags.join(' ')}
+  hidden={hidden || undefined}
+>
+  <div class="flex items-center justify-between gap-2">
+    <span class="truncate text-[13px] font-semibold text-slate-500">{item.org || '주최사 미상'}</span>
+    <span class:list={['dday shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', ddayClass]} data-dday>{dday}</span>
+  </div>
+
+  <h3 class="event-title mt-2 line-clamp-2 text-[15px] font-bold leading-snug text-slate-900">
+    <a href={`/deal/${item.id}/`} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
+      {item.title}
+    </a>
+  </h3>
+
+  <p class="mt-1.5 text-xs text-slate-500">
+    <span class="font-medium text-slate-600">{item.category}</span>
+    <span class="mx-1 text-slate-300">·</span>마감 {formatDateShort(item.deadline)}
+    {item.announce && <><span class="mx-1 text-slate-300">·</span>발표 {formatDateShort(item.announce)}</>}
+  </p>
+
+  {
+    item.reward && (
+      <div class="mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900">
+        <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-gift" /></svg>
+        <span class="line-clamp-2">{item.reward}</span>
+      </div>
+    )
+  }
+
+  <div class="mt-3 flex flex-wrap gap-1.5">
+    {
+      badges.map((b) => (
+        <span class:list={['rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(b)]}>{b}</span>
+      ))
+    }
+  </div>
+
+  <div class="mt-auto flex items-center justify-between pt-3">
+    <span class="text-xs font-medium text-slate-400 transition group-hover:text-emerald-600">상세 보기 →</span>
+    <button
+      type="button"
+      class="done-toggle relative z-10 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700"
+      data-done-toggle
+      aria-pressed="false"
+      title="완료 표시하면 '완료 숨김' 필터에서 숨겨집니다"
+    >
+      <svg viewBox="0 0 24 24" class="h-3 w-3" aria-hidden="true"><use href="#i-check" /></svg>
+      <span data-done-label>완료</span>
+    </button>
+  </div>
+</article>
