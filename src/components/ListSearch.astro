@@ -9,7 +9,7 @@ interface Props {
   placeholder?: string;
   class?: string;
 }
-const { target, placeholder = '이 목록에서 검색: 제목, 주최사, 경품', class: className } = Astro.props;
+const { target, placeholder = '제목·주최사·경품 검색', class: className } = Astro.props;
 ---
 
 <div class={className} data-list-search={target}>

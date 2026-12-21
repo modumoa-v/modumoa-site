@@ -73,7 +73,7 @@ const jsonLd = [
     </header>
 
     <div class="mt-4"><HubChips current={hub.slug} /></div>
-    {count > 8 && <ListSearch target="hub-list" class="mt-4" placeholder={asRows ? '이 목록에서 검색: 퀴즈 제목, 주최사, 정답' : undefined} />}
+    {count > 8 && <ListSearch target="hub-list" class="mt-4" placeholder={asRows ? '퀴즈 제목·주최사·정답 검색' : undefined} />}
 
     {
       count === 0 && (
@@ -86,12 +86,12 @@ const jsonLd = [
 
     {
       asRows ? (
-        <ol id="hub-list" class="mt-5 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <ol id="hub-list" class="row-grid mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           {shown.map((it, i) => (
             <>
               <DealRow item={it} rank={i + 1} />
               {i === 9 && shown.length > 14 && (
-                <li class="px-4 py-3 sm:px-5 empty:hidden"><AdSlot placement="infeed" /></li>
+                <li class="row-full px-4 py-3 sm:px-5 empty:hidden"><AdSlot placement="infeed" /></li>
               )}
             </>
           ))}

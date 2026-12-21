@@ -54,14 +54,14 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
     </div>
 
     <!-- 모바일·태블릿 탭 -->
-    <nav class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2.5 lg:hidden" aria-label="주요 메뉴">
+    <nav class="flex justify-between gap-1 pb-2.5 lg:hidden" aria-label="주요 메뉴">
       {
         TABS.map((t) => (
           <a
             href={t.href}
             aria-current={tab === t.key ? 'page' : undefined}
             class:list={[
-              'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors',
+              'inline-flex min-h-9 flex-auto items-center justify-center gap-1 rounded-full px-1 text-[13px] whitespace-nowrap transition-colors sm:flex-none sm:px-3.5',
               tab === t.key ? 'bg-emerald-600 font-semibold text-white shadow-sm' : 'bg-slate-100 font-medium text-slate-600',
             ]}
           >

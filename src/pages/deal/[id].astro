@@ -229,8 +229,8 @@ const TOGGLE =
           <a href={`/deal/${next.id}/`} class="group mt-4 flex items-center justify-between gap-3 rounded-2xl border border-emerald-200 bg-white px-4 py-3.5 shadow-sm transition hover:border-emerald-400 hover:shadow-md sm:px-5">
             <span class="min-w-0">
               <span class="block text-xs font-bold text-emerald-700">다음 {hub ? hub.label : ''} 이벤트 · {ddayLabel(next.deadline, BUILD_DATE)}</span>
-              <span class="mt-0.5 block truncate text-[15px] font-bold text-slate-900">{next.title}</span>
-              {next.reward && <span class="block truncate text-xs text-slate-500">{next.reward}</span>}
+              <span class="mt-0.5 block text-[15px] font-bold leading-snug text-slate-900">{next.title}</span>
+              {next.reward && <span class="mt-0.5 block text-xs text-slate-500">{next.reward}</span>}
             </span>
             <span class="shrink-0 text-lg text-emerald-600 transition group-hover:translate-x-1" aria-hidden="true">→</span>
           </a>
@@ -294,7 +294,7 @@ const TOGGLE =
         </ul>
 
         <div class="mt-5 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-          <code class="block truncate text-xs text-slate-500" title={item.url}>{item.url}</code>
+          <code class="block min-w-0 break-all text-xs text-slate-500">{item.url}</code>
           <a
             href={item.url}
             target="_blank"
