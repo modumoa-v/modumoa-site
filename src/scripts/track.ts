@@ -9,10 +9,12 @@
  * 어디로 보내나 (<html> 의 data-* 로 주입, 값이 없으면 그 경로는 꺼진다)
  *   data-ga-id        → Google 애널리틱스 4
  *   data-cf-beacon    → Cloudflare 웹 분석 (쿠키 없음, 페이지뷰만)
- *   data-log-endpoint → 자체 수집 주소 (sendBeacon, 식별자 없음)
+ *   data-log-endpoint → 자체 수집 주소 (sendBeacon, 탭 방문 번호만 붙는다)
  *
- * 개인정보를 남기지 않기 위한 규칙
- *   - 방문자를 구분하는 ID 를 만들거나 저장하지 않는다.
+ * 개인정보를 덜 남기기 위한 규칙
+ *   - 쿠키나 기기에 오래 남는 방문자 ID 를 만들지 않는다. 한 번의 방문 안에서 동작을 잇기 위한
+ *     「탭 방문 번호」만 쓴다 — 탭마다 새로 만드는 무작위 값이고, 탭을 닫으면 사라진다 (sessionStorage).
+ *   - 접속 IP 는 브라우저가 아니라 서버(worker/index.js)가 받아 적는다.
  *   - 주소의 쿼리스트링은 utm_* · f · lv · pf · rw · cat · source 만 남기고 버린다 (검색어 ?q= 포함).
  *   - 직접 입력한 글자는 메일·긴 숫자를 지우고 40자로 자른다. 금액은 구간으로만 남긴다.
  *   - 붙여 넣는 칸(textarea)은 내용을 읽지 않고 길이만 남긴다.
@@ -128,7 +130,33 @@ function refDetail(): { ref_path?: string; search_kw?: string } {
   }
 }
 
-/** 이 탭에서 몇 번째로 본 화면인지 (탭을 닫으면 사라지는 숫자 — 방문자를 구분하는 번호가 아니다) */
+/**
+ * 탭 방문 번호 — 한 번의 방문에서 본 화면과 누른 것을 순서대로 잇기 위한 무작위 10자.
+ * sessionStorage 에만 두므로 탭을 닫으면 사라지고, 다른 탭·다른 날의 방문과는 이어지지 않는다.
+ * 통계가 꺼져 있으면 만들지 않는다. 자체 로그에만 붙이고 GA 로는 보내지 않는다.
+ */
+const SID_KEY = 'modumoa:sid';
+let sidCache: string | undefined;
+function sessionId(): string {
+  if (!enabled) return '';
+  if (sidCache !== undefined) return sidCache;
+  let sid = '';
+  try {
+    sid = sessionStorage.getItem(SID_KEY) || '';
+    if (!/^[a-z0-9]{10}$/.test(sid)) {
+      const ABC = 'abcdefghijklmnopqrstuvwxyz0123456789';
+      const bytes = crypto.getRandomValues(new Uint8Array(10));
+      sid = Array.from(bytes, (b) => ABC[b % ABC.length]).join('');
+      sessionStorage.setItem(SID_KEY, sid);
+    }
+  } catch {
+    sid = '';
+  }
+  sidCache = sid;
+  return sid;
+}
+
+/** 이 탭에서 몇 번째로 본 화면인지 (탭을 닫으면 사라지는 숫자) */
 function pageNumber(): number {
   if (!enabled) return 0;
   try {
@@ -204,7 +232,7 @@ function initSinks(): void {
 }
 
 /** 자체 로그 대기열 — 4초마다, 20건이 차면, 화면을 떠날 때 한 번에 보낸다 */
-const queue: { n: string; p: string; r: string; d: Params }[] = [];
+const queue: { n: string; p: string; r: string; s?: string; d: Params }[] = [];
 let flushTimer: number | undefined;
 function flush(): void {
   window.clearTimeout(flushTimer);
@@ -241,7 +269,7 @@ export function track(name: string, params: Params = {}): void {
     if (GA_ID) gtag('event', name, clean);
     // 자체 로그는 몇 건씩 묶어 보낸다 (요청 수를 줄이기 위해). 스크롤 단계는 떠날 때의 최대 위치로 충분해 보내지 않는다
     if (ENDPOINT && typeof navigator.sendBeacon === 'function' && name !== 'scroll_depth') {
-      queue.push({ n: name, p: location.pathname, r: refHost(), d: clean });
+      queue.push({ n: name, p: location.pathname, r: refHost(), s: sessionId() || undefined, d: clean });
       // 화면을 떠나는 기록은 기다리지 않고 바로 보낸다 (탭이 닫히면 타이머가 돌지 않는다)
       if (queue.length >= 20 || name === 'page_leave') flush();
       else if (flushTimer === undefined) flushTimer = window.setTimeout(flush, 4000);
