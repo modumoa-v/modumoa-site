@@ -243,6 +243,12 @@ const STAT =
         <button type="button" class={QUICK_CHIP} data-facet="st" data-value="answer" data-label="정답 확인" data-active="false" aria-pressed="false" disabled={STATS.answers === 0}>
           정답 확인<span class={COUNT} data-count>{STATS.answers}</span>
         </button>
+        <button type="button" class={QUICK_CHIP} data-facet="lv" data-value="무로그인" data-label="무로그인" data-active="false" aria-pressed="false" title={LEVEL_HELP['무로그인']}>
+          무로그인<span class={COUNT} data-count>{STATS.levels['무로그인']}</span>
+        </button>
+        <button type="button" class={QUICK_CHIP} data-facet="rw" data-value="high" data-label="고보상" data-active="false" aria-pressed="false" title="경품 5만 원 이상">
+          고보상<span class={COUNT} data-count>{STATS.rewards.high}</span>
+        </button>
         <span class="mx-0.5 h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
         <button
           id="hide-done-toggle"

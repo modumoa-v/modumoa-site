@@ -13,7 +13,7 @@ const { rows, id = 'parking-table' } = Astro.props;
 <div class="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
   <table id={id} class="parking-table w-full border-collapse text-left text-sm">
     <thead>
-      <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+      <tr class="border-b border-slate-200 bg-slate-50 text-[13px] text-slate-500">
         <th scope="col" class="w-12 whitespace-nowrap py-2.5 pl-4 pr-2 font-semibold">순위</th>
         <th scope="col" class="w-full py-2.5 pr-3 font-semibold">상품</th>
         <th scope="col" class="whitespace-nowrap py-2.5 pl-2 pr-3 text-right font-semibold">실효 금리</th>
@@ -38,11 +38,11 @@ const { rows, id = 'parking-table' } = Astro.props;
               <span class="mt-0.5 block text-[13px] text-slate-500">최고 <span class="whitespace-nowrap font-semibold text-slate-700">연 {r.max_rate.toFixed(2)}%</span></span>
               {(r.conditions.length > 0 || r.note) && (
                 <details class="group/cond mt-2">
-                  <summary class="inline-flex min-h-9 cursor-pointer select-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-700" data-label="파킹통장 조건 보기">
+                  <summary class="inline-flex min-h-9 cursor-pointer select-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">
                     조건·유의사항
                     <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-open/cond:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                   </summary>
-                  <ul class="mt-2 list-disc space-y-1 rounded-xl bg-slate-50 py-2.5 pl-7 pr-3 text-[13px] leading-relaxed text-slate-600">
+                  <ul class="mt-2 list-disc space-y-1 rounded-xl bg-slate-50 py-2.5 pl-7 pr-3 text-sm leading-relaxed text-slate-600">
                     {r.conditions.map((c) => <li>{c}</li>)}
                     {r.note && <li>{r.note}</li>}
                   </ul>

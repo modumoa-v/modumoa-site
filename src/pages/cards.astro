@@ -65,30 +65,41 @@ const jsonLd = [
               <li class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" data-deadline={c.deadline}>
                 <div class="flex flex-wrap items-start justify-between gap-3">
                   <div class="min-w-0">
-                    <p class="flex items-center gap-2 text-xs text-slate-500">
-                      <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white">{i + 1}</span>
-                      <span class="font-semibold text-slate-600">{c.issuer}</span>
-                      <span class:list={['rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(c.deadline, BUILD_DATE)}</span>
+                    <p class="flex flex-wrap items-center gap-2 text-slate-500">
+                      <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{i + 1}</span>
+                      <span class="text-[15px] font-bold text-slate-700 sm:text-base">{c.issuer}</span>
+                      <span class:list={['whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(c.deadline, BUILD_DATE)}</span>
                     </p>
-                    <h2 class="mt-1 text-base font-extrabold text-slate-900 sm:text-lg">{c.name}</h2>
+                    <h2 class="mt-1 text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-xl">{c.name}</h2>
                   </div>
                   <p class="text-right">
-                    <span class="block text-xs font-semibold text-slate-500">캐시백</span>
-                    <span class="block text-2xl font-extrabold tabular-nums text-emerald-700">{won(c.cashback)}<span class="text-sm">원</span></span>
+                    <span class="block text-[13px] font-semibold text-slate-500">캐시백</span>
+                    <span class="block whitespace-nowrap text-[28px] font-extrabold leading-tight tabular-nums tracking-tight text-emerald-700 sm:text-3xl">{won(c.cashback)}<span class="text-base">원</span></span>
                   </p>
                 </div>
 
-                <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
-                  <div><dt class="text-xs text-slate-500">이용 조건</dt><dd class="font-semibold text-slate-800">{won(c.spend_required)}원 · {c.spend_by}</dd></div>
-                  <div><dt class="text-xs text-slate-500">연회비</dt><dd class="font-semibold text-slate-800">{c.annual_fee ? `${won(c.annual_fee)}원` : '없음'}</dd></div>
-                  <div><dt class="text-xs text-slate-500">실수령 (연회비 차감)</dt><dd class="font-semibold tabular-nums text-slate-800">{won(c.cashback - c.annual_fee)}원</dd></div>
-                  <div><dt class="text-xs text-slate-500">마감</dt><dd class="font-semibold text-slate-800">{formatDateShort(c.deadline)}</dd></div>
+                <dl class="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 text-[15px] sm:grid-cols-4">
+                  <div><dt class="text-[13px] text-slate-500">이용 조건</dt><dd class="font-bold text-slate-900">{won(c.spend_required)}원 · {c.spend_by}</dd></div>
+                  <div><dt class="text-[13px] text-slate-500">연회비</dt><dd class="font-bold text-slate-900">{c.annual_fee ? `${won(c.annual_fee)}원` : '없음'}</dd></div>
+                  <div><dt class="text-[13px] text-slate-500">실수령 (연회비 차감)</dt><dd class="font-bold tabular-nums text-slate-900">{won(c.cashback - c.annual_fee)}원</dd></div>
+                  <div><dt class="text-[13px] text-slate-500">마감</dt><dd class="font-bold text-slate-900">{formatDateShort(c.deadline)}</dd></div>
                 </dl>
-                <p class="mt-2 text-sm text-slate-600"><span class="text-xs font-semibold text-slate-500">대상</span> {c.target}</p>
-                {(c.conditions.length > 0 || c.note) && <p class="mt-1 text-xs leading-relaxed text-slate-500">{[...c.conditions, c.note].filter(Boolean).join(' · ')}</p>}
+                <p class="mt-3.5 text-[15px] leading-relaxed text-slate-700"><span class="mr-1 text-[13px] font-semibold text-slate-500">대상</span>{c.target}</p>
+                {(c.conditions.length > 0 || c.note) && (
+                  <details class="group/cond mt-2.5">
+                    <summary class="inline-flex min-h-9 cursor-pointer select-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">
+                      응모 조건·유의사항 {c.conditions.length + (c.note ? 1 : 0)}가지
+                      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-open/cond:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </summary>
+                    <ul class="mt-2 list-disc space-y-1 rounded-xl bg-slate-50 py-2.5 pl-7 pr-3 text-sm leading-relaxed text-slate-600">
+                      {c.conditions.map((x) => <li>{x}</li>)}
+                      {c.note && <li>{c.note}</li>}
+                    </ul>
+                  </details>
+                )}
 
                 <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-xs text-slate-400">신청 경로: {c.channel}{c.review_no && ` · ${c.review_no}`}</span>
+                  <span class="text-[13px] text-slate-500">신청 경로: {c.channel}{c.review_no && ` · ${c.review_no}`}</span>
                   <a
                     href={c.affiliate_url || c.url}
                     target="_blank"
@@ -106,7 +117,7 @@ const jsonLd = [
         })
       }
     </ol>
-    <p class="mt-3 text-xs leading-relaxed text-slate-400">
+    <p class="mt-3 text-[13px] leading-relaxed text-slate-500">
       캐시백 금액·조건은 카드사 사정에 따라 바뀔 수 있습니다. 신청 전 카드사 안내의 대상·제외 업종·응모 방법을 확인하세요. 신용카드 발급은 신용점수에 영향을 줄 수 있습니다.
       「제휴」 표시가 있는 링크로 신청하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.
     </p>
