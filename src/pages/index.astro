@@ -144,6 +144,12 @@ const STAT =
             <svg viewBox="0 0 24 24" class="size-3.5 group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
         )}
+        <!-- 휴대폰의 「상세필터」 단추 — 아래 칩 줄의 #filters-toggle 을 대신 누른다 -->
+        <button type="button" id="filters-toggle-m" data-proxy aria-expanded="false" aria-controls="detail-filters" data-label="상세 필터" class="group flex-1">
+          상세필터
+          <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
+          <svg viewBox="0 0 24 24" class="size-3.5 group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
       </div>
 
       <div
@@ -257,7 +263,7 @@ const STAT =
       -->
       <!--
         빠른 필터 — 플랫폼 위주 한 줄. 오늘 신규·오늘 마감·정답 확인·무로그인·고보상은 위 숫자판이 맡고, 상세필터 안에도 모두 있다.
-        휴대폰은 숫자를 이름 아래에 놓고, 「상세필터」는 넘김 줄 밖에 두어 항상 보인다.
+        휴대폰은 전체·폼·유튜브·인스타 네 칸만 두고, 「상세필터」는 위 토글 줄로, 「완료 숨김」은 상세필터의 상태 줄로 옮긴다.
       -->
       <div class="mt-2.5 flex items-start gap-1.5 max-sm:mt-0 max-sm:gap-0 sm:mt-3">
         <div class="relative min-w-0 flex-1">
@@ -272,7 +278,8 @@ const STAT =
             <button
               id="hide-done-toggle"
               type="button"
-              class={FACET_CHIP}
+              data-hide-done
+              class:list={[FACET_CHIP, 'max-sm:hidden']}
               data-label="완료 숨김"
               data-active="false"
               aria-pressed="false"
@@ -294,7 +301,7 @@ const STAT =
           aria-controls="detail-filters"
           data-label="상세 필터"
           title="상태 · 난이도 · 플랫폼 · 경품 · 분야"
-          class:list={[FACET_CHIP, 'group my-0.5 shrink-0 aria-expanded:border-slate-300 aria-expanded:bg-slate-100 aria-expanded:text-slate-900']}
+          class:list={[FACET_CHIP, 'group my-0.5 shrink-0 aria-expanded:border-slate-300 aria-expanded:bg-slate-100 aria-expanded:text-slate-900 max-sm:hidden']}
         >
           상세필터
           <span id="filters-toggle-count" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
@@ -323,6 +330,10 @@ const STAT =
           </button>
           <button type="button" class={FACET_CHIP} data-facet="st" data-value="answer" data-label="정답 확인" data-active="false" aria-pressed="false" disabled={STATS.answers === 0} title="퀴즈 정답이 확인된 이벤트">
             정답 확인<span class={COUNT} data-count style={cw(STATS.answers)}>{STATS.answers}</span>
+          </button>
+          <button type="button" class:list={[FACET_CHIP, 'sm:hidden']} data-hide-done data-label="완료 숨김" data-active="false" aria-pressed="false" title="'완료' 표시한 이벤트를 목록에서 숨깁니다 (이 브라우저에만 저장)">
+            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+            완료 숨김
           </button>
         </div>
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
@@ -509,6 +520,15 @@ const STAT =
       border-radius: 0.55rem;
       white-space: nowrap;
     }
+    /* 네 칸이 글자 길이만큼 나눠 갖는다 */
+    #home-tools button:not(#search-toggle) {
+      flex: 1 1 auto;
+      padding-inline: 0.25rem;
+    }
+    #filters-toggle-count-m:not([hidden]) + svg { display: none; }
+    @media (width < 350px) {
+      #home-tools button svg:not(#search-toggle svg) { display: none; }
+    }
     #home-tools button:is([aria-expanded='true'], [data-active='true']) {
       color: var(--color-emerald-800);
       background: white;
@@ -552,12 +572,11 @@ const STAT =
       padding-inline: 0;
     }
     #quick-chips > span { display: none; }
-    #quick-chips button, #filters-toggle {
+    #quick-chips button {
       min-width: 2.25rem;
-      min-height: 2.875rem;
-      flex-direction: column;
+      min-height: 2.375rem;
       justify-content: center;
-      gap: 2px;
+      gap: 0.3rem;
       padding-inline: 0.25rem;
       border: 0;
       border-radius: 0.625rem;
@@ -568,10 +587,6 @@ const STAT =
     #quick-chips button[data-active='false'] { background: var(--color-slate-50); }
     #quick-chips button[data-active='false'] [data-count] { opacity: 0.9; }
     #quick-chips [data-count] { font-size: 0.75rem; }
-    #hide-done-toggle svg { order: 1; }
-    #filters-toggle { margin-left: 2px; background: var(--color-slate-100); }
-    #filters-toggle[aria-expanded='true'] { background: var(--color-emerald-50); }
-    #filters-toggle-count:not([hidden]) + svg { display: none; }
     #clear-filters { min-height: 2.25rem; }
     .event-results { margin-top: 0.375rem; padding-inline: 0.75rem; }
     .event-results > div:first-child { padding-inline: 0.25rem; gap: 0.25rem; }
@@ -635,10 +650,15 @@ const STAT =
     const clearBtn = document.getElementById('clear-filters') as HTMLButtonElement | null;
     /** 「오늘 신규」 기준일 = 사이트를 마지막으로 만든 날 */
     const newDate = grid.dataset.buildDate || '';
-    const hideDoneBtn = document.getElementById('hide-done-toggle') as HTMLButtonElement | null;
+    /** 「완료 숨김」 단추 — 넓은 화면은 빠른 줄, 휴대폰은 상세필터 상태 줄 */
+    const hideDoneBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-hide-done]')];
     const detailBox = document.getElementById('detail-filters');
     const detailToggle = document.getElementById('filters-toggle');
     const detailCount = document.getElementById('filters-toggle-count');
+    /** 휴대폰 토글 줄의 상세필터 단추와 그 배지 */
+    const detailProxy = document.getElementById('filters-toggle-m');
+    const detailCountM = document.getElementById('filters-toggle-count-m');
+    const syncDetailProxy = () => detailProxy?.setAttribute('aria-expanded', String(detailBox?.dataset.open === 'true'));
     const quickRow = document.getElementById('quick-chips');
     const tilesRow = document.getElementById('tiles');
     const fadeL = document.getElementById('quick-fade-l');
@@ -697,7 +717,7 @@ const STAT =
     if (searchInput && query) searchInput.value = query;
 
     // 접는 것과 조건을 지우는 것은 별개다. 주소로 들어오면 키보드를 띄우지 않고 검색창만 연다.
-    const tools = document.querySelectorAll<HTMLButtonElement>('#home-tools button');
+    const tools = document.querySelectorAll<HTMLButtonElement>('#home-tools button:not([data-proxy])');
     const searchToggle = document.getElementById('search-toggle');
     const tilesToggle = document.getElementById('tiles-toggle');
     function showTool(panelId: string) {
@@ -712,9 +732,15 @@ const STAT =
       btn.addEventListener('click', () => {
         const id = btn.getAttribute('aria-expanded') === 'true' ? '' : btn.getAttribute('aria-controls')!;
         showTool(id);
+        // 한 번에 하나만 편다: 다른 것을 펴면 상세필터는 접는다
+        if (id && detailBox?.dataset.open === 'true') detailToggle?.click();
         if (id === 'search-form') searchInput?.focus();
       });
     }
+    detailProxy?.addEventListener('click', () => {
+      showTool('');
+      detailToggle?.click();
+    });
     function closeSearch() {
       showTool('');
       searchToggle?.focus({ preventScroll: true });
@@ -831,6 +857,13 @@ const STAT =
         detailCount.hidden = n === 0;
         detailCount.textContent = n ? String(n) : '';
         detailCount.title = n ? `상세 필터 ${n}개 선택됨` : '';
+        // 휴대폰에서는 「완료 숨김」도 상세필터 안에 있으므로 함께 센다
+        const m = n + (hideDone ? 1 : 0);
+        if (detailCountM) {
+          detailCountM.hidden = m === 0;
+          detailCountM.textContent = m ? String(m) : '';
+        }
+        if (detailProxy) detailProxy.dataset.active = String(m > 0);
       }
       for (const b of viewBtns) {
         const on = (b.dataset.viewBtn === 'list') === listView;
@@ -839,9 +872,9 @@ const STAT =
       }
       if (listView) document.documentElement.dataset.view = 'list';
       else delete document.documentElement.dataset.view;
-      if (hideDoneBtn) {
-        hideDoneBtn.dataset.active = String(hideDone);
-        hideDoneBtn.setAttribute('aria-pressed', String(hideDone));
+      for (const b of hideDoneBtns) {
+        b.dataset.active = String(hideDone);
+        b.setAttribute('aria-pressed', String(hideDone));
       }
       if (searchClear && searchInput) searchClear.hidden = searchInput.value.length === 0;
       revealActive();
@@ -1039,7 +1072,9 @@ const STAT =
       try {
         localStorage.setItem(FILTERS_OPEN_KEY, open ? '1' : '0');
       } catch {}
+      syncDetailProxy();
     });
+    syncDetailProxy();
     for (const b of viewBtns) {
       b.addEventListener('click', () => {
         listView = b.dataset.viewBtn === 'list';
@@ -1058,11 +1093,13 @@ const STAT =
       writeNumber(PAGE_SIZE_KEY, pageSize);
       update();
     });
-    hideDoneBtn?.addEventListener('click', () => {
-      hideDone = !hideDone;
-      writeFlag(HIDE_DONE_KEY, hideDone);
-      update();
-    });
+    for (const b of hideDoneBtns) {
+      b.addEventListener('click', () => {
+        hideDone = !hideDone;
+        writeFlag(HIDE_DONE_KEY, hideDone);
+        update();
+      });
+    }
     const resetAll = () => {
       for (const f of FACETS) delete sel[f];
       query = '';

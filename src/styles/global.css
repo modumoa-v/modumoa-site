@@ -610,6 +610,7 @@ html[data-view='list'] #event-grid .ec-foot {
     column-gap: 0.5rem;
     row-gap: 0.625rem;
     padding: 0.875rem 0.875rem 1rem;
+    position: relative; /* 오른쪽 위 단추 두 개의 기준 */
   }
   .parking-table td,
   .parking-table th {
@@ -622,6 +623,33 @@ html[data-view='list'] #event-grid .ec-foot {
   .parking-table [data-cell='product'] {
     grid-column: 2 / -1;
     grid-row: 1;
+    min-height: 4.75rem; /* 단추 두 개(36 + 4 + 36) 높이 */
+  }
+  /* 통장 이름 오른쪽에 「공식 페이지」「조건·유의사항」 단추를 세로로 붙인다. 이름 쪽은 그만큼 자리를 비운다. */
+  .parking-table [data-cell='product'] > span {
+    padding-right: 7.25rem;
+  }
+  .parking-table [data-cell='product'] details {
+    margin-top: 0;
+  }
+  .parking-table [data-cell='product'] details > ul {
+    margin-top: 0.5rem;
+  }
+  .parking-table [data-cell='link'] a,
+  .parking-table [data-cell='product'] summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.2rem;
+    width: 6.75rem;
+    min-height: 2.25rem;
+    padding: 0;
+    font-size: 0.8125rem;
+  }
+  .parking-table [data-cell='product'] summary {
+    position: absolute;
+    top: 3.375rem; /* 위 여백 14 + 단추 36 + 간격 4 */
+    right: 0.875rem;
   }
   .parking-table td[data-label] {
     grid-row: 2;
@@ -640,14 +668,8 @@ html[data-view='list'] #event-grid .ec-foot {
     color: #64748b;
   }
   .parking-table [data-cell='link'] {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    text-align: left;
-  }
-  .parking-table [data-cell='link'] a {
-    display: flex;
-    justify-content: center;
-    padding-top: 0.625rem;
-    padding-bottom: 0.625rem;
+    position: absolute;
+    top: 0.875rem;
+    right: 0.875rem;
   }
 }
