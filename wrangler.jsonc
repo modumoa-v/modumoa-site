@@ -5,8 +5,9 @@
   // 정적 사이트(dist) 앞에 작은 서버를 둔다: 방문 로그 수신(/api/log)과 로그 내려받기(/api/pull).
   // 웹에는 관리자 화면이 없다 — 로그는 운영자 PC 에서 `npm run logs` 로 내려받아 그 PC 안에서만 본다.
   "main": "worker/index.js",
-  // 정식 도메인. workers.dev 주소도 계속 열어 둔다 (canonical 은 정식 도메인을 가리킨다)
-  "workers_dev": true,
+  // 정식 도메인으로만 연다. workers.dev 주소와 버전별 미리보기 주소는 닫는다
+  "workers_dev": false,
+  "preview_urls": false,
   "routes": [
     { "pattern": "modumoai.com", "custom_domain": true },
     { "pattern": "www.modumoai.com", "custom_domain": true }
