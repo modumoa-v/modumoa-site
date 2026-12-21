@@ -23,7 +23,8 @@ export const INTEGRATIONS = {
   /** 자체 로그 수집 주소 (sendBeacon 으로 JSON 을 받는 엔드포인트) */
   /** 자체 로그 수신 주소. 기본은 이 사이트의 Worker(/api/log). 끄려면 PUBLIC_LOG_ENDPOINT=off */
   logEndpoint: ((v) => (v === 'off' ? '' : v || '/api/log'))(env.PUBLIC_LOG_ENDPOINT as string | undefined),
-  naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string | undefined) || '',
+  // 네이버 서치어드바이저 소유 확인값 (공개 값). 환경변수가 있으면 그 값이 우선한다
+  naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string | undefined) || '13f866f293f62fad845138902ee5fdf72f82394c',
   googleVerification: (env.PUBLIC_GOOGLE_VERIFICATION as string | undefined) || '',
   telegramUrl: (env.PUBLIC_TELEGRAM_URL as string | undefined) || '',
   /** 후원 링크 (☕ 개발자에게 커피 한 잔). 비우면 카드가 나오지 않는다 */
