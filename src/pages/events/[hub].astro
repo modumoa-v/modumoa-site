@@ -95,12 +95,12 @@ const jsonLd = [
           ))}
         </ol>
       ) : (
-        <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3">
           {shown.map((it, i) => (
             <>
               <EventCard item={it} />
               {i === 11 && shown.length > 15 && (
-                <div class="sm:col-span-2 xl:col-span-3 empty:hidden"><AdSlot placement="infeed" /></div>
+                <div class="sm:col-span-2 @5xl:col-span-3 empty:hidden"><AdSlot placement="infeed" /></div>
               )}
             </>
           ))}

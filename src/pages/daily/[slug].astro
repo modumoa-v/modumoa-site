@@ -6,7 +6,7 @@ import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
 import { byId, formatDateLong, isClosed, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyOgPath, DAILY_KIND_LABEL, type DailyPost } from '../../lib/content';
+import { dailyPosts, dailyOgPath, dailyLabel, type DailyPost } from '../../lib/content';
 import { SITE } from '../../lib/site';
 import { article, breadcrumb, itemList, kstIso } from '../../lib/seo';
 
@@ -54,7 +54,7 @@ const jsonLd = [
     <article class="mt-4">
       <header>
         <p class="flex items-center gap-2 text-xs font-bold text-emerald-700">
-          <span class="rounded bg-emerald-50 px-1.5 py-0.5">{DAILY_KIND_LABEL[kind]}</span>
+          <span class="rounded bg-emerald-50 px-1.5 py-0.5">{dailyLabel(post)}</span>
           <time datetime={date} class="font-medium text-slate-500">{formatDateLong(date)}</time>
           <span class="font-medium text-slate-400">· {SITE.author}</span>
         </p>

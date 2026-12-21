@@ -25,12 +25,16 @@ export const INTEGRATIONS = {
   naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string | undefined) || '',
   googleVerification: (env.PUBLIC_GOOGLE_VERIFICATION as string | undefined) || '',
   telegramUrl: (env.PUBLIC_TELEGRAM_URL as string | undefined) || '',
+  /** 후원 링크 (☕ 개발자에게 커피 한 잔). 비우면 카드가 나오지 않는다 */
+  donateUrl: (env.PUBLIC_DONATE_URL as string | undefined) || '',
+  /** 기능·이벤트 요청 링크 (💬). 비우면 카드가 나오지 않는다 */
+  requestUrl: (env.PUBLIC_REQUEST_URL as string | undefined) || '',
   openChatUrl: (env.PUBLIC_OPENCHAT_URL as string | undefined) || '',
 } as const;
 
 export const TABS = [
-  { href: '/', key: 'deals', label: '혜택·이벤트', short: '이벤트' },
   { href: '/daily/', key: 'daily', label: '오늘의 정리', short: '오늘의 정리' },
+  { href: '/', key: 'deals', label: '이벤트 현황판', short: '현황판' },
   { href: '/parking/', key: 'parking', label: '파킹통장', short: '파킹통장' },
   { href: '/cards/', key: 'cards', label: '카드 캐시백', short: '카드' },
   { href: '/calc/', key: 'calc', label: '계산기', short: '계산기' },

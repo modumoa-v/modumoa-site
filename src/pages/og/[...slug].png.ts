@@ -5,7 +5,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { BUILD_DATE, STATS, formatMonthDay } from '../../lib/events';
 import { HUBS, HUB_COUNTS } from '../../lib/hubs';
-import { dailyPosts, guidePosts, hasOwnOg, DAILY_KIND_LABEL } from '../../lib/content';
+import { dailyPosts, guidePosts, hasOwnOg, dailyLabel } from '../../lib/content';
 import { SITE } from '../../lib/site';
 
 /**
@@ -53,7 +53,7 @@ export const getStaticPaths: GetStaticPaths = async () => {
     ...HUBS.map((h) => ({ slug: `hub/${h.slug}`, card: { label: '모아보기', title: h.heading, sub: `${HUB_COUNTS[h.slug]}건 · ${formatMonthDay(BUILD_DATE)} 기준`, tone: 'emerald' as const } })),
   ];
   for (const p of (await dailyPosts()).filter(hasOwnOg)) {
-    cards.push({ slug: `daily/${p.id}`, card: { label: DAILY_KIND_LABEL[p.data.kind], title: p.data.title, sub: p.data.date.replace(/-/g, '.'), tone: p.data.kind === 'quiz-answers' ? 'violet' : 'amber' } });
+    cards.push({ slug: `daily/${p.id}`, card: { label: dailyLabel(p), title: p.data.title, sub: p.data.date.replace(/-/g, '.'), tone: p.data.kind === 'quiz-answers' ? 'violet' : 'amber' } });
   }
   for (const g of await guidePosts()) {
     cards.push({ slug: `guides/${g.id}`, card: { label: g.data.category, title: g.data.title, sub: '혜택 가이드', tone: 'violet' } });

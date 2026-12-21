@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Faq from '../../components/Faq.astro';
+import SupportCards from '../../components/SupportCards.astro';
 import { PARKING, PARKING_IS_SAMPLE } from '../../lib/finance';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
 
@@ -31,7 +32,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3 pr
 const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition data-[active=true]:bg-white data-[active=true]:text-emerald-700 data-[active=true]:shadow-sm';
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
   <div class="mx-auto max-w-3xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">세후 이자 계산기</h1>
@@ -98,6 +99,8 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
         <a id="parking-link" href="/parking/" class="font-semibold text-emerald-700 underline">이 금액으로 파킹통장 금리 순위 보기 →</a>
       </p>
     </section>
+
+    <SupportCards class="mt-5 xl:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
 

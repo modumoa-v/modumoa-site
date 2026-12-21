@@ -18,8 +18,8 @@ const daily = defineCollection({
     title: z.string().min(5).max(70),
     description: z.string().min(20).max(170),
     date: ymd,
-    /** closing-today: 오늘 마감 TOP · quiz-answers: 퀴즈 정답 모음 · weekly: 주간 정리 · note: 그 외 */
-    kind: z.enum(['closing-today', 'quiz-answers', 'weekly', 'note']).default('note'),
+    /** roundup: 그날의 이벤트 정리(대표 글) · closing-today: 오늘 마감 TOP · quiz-answers: 퀴즈 정답 모음 · weekly: 주간 정리 · note: 그 외 */
+    kind: z.enum(['roundup', 'closing-today', 'quiz-answers', 'weekly', 'note']).default('note'),
     /** events.json 의 id 목록. 적어 두면 본문 아래에 순서대로 이벤트 목록(정답 포함)이 자동으로 붙는다 */
     event_ids: z.array(z.number().int()).default([]),
     /** true 면 빌드에서 제외 */

@@ -2,6 +2,9 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import SupportCards from '../components/SupportCards.astro';
+import AdSlot from '../components/AdSlot.astro';
+import { sideAdEnabled } from '../lib/ads';
 import { SITE, INTEGRATIONS, type TabKey } from '../lib/site';
 
 export interface Props {
@@ -19,6 +22,11 @@ export interface Props {
   /** 글 발행·수정 시각 (ISO 8601) — article 메타용 */
   published?: string;
   modified?: string;
+  /**
+   * 좁은 화면에서 후원·요청 카드를 본문 끝에 자동으로 붙일지 (기본 true).
+   * 계산기처럼 결과 바로 아래에 직접 넣는 페이지는 false 로 끈다.
+   */
+  supportBelow?: boolean;
 }
 
 const {
@@ -32,11 +40,15 @@ const {
   jsonLd,
   published,
   modified,
+  supportBelow = true,
 } = Astro.props;
 
 const canonical = new URL(path, Astro.site).toString();
 const fullTitle = path === '/' || title.length > 58 ? title : `${title} | ${SITE.name}`;
 const ogImageUrl = new URL(ogImage, Astro.site).toString();
+// PC 사이드바: 한쪽에 후원·요청 카드, 반대쪽에 광고 1개. 둘 다 없으면 사이드바 자체를 만들지 않는다
+const hasSupport = Boolean(INTEGRATIONS.donateUrl || INTEGRATIONS.requestUrl);
+const hasSide = hasSupport || sideAdEnabled;
 const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const { adsenseClient, gaId, cfBeaconToken, logEndpoint, naverVerification, googleVerification } = INTEGRATIONS;
 
@@ -131,9 +143,36 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       >본문으로 건너뛰기</a
     >
     <Header tab={tab} />
-    <main id="main">
-      <slot />
-    </main>
+    <!--
+      1280px 이상: [사이드바 | 본문 | 사이드바] 3단. 사이드바는 스크롤해도 따라온다(sticky).
+      그보다 좁으면 사이드바를 숨기고 후원·요청 카드를 본문 아래로 내린다.
+    -->
+    <div class:list={[hasSide && 'xl:grid xl:grid-cols-[minmax(15rem,1fr)_minmax(0,72rem)_minmax(15rem,1fr)]']}>
+      {
+        hasSide && (
+          <aside class="hidden xl:block" aria-label="후원·요청">
+            <div class="sticky top-[4.5rem] ml-auto w-60 py-8 pl-5 pr-1">{hasSupport && <SupportCards variant="side" />}</div>
+          </aside>
+        )
+      }
+      <main id="main" class="@container min-w-0">
+        <slot />
+        {
+          hasSupport && supportBelow && (
+            <div class="mx-auto mt-12 max-w-3xl px-4 sm:px-6 xl:hidden">
+              <SupportCards />
+            </div>
+          )
+        }
+      </main>
+      {
+        hasSide && (
+          <aside class="hidden xl:block" aria-label="광고">
+            <div class="sticky top-[4.5rem] w-60 py-8 pl-1 pr-5">{sideAdEnabled && <AdSlot placement="side" />}</div>
+          </aside>
+        )
+      }
+    </div>
     <Footer />
     <script>
       import '../scripts/cards';

@@ -90,7 +90,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
     };
 
     function row(it: Lite, kind: 'saved' | 'done'): HTMLElement {
-      const li = el('li', 'flex items-start gap-3 px-4 py-3');
+      const li = el('li', 'group relative flex items-start gap-3 px-4 py-3 transition-colors hover:bg-slate-50');
       const body = el('div', 'min-w-0 flex-1');
       const meta = el('p', 'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500');
       meta.append(el('span', 'font-semibold text-slate-600', it.org || '주최사 미상'));
@@ -100,11 +100,11 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
         const dAnn = daysBetween(today, it.announce);
         meta.append(el('span', 'font-semibold text-sky-700', dAnn < 0 ? `발표 ${fmt(it.announce)} (지남)` : dAnn === 0 ? '오늘 발표' : `발표 ${fmt(it.announce)} (D-${dAnn})`));
       }
-      const a = el('a', 'mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 hover:text-emerald-700 hover:underline', it.title) as HTMLAnchorElement;
+      const a = el('a', 'mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500', it.title) as HTMLAnchorElement;
       a.href = `/deal/${it.id}/`;
       body.append(meta, a);
       if (it.reward) body.append(el('p', 'mt-0.5 truncate text-xs text-emerald-800', it.reward));
-      const rm = el('button', 'shrink-0 rounded-lg border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-500 hover:border-rose-300 hover:text-rose-600', '삭제') as HTMLButtonElement;
+      const rm = el('button', 'relative z-10 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:border-rose-300 hover:text-rose-600', '삭제') as HTMLButtonElement;
       rm.type = 'button';
       rm.addEventListener('click', () => {
         const key = kind === 'saved' ? SAVED_KEY : DONE_KEY;

@@ -5,13 +5,16 @@
   "private": true,
   "description": "오늘 마감 이벤트·퀴즈 정답·금융 비교 — 정적 사이트 (Astro + Tailwind CSS)",
   "scripts": {
+    "predev": "node scripts/stamp-added.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/stamp-added.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "sync-events": "node scripts/sync-events.mjs",
     "new-daily": "node scripts/new-daily.mjs",
     "gen-icons": "node scripts/gen-icons.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "stamp-added": "node scripts/stamp-added.mjs"
   },
   "dependencies": {
     "@astrojs/rss": "^4.0.20",

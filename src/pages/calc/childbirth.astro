@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Faq from '../../components/Faq.astro';
+import SupportCards from '../../components/SupportCards.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import { BENEFITS, BENEFITS_IS_SAMPLE } from '../../lib/finance';
 import { guidePosts } from '../../lib/content';
@@ -28,7 +29,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name
 const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
   <div class="mx-auto max-w-3xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">출산·육아 지원금 계산기</h1>
@@ -78,6 +79,8 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
         전국 공통 지원금만 더한 참고용 계산입니다. 실제 지급액은 소득·보육 형태·제도 변경에 따라 달라질 수 있으니 신청 전 복지로·주민센터에서 확인하세요.
       </p>
     </section>
+
+    <SupportCards class="mt-5 xl:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
 

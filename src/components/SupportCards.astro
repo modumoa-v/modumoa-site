@@ -1,0 +1,66 @@
+---
+import { INTEGRATIONS } from '../lib/site';
+
+/**
+ * 후원·요청 카드. 링크(PUBLIC_DONATE_URL · PUBLIC_REQUEST_URL)가 있는 것만 그린다.
+ * - side   : PC 사이드바용 (세로로 쌓음)
+ * - inline : 본문·계산기 결과 아래용 (좁으면 세로, 넓으면 가로 2칸)
+ */
+interface Props {
+  variant?: 'side' | 'inline';
+  class?: string;
+}
+const { variant = 'inline', class: className } = Astro.props;
+const { donateUrl, requestUrl } = INTEGRATIONS;
+
+const cards = [
+  donateUrl && {
+    key: 'donate',
+    href: donateUrl,
+    icon: '☕',
+    title: '개발자에게 커피 한 잔',
+    desc: '도움이 됐다면 운영에 보탬을 주세요.',
+    cta: '후원하기',
+    tone: 'border-amber-200 bg-amber-50/70 hover:border-amber-300',
+    ctaTone: 'text-amber-800',
+  },
+  requestUrl && {
+    key: 'request',
+    href: requestUrl,
+    icon: '💬',
+    title: '기능·이벤트 요청하기',
+    desc: '빠진 이벤트 제보나 필요한 기능을 알려 주세요.',
+    cta: '요청 남기기',
+    tone: 'border-sky-200 bg-sky-50/70 hover:border-sky-300',
+    ctaTone: 'text-sky-800',
+  },
+].filter((c): c is Exclude<typeof c, '' | false> => Boolean(c));
+---
+
+{
+  cards.length > 0 && (
+    <div
+      class:list={[variant === 'side' ? 'flex flex-col gap-3' : ['grid gap-3', cards.length > 1 && 'sm:grid-cols-2'], className]}
+      data-track-section={`support-${variant}`}
+    >
+      {cards.map((c) => (
+        <a
+          href={c.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-track={c.key === 'donate' ? '후원' : '요청'}
+          class:list={['group flex flex-col rounded-2xl border p-4 shadow-sm transition hover:shadow-md', c.tone]}
+        >
+          <span class="flex items-center gap-2 text-[15px] font-extrabold leading-snug text-slate-900">
+            <span class="text-lg leading-none" aria-hidden="true">{c.icon}</span>
+            {c.title}
+          </span>
+          <span class="mt-1.5 text-[13px] leading-relaxed text-slate-600">{c.desc}</span>
+          <span class:list={['mt-2.5 inline-flex items-center gap-1 text-[13px] font-bold transition-all group-hover:gap-2', c.ctaTone]}>
+            {c.cta} <span aria-hidden="true">↗</span>
+          </span>
+        </a>
+      ))}
+    </div>
+  )
+}

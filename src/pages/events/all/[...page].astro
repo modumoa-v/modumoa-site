@@ -35,7 +35,7 @@ const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total}건</span></h1>
     <p class="mt-2 text-[15px] text-slate-600">마감 임박순 · {n}/{page.lastPage}쪽. 조건으로 골라 보려면 <a href="/" class="font-semibold text-emerald-700 underline">홈의 검색·필터</a>를 쓰세요.</p>
 
-    <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3">
       {page.data.map((it) => <EventCard item={it} />)}
     </div>
 

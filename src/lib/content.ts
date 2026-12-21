@@ -3,10 +3,20 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export type DailyPost = CollectionEntry<'daily'>;
 export type GuidePost = CollectionEntry<'guides'>;
 
-/** 데일리 글 — 최신순 (draft 제외) */
+/**
+ * 그날의 대표 글(「○월 ○일 이벤트 정리」)인지.
+ * kind: roundup 이거나, 파일명이 -event-roundup 으로 끝나면 대표 글로 본다.
+ */
+export const isRoundup = (post: DailyPost): boolean => post.data.kind === 'roundup' || /-event-roundup$/.test(post.id);
+
+/** 같은 날짜 안에서의 순서: 이벤트 정리 → 오늘 마감 → 퀴즈 정답 → 그 외 */
+const KIND_ORDER = ['closing-today', 'quiz-answers', 'weekly', 'note'];
+const rank = (post: DailyPost): number => (isRoundup(post) ? -1 : KIND_ORDER.indexOf(post.data.kind));
+
+/** 데일리 글 — 최신순, 같은 날은 대표 글 먼저 (draft 제외) */
 export async function dailyPosts(): Promise<DailyPost[]> {
   const all = await getCollection('daily', (e) => !e.data.draft);
-  return all.sort((a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
+  return all.sort((a, b) => b.data.date.localeCompare(a.data.date) || rank(a) - rank(b) || a.id.localeCompare(b.id));
 }
 
 /** 가이드 — 최근 수정순 (draft 제외) */
@@ -15,12 +25,14 @@ export async function guidePosts(): Promise<GuidePost[]> {
   return all.sort((a, b) => (b.data.updated ?? b.data.published).localeCompare(a.data.updated ?? a.data.published));
 }
 
-export const DAILY_KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
+const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
+  roundup: '이벤트 정리',
   'closing-today': '오늘 마감',
   'quiz-answers': '퀴즈 정답',
   weekly: '주간 정리',
   note: '소식',
 };
+export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? KIND_LABEL.roundup : KIND_LABEL[post.data.kind]);
 
 /** 최근 글만 전용 공유 이미지를 만든다 (글이 매일 쌓여도 빌드 시간이 늘지 않게) */
 const OG_DAYS = 45;

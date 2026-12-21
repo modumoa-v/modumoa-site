@@ -52,9 +52,54 @@ body {
   color: #064e3b;
 }
 
+/* 누를 수 있는 요소는 손가락 커서 (Tailwind 4 는 버튼 기본 커서가 화살표다) */
+button:not(:disabled),
+[role='button'],
+summary,
+select,
+label:has(input[type='radio']),
+label:has(input[type='checkbox']),
+input[type='radio'],
+input[type='checkbox'] {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+/* 터치: 두 번 탭 확대 대기 시간을 없애고 회색 깜빡임을 끈다 */
+a,
+button,
+summary,
+label,
+input,
+select {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+/* 키보드로 이동할 때만 초점 테두리를 보여 준다 */
+a:focus-visible,
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* 고정 헤더에 가려지지 않게 앵커 이동 위치를 내린다 */
+[id] {
+  scroll-margin-top: 110px;
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
 details > summary {
   list-style: none;
   cursor: pointer;
+  user-select: none;
 }
 details > summary::-webkit-details-marker {
   display: none;

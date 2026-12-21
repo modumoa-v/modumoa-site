@@ -15,3 +15,6 @@ npm-debug.log*
 # 에디터
 .vscode/
 .idea/
+
+# 빌드 때 만들어지는 파일
+src/data/added.generated.json

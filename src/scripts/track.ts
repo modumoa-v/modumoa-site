@@ -13,7 +13,7 @@
  *
  * 개인정보를 남기지 않기 위한 규칙
  *   - 방문자를 구분하는 ID 를 만들거나 저장하지 않는다.
- *   - 주소의 쿼리스트링은 utm_* · f · source 만 남기고 버린다 (검색어 ?q= 포함).
+ *   - 주소의 쿼리스트링은 utm_* · f · lv · pf · source 만 남기고 버린다 (검색어 ?q= 포함).
  *   - 직접 입력한 글자는 메일·긴 숫자를 지우고 40자로 자른다. 금액은 구간으로만 남긴다.
  *   - 붙여 넣는 칸(textarea)은 내용을 읽지 않고 길이만 남긴다.
  *   - 외부 링크는 호스트 이름만 남긴다.
@@ -89,7 +89,7 @@ export function amountBucket(n: number): string {
   return '3억 이상';
 }
 
-const KEEP_QUERY = /^(utm_[a-z]+|f|source)$/;
+const KEEP_QUERY = /^(utm_[a-z]+|f|lv|pf|source)$/;
 /** 쿼리스트링에서 허용한 항목만 남긴 주소 */
 function cleanUrl(href: string): string {
   try {
@@ -252,7 +252,7 @@ function onClick(e: MouseEvent): void {
 
   const btn = t.closest<HTMLElement>('button,[role="button"],summary');
   if (btn && btn.tagName !== 'SUMMARY') {
-    const key = btn.dataset.quick || btn.dataset.cat || btn.dataset.mode || btn.dataset.amount || btn.id || '';
+    const key = btn.dataset.quick || btn.dataset.level || btn.dataset.platform || btn.dataset.cat || btn.dataset.mode || btn.dataset.amount || btn.id || '';
     window.setTimeout(() => {
       const pressed = btn.getAttribute('aria-pressed') ?? btn.dataset.active;
       track('button_click', {

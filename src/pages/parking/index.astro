@@ -5,6 +5,7 @@ import ParkingTable from '../../components/ParkingTable.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Faq from '../../components/Faq.astro';
+import SupportCards from '../../components/SupportCards.astro';
 import { PARKING, PARKING_AMOUNTS, PARKING_IS_SAMPLE, rankParking } from '../../lib/finance';
 import { formatUpdatedAt, formatMonthDay } from '../../lib/events';
 import { won, wonShort } from '../../lib/calc';
@@ -40,7 +41,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
   <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
@@ -95,6 +96,8 @@ const jsonLd = [
         「제휴」 표시가 있는 링크로 가입하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.
       </p>
     </section>
+
+    <SupportCards class="mt-5 xl:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
 

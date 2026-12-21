@@ -77,6 +77,33 @@ document.addEventListener('click', (e) => {
   if (saveBtn) toggleIn(SAVED_KEY, Number(saveBtn.dataset.saveFor));
 });
 
+// 숫자 입력 칸: 누르면 기존 값이 전체 선택되어 바로 덮어쓸 수 있고, Enter 를 누르면 입력을 마친다
+const isNumericField = (el: EventTarget | null): el is HTMLInputElement =>
+  el instanceof HTMLInputElement && (el.type === 'number' || el.inputMode === 'numeric' || el.inputMode === 'decimal');
+let justFocused: HTMLInputElement | null = null;
+document.addEventListener('focusin', (e) => {
+  const el = e.target;
+  if (!isNumericField(el)) return;
+  justFocused = el;
+  // 백그라운드 탭에서도 동작하도록 rAF 대신 타이머를 쓴다
+  window.setTimeout(() => {
+    if (document.activeElement !== el) return;
+    try {
+      el.select();
+    } catch {
+      /* type=number 일부 브라우저는 select 를 지원하지 않는다 */
+    }
+  }, 0);
+});
+// 눌러서 들어온 첫 클릭은 커서를 옮기지 않게 해 전체 선택을 유지한다 (두 번째 클릭부터는 평소대로)
+document.addEventListener('mouseup', (e) => {
+  if (justFocused && e.target === justFocused) e.preventDefault();
+  justFocused = null;
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && isNumericField(e.target)) (e.target as HTMLInputElement).blur();
+});
+
 document.addEventListener(CHANGE_EVENT, () => syncMarks());
 window.addEventListener('storage', (e) => {
   if (e.key === DONE_KEY || e.key === SAVED_KEY) syncMarks();

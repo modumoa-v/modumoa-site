@@ -12,6 +12,8 @@ export interface EventItem {
   url: string;
   tags: string[];
   hint: string;
+  /** 선택: 처음 수집한 날짜 (YYYY-MM-DD). 있으면 「오늘 신규」 판별에 먼저 쓴다 */
+  added?: string;
 }
 
 interface EventsFile {
@@ -21,6 +23,9 @@ interface EventsFile {
 }
 
 const data = raw as unknown as EventsFile;
+
+/** scripts/stamp-added.mjs 가 빌드 전에 만드는 「오늘 신규」 id 목록 (파일이 없어도 빌드는 된다) */
+const generated = Object.values(import.meta.glob('../data/added.generated.json', { eager: true, import: 'default' }))[0] as { date?: string; ids?: number[] } | undefined;
 
 /** 한국 시간(Asia/Seoul) 기준 YYYY-MM-DD */
 export function kstDateString(d: Date = new Date()): string {
@@ -303,7 +308,29 @@ export function formatMonthDay(iso: string): string {
   return `${m}월 ${d}일`;
 }
 
+/** 처음 수집한 날짜. added 필드 → 빌드 때 git 기록으로 뽑은 목록 순으로 찾고, 모르면 '' */
+const GENERATED_IDS = new Set(generated?.ids ?? []);
+export function addedDate(it: EventItem): string {
+  if (it.added && /^\d{4}-\d{2}-\d{2}$/.test(it.added)) return it.added;
+  return generated?.date && GENERATED_IDS.has(it.id) ? generated.date : '';
+}
+export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DATE;
+
+/** 난이도 4단계 (이벤트마다 하나) */
+export const LEVELS = ['무로그인', '간단', '보통', '복잡'] as const;
+/** 참여 플랫폼 칩 — 여러 태그를 하나로 묶는다 */
+export const PLATFORMS = [
+  { key: 'insta', label: '인스타', tags: ['인스타'] },
+  { key: 'youtube', label: '유튜브', tags: ['유튜브'] },
+  { key: 'naver', label: '네이버', tags: ['네이버폼', '네이버블로그'] },
+  { key: 'gform', label: '구글폼', tags: ['구글폼'] },
+] as const;
+export const platformKeys = (it: EventItem): string[] => PLATFORMS.filter((p) => p.tags.some((t) => it.tags.includes(t))).map((p) => p.key);
+
 export const STATS = {
+  newToday: ACTIVE_ITEMS.filter(isNewToday).length,
+  levels: Object.fromEntries(LEVELS.map((l) => [l, ACTIVE_ITEMS.filter((it) => it.tags.includes(l)).length])) as Record<string, number>,
+  platforms: Object.fromEntries(PLATFORMS.map((p) => [p.key, ACTIVE_ITEMS.filter((it) => platformKeys(it).includes(p.key)).length])) as Record<string, number>,
   total: ACTIVE_ITEMS.length,
   tenSecond: ACTIVE_ITEMS.filter((it) => it.tags.includes('10초컷')).length,
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,

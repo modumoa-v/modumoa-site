@@ -54,6 +54,9 @@ Cloudflare 대시보드의 빌드 변수로만 넣습니다. 비워 두면 관�
 - `SITE_URL` — 도메인을 연결하면 반드시 설정합니다. canonical·OG·사이트맵·RSS 의 기준입니다.
 - `PUBLIC_GA_ID` · `PUBLIC_CF_BEACON_TOKEN` · `PUBLIC_LOG_ENDPOINT` — 방문 통계 (아래 참고)
 - `PUBLIC_ADSENSE_*` — 광고. 게시자 ID 와 슬롯 ID 가 모두 있어야 지면이 나옵니다.
+  `PUBLIC_ADSENSE_SLOT_SIDE` 는 PC(1280px 이상) 사이드바에만 나오는 세로형 1개입니다.
+- `PUBLIC_DONATE_URL` · `PUBLIC_REQUEST_URL` — 「☕ 개발자에게 커피 한 잔」·「💬 기능·이벤트 요청하기」 카드. 값을 넣은 카드만 나옵니다.
+  PC 는 본문 옆 사이드바(스크롤을 따라옴), 좁은 화면은 본문 끝(계산기·파킹통장은 결과 바로 아래)에 붙습니다.
 
 ## 방문 로그
 

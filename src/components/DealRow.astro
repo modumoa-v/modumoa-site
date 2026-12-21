@@ -16,7 +16,7 @@ const ddayClass =
   diff < 0 ? 'bg-slate-200 text-slate-500' : diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
 ---
 
-<li class="flex gap-3 px-4 py-4 sm:px-5" data-deadline={item.deadline}>
+<li class="group relative flex gap-3 px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5" data-deadline={item.deadline}>
   {rank != null && <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold tabular-nums text-white">{rank}</span>}
   <div class="min-w-0 flex-1">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">
@@ -25,13 +25,13 @@ const ddayClass =
       <span>마감 {formatDateShort(item.deadline)}</span>
     </div>
     <h3 class="mt-1 text-[15px] font-bold leading-snug text-slate-900">
-      <a href={`/deal/${item.id}/`} class="hover:text-emerald-700 hover:underline">{item.title}</a>
+      <a href={`/deal/${item.id}/`} class="outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500">{item.title}</a>
     </h3>
     {item.reward && <p class="mt-1 text-sm text-emerald-800">{item.reward}</p>}
     {method && <p class="mt-1 text-[13px] text-slate-500">{method}</p>}
     {
       showAnswer && answer && (
-        <p class="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5">
+        <p class="relative z-10 mt-2 inline-flex cursor-text flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5">
           <span class="rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
           <span class="text-[15px] font-extrabold text-sky-900">{answer}</span>
         </p>
