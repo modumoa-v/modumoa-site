@@ -4,10 +4,9 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// 정식 도메인을 연결하면 빌드 환경변수 SITE_URL 만 바꾸면 된다.
-// 예) SITE_URL=https://modumoa.example npm run build
-// 기본값은 현재 실제로 배포되어 있는 Workers 주소 (canonical·sitemap·OG 의 기준).
-const DEFAULT_SITE = 'https://modumoa-site.deck-0513906f.workers.dev';
+// 사이트 기준 주소 (canonical·sitemap·OG·RSS 의 기준). 도메인을 바꾸면 여기와 wrangler.jsonc 의 routes 를 함께 바꾼다.
+// 빌드 환경변수 SITE_URL 이 있으면 그 값이 우선한다. 예) SITE_URL=https://modumoa.example npm run build
+const DEFAULT_SITE = 'https://modumoai.com';
 const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
 
 /* ---------- sitemap 용 메타 (색인 제외 대상 · lastmod) ---------- */

@@ -5,6 +5,12 @@
   // 정적 사이트(dist) 앞에 작은 서버를 둔다: 방문 로그 수신(/api/log)과 관리자 화면(/admin/).
   // 파일이 있는 주소는 서버를 거치지 않고 바로 나가고, 없는 주소만 worker/index.js 가 받는다.
   "main": "worker/index.js",
+  // 정식 도메인. workers.dev 주소도 계속 열어 둔다 (canonical 은 정식 도메인을 가리킨다)
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "modumoai.com", "custom_domain": true },
+    { "pattern": "www.modumoai.com", "custom_domain": true }
+  ],
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
