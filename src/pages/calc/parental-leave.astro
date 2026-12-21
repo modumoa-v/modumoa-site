@@ -1,0 +1,338 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Faq from '../../components/Faq.astro';
+import SupportCards from '../../components/SupportCards.astro';
+import OfferCards from '../../components/OfferCards.astro';
+import { LEAVE_DATA as D, LEAVE_MAX_MONTHS, LEAVE_YEAR, leavePay } from '../../lib/parental-leave';
+import { won, wonShort } from '../../lib/calc';
+import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
+
+const path = '/calc/parental-leave/';
+const DEFAULT_WAGE = 3_000_000;
+const DEFAULT_MONTHS = 12;
+const base = leavePay(DEFAULT_WAGE, DEFAULT_MONTHS, 'basic');
+const together = leavePay(DEFAULT_WAGE, DEFAULT_MONTHS, 'together');
+
+/** "250만" 처럼 단위를 줄인 표기 (표 안에서 쓴다) */
+const man = (n: number) => wonShort(n).replace(' 원', '');
+const [b1, b2, b3] = D.basic;
+const caps = D.together_caps;
+/** 250·250·300·350·400·450 (만 원) */
+const capList = caps.map((c) => c / 10000).join('·');
+const topCap = caps[caps.length - 1];
+
+const name = `${LEAVE_YEAR} 육아휴직 급여 계산기`;
+const title = `${name} — 월별 수령액·6+6 부모함께`;
+const description = `통상임금과 휴직 개월 수만 넣으면 ${LEAVE_YEAR}년 기준 육아휴직 급여를 달마다 계산합니다. 1~3개월 최대 ${wonShort(b1.cap)}, 4~6개월 ${wonShort(b2.cap)}, 7개월부터 ${wonShort(b3.cap)}, 부모가 함께 쓰면 첫 6개월 최대 ${wonShort(topCap)}.`;
+
+/** 통상임금별 총액 비교 (12개월) */
+const WAGES = [2_000_000, 2_500_000, 3_000_000, 3_500_000, 4_000_000, 4_500_000];
+const compare = WAGES.map((w) => ({ wage: w, basic: leavePay(w, 12, 'basic').total, together: leavePay(w, 12, 'together').total }));
+
+const FAQ = [
+  {
+    q: '통상임금은 무엇인가요?',
+    a: '근로의 대가로 정기적·일률적으로 받기로 정해진 임금으로, 기본급과 고정 수당이 여기에 들어갑니다. 어떤 수당까지 포함되는지는 회사마다 달라서 급여 담당자나 고용센터에서 확인하는 것이 정확합니다. 육아휴직 급여는 휴직을 시작한 날의 통상임금을 기준으로 합니다.',
+  },
+  {
+    q: '6+6 부모육아휴직제(부모함께 육아휴직제)는 누가 받을 수 있나요?',
+    a: `같은 자녀에 대해 자녀가 태어난 뒤 18개월이 되기 전에 부모가 모두 육아휴직을 쓰는 경우입니다. 두 사람의 휴직 기간이 겹치지 않아도 됩니다. 첫 6개월 동안 부모 각각 통상임금의 100%를 받고 월 상한이 ${capList}만 원으로 올라갑니다.`,
+  },
+  {
+    q: '부모 중 한 사람만 6개월을 쓰면 상한이 어떻게 되나요?',
+    a: `부모함께 육아휴직제의 달별 상한은 부모가 각각 쓴 개월 수를 기준으로 정해집니다. 예를 들어 부모가 각각 3개월씩 썼다면 3개월째(상한 ${wonShort(caps[2])})까지 높은 상한이 적용됩니다. 이 계산기의 「부모 함께」는 배우자도 같은 개월 수 이상을 쓰는 경우로 계산하므로, 한 사람만 더 길게 쓰는 기간의 금액은 고용센터에서 확인하세요.`,
+  },
+  {
+    q: '육아휴직을 나눠 쓰면 몇 개월째인지 어떻게 세나요?',
+    a: '나눠 쓴 기간을 모두 더해서 셉니다. 예를 들어 3개월을 쓰고 복직했다가 다시 쓰면 다시 쓰는 첫 달이 4개월째가 됩니다.',
+  },
+  {
+    q: '육아휴직 급여에도 소득세를 떼나요?',
+    a: '고용보험법에 따라 받는 육아휴직 급여는 소득세법상 비과세 소득이라 소득세를 떼지 않습니다. 계산 결과가 그대로 받는 금액입니다.',
+  },
+  {
+    q: '휴직 기간이 한 달이 안 되면 어떻게 계산하나요?',
+    a: '한 달을 채우지 못한 기간은 그달 지급액을 휴직한 날 수에 비례해 계산합니다. 이 계산기는 한 달 단위로만 계산합니다.',
+  },
+];
+
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '계산기', path: '/calc/' },
+  { name: '육아휴직 급여 계산기', path },
+];
+const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name, description, path }), faqPage(FAQ)];
+
+const FIELD = 'w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3 pr-10 text-right text-lg font-bold tabular-nums text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
+const SELECT = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
+const SEG = 'flex-1 rounded-lg px-2 py-2 text-sm font-semibold text-slate-600 transition data-[active=true]:bg-white data-[active=true]:text-violet-700 data-[active=true]:shadow-sm';
+const CHIP = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-violet-300 hover:text-violet-700 data-[active=true]:border-violet-600 data-[active=true]:bg-violet-600 data-[active=true]:text-white';
+const checked = D.checked.replace(/-/g, '. ') + '.';
+---
+
+<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
+      통상임금과 휴직 개월 수를 넣으면 달마다 받는 육아휴직 급여와 총액을 계산합니다. 입력한 값은 어디에도 전송되지 않습니다.
+    </p>
+
+    <section id="leave-calc" class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-track-section="leave-calc">
+      <div class="flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="휴직 유형">
+        <button type="button" class={SEG} data-mode="basic" data-active="true" aria-pressed="true">일반</button>
+        <button type="button" class={SEG} data-mode="together" data-active="false" aria-pressed="false">부모 함께 <span class="whitespace-nowrap">(6+6)</span></button>
+        <button type="button" class={SEG} data-mode="single" data-active="false" aria-pressed="false">한부모</button>
+      </div>
+      <p id="l-mode-note" class="mt-2 text-xs leading-relaxed text-slate-500">부모 중 한 사람만 쓰거나, 자녀가 생후 18개월을 넘은 뒤에 쓰는 경우입니다.</p>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="text-xs font-semibold text-slate-500">월 통상임금 (세전)</span>
+          <span class="relative mt-1 block">
+            <input id="l-wage" type="text" inputmode="numeric" autocomplete="off" value={won(DEFAULT_WAGE)} class={FIELD} />
+            <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
+          </span>
+        </label>
+        <label class="block">
+          <span class="text-xs font-semibold text-slate-500">휴직 개월 수</span>
+          <select id="l-months" class={SELECT}>
+            {Array.from({ length: LEAVE_MAX_MONTHS }, (_, i) => i + 1).map((n) => <option value={n} selected={n === DEFAULT_MONTHS}>{n}개월</option>)}
+          </select>
+        </label>
+      </div>
+
+      <ul class="mt-3 flex flex-wrap gap-2" aria-label="통상임금 빠른 선택">
+        {
+          WAGES.map((w) => (
+            <li>
+              <button type="button" class={CHIP} data-amount={w} data-active={w === DEFAULT_WAGE ? 'true' : 'false'} aria-pressed={w === DEFAULT_WAGE ? 'true' : 'false'}>
+                {man(w)}
+              </button>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite">
+        <p class="text-xs font-bold tracking-wider text-violet-700">받는 급여 합계</p>
+        <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="l-total">{won(base.total)}</span><span class="ml-1 text-lg">원</span></p>
+        <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
+          <div class="flex items-baseline justify-between gap-3 sm:block">
+            <dt class="whitespace-nowrap text-xs text-slate-500">한 달 평균</dt>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="l-avg">{won(base.total / DEFAULT_MONTHS)}</span>원</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-3 sm:block">
+            <dt class="whitespace-nowrap text-xs text-slate-500">가장 많이 받는 달</dt>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="l-max">{won(base.max)}</span>원</dd>
+          </div>
+          <div class="flex items-baseline justify-between gap-3 sm:block">
+            <dt class="whitespace-nowrap text-xs text-slate-500">휴직 기간</dt>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="l-period">{DEFAULT_MONTHS}</span>개월</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+              <th scope="col" class="whitespace-nowrap py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">개월</th>
+              <th scope="col" class="py-2.5 pr-2 font-semibold sm:pr-3">지급률 · 상한</th>
+              <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">받는 금액</th>
+            </tr>
+          </thead>
+          <tbody id="l-rows">
+            {
+              base.months.map((m) => (
+                <tr class="border-b border-slate-100 last:border-0">
+                  <th scope="row" class="whitespace-nowrap py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3">{m.month}개월</th>
+                  <td class="py-3 pr-2 text-xs text-slate-500 sm:pr-3">
+                    <span class="whitespace-nowrap">{m.rate}%</span> · <span class="whitespace-nowrap">상한 {man(m.cap)}</span>
+                    {m.limited && <span class="ml-1 whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600">{m.limited === 'cap' ? '상한 적용' : '하한 적용'}</span>}
+                  </td>
+                  <td class="whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4">{won(m.amount)}원</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-2 text-xs leading-relaxed text-slate-400">
+        {LEAVE_YEAR}년 기준 참고용 계산입니다. 실제 지급액은 고용센터가 인정하는 통상임금과 휴직 일수 등에 따라 달라질 수 있으니 신청 전 고용24나 고용센터(1350)에서 확인하세요.
+      </p>
+    </section>
+
+    <section class="mt-6 grid gap-3 sm:grid-cols-2" aria-label="함께 보면 좋은 계산기와 가이드">
+      <a href="/calc/childbirth/" class="group flex items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50/60 px-4 py-3.5 transition hover:border-violet-300">
+        <span>
+          <span class="block text-sm font-extrabold text-violet-900">출산·육아 지원금 계산기</span>
+          <span class="block text-xs text-violet-800/80">부모급여·아동수당 등 앞으로 받을 금액을 더합니다.</span>
+        </span>
+        <span class="shrink-0 text-lg text-violet-600 transition group-hover:translate-x-1" aria-hidden="true">→</span>
+      </a>
+      <a href="/guides/childbirth-support/" class="group flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3.5 transition hover:border-violet-300">
+        <span>
+          <span class="block text-sm font-extrabold text-slate-900">출산·육아 지원금 가이드</span>
+          <span class="block text-xs text-slate-600">첫만남이용권부터 아동수당까지 신청 순서를 정리했습니다.</span>
+        </span>
+        <span class="shrink-0 text-lg text-slate-400 transition group-hover:translate-x-1" aria-hidden="true">→</span>
+      </a>
+    </section>
+
+    <OfferCards placement="calc" class="mt-6" />
+
+    <SupportCards class="mt-5 side:hidden" />
+
+    <section class="mt-8" aria-labelledby="compare-heading">
+      <h2 id="compare-heading" class="text-lg font-extrabold tracking-tight text-slate-900">통상임금별 12개월 급여 합계</h2>
+      <p class="mt-1 text-sm text-slate-600">
+        통상임금 {wonShort(DEFAULT_WAGE)}으로 12개월을 쉬면 일반 기준 {won(base.total)}원, 부모가 함께 쓰면 {won(together.total)}원입니다.
+      </p>
+      <div class="relative mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+              <th scope="col" class="whitespace-nowrap py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">통상임금</th>
+              <th scope="col" class="whitespace-nowrap py-2.5 pr-2 text-right font-semibold sm:pr-3">일반</th>
+              <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">부모 함께</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              compare.map((c) => (
+                <tr class="border-b border-slate-100 last:border-0">
+                  <th scope="row" class="whitespace-nowrap py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3">{man(c.wage)}</th>
+                  <td class="whitespace-nowrap py-3 pr-2 text-right tabular-nums text-slate-700 sm:pr-3">{won(c.basic)}원</td>
+                  <td class="whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4">{won(c.together)}원</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <AdSlot placement="article" class="mt-8" />
+
+    <section class="mt-8" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="text-lg font-extrabold tracking-tight text-slate-900">계산 방식 ({LEAVE_YEAR}년 기준)</h2>
+      <div class="prose-mm mt-3">
+        <ul>
+          <li>일반: 1~3개월은 통상임금의 {b1.rate}%(월 상한 {wonShort(b1.cap)}), 4~6개월은 {b2.rate}%(상한 {wonShort(b2.cap)}), 7개월부터는 {b3.rate}%(상한 {wonShort(b3.cap)})입니다.</li>
+          <li>부모 함께(옛 6+6 부모육아휴직제): 자녀 생후 18개월 안에 부모가 모두 휴직하면 첫 6개월은 통상임금의 100%, 월 상한은 달마다 {capList}만 원입니다. 7개월부터는 일반과 같습니다.</li>
+          <li>한부모: 첫 3개월의 월 상한이 {wonShort(D.single_parent[0].cap)}이고, 4개월부터는 일반과 같습니다.</li>
+          <li>어느 경우든 계산한 금액이 {wonShort(D.floor)}보다 적으면 {wonShort(D.floor)}을 받습니다.</li>
+          <li>휴직을 나눠 쓰면 쓴 기간을 모두 더해 몇 개월째인지 셉니다.</li>
+          <li>휴직 기간은 최대 1년 6개월까지 넣을 수 있습니다. 1년을 넘겨 쓸 수 있는지는 요건에 따라 다르니 회사와 고용센터에서 확인하세요.</li>
+        </ul>
+      </div>
+      <details class="group mt-3 rounded-2xl border border-slate-200 bg-white">
+        <summary class="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-700">
+          <span>기준 자료와 출처 <span class="font-normal text-slate-500">(확인일 {checked})</span></span>
+          <span class="shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+        </summary>
+        <div class="border-t border-slate-100 px-4 py-3 text-sm leading-relaxed text-slate-600">
+          <p class="text-[13px] text-slate-500">{D.law}</p>
+          <ul class="mt-2 space-y-2">
+            {
+              D.sources.map((s) => (
+                <li>
+                  <span class="font-semibold text-slate-800">{s.item}</span>
+                  <span class="block break-words text-[13px] text-slate-500">
+                    <a href={encodeURI(s.url)} target="_blank" rel="noopener nofollow" class="underline decoration-slate-300 underline-offset-2 hover:text-violet-700">{s.name}</a>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </details>
+    </section>
+
+    <div class="mt-10"><Faq items={FAQ} /></div>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>
+
+<script>
+  import { leavePay, type LeaveMode } from '../../lib/parental-leave';
+  import { won, wonShort } from '../../lib/calc';
+
+  const root = document.getElementById('leave-calc');
+  if (root) {
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const num = (v: string) => Number(v.replace(/[^\d]/g, '')) || 0;
+    const wageEl = $<HTMLInputElement>('l-wage');
+    const monthsEl = $<HTMLSelectElement>('l-months');
+    const rowsEl = $('l-rows');
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+    const quick = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-amount]'));
+    const NOTES: Record<LeaveMode, string> = {
+      basic: '부모 중 한 사람만 쓰거나, 자녀가 생후 18개월을 넘은 뒤에 쓰는 경우입니다.',
+      together: '자녀 생후 18개월 안에 부모가 모두 육아휴직을 쓰는 경우입니다. 배우자도 같은 개월 수 이상 쓴다고 보고 한 사람이 받는 금액을 계산합니다.',
+      single: '한부모가족지원법에 따른 한부모인 경우입니다.',
+    };
+    let mode: LeaveMode = 'basic';
+    const el = (tag: string, cls: string, text = '') => {
+      const node = document.createElement(tag);
+      node.className = cls;
+      node.textContent = text;
+      return node;
+    };
+
+    function compute() {
+      const wage = Math.min(num(wageEl.value), 1e10);
+      const months = Number(monthsEl.value) || 1;
+      const res = leavePay(wage, months, mode);
+
+      $('l-total').textContent = won(res.total);
+      $('l-avg').textContent = won(res.months.length ? res.total / res.months.length : 0);
+      $('l-max').textContent = won(res.max);
+      $('l-period').textContent = String(res.months.length);
+
+      rowsEl.textContent = '';
+      for (const m of res.months) {
+        const tr = el('tr', 'border-b border-slate-100 last:border-0');
+        const th = el('th', 'whitespace-nowrap py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3', `${m.month}개월`);
+        th.setAttribute('scope', 'row');
+        const how = el('td', 'py-3 pr-2 text-xs text-slate-500 sm:pr-3');
+        how.append(el('span', 'whitespace-nowrap', `${m.rate}%`), ' · ', el('span', 'whitespace-nowrap', `상한 ${wonShort(m.cap).replace(' 원', '')}`));
+        if (m.limited) how.append(el('span', 'ml-1 whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-600', m.limited === 'cap' ? '상한 적용' : '하한 적용'));
+        tr.append(th, how, el('td', 'whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4', `${won(m.amount)}원`));
+        rowsEl.appendChild(tr);
+      }
+      for (const b of quick) {
+        const on = Number(b.dataset.amount) === wage;
+        b.dataset.active = String(on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+    }
+
+    wageEl.addEventListener('input', () => {
+      const n = num(wageEl.value);
+      wageEl.value = n ? won(n) : '';
+      compute();
+    });
+    monthsEl.addEventListener('change', compute);
+    for (const b of quick) {
+      b.addEventListener('click', () => {
+        wageEl.value = won(Number(b.dataset.amount));
+        compute();
+      });
+    }
+    for (const b of modeBtns) {
+      b.addEventListener('click', () => {
+        mode = b.dataset.mode as LeaveMode;
+        for (const o of modeBtns) {
+          o.dataset.active = String(o === b);
+          o.setAttribute('aria-pressed', String(o === b));
+        }
+        $('l-mode-note').textContent = NOTES[mode];
+        compute();
+      });
+    }
+  }
+</script>

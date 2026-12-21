@@ -1,0 +1,68 @@
+{
+  "_comment": "연봉 실수령액 계산기(/calc/salary/)가 쓰는 2026년 4대보험 요율. 값을 바꿀 때는 sources 의 출처·확인일도 함께 고친다. 금액은 원, 요율은 %.",
+  "year": 2026,
+  "checked": "2026-12-21",
+  "pension": {
+    "rate": 9.5,
+    "employee_rate": 4.75,
+    "min_base": 410000,
+    "max_base": 6590000,
+    "base_period": "2026.7.1.~2027.6.30.",
+    "prev_min_base": 400000,
+    "prev_max_base": 6370000,
+    "prev_base_period": "2025.7.1.~2026.6.30."
+  },
+  "health": {
+    "rate": 7.19,
+    "employee_rate": 3.595,
+    "premium_cap_total": 9183480,
+    "premium_floor_total": 20160
+  },
+  "care": {
+    "rate_of_income": 0.9448,
+    "ratio_to_health": 13.14
+  },
+  "employment": {
+    "employee_rate": 0.9
+  },
+  "meal_nontax": 200000,
+  "local_tax_ratio": 10,
+  "sources": [
+    {
+      "item": "국민연금 보험료율 9.5%(근로자 4.75%), 기준소득월액 하한 41만 원·상한 659만 원(2026.7.1.~2027.6.30.)",
+      "name": "4대사회보험 정보연계센터 「4대사회보험료 모의계산」 국민연금 기준(2026.7.1. 기준)",
+      "url": "https://www.4insure.or.kr/pbiz/ntcn/inscSmlCalcView.do",
+      "checked": "2026-12-21"
+    },
+    {
+      "item": "건강보험료율 7.19%(근로자 3.595%), 장기요양보험료율 0.9448%(건강보험료의 13.14%)",
+      "name": "국민건강보험공단 「2026년 달라지는 건강·장기요양제도 안내」 · 4대사회보험 정보연계센터",
+      "url": "https://www.nhis.or.kr/renewal_popup/poster/20260204_poster_longdesc_1.html",
+      "checked": "2026-12-21"
+    },
+    {
+      "item": "고용보험 실업급여 보험료율 1.8%(근로자 0.9%)",
+      "name": "4대사회보험 정보연계센터 「4대사회보험료 모의계산」(2026년 기준, 2022.7.1. 이후 같은 요율)",
+      "url": "https://www.4insure.or.kr/pbiz/ntcn/inscSmlCalcView.do",
+      "checked": "2026-12-21"
+    },
+    {
+      "item": "건강보험 보수월액보험료 상한 월 9,183,480원·하한 월 20,160원(근로자는 절반 부담), 2026년 1월분부터 적용",
+      "name": "월별 건강보험료액의 상한과 하한에 관한 고시 제2조·제3조 (개정 2025. 12. 24., 시행 2026. 1. 1.) — 국민건강보험공단 법령정보",
+      "url": "https://www.nhis.or.kr/lm/lmxsrv/law/lawFullContent.do?SEQ=39&SEQ_HISTORY=595294",
+      "checked": "2026-12-21"
+    },
+    {
+      "item": "식대 비과세 월 20만 원",
+      "name": "소득세법 제12조 제3호 러목 (시행 2026. 7. 1., 국가법령정보센터)",
+      "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1019111039&chrClsCd=010202",
+      "checked": "2026-12-21"
+    },
+    {
+      "item": "소득세(근로소득 간이세액표 100%), 8~20세 자녀 세액공제",
+      "name": "소득세법 시행령 [별표 2] 근로소득 간이세액표 <개정 2026. 2. 27.>",
+      "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=164357181&bylClsCd=110201",
+      "checked": "2026-12-21"
+    }
+  ]
+}

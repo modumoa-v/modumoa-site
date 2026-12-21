@@ -1,0 +1,80 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import Faq from '../../../components/Faq.astro';
+import SupportCards from '../../../components/SupportCards.astro';
+import OfferCards from '../../../components/OfferCards.astro';
+import SalaryCalc from '../../../components/SalaryCalc.astro';
+import SalaryMethod from '../../../components/SalaryMethod.astro';
+import SalaryTable from '../../../components/SalaryTable.astro';
+import { MEAL_NONTAX, PAYROLL_DATA as P, SALARY_YEAR, manLabel, monthlyNet } from '../../../lib/salary';
+import { won, wonShort } from '../../../lib/calc';
+import { breadcrumb, faqPage, webApplication } from '../../../lib/seo';
+
+const path = '/calc/salary/';
+const DEFAULT_MAN = 4000;
+const base = monthlyNet({ annual: DEFAULT_MAN * 10000 });
+const name = `${SALARY_YEAR} 연봉 실수령액 계산기`;
+const title = `${name} — 4대보험·소득세 떼고 받는 월급`;
+const description = `연봉만 넣으면 ${SALARY_YEAR}년 4대보험 요율과 근로소득 간이세액표로 월 실수령액과 공제 내역을 계산합니다. 연봉 ${manLabel(DEFAULT_MAN)}이면 월 ${won(base.net)}원 (식대 ${wonShort(MEAL_NONTAX)} 비과세·부양가족 1명 기준).`;
+
+const FAQ = [
+  {
+    q: '실제 월급과 왜 다를 수 있나요?',
+    a: '회사마다 비과세 항목(식대·차량 유지비·육아수당 등)과 상여금 지급 방식이 다르고, 건강보험·국민연금은 전년도 소득을 기준으로 매기다가 나중에 정산하기 때문입니다. 이 계산기는 연봉을 12로 나눠 매달 같은 금액을 받는 경우를 계산합니다.',
+  },
+  {
+    q: '부양가족 수는 어떻게 세나요?',
+    a: '본인을 포함해 기본공제를 받는 가족 수입니다. 혼자면 1명, 배우자와 자녀 1명을 공제받으면 3명입니다. 가족 수가 많을수록 매달 떼는 소득세가 줄어듭니다.',
+  },
+  {
+    q: '비과세 식대는 꼭 20만 원인가요?',
+    a: `식대는 월 ${wonShort(MEAL_NONTAX)}까지 비과세입니다. 급여 명세서에 식대 항목이 없거나 금액이 다르면 비과세액 칸을 그 금액으로 바꿔 계산하세요. 회사에서 식사를 제공받으면서 받는 식대는 비과세가 아닙니다.`,
+  },
+  {
+    q: '연말정산을 하면 금액이 달라지나요?',
+    a: '매달 떼는 소득세는 간이세액표에 따라 미리 내는 금액입니다. 다음 해 연말정산에서 실제 세금을 다시 계산해 더 냈으면 돌려받고 덜 냈으면 더 냅니다.',
+  },
+  {
+    q: '국민연금은 월급이 많아도 일정 금액까지만 내나요?',
+    a: `네. 기준소득월액 상한이 ${wonShort(P.pension.max_base)}이라 근로자 부담은 월 ${won(monthlyNet({ annual: 240_000_000, nontax: 0 }).pension)}원을 넘지 않습니다(${P.pension.base_period} 적용).`,
+  },
+];
+
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '계산기', path: '/calc/' },
+  { name: '연봉 실수령액 계산기', path },
+];
+const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name, description, path }), faqPage(FAQ)];
+---
+
+<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
+      연봉을 넣으면 국민연금·건강보험·고용보험과 소득세를 떼고 실제로 받는 월급을 계산합니다. 입력한 값은 어디에도 전송되지 않습니다.
+    </p>
+
+    <SalaryCalc man={DEFAULT_MAN} />
+
+    <OfferCards placement="calc" class="mt-6" />
+
+    <SupportCards class="mt-5 side:hidden" />
+
+    <section class="mt-8" aria-labelledby="table-heading">
+      <h2 id="table-heading" class="text-lg font-extrabold tracking-tight text-slate-900">연봉별 월 실수령액 ({SALARY_YEAR}년)</h2>
+      <p class="mt-1 text-sm text-slate-600">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다. 연봉을 누르면 그 금액의 공제 내역을 볼 수 있습니다.</p>
+      <div class="mt-3"><SalaryTable /></div>
+    </section>
+
+    <AdSlot placement="article" class="mt-8" />
+
+    <SalaryMethod />
+
+    <div class="mt-10"><Faq items={FAQ} /></div>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>

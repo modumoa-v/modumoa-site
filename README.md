@@ -15,6 +15,8 @@ Astro(정적 출력) + Tailwind CSS 로 빌드하고 Cloudflare Workers Static A
 | `/parking/`, `/parking/amount/<만원>/` | 파킹통장 실효 금리 순위, 금액별 랜딩 |
 | `/cards/` | 신용카드 신규 캐시백 비교 |
 | `/calc/interest/`, `/calc/childbirth/` | 세후 이자 계산기, 출산·육아 지원금 계산기 |
+| `/calc/salary/`, `/calc/salary/<만원>/` | 연봉 실수령액 계산기, 연봉별 랜딩 (`src/lib/salary.ts` 의 `SALARY_PRESETS`) |
+| `/calc/parental-leave/` | 육아휴직 급여 계산기 |
 | `/guides/`, `/guides/<글>/` | 생활 혜택 가이드 |
 | `/my/` | 찜·참여 완료·발표일 기록 (브라우저 저장, 색인 제외) |
 | `/about/` `/contact/` `/terms/` `/privacy/` | 안내 문서 |
@@ -141,9 +143,9 @@ GA4 에서 `section` · `label` · `item_id` · `page_type` · `link_host` 등�
 src/
   components/   EventCard · DealRow · ParkingTable · AdSlot · MoneyLinks · Faq · HubChips …
   content/      daily/*.md · guides/*.md
-  data/         events.json · parking.json · cards.json · benefits.json · affiliates.json
+  data/         events.json · parking.json · cards.json · benefits.json · affiliates.json · 계산기 기준값(payroll · income-tax-table · parental-leave)
   layouts/      BaseLayout (head · JSON-LD) · DocLayout (안내 문서)
-  lib/          events · hubs · finance · calc · seo · ads · content · site
+  lib/          events · hubs · finance · calc · salary · parental-leave · seo · ads · content · site
   pages/        위 「화면 구성」 참고
   scripts/      store (브라우저 기록) · cards (D-day·완료 표시) · track (방문 로그)
   assets/fonts/ Pretendard (공유 이미지 생성용, SIL OFL)
