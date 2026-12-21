@@ -11,7 +11,7 @@ const { current, only } = Astro.props;
 const hubs = HUBS.filter((h) => (only ? only.includes(h.slug) : true)).filter((h) => HUB_COUNTS[h.slug] > 0 || h.slug === current);
 ---
 
-<nav class="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 pb-0.5" aria-label="모아보기">
+<nav class="no-scrollbar -mx-1 flex items-center gap-1.5 px-1 pb-0.5 max-sm:flex-wrap sm:overflow-x-auto" aria-label="모아보기">
   {
     hubs.map((h) => (
       <a

@@ -223,6 +223,19 @@ details[open] .faq-chevron {
   text-align: left;
   white-space: nowrap;
 }
+@media (max-width: 639px) {
+  .prose-mm table {
+    font-size: 13px;
+  }
+  .prose-mm th,
+  .prose-mm td {
+    padding: 0.55em 0.5em;
+    white-space: normal;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+    vertical-align: top;
+  }
+}
 .prose-mm th {
   font-size: 12px;
   font-weight: 700;
@@ -328,6 +341,26 @@ html[data-view='list'] #event-grid .ec-foot {
   }
 }
 
+/* ── 한 줄 목록(DealRow 등): 넓은 화면에서는 2단으로 놓아 오른쪽이 비지 않게 한다 ──
+   감싸는 목록에 overflow-hidden 이 있어야 바깥쪽 구분선이 잘린다. 한 줄을 다 쓰는 칸은 .row-full */
+.row-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.row-grid > li {
+  box-shadow:
+    0 -1px 0 #f1f5f9,
+    -1px 0 0 #f1f5f9;
+}
+@container (min-width: 64rem) {
+  .row-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .row-grid > li.row-full {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ── 파킹통장 순위표: 휴대폰 폭에서는 행을 카드처럼 쌓는다 (가로 스크롤 없음) ── */
 @media (max-width: 39.99rem) {
   .parking-table,
@@ -362,8 +395,8 @@ html[data-view='list'] #event-grid .ec-foot {
   }
   .parking-table td[data-label] {
     grid-row: 2;
+    align-self: end;
     text-align: left;
-    font-size: 0.9375rem;
   }
   .parking-table td[data-label]:nth-of-type(2) {
     grid-column: 1 / span 2;

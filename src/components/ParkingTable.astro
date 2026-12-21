@@ -25,21 +25,33 @@ const { rows, id = 'parking-table' } = Astro.props;
     <tbody>
       {
         rows.map((r, i) => (
-          <tr class="border-b border-slate-100 align-top last:border-0 hover:bg-slate-50/60" data-row data-tiers={JSON.stringify(r.tiers)} data-max={r.max_rate} data-id={r.id} data-name={`${r.bank} ${r.product}`}>
-            <td data-cell="rank" class="py-3.5 pl-4 pr-2 text-base font-extrabold tabular-nums text-slate-400" data-rank>{i + 1}</td>
-            <th scope="row" data-cell="product" class="py-3.5 pr-3 font-normal">
-              <span class="block text-[15px] font-bold text-slate-900">{r.product}</span>
-              <span class="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
-                <span class="font-semibold text-slate-600">{r.bank}</span>
-                <span class="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 text-[11px]">{SECTOR_LABEL[r.sector]}</span>
-                <span class="whitespace-nowrap">최고 연 {r.max_rate.toFixed(2)}%</span>
+          <tr class="border-b border-slate-100 align-middle last:border-0 hover:bg-slate-50/60" data-row data-tiers={JSON.stringify(r.tiers)} data-max={r.max_rate} data-id={r.id} data-name={`${r.bank} ${r.product}`}>
+            <td data-cell="rank" class="py-4 pl-4 pr-2 text-lg font-extrabold tabular-nums text-slate-400" data-rank>{i + 1}</td>
+            <th scope="row" data-cell="product" class="py-4 pr-3 font-normal">
+              <!-- 은행·통장 이름을 크게. 조건·유의사항은 눌러서 펼쳐 본다 -->
+              <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span class="text-[15px] font-bold text-slate-700 sm:text-base">{r.bank}</span>
+                <span class="whitespace-nowrap rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-medium text-slate-500">{SECTOR_LABEL[r.sector]}</span>
                 {!r.protected && <span class="whitespace-nowrap rounded bg-rose-50 px-1.5 py-0.5 text-[11px] font-semibold text-rose-700">예금자보호 대상 아님</span>}
               </span>
-              <span class="mt-1 block text-xs leading-relaxed text-slate-500">{[...r.conditions, r.note].filter(Boolean).join(' · ')}</span>
+              <span class="mt-0.5 block text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-xl">{r.product}</span>
+              <span class="mt-0.5 block text-[13px] text-slate-500">최고 <span class="whitespace-nowrap font-semibold text-slate-700">연 {r.max_rate.toFixed(2)}%</span></span>
+              {(r.conditions.length > 0 || r.note) && (
+                <details class="group/cond mt-2">
+                  <summary class="inline-flex min-h-9 cursor-pointer select-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-700" data-label="파킹통장 조건 보기">
+                    조건·유의사항
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-open/cond:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </summary>
+                  <ul class="mt-2 list-disc space-y-1 rounded-xl bg-slate-50 py-2.5 pl-7 pr-3 text-[13px] leading-relaxed text-slate-600">
+                    {r.conditions.map((c) => <li>{c}</li>)}
+                    {r.note && <li>{r.note}</li>}
+                  </ul>
+                </details>
+              )}
             </th>
-            <td data-label="실효 금리" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-base font-extrabold tabular-nums text-emerald-700"><span data-eff>{r.effective.toFixed(2)}</span>%</td>
-            <td data-label="하루 이자 (세후)" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right font-semibold tabular-nums text-slate-800"><span data-day>{won(r.perDay)}</span>원</td>
-            <td data-label="30일 이자 (세후)" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right font-semibold tabular-nums text-slate-800"><span data-month>{won(r.perMonth)}</span>원</td>
+            <td data-label="실효 금리" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-2xl font-extrabold tabular-nums tracking-tight text-emerald-700"><span data-eff>{r.effective.toFixed(2)}</span><span class="text-base">%</span></td>
+            <td data-label="하루 이자 (세후)" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-[15px] font-bold tabular-nums text-slate-800"><span data-day>{won(r.perDay)}</span>원</td>
+            <td data-label="30일 이자 (세후)" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-[15px] font-bold tabular-nums text-slate-800"><span data-month>{won(r.perMonth)}</span>원</td>
             <td data-cell="link" class="whitespace-nowrap py-3.5 pl-1 pr-4 text-right">
               <a
                 href={r.affiliate_url || r.url}

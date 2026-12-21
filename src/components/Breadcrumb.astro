@@ -12,9 +12,9 @@ const { trail } = Astro.props;
       const last = i === trail.length - 1;
       return (
         <>
-          {i > 0 && <span aria-hidden="true">/</span>}
+          {i > 0 && <span aria-hidden="true" class:list={[last && trail.length > 2 && 'max-sm:hidden']}>/</span>}
           {last || !t.path ? (
-            <span class="truncate text-slate-400" aria-current={last ? 'page' : undefined}>{t.name}</span>
+            <span class:list={['truncate text-slate-400', last && trail.length > 2 && 'max-sm:hidden']} aria-current={last ? 'page' : undefined}>{t.name}</span>
           ) : (
             <a href={t.path} class="shrink-0 font-medium hover:text-emerald-700">{t.name}</a>
           )}
