@@ -1,109 +1,139 @@
 {
-  "updated_at": "2026-12-21T06:00:00+09:00",
-  "is_sample": true,
+  "updated_at": "2026-12-21T12:00:00+09:00",
   "items": [
     {
-      "id": "sample-savings-a-parking",
-      "bank": "샘플저축은행 A",
-      "product": "샘플 파킹통장",
-      "sector": "savings",
-      "base_rate": 2.0,
-      "max_rate": 3.5,
-      "tiers": [
-        { "up_to": 5000000, "rate": 3.5 },
-        { "up_to": null, "rate": 2.0 }
-      ],
-      "conditions": ["조건 없음 (500만 원까지 최고금리)"],
-      "interest_cycle": "monthly",
-      "protected": true,
-      "url": "https://example.com/sample-a",
-      "affiliate_url": "",
-      "note": "500만 원 초과분은 연 2.0%"
-    },
-    {
-      "id": "sample-bank-b-box",
-      "bank": "샘플은행 B",
-      "product": "샘플 모으기 박스",
-      "sector": "bank",
-      "base_rate": 2.3,
-      "max_rate": 2.3,
-      "tiers": [{ "up_to": null, "rate": 2.3 }],
-      "conditions": ["조건 없음"],
-      "interest_cycle": "daily",
-      "protected": true,
-      "url": "https://example.com/sample-b",
-      "affiliate_url": "",
-      "note": "매일 이자 받기 가능"
-    },
-    {
-      "id": "sample-savings-c-plus",
-      "bank": "샘플저축은행 C",
-      "product": "샘플 플러스 통장",
-      "sector": "savings",
-      "base_rate": 1.5,
-      "max_rate": 4.0,
-      "tiers": [
-        { "up_to": 1000000, "rate": 4.0 },
-        { "up_to": 50000000, "rate": 2.5 },
-        { "up_to": null, "rate": 1.5 }
-      ],
-      "conditions": ["마케팅 수신 동의", "앱 로그인 월 1회"],
-      "interest_cycle": "monthly",
-      "protected": true,
-      "url": "https://example.com/sample-c",
-      "affiliate_url": "",
-      "note": "100만 원까지만 최고금리"
-    },
-    {
-      "id": "sample-bank-d-main",
-      "bank": "샘플은행 D",
-      "product": "샘플 주거래 통장",
+      "id": "kakao-safebox",
+      "bank": "카카오뱅크",
+      "product": "세이프박스",
       "sector": "bank",
       "base_rate": 1.8,
-      "max_rate": 3.0,
+      "max_rate": 2.7,
       "tiers": [
-        { "up_to": 30000000, "rate": 3.0 },
-        { "up_to": null, "rate": 1.8 }
+        { "up_to": 100000000, "rate": 1.8 },
+        { "up_to": null, "rate": 2.7 }
       ],
-      "conditions": ["급여 이체 월 50만 원 이상"],
+      "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
       "interest_cycle": "monthly",
       "protected": true,
-      "url": "https://example.com/sample-d",
+      "url": "https://www.kakaobank.com/products/safeboxes",
       "affiliate_url": "",
-      "note": ""
+      "note": "2026.12.10 개편으로 보관 한도 폐지 — 1억 원 이하 연 1.80%, 1억 원 초과분 연 2.70%(세전). 매월 넷째 주 금요일 다음 날 또는 요청 시 이자 지급"
     },
     {
-      "id": "sample-securities-e-cma",
-      "bank": "샘플증권 E",
-      "product": "샘플 CMA (RP형)",
-      "sector": "securities",
-      "base_rate": 2.6,
-      "max_rate": 2.6,
-      "tiers": [{ "up_to": null, "rate": 2.6 }],
-      "conditions": ["조건 없음"],
-      "interest_cycle": "daily",
-      "protected": false,
-      "url": "https://example.com/sample-e",
+      "id": "kbank-plusbox",
+      "bank": "케이뱅크",
+      "product": "플러스박스",
+      "sector": "bank",
+      "base_rate": 1.81,
+      "max_rate": 2.5,
+      "tiers": [
+        { "up_to": 50000000, "rate": 1.81 },
+        { "up_to": null, "rate": 2.5 }
+      ],
+      "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://www.kbanknow.com/web/product/deposit/plusbox",
       "affiliate_url": "",
-      "note": "예금자보호 대상 아님"
+      "note": "2026.12.17 공시 기준 — 5,000만 원 이하 연 1.81%, 5,000만 원 초과분 연 2.50%(세전). 매월 넷째 주 토요일 결산, ‘바로 이자받기’ 가능"
     },
     {
-      "id": "sample-savings-f-high",
-      "bank": "샘플저축은행 F",
-      "product": "샘플 고액 파킹",
+      "id": "tossbank-account",
+      "bank": "토스뱅크",
+      "product": "토스뱅크 통장",
+      "sector": "bank",
+      "base_rate": 1.0,
+      "max_rate": 1.0,
+      "tiers": [{ "up_to": null, "rate": 1.0 }],
+      "conditions": ["우대 조건 없음 (금액 구간 제한 없음)"],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://www.tossbank.com/product-service/savings/account",
+      "affiliate_url": "",
+      "note": "2026.12.02 기준 세전 연 1.00%, 금액 구간 없이 동일. 매월 1일 또는 앱에서 요청 시 이자 지급, 이체·자동이체 수수료 무료"
+    },
+    {
+      "id": "sc-smartbox",
+      "bank": "SC제일은행",
+      "product": "스마트박스통장",
+      "sector": "bank",
+      "base_rate": 1.65,
+      "max_rate": 5.0,
+      "tiers": [
+        { "up_to": 200000000, "rate": 2.4 },
+        { "up_to": null, "rate": 2.65 }
+      ],
+      "conditions": [
+        "잔액의 50%(스마트박스 구간)에만 최고금리 적용",
+        "은행 첫 거래 +1.0%p(1년)·급여이체 +0.3%p·마케팅 동의 +0.2%p",
+        "스마트박스 잔액 1억 원 이상(통장 전체 2억 원 이상) +0.5%p"
+      ],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://www.standardchartered.co.kr/np/kr/pl/se/SavingDetail.jsp?id=6340",
+      "affiliate_url": "",
+      "note": "매일 최종 잔액을 50%씩 스마트박스(기본 3.00%+우대, 최고 5.00%)와 기본박스(0.30%)로 나눠 계산. 조건을 모두 채운 경우의 통장 전체 실효금리는 2억 원 미만 연 2.40%, 2억 원 이상 연 2.65%. 조건이 없으면 실효 연 1.65%"
+    },
+    {
+      "id": "ok-savings-jjanteck2",
+      "bank": "OK저축은행",
+      "product": "OK짠테크통장Ⅱ",
       "sector": "savings",
-      "base_rate": 2.8,
-      "max_rate": 3.1,
+      "base_rate": 0.1,
+      "max_rate": 7.0,
       "tiers": [
-        { "up_to": 100000000, "rate": 3.1 },
-        { "up_to": null, "rate": 2.8 }
+        { "up_to": 500000, "rate": 7.0 },
+        { "up_to": 5000000, "rate": 2.8 },
+        { "up_to": 50000000, "rate": 2.1 },
+        { "up_to": null, "rate": 1.0 }
       ],
-      "conditions": ["조건 없음 (1억 원까지 최고금리)"],
+      "conditions": [
+        "4대페이(네이버페이·카카오페이·페이코·토스) 또는 카드 결제계좌 등록 +1.8%p",
+        "마케팅 동의(SMS·전화) +0.2%p",
+        "우대금리는 5,000만 원 이하분에만 적용"
+      ],
       "interest_cycle": "monthly",
       "protected": true,
-      "url": "https://example.com/sample-f",
+      "url": "https://www.oksavingsbank.com/product/withdraw/free.jsp",
       "affiliate_url": "",
-      "note": "고액 예치에 유리"
+      "note": "최고 연 7.00%는 50만 원 이하 구간에만 적용. 우대 조건을 모두 채우면 구간별 연 7.00%·2.80%·2.10%·1.00%, 조건이 없으면 연 5.00%·0.80%·0.10%·1.00%(세전). 매월 셋째 주 토요일 다음 날 지급"
+    },
+    {
+      "id": "kyobosbi-cider-account",
+      "bank": "교보SBI저축은행",
+      "product": "사이다입출금통장",
+      "sector": "savings",
+      "base_rate": 2.7,
+      "max_rate": 2.7,
+      "tiers": [
+        { "up_to": 100000000, "rate": 2.7 },
+        { "up_to": null, "rate": 0.2 }
+      ],
+      "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://m.sbisb.co.kr/gds0010201.act?PROD_CD=130010&PROD_BANK_CD=028&PROD_APL_DVCD=1&",
+      "affiliate_url": "",
+      "note": "1억 원 이하 연 2.70%, 1억 원 초과분 연 0.20%(세전). 매월 말일 결산 후 다음 달 1일 이자 지급. 사이다뱅크 앱 전용"
+    },
+    {
+      "id": "daol-fi-ssamjitdon3",
+      "bank": "다올저축은행",
+      "product": "Fi 쌈짓돈Ⅲ 통장",
+      "sector": "savings",
+      "base_rate": 2.5,
+      "max_rate": 5.0,
+      "tiers": [
+        { "up_to": 1000000, "rate": 5.0 },
+        { "up_to": 50000000, "rate": 3.5 },
+        { "up_to": null, "rate": 2.5 }
+      ],
+      "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://www.daolsb.com/deposit/goods.do?gds_cd=DC215",
+      "affiliate_url": "",
+      "note": "100만 원 이하 연 5.00%, 5,000만 원까지 연 3.50%, 5,000만 원 초과분 연 2.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급"
     }
   ]
 }

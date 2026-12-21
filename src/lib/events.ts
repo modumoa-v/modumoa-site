@@ -158,13 +158,16 @@ export function categoryCounts(items: EventItem[]): { name: string; count: numbe
 /** 카드에 표시할 핵심 뱃지 (우선순위 순) */
 const BADGE_PRIORITY = [
   '10초컷',
+  '무로그인',
+  '간단',
+  '보통',
+  '복잡',
   '고보상',
   '네이버페이',
   '상품권',
   '기프티콘',
   '현금',
   '실물',
-  '무로그인',
   '로그인필요',
   '인스타',
   '유튜브',
@@ -220,6 +223,7 @@ export function participationFacts(item: EventItem): ConditionRow[] {
     모두의광장: '모두의 광장',
     국민생각함: '국민생각함',
     카페: '네이버 카페',
+    카카오: '카카오톡 채널',
     이메일: '이메일 접수',
   };
   const platforms = Object.keys(platLabels).filter((k) => t.includes(k)).map((k) => platLabels[k]);

@@ -1,15 +1,14 @@
 {
-  "updated_at": "2026-12-21T06:00:00+09:00",
-  "is_sample": true,
-  "base_year": 2027,
+  "updated_at": "2026-12-21T12:00:00+09:00",
+  "base_year": 2026,
   "items": [
     {
       "id": "first-meeting-voucher",
       "name": "첫만남이용권",
       "type": "once",
       "amount_by_order": [2000000, 3000000, 3000000],
-      "provider": "정부",
-      "note": "출생 신고 후 바우처(국민행복카드 포인트)로 지급",
+      "provider": "정부(보건복지부)",
+      "note": "2024년 1월 1일 이후 출생아부터 첫째 200만 원, 둘째 이상 300만 원. 국민행복카드 포인트로 1회 지급하며 출생일부터 2년 내 사용. 2027년 7월부터는 아이맞이지원금으로 개편(2027년 1월 1일 이후 출생아 소급)",
       "url": "https://www.bokjiro.go.kr/"
     },
     {
@@ -20,18 +19,27 @@
         { "from_month": 0, "to_month": 11, "amount": 1000000 },
         { "from_month": 12, "to_month": 23, "amount": 500000 }
       ],
-      "provider": "정부",
-      "note": "어린이집 이용 시 보육료를 뺀 차액 지급",
+      "provider": "정부(보건복지부)",
+      "note": "만 2세 미만(0~23개월) — 0세 월 100만 원, 1세 월 50만 원. 어린이집 이용 시 보육료를 뺀 차액만 현금 지급(2026년 0세 41만 6천 원, 1세 차액 없음). 2027년 7월부터는 아동기본수당으로 개편(2027년 1월 1일 이후 출생아 소급)",
       "url": "https://www.bokjiro.go.kr/"
     },
     {
       "id": "child-allowance",
       "name": "아동수당",
       "type": "monthly",
-      "schedule": [{ "from_month": 0, "to_month": 95, "amount": 100000 }],
-      "provider": "정부",
-      "note": "만 8세 미만(0~95개월)",
+      "schedule": [{ "from_month": 0, "to_month": 107, "amount": 100000 }],
+      "provider": "정부(보건복지부)",
+      "note": "2026년 만 9세 미만(0~107개월) 월 10만 원, 2027년 만 10세 미만(0~119개월)으로 확대. 비수도권 5천 원·인구감소지역 최대 3만 원 추가. 2027년 7월부터는 아동기본수당으로 개편(2027년 1월 1일 이후 출생아 소급)",
       "url": "https://www.bokjiro.go.kr/"
+    },
+    {
+      "id": "pregnancy-medical-voucher",
+      "name": "임신·출산 진료비 바우처",
+      "type": "once",
+      "amount_by_order": [1000000, 1000000, 1000000],
+      "provider": "정부(보건복지부·국민건강보험공단)",
+      "note": "임신 1회당 100만 원(다태아 140만 원, 분만취약지 20만 원 추가). 국민행복카드로 임산부 진료비·약제비와 2세 미만 영유아 진료비에 사용. 분만예정일·출산일부터 2년 내 사용",
+      "url": "https://www.mohw.go.kr/menu.es?mid=a10705020100"
     }
   ]
 }
