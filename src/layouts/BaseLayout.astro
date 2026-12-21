@@ -2,41 +2,79 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { SITE, type TabKey } from '../lib/site';
+import { SITE, INTEGRATIONS, type TabKey } from '../lib/site';
 
 export interface Props {
   title: string;
   description: string;
   /** 사이트 내 경로 (예: "/", "/deal/123/") — canonical·og:url 계산용 */
   path: string;
-  activeTab?: TabKey;
+  /** 상단 메뉴에서 강조할 탭 */
+  tab?: TabKey;
   ogType?: 'website' | 'article';
+  /** OG 이미지 경로 (기본: /og/default.png) */
+  ogImage?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
-  /** 현재 페이지가 탭(1~3) 중 하나면 해당 key */
-  tab?: TabKey;
+  /** 글 발행·수정 시각 (ISO 8601) — article 메타용 */
+  published?: string;
+  modified?: string;
 }
 
-const { title, description, path, tab = 'deals', ogType = 'website', noindex = false, jsonLd } = Astro.props;
-const siteBase = Astro.site ?? new URL('https://modumoa-site.pages.dev');
-const canonical = new URL(path, siteBase).toString();
-const fullTitle = path === '/' ? `${SITE.name} — ${SITE.tagline}` : `${title} | ${SITE.name}`;
+const {
+  title,
+  description,
+  path,
+  tab = 'deals',
+  ogType = 'website',
+  ogImage = '/og/default.png',
+  noindex = false,
+  jsonLd,
+  published,
+  modified,
+} = Astro.props;
+
+const canonical = new URL(path, Astro.site).toString();
+const fullTitle = path === '/' || title.length > 58 ? title : `${title} | ${SITE.name}`;
+const ogImageUrl = new URL(ogImage, Astro.site).toString();
 const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+const { adsenseClient, gaId, cfBeaconToken, logEndpoint, naverVerification, googleVerification } = INTEGRATIONS;
+
+/** 로그에 남길 화면 종류 */
+const PAGE_TYPES: [RegExp, string][] = [
+  [/^\/$/, 'home'],
+  [/^\/deal\//, 'deal'],
+  [/^\/events\/all\//, 'event_list'],
+  [/^\/events\//, 'hub'],
+  [/^\/daily\/$/, 'daily_index'],
+  [/^\/daily\//, 'daily_post'],
+  [/^\/guides\/$/, 'guide_index'],
+  [/^\/guides\//, 'guide'],
+  [/^\/parking\//, 'parking'],
+  [/^\/cards\//, 'cards'],
+  [/^\/calc\//, 'calc'],
+  [/^\/my\//, 'my'],
+  [/^\/404\//, 'not_found'],
+];
+const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
 ---
 
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-page-type={pageType} data-ga-id={gaId || undefined} data-cf-beacon={cfBeaconToken || undefined} data-log-endpoint={logEndpoint || undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
-    {!noindex && <meta name="robots" content="index, follow, max-image-preview:large" />}
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    {naverVerification && <meta name="naver-site-verification" content={naverVerification} />}
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
     <meta name="theme-color" content="#10b981" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" hreflang="ko" href={canonical} />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — 오늘의 정리·가이드`} href="/rss.xml" />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
@@ -45,16 +83,18 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={new URL('/og-image.png', siteBase).toString()} />
+    <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${SITE.name} — ${SITE.tagline}`} />
+    <meta property="og:image:alt" content={fullTitle} />
+    {published && <meta property="article:published_time" content={published} />}
+    {(modified || published) && <meta property="article:modified_time" content={modified ?? published} />}
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={new URL('/og-image.png', siteBase).toString()} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- Pretendard (한국어 가독성) -->
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -64,6 +104,13 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
     />
 
     {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+
+    {
+      adsenseClient && (
+        <script async src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${adsenseClient}`} crossorigin="anonymous" />
+      )
+    }
+    <!-- 방문 통계 스크립트는 src/scripts/track.ts 가 추적 거부 여부를 확인한 뒤 불러온다 -->
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <!-- 아이콘 스프라이트 (카드마다 반복되는 SVG 경로를 한 곳에 모음) -->
@@ -88,5 +135,9 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
       <slot />
     </main>
     <Footer />
+    <script>
+      import '../scripts/cards';
+      import '../scripts/track';
+    </script>
   </body>
 </html>

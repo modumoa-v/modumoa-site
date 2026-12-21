@@ -1,0 +1,30 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import { breadcrumb, webPage } from '../lib/seo';
+
+/** 소개·약관·개인정보처리방침 같은 안내 문서용 레이아웃 */
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  heading?: string;
+  /** 시행·수정일 (YYYY-MM-DD) */
+  updated?: string;
+}
+const { title, description, path, heading = title, updated } = Astro.props;
+const trail = [
+  { name: '홈', path: '/' },
+  { name: heading, path },
+];
+const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { name: title, description, path })];
+---
+
+<BaseLayout title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-3xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{heading}</h1>
+    {updated && <p class="mt-1 text-xs text-slate-400">최종 수정 {updated.replace(/-/g, '.')}</p>}
+    <div class="prose-mm mt-5"><slot /></div>
+  </div>
+</BaseLayout>

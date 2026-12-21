@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { PARKING_AMOUNTS } from '../../lib/finance';
+import { wonShort } from '../../lib/calc';
+import { breadcrumb, itemList, webPage } from '../../lib/seo';
+
+const path = '/calc/';
+const title = '계산기 모음 — 세후 이자·출산 지원금';
+const description = '예금·적금·파킹통장 세후 이자 계산기와 출산·육아 지원금 계산기. 금액과 기간만 넣으면 세금을 뺀 실수령액을 바로 계산합니다.';
+const TOOLS = [
+  { href: '/calc/interest/', name: '세후 이자 계산기', desc: '예금·적금·파킹통장 이자를 세금 15.4%를 뺀 실수령액으로 계산합니다.', tone: 'emerald' },
+  { href: '/calc/childbirth/', name: '출산·육아 지원금 계산기', desc: '출생 순위와 아이 개월 수로 앞으로 받을 지원금 총액을 계산합니다.', tone: 'violet' },
+  { href: '/parking/', name: '파킹통장 금액별 순위', desc: '맡길 금액을 넣으면 실효 금리순으로 다시 정렬합니다.', tone: 'sky' },
+];
+const TONE: Record<string, string> = {
+  emerald: 'from-emerald-50 hover:border-emerald-300 text-emerald-700',
+  violet: 'from-violet-50 hover:border-violet-300 text-violet-700',
+  sky: 'from-sky-50 hover:border-sky-300 text-sky-700',
+};
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '계산기', path },
+];
+const jsonLd = [
+  breadcrumb(Astro.site, trail),
+  webPage(Astro.site, { type: 'CollectionPage', name: '계산기 모음', description, path }),
+  itemList(Astro.site, '계산기 모음', TOOLS.map((t) => ({ name: t.name, path: t.href }))),
+];
+---
+
+<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-4xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">계산기</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">금액과 기간만 넣으면 실제로 받는 돈을 계산합니다. 입력한 값은 어디에도 전송되지 않습니다.</p>
+
+    <ul class="mt-5 grid gap-3 sm:grid-cols-3">
+      {
+        TOOLS.map((t) => (
+          <li>
+            <a href={t.href} class:list={['group flex h-full flex-col rounded-2xl border border-slate-200 bg-gradient-to-br to-white p-5 shadow-sm transition hover:shadow-md', TONE[t.tone]]}>
+              <span class="text-base font-extrabold text-slate-900">{t.name}</span>
+              <span class="mt-1 text-sm leading-relaxed text-slate-600">{t.desc}</span>
+              <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold transition group-hover:gap-2">열기 <span aria-hidden="true">→</span></span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    <section class="mt-10" aria-labelledby="amount-heading">
+      <h2 id="amount-heading" class="text-lg font-extrabold tracking-tight text-slate-900">금액별 파킹통장 이자</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {
+          PARKING_AMOUNTS.map((a) => (
+            <li>
+              <a href={`/parking/amount/${a.slug}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">{wonShort(a.amount)}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
+</BaseLayout>

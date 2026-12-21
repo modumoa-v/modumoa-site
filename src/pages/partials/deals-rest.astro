@@ -1,0 +1,13 @@
+---
+/**
+ * 홈 목록의 61번째 이후 카드 조각 (레이아웃 없는 HTML).
+ * 홈이 첫 화면을 그린 뒤 가져와 목록에 붙인다. 검색 색인 대상이 아니다 (public/_headers).
+ */
+import EventCard from '../../components/EventCard.astro';
+import { ACTIVE_ITEMS } from '../../lib/events';
+
+export const partial = true;
+const rest = ACTIVE_ITEMS.slice(60);
+---
+
+{rest.map((item) => <EventCard item={item} hidden />)}

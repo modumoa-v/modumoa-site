@@ -1,121 +1,116 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../lib/site';
+import Breadcrumb from '../components/Breadcrumb.astro';
+import SampleNotice from '../components/SampleNotice.astro';
+import AdSlot from '../components/AdSlot.astro';
+import Faq from '../components/Faq.astro';
+import { CARDS, CARDS_IS_SAMPLE, activeCards } from '../lib/finance';
+import { BUILD_DATE, daysBetween, ddayLabel, formatDateShort, formatUpdatedAt } from '../lib/events';
+import { won } from '../lib/calc';
+import { breadcrumb, faqPage, itemList, webPage } from '../lib/seo';
 
-const siteBase = Astro.site ?? new URL('https://modumoa-site.pages.dev');
-const canonicalUrl = new URL('/cards/', siteBase).toString();
-const pageTitle = '카드 캐시백 비교 (준비중 · 샘플 비교표)';
+const path = '/cards/';
+const cards = activeCards(BUILD_DATE);
+const [year, month] = CARDS.month.split('-').map(Number);
+const top = cards[0];
+
+const title = `${month}월 신용카드 신규 캐시백 비교 — 이용 조건·마감일 (${year})`;
 const description =
-  '전월 실적·연회비·캐시백률·월 한도를 한눈에 비교하는 카드 캐시백 비교표를 준비하고 있습니다. 현재는 UI 미리보기용 샘플 비교표입니다.';
+  CARDS_IS_SAMPLE || !top
+    ? `${month}월 신용카드 신규 발급 캐시백 이벤트를 캐시백 금액, 이용 조건, 연회비, 마감일 기준으로 비교합니다.`
+    : `${year}년 ${month}월 신용카드 신규 발급 캐시백 ${cards.length}건 비교. 최대 ${won(top.cashback)}원(${top.issuer} ${top.name}, ${won(top.spend_required)}원 이용 조건). 대상과 마감일을 확인하세요.`;
 
-const rows = [
-  { name: '샘플카드 A 생활비 캐시백', fee: '15,000원', spend: '50만 원', rate: '10%', limit: '월 1.5만 원', note: '편의점·대중교통·배달' },
-  { name: '샘플카드 B 주유 캐시백', fee: '20,000원', spend: '60만 원', rate: '5%', limit: '월 2만 원', note: '주유·정비·하이패스' },
-  { name: '샘플카드 C 온라인 쇼핑', fee: '무료', spend: '30만 원', rate: '7%', limit: '월 1만 원', note: '온라인몰·간편결제' },
-  { name: '샘플카드 D 통신비 할인', fee: '10,000원', spend: '40만 원', rate: '15%', limit: '월 1.5만 원', note: '이동통신·인터넷 요금' },
-  { name: '샘플카드 E 외식 캐시백', fee: '25,000원', spend: '80만 원', rate: '5%', limit: '월 3만 원', note: '외식·카페·배달' },
-  { name: '샘플카드 F 신규 가입', fee: '무료', spend: '20만 원', rate: '3%', limit: '월 5천 원', note: '가입 첫 6개월 한정' },
+const FAQ = [
+  { q: '신규 캐시백은 누가 받을 수 있나요?', a: '대부분 해당 카드사 카드를 일정 기간(보통 6~12개월) 쓰지 않은 고객이 대상입니다. 카드마다 기준이 다르니 「대상」 항목을 확인하세요.' },
+  { q: '이용 조건을 채웠는데 캐시백이 안 들어오면 어떻게 하나요?', a: '이벤트 응모(신청) 버튼을 누르지 않았거나, 제외 업종 결제가 포함된 경우가 많습니다. 신청 경로의 이벤트 안내에서 응모 여부와 제외 항목을 확인하세요.' },
+  { q: '순위는 어떤 기준인가요?', a: '캐시백 금액이 큰 순서입니다. 제휴 여부는 순위에 반영하지 않습니다.' },
+  { q: '연회비는 캐시백에서 빼고 봐야 하나요?', a: '네. 표의 「실수령」은 캐시백에서 연회비를 뺀 금액입니다.' },
 ];
 
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '카드 캐시백 비교', path },
+];
 const jsonLd = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: '홈', item: new URL('/', siteBase).toString() },
-      { '@type': 'ListItem', position: 2, name: '카드 캐시백', item: canonicalUrl },
-    ],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: pageTitle,
-    description,
-    url: canonicalUrl,
-    inLanguage: 'ko-KR',
-    isPartOf: { '@type': 'WebSite', name: SITE.name, url: new URL('/', siteBase).toString() },
-  },
+  breadcrumb(Astro.site, trail),
+  webPage(Astro.site, { name: `${month}월 신용카드 신규 캐시백 비교`, description, path, dateModified: CARDS.updated_at }),
+  itemList(Astro.site, `${month}월 카드 캐시백`, cards.map((c) => ({ name: `${c.issuer} ${c.name}`, path })), cards.length),
+  faqPage(FAQ),
 ];
 ---
 
-<BaseLayout title={pageTitle} description={description} path="/cards/" tab="cards" jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} path={path} tab="cards" ogImage="/og/page/cards.png" noindex={CARDS_IS_SAMPLE} jsonLd={jsonLd}>
   <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
-    <nav aria-label="현재 위치" class="flex items-center gap-1.5 text-xs text-slate-500">
-      <a href="/" class="font-medium hover:text-emerald-700">홈</a>
-      <span aria-hidden="true">/</span>
-      <span class="text-slate-400" aria-current="page">카드 캐시백</span>
-    </nav>
+    <Breadcrumb trail={trail} />
 
-    <section class="mt-4 overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-sky-50 via-white to-emerald-50 p-5 shadow-sm sm:p-8">
-      <div class="flex flex-wrap items-center gap-2">
-        <span class="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">준비중</span>
-        <span class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-200">③ 카드 캐시백</span>
-      </div>
-      <h1 class="mt-3 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">카드 캐시백 비교</h1>
-      <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
-        카드의 <strong class="text-slate-800">전월 실적·연회비·캐시백률·월 한도</strong>를 한 표로 비교하는 페이지를 준비하고 있습니다. 아래 표는 UI 미리보기용
-        <strong class="text-slate-800">샘플 데이터</strong>이며 실제 상품 조건과 무관합니다.
+    <header class="mt-4">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{month}월 신용카드 신규 캐시백 비교</h1>
+      <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
+        신규 발급 캐시백을 금액이 큰 순서로 정리했습니다. 이용 조건과 대상을 채울 수 있는지 먼저 확인하세요.
+        <time datetime={CARDS.updated_at} class="ml-1 text-slate-400">{formatUpdatedAt(CARDS.updated_at)} 갱신</time>
       </p>
-    </section>
+    </header>
 
-    <div class="mt-4 flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-      <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
-      <p>샘플 비교표입니다. 실제 카드 상품·혜택·조건은 카드사 공식 홈페이지와 상품 설명서에서 확인하세요.</p>
-    </div>
+    {CARDS_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 표의 카드와 금액" /></div>}
 
-    <section class="mt-5 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6" aria-labelledby="table-heading">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 id="table-heading" class="text-lg font-extrabold tracking-tight text-slate-900">샘플 비교표</h2>
-        <span class="text-xs text-slate-400">기준: 샘플 데이터 (국내 전용·개인 신용카드 가정)</span>
-      </div>
-      <div class="mt-3 overflow-x-auto">
-        <table class="w-full min-w-[760px] border-collapse text-left text-sm">
-          <thead>
-            <tr class="border-b border-slate-200 text-xs text-slate-500">
-              <th scope="col" class="py-2.5 pr-3 font-semibold">카드 (샘플)</th>
-              <th scope="col" class="py-2.5 pr-3 text-right font-semibold">연회비</th>
-              <th scope="col" class="py-2.5 pr-3 text-right font-semibold">전월 실적</th>
-              <th scope="col" class="py-2.5 pr-3 text-right font-semibold">캐시백률</th>
-              <th scope="col" class="py-2.5 pr-3 text-right font-semibold">월 한도</th>
-              <th scope="col" class="py-2.5 font-semibold">주요 대상</th>
-            </tr>
-          </thead>
-          <tbody>
-            {
-              rows.map((r) => (
-                <tr class="border-b border-slate-100 last:border-0 hover:bg-slate-50/60">
-                  <th scope="row" class="py-3 pr-3 font-semibold text-slate-900">{r.name}</th>
-                  <td class="py-3 pr-3 text-right tabular-nums text-slate-600">{r.fee}</td>
-                  <td class="py-3 pr-3 text-right tabular-nums text-slate-600">{r.spend}</td>
-                  <td class="py-3 pr-3 text-right font-bold tabular-nums text-sky-700">{r.rate}</td>
-                  <td class="py-3 pr-3 text-right tabular-nums text-slate-600">{r.limit}</td>
-                  <td class="py-3 text-xs text-slate-500">{r.note}</td>
-                </tr>
-              ))
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
+    {cards.length === 0 && <p class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">진행 중인 캐시백 이벤트가 없습니다.</p>}
 
-    <section class="mt-5 grid gap-3 sm:grid-cols-2" aria-labelledby="plan-heading">
-      <div class="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:col-span-2">
-        <h2 id="plan-heading" class="text-lg font-extrabold tracking-tight text-slate-900">정식 오픈 때 제공할 기능</h2>
-        <ul class="mt-3 grid gap-2 text-sm text-slate-700 sm:grid-cols-2">
-          <li class="flex gap-2"><span class="text-sky-600" aria-hidden="true">✓</span> 카드사 공식 약관 기준 혜택 정리</li>
-          <li class="flex gap-2"><span class="text-sky-600" aria-hidden="true">✓</span> 실적 구간·제외 항목 표시</li>
-          <li class="flex gap-2"><span class="text-sky-600" aria-hidden="true">✓</span> 신규 발급 캐시백 이벤트 비교</li>
-          <li class="flex gap-2"><span class="text-sky-600" aria-hidden="true">✓</span> 내 소비 패턴별 예상 캐시백 계산</li>
-        </ul>
-      </div>
-    </section>
+    <ol class="mt-5 space-y-3">
+      {
+        cards.map((c, i) => {
+          const diff = daysBetween(BUILD_DATE, c.deadline);
+          return (
+            <>
+              <li class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" data-deadline={c.deadline}>
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <p class="flex items-center gap-2 text-xs text-slate-500">
+                      <span class="flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[11px] font-bold text-white">{i + 1}</span>
+                      <span class="font-semibold text-slate-600">{c.issuer}</span>
+                      <span class:list={['rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(c.deadline, BUILD_DATE)}</span>
+                    </p>
+                    <h2 class="mt-1 text-base font-extrabold text-slate-900 sm:text-lg">{c.name}</h2>
+                  </div>
+                  <p class="text-right">
+                    <span class="block text-xs font-semibold text-slate-500">캐시백</span>
+                    <span class="block text-2xl font-extrabold tabular-nums text-emerald-700">{won(c.cashback)}<span class="text-sm">원</span></span>
+                  </p>
+                </div>
 
-    <section class="mt-8 rounded-3xl bg-gradient-to-br from-slate-900 to-sky-950 p-6 text-white shadow-lg sm:p-8" aria-label="이벤트 목록으로">
-      <h2 class="text-xl font-extrabold tracking-tight">오늘 마감 혜택·이벤트부터 챙겨 보세요</h2>
-      <p class="mt-2 text-sm text-slate-300">무로그인 10초컷, 오늘·이번주 마감, 고보상순 필터로 지금 응모할 수 있는 이벤트를 모아 두었습니다.</p>
-      <a href="/" class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-sky-400">
-        혜택·이벤트 목록 보기 <span aria-hidden="true">→</span>
-      </a>
-    </section>
+                <dl class="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-sm sm:grid-cols-4">
+                  <div><dt class="text-xs text-slate-500">이용 조건</dt><dd class="font-semibold text-slate-800">{won(c.spend_required)}원 · {c.spend_by}</dd></div>
+                  <div><dt class="text-xs text-slate-500">연회비</dt><dd class="font-semibold text-slate-800">{c.annual_fee ? `${won(c.annual_fee)}원` : '없음'}</dd></div>
+                  <div><dt class="text-xs text-slate-500">실수령 (연회비 차감)</dt><dd class="font-semibold tabular-nums text-slate-800">{won(c.cashback - c.annual_fee)}원</dd></div>
+                  <div><dt class="text-xs text-slate-500">마감</dt><dd class="font-semibold text-slate-800">{formatDateShort(c.deadline)}</dd></div>
+                </dl>
+                <p class="mt-2 text-sm text-slate-600"><span class="text-xs font-semibold text-slate-500">대상</span> {c.target}</p>
+                {(c.conditions.length > 0 || c.note) && <p class="mt-1 text-xs leading-relaxed text-slate-500">{[...c.conditions, c.note].filter(Boolean).join(' · ')}</p>}
+
+                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs text-slate-400">신청 경로: {c.channel}{c.review_no && ` · ${c.review_no}`}</span>
+                  <a
+                    href={c.affiliate_url || c.url}
+                    target="_blank"
+                    rel={c.affiliate_url ? 'sponsored nofollow noopener' : 'nofollow noopener'}
+                    class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
+                  >
+                    {c.affiliate_url && <span class="rounded bg-amber-200 px-1 text-[10px] text-amber-900">제휴</span>}
+                    이벤트 안내 보기 <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </li>
+              {i === 2 && cards.length > 4 && <li class="empty:hidden"><AdSlot placement="infeed" /></li>}
+            </>
+          );
+        })
+      }
+    </ol>
+    <p class="mt-3 text-xs leading-relaxed text-slate-400">
+      캐시백 금액·조건은 카드사 사정에 따라 바뀔 수 있습니다. 신청 전 카드사 안내의 대상·제외 업종·응모 방법을 확인하세요. 신용카드 발급은 신용점수에 영향을 줄 수 있습니다.
+      「제휴」 표시가 있는 링크로 신청하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.
+    </p>
+
+    <div class="mt-12"><Faq items={FAQ} /></div>
+    <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

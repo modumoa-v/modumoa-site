@@ -3,16 +3,22 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "오늘 마감 혜택·이벤트·금융 정보 큐레이션 — 정적 사이트 (Astro + Tailwind CSS)",
+  "description": "오늘 마감 이벤트·퀴즈 정답·금융 비교 — 정적 사이트 (Astro + Tailwind CSS)",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "sync-events": "node scripts/sync-events.mjs"
+    "sync-events": "node scripts/sync-events.mjs",
+    "new-daily": "node scripts/new-daily.mjs",
+    "gen-icons": "node scripts/gen-icons.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
+    "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.8",
-    "astro": "^7.5.2"
+    "@resvg/resvg-js": "^2.6.2",
+    "astro": "^7.5.2",
+    "satori": "^0.67.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",

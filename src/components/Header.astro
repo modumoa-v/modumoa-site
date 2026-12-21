@@ -1,10 +1,12 @@
 ---
 import { TABS, type TabKey } from '../lib/site';
+import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 
 interface Props {
   tab?: TabKey;
 }
 const { tab = 'deals' } = Astro.props;
+const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (key === 'cards' && CARDS_IS_SAMPLE);
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
@@ -20,14 +22,11 @@ const { tab = 'deals' } = Astro.props;
             <path d="M4 19h16" />
           </svg>
         </span>
-        <span class="flex flex-col leading-none">
-          <span class="text-lg font-extrabold tracking-tight text-slate-900">모두모아</span>
-          <span class="mt-0.5 hidden text-[11px] font-medium text-slate-500 sm:block">오늘 마감 혜택·이벤트 큐레이션</span>
-        </span>
+        <span class="text-lg font-extrabold tracking-tight text-slate-900">모두모아</span>
       </a>
 
       <!-- 데스크톱 탭 -->
-      <nav class="hidden items-center gap-1 rounded-full bg-slate-100 p-1 md:flex" aria-label="주요 메뉴">
+      <nav class="hidden items-center gap-0.5 rounded-full bg-slate-100 p-1 lg:flex" aria-label="주요 메뉴">
         {
           TABS.map((t) => (
             <a
@@ -35,23 +34,27 @@ const { tab = 'deals' } = Astro.props;
               aria-current={tab === t.key ? 'page' : undefined}
               class:list={[
                 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors',
-                tab === t.key
-                  ? 'bg-white font-semibold text-emerald-700 shadow-sm'
-                  : 'font-medium text-slate-600 hover:text-slate-900',
+                tab === t.key ? 'bg-white font-semibold text-emerald-700 shadow-sm' : 'font-medium text-slate-600 hover:text-slate-900',
               ]}
             >
               {t.label}
-              {!t.ready && (
-                <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-700">준비중</span>
-              )}
+              {isSample(t.key) && <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-700">샘플</span>}
             </a>
           ))
         }
       </nav>
+
+      <a
+        href="/my/"
+        class="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700"
+      >
+        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
+        내 기록
+      </a>
     </div>
 
-    <!-- 모바일 탭 -->
-    <nav class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2.5 md:hidden" aria-label="주요 메뉴">
+    <!-- 모바일·태블릿 탭 -->
+    <nav class="no-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2.5 lg:hidden" aria-label="주요 메뉴">
       {
         TABS.map((t) => (
           <a
@@ -59,19 +62,12 @@ const { tab = 'deals' } = Astro.props;
             aria-current={tab === t.key ? 'page' : undefined}
             class:list={[
               'inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[13px] whitespace-nowrap transition-colors',
-              tab === t.key
-                ? 'bg-emerald-600 font-semibold text-white shadow-sm'
-                : 'bg-slate-100 font-medium text-slate-600',
+              tab === t.key ? 'bg-emerald-600 font-semibold text-white shadow-sm' : 'bg-slate-100 font-medium text-slate-600',
             ]}
           >
             {t.short}
-            {!t.ready && (
-              <span
-                class:list={[
-                  'rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none',
-                  tab === t.key ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700',
-                ]}>준비중</span
-              >
+            {isSample(t.key) && (
+              <span class:list={['rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none', tab === t.key ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700']}>샘플</span>
             )}
           </a>
         ))

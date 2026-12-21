@@ -1,92 +1,120 @@
 # 모두모아 (modumoa-site)
 
-> 오늘 마감 혜택·이벤트·금융 정보 큐레이션 — 정적 사이트
+오늘 마감 이벤트·퀴즈 정답·금융 비교를 정리해 보여 주는 정적 사이트입니다.
+Astro(정적 출력) + Tailwind CSS 로 빌드하고 Cloudflare Workers Static Assets 로 배포합니다.
 
-공공기관·지자체·기업의 공개 이벤트 공지를 모아 **마감일·경품·참여 방법**만 정리해 보여주는 정적 웹사이트입니다.
-Astro(SSG) + Tailwind CSS로 빌드하며, Cloudflare Pages 배포를 기준으로 구성했습니다.
+## 화면 구성
 
-## 주요 기능
-
-- **상단 3개 탭**: ① 일일 혜택·이벤트 / ② 파킹통장·금리 (준비중 · 샘플 비교표) / ③ 카드 캐시백 (준비중 · 샘플 비교표)
-- **1줄 퀵 필터**: `전체` · `무로그인(10초컷)` · `오늘·이번주 마감` · `고보상순` · `완료 숨김(localStorage)` + 검색창 + 분야 칩
-- **카드 리스트**: 주최사, 제목, 보상 하이라이트, D-day/마감일, 태그 뱃지, 완료 토글
-- **상세 페이지 `/deal/[id]/`**: 한눈에 보기(요약), 참여 조건·주의사항, 참여 힌트(퀴즈 정답 포함), 원문 링크 버튼, 하단 고단가 혜택 안내 슬롯, 비슷한 이벤트
-- **SEO**: `sitemap-index.xml`(@astrojs/sitemap), `robots.txt`, 페이지별 `<title>`/`meta description`/OG/Twitter 태그, `JSON-LD`(WebSite·FAQPage·ItemList·BreadcrumbList·WebPage)
-- **접근성·성능**: 시맨틱 마크업, 키보드 포커스 스타일, 60개 단위 "더 보기", `content-visibility` 지연 렌더, JavaScript 없이도 전체 카드 표시
-
-## 기술 스택
-
-- [Astro](https://astro.build) 7 (정적 출력 `dist/`)
-- [Tailwind CSS](https://tailwindcss.com) 4 (`@tailwindcss/vite`)
-- `@astrojs/sitemap`
-- Node.js 22.24.0 (`.node-version`)
+| 주소 | 내용 |
+| --- | --- |
+| `/` | 현황판. 처음 60건만 HTML 에 담고 나머지는 `/partials/deals-rest/` 에서 불러온다 |
+| `/deal/<id>/` | 이벤트 상세. 정답 → 참여 버튼 → 조건 순. 마감 후 30일 동안 「마감」 표시로 유지 |
+| `/events/<모아보기>/` | 오늘 마감·무로그인·퀴즈 정답 등 검색 유입용 모아보기 13종 |
+| `/events/all/` | 전체 목록 (60건씩 페이지 나눔) |
+| `/daily/`, `/daily/<글>/` | 오늘의 정리와 날짜별 글 |
+| `/parking/`, `/parking/amount/<만원>/` | 파킹통장 실효 금리 순위, 금액별 랜딩 |
+| `/cards/` | 신용카드 신규 캐시백 비교 |
+| `/calc/interest/`, `/calc/childbirth/` | 세후 이자 계산기, 출산·육아 지원금 계산기 |
+| `/guides/`, `/guides/<글>/` | 생활 혜택 가이드 |
+| `/my/` | 찜·참여 완료·발표일 기록 (브라우저 저장, 색인 제외) |
+| `/about/` `/contact/` `/terms/` `/privacy/` | 안내 문서 |
+| `/rss.xml` `/calendar.ics` `/ads.txt` `/robots.txt` `/sitemap-index.xml` | 구독·검색엔진용 |
+| `/og/…png` | 공유 미리보기 이미지 (빌드 때 생성) |
 
 ## 시작하기
 
 ```bash
 npm ci
-npm run dev      # 개발 서버
-npm run build    # 정적 빌드 → dist/
-npm run preview  # 빌드 결과 미리보기
+npm run dev        # 개발 서버
+npm run build      # 정적 빌드 → dist/
+npm run preview    # 빌드 결과 미리보기
 ```
 
-## 데이터 (`src/data/events.json`)
+Node.js 22 이상 (`.node-version` 은 22.24.0).
 
-사이트는 단일 JSON 피드로 동작합니다. 항목 스키마:
+## 데이터 갱신
 
-```jsonc
-{
-  "updated_at": "2026-12-21T09:18:30+09:00",
-  "total": 781,
-  "items": [
-    {
-      "id": 1572,
-      "org": "수원특례시",
-      "title": "수원특례시 「2027년에도 수원이랑 함께해양 SNS 구독 이벤트」",
-      "category": "SNS이벤트",
-      "reward": "2027 수원시 일러스트 달력 100명",
-      "won_amount": 0,
-      "deadline": "2026-12-21",
-      "announce": "2026-12-24",
-      "url": "https://form.naver.com/response/...",
-      "tags": ["인스타", "네이버폼", "댓글", "팔로우", "구독", "캡처", "폼제출", "로그인필요"],
-      "hint": "인스타그램 팔로우·구독·댓글 참여 · 네이버 로그인 필요"
-    }
-  ]
-}
-```
-
-- 빌드 시점에 **마감일이 지난 항목(`deadline < 오늘 KST`)은 자동으로 목록·상세 페이지에서 제외**됩니다.
-- 내부 운영 상태·개인 식별 정보는 포함하지 않으며, 공개용 필드만 담습니다.
-- 데이터 갱신 시 `src/data/events.json`만 교체하면 됩니다.
+공급 형식은 [DATA.md](./DATA.md) 에 있습니다.
 
 ```bash
-npm run sync-events                 # ../events.json → src/data/events.json 복사
-npm run sync-events -- path.json    # 다른 경로의 events.json 복사
+npm run sync-events            # ../events.json → src/data/events.json
+npm run new-daily              # 오늘 날짜의 데일리 글 2편 생성
+npm run new-daily -- 2026-12-22 --force
 ```
+
+날짜 계산(D-day, 오늘 마감, 마감 처리)은 **빌드 시점의 한국 날짜**를 기준으로 합니다.
+데이터가 바뀌지 않는 날에도 자정 이후 한 번은 다시 빌드해야 「오늘 마감」 목록과 사이트맵이 맞습니다.
+화면의 D-day 표시는 브라우저에서 한 번 더 계산하므로 빌드가 늦어도 숫자는 틀리지 않습니다.
+
+## 환경변수
+
+전부 선택값이며 [.env.example](./.env.example) 에 목록이 있습니다. 식별자와 연락처는 저장소에 넣지 않고
+Cloudflare 대시보드의 빌드 변수로만 넣습니다. 비워 두면 관련 태그가 한 줄도 출력되지 않습니다.
+
+- `SITE_URL` — 도메인을 연결하면 반드시 설정합니다. canonical·OG·사이트맵·RSS 의 기준입니다.
+- `PUBLIC_GA_ID` · `PUBLIC_CF_BEACON_TOKEN` · `PUBLIC_LOG_ENDPOINT` — 방문 통계 (아래 참고)
+- `PUBLIC_ADSENSE_*` — 광고. 게시자 ID 와 슬롯 ID 가 모두 있어야 지면이 나옵니다.
+
+## 방문 로그
+
+`src/scripts/track.ts` 가 모든 페이지에서 아래 이벤트를 기록합니다.
+
+| 이벤트 | 기록 시점 | 주요 값 |
+| --- | --- | --- |
+| `page_view` | 화면을 열 때 | `page_type`, `item_id`, `referrer_host` |
+| `deal_click` | 목록에서 이벤트를 누를 때 | `item_id`, `section`, `position` |
+| `outbound_click` | 원문·금융사 등 외부 링크 | `link_host`, `item_id`, `section` |
+| `affiliate_click` | 「제휴」 링크 | `link_host`, `label` |
+| `nav_click` | 그 밖의 사이트 안 링크 | `link_path`, `section` |
+| `button_click` | 필터·탭·더 보기 등 버튼 | `label`, `button_key`, `state` |
+| `done_toggle` · `save_toggle` | 완료·찜 표시 | `item_id`, `state` |
+| `search` | 검색어 입력 (1.5초 멈췄을 때) | `search_term` |
+| `input_use` | 계산기·금액 입력, 선택 상자 | `field`, `value` |
+| `faq_open` | FAQ 를 펼칠 때 | `label` |
+| `scroll_depth` | 25·50·75·90% 지점 | `percent` |
+| `ad_view` | 광고·제휴 지면이 절반 이상 보일 때 | `placement`, `kind` |
+| `page_leave` | 화면을 떠날 때 | `stay`, `max_scroll` |
+| `pwa_install` · `js_error` | 홈 화면 추가, 스크립트 오류 | |
+
+개인정보를 남기지 않기 위해 다음을 지킵니다.
+
+- 방문자를 구분하는 ID 를 직접 만들거나 저장하지 않습니다.
+- 주소의 쿼리스트링은 `utm_*` · `f` · `source` 만 남깁니다 (검색어 `?q=` 는 버림).
+- 검색어는 메일 주소·긴 숫자를 지우고 40자로 자르며, 금액은 구간(`1000만~3000만`)으로만 남깁니다.
+- 붙여 넣는 칸은 내용을 읽지 않고 길이만 남깁니다.
+- 브라우저의 추적 거부 신호(GPC·DNT)나 `/privacy/` 의 「방문 통계 끄기」가 켜져 있으면 아무것도 보내지 않습니다.
+
+GA4 에서 `section` · `label` · `item_id` · `page_type` · `link_host` 등을 보고서에 쓰려면
+관리 → 맞춤 정의에서 같은 이름의 이벤트 범위 맞춤 측정기준으로 등록해야 합니다.
+
+동작 확인: 주소 뒤에 `?track_debug` 를 붙이면 콘솔에 `[track]` 로그가 찍히고 `window.__mmLog` 에 쌓입니다.
 
 ## 폴더 구조
 
 ```text
 src/
-  components/   Header · Footer · EventCard
-  layouts/      BaseLayout (SEO head · JSON-LD · 공통 레이아웃)
-  lib/          events.ts (데이터 가공) · site.ts (사이트 상수)
-  pages/        index.astro · deal/[id].astro · parking.astro · cards.astro · 404.astro · robots.txt.ts
-  data/         events.json
-  styles/       global.css (Tailwind 진입점)
-public/         favicon.svg · og-image.png · _headers
-scripts/        sync-events.mjs
+  components/   EventCard · DealRow · ParkingTable · AdSlot · MoneyLinks · Faq · HubChips …
+  content/      daily/*.md · guides/*.md
+  data/         events.json · parking.json · cards.json · benefits.json · offers.json
+  layouts/      BaseLayout (head · JSON-LD) · DocLayout (안내 문서)
+  lib/          events · hubs · finance · calc · seo · ads · content · site
+  pages/        위 「화면 구성」 참고
+  scripts/      store (브라우저 기록) · cards (D-day·완료 표시) · track (방문 로그)
+  assets/fonts/ Pretendard (공유 이미지 생성용, SIL OFL)
+public/         _headers · manifest.webmanifest · 아이콘
+scripts/        sync-events · new-daily · gen-icons · indexnow
 ```
 
-## Cloudflare Pages 배포
+## 배포 (Cloudflare Workers Static Assets)
+
+`wrangler.jsonc` 가 `./dist` 를 정적 자산으로 올리고, 없는 주소는 `404.html` 로 응답합니다. 런타임 코드는 없습니다.
 
 | 설정 | 값 |
 | --- | --- |
-| Framework preset | Astro |
 | Build command | `npm run build` |
-| Build output directory | `dist` |
-| Node version | `22` (`.node-version` / `NODE_VERSION=22`) |
-| 환경 변수 (선택) | `SITE_URL=https://<도메인>` — canonical·OG·sitemap 절대 URL 기준 |
+| Deploy command | `npx wrangler deploy` |
+| Node version | 22 |
+| 빌드 변수 | `.env.example` 참고 |
 
-도메인을 연결하면 `SITE_URL`을 실제 도메인으로 설정하고 다시 배포하세요.
+배포 후 검색엔진에 바뀐 주소를 알리려면 `INDEXNOW_KEY` 를 빌드 변수로 넣고 `npm run indexnow` 를 실행합니다
+(`-- --dry` 로 보낼 주소만 확인할 수 있습니다).

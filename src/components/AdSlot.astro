@@ -1,0 +1,40 @@
+---
+import { ADS, type AdPlacement } from '../lib/ads';
+
+interface Props {
+  placement: AdPlacement;
+  class?: string;
+}
+const { placement, class: className } = Astro.props;
+const slot = ADS.slots[placement];
+const live = Boolean(ADS.client && slot);
+---
+
+{
+  live && (
+    <aside class:list={['ad-slot', className]} aria-label="광고" data-ad-placement={placement}>
+      <p class="ad-label">광고</p>
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={ADS.client}
+        data-ad-slot={slot}
+        data-ad-format={placement === 'infeed' ? 'fluid' : 'auto'}
+        data-full-width-responsive="true"
+      />
+      <script is:inline>
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      </script>
+    </aside>
+  )
+}
+{
+  !live && ADS.preview && (
+    <aside class:list={['ad-slot ad-slot--preview', className]} aria-label="광고 자리" data-ad-placement={placement}>
+      <p class="ad-label">광고</p>
+      <div class="flex min-h-[120px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 text-xs font-semibold text-slate-400">
+        광고 자리 · {placement}
+      </div>
+    </aside>
+  )
+}

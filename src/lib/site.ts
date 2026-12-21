@@ -1,17 +1,40 @@
+/** 사이트 상수. 식별자·연락처는 저장소에 넣지 않고 빌드 환경변수(PUBLIC_*)로만 주입한다. */
+const env = import.meta.env;
+
 export const SITE = {
   name: '모두모아',
   tagline: '오늘 마감 혜택·이벤트·금융 정보를 한 곳에',
   description:
-    '매일 갱신되는 공공기관·기업 혜택 이벤트를 모아 정리했습니다. 무로그인·10초컷, 오늘·이번주 마감, 고보상순 필터와 검색으로 지금 참여할 수 있는 것만 빠르게 확인하세요.',
+    '매일 갱신되는 공공기관·기업 이벤트와 퀴즈 정답, 파킹통장 금리·카드 캐시백 비교, 생활 혜택 가이드를 한곳에 정리했습니다. 무로그인·10초컷, 오늘 마감, 고보상순으로 지금 참여할 것만 빠르게 확인하세요.',
   locale: 'ko_KR',
-  // 도메인 연결 전 임시 문의 주소 (개인 연락처 아님)
-  contactEmail: 'contact@example.com',
+  /** 글 작성 주체 — 개인 이름을 쓰지 않는다 */
+  author: '모두모아 편집팀',
+  /** 문의 메일 (도메인 메일 연결 후 PUBLIC_CONTACT_EMAIL 로 설정). 비어 있으면 화면에 노출하지 않는다 */
+  contactEmail: (env.PUBLIC_CONTACT_EMAIL as string | undefined) || '',
+} as const;
+
+/** 외부 서비스 식별자 — 전부 선택값. 비어 있으면 관련 태그 자체가 출력되지 않는다 */
+export const INTEGRATIONS = {
+  adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) || '',
+  /** Google 애널리틱스 4 측정 ID (G-…) */
+  gaId: (env.PUBLIC_GA_ID as string | undefined) || '',
+  /** Cloudflare 웹 분석 토큰 (쿠키 없는 페이지뷰 집계) */
+  cfBeaconToken: (env.PUBLIC_CF_BEACON_TOKEN as string | undefined) || '',
+  /** 자체 로그 수집 주소 (sendBeacon 으로 JSON 을 받는 엔드포인트) */
+  logEndpoint: (env.PUBLIC_LOG_ENDPOINT as string | undefined) || '',
+  naverVerification: (env.PUBLIC_NAVER_VERIFICATION as string | undefined) || '',
+  googleVerification: (env.PUBLIC_GOOGLE_VERIFICATION as string | undefined) || '',
+  telegramUrl: (env.PUBLIC_TELEGRAM_URL as string | undefined) || '',
+  openChatUrl: (env.PUBLIC_OPENCHAT_URL as string | undefined) || '',
 } as const;
 
 export const TABS = [
-  { href: '/', key: 'deals', label: '일일 혜택·이벤트', short: '혜택·이벤트', ready: true },
-  { href: '/parking/', key: 'parking', label: '파킹통장·금리', short: '파킹통장', ready: false },
-  { href: '/cards/', key: 'cards', label: '카드 캐시백', short: '카드 캐시백', ready: false },
+  { href: '/', key: 'deals', label: '혜택·이벤트', short: '이벤트' },
+  { href: '/daily/', key: 'daily', label: '오늘의 정리', short: '오늘의 정리' },
+  { href: '/parking/', key: 'parking', label: '파킹통장', short: '파킹통장' },
+  { href: '/cards/', key: 'cards', label: '카드 캐시백', short: '카드' },
+  { href: '/calc/', key: 'calc', label: '계산기', short: '계산기' },
+  { href: '/guides/', key: 'guides', label: '혜택 가이드', short: '가이드' },
 ] as const;
 
 export type TabKey = (typeof TABS)[number]['key'];

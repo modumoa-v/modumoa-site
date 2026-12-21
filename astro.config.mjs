@@ -1,17 +1,97 @@
 // @ts-check
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
-// 배포 도메인이 정해지면 환경변수 SITE_URL 로 덮어쓴다.
-// 예) SITE_URL=https://modumoa.com npm run build
-const SITE_URL = (process.env.SITE_URL || 'https://modumoa-site.pages.dev').replace(/\/$/, '');
+// 정식 도메인을 연결하면 빌드 환경변수 SITE_URL 만 바꾸면 된다.
+// 예) SITE_URL=https://modumoa.example npm run build
+// 기본값은 현재 실제로 배포되어 있는 Workers 주소 (canonical·sitemap·OG 의 기준).
+const DEFAULT_SITE = 'https://modumoa-site.deck-0513906f.workers.dev';
+const SITE_URL = (process.env.SITE_URL || DEFAULT_SITE).replace(/\/$/, '');
+
+/* ---------- sitemap 용 메타 (색인 제외 대상 · lastmod) ---------- */
+/** @param {string} p */
+const readJson = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
+const kstDate = (d = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+/** @param {string} iso @param {number} n */
+const addDays = (iso, n) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+};
+
+const events = readJson('./src/data/events.json');
+const parking = readJson('./src/data/parking.json');
+const cards = readJson('./src/data/cards.json');
+const benefits = readJson('./src/data/benefits.json');
+const today = kstDate();
+// src/lib/events.ts 의 CLOSED_INDEX_DAYS 와 같은 값이어야 한다.
+const indexableFrom = addDays(today, -7);
+const noindexDeals = new Set(events.items.filter((/** @type {{deadline: string}} */ it) => it.deadline < indexableFrom).map((/** @type {{id: number}} */ it) => `/deal/${it.id}/`));
+
+/** 마크다운 frontmatter 에서 필요한 값만 가볍게 읽는다 (sitemap lastmod · 샘플 제외용) */
+/** @param {string} dir */
+function frontmatter(dir) {
+  const out = new Map();
+  const abs = new URL(dir, import.meta.url);
+  if (!existsSync(abs)) return out;
+  for (const f of readdirSync(abs)) {
+    if (!f.endsWith('.md')) continue;
+    const src = readFileSync(new URL(f, abs), 'utf8');
+    const fm = (src.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [])[1] || '';
+    const get = (/** @type {string} */ k) => (fm.match(new RegExp(`^${k}:\\s*["']?([^"'\\r\\n]+)`, 'm')) || [])[1]?.trim();
+    out.set(f.replace(/\.md$/, ''), { date: get('updated') || get('date') || get('published'), sample: get('sample') === 'true', draft: get('draft') === 'true' });
+  }
+  return out;
+}
+const daily = frontmatter('./src/content/daily/');
+const guides = frontmatter('./src/content/guides/');
+
+/** @param {string} pathname */
+function isExcluded(pathname) {
+  if (/^\/(partials|data|og|my|404)\//.test(pathname)) return true;
+  if (noindexDeals.has(pathname)) return true;
+  if (parking.is_sample && pathname.startsWith('/parking/')) return true;
+  if (cards.is_sample && pathname.startsWith('/cards/')) return true;
+  if (benefits.is_sample && pathname.startsWith('/calc/childbirth/')) return true;
+  const g = pathname.match(/^\/guides\/([^/]+)\/$/);
+  if (g && guides.get(g[1])?.sample) return true;
+  // 실제 가이드가 한 편도 없으면 목록 페이지도 뺀다
+  if (pathname === '/guides/' && ![...guides.values()].some((v) => !v.sample && !v.draft)) return true;
+  return false;
+}
+
+/** @param {string} pathname */
+function lastmodFor(pathname) {
+  const d = pathname.match(/^\/daily\/([^/]+)\/$/);
+  if (d) return daily.get(d[1])?.date;
+  const g = pathname.match(/^\/guides\/([^/]+)\/$/);
+  if (g) return guides.get(g[1])?.date;
+  if (pathname.startsWith('/parking/')) return parking.updated_at;
+  if (pathname.startsWith('/cards/')) return cards.updated_at;
+  // 목록성 페이지는 이벤트 데이터 갱신 시각을 따른다. 개별 /deal/ 은 항목별 수정 시각이 없어 생략.
+  if (pathname === '/' || pathname.startsWith('/events/') || pathname === '/daily/') return events.updated_at;
+  return undefined;
+}
 
 export default defineConfig({
   site: SITE_URL,
   output: 'static',
   trailingSlash: 'always',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => !isExcluded(new URL(page).pathname),
+      serialize(item) {
+        const lm = lastmodFor(new URL(item.url).pathname);
+        if (lm) {
+          const dt = new Date(lm);
+          if (!Number.isNaN(dt.getTime())) item.lastmod = dt.toISOString();
+        }
+        return item;
+      },
+    }),
+  ],
   vite: {
     plugins: [tailwindcss()],
   },

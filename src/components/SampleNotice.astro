@@ -1,0 +1,12 @@
+---
+/** 샘플 데이터·샘플 글 안내. 이 안내가 뜨는 페이지는 검색 색인에서도 빠진다. */
+interface Props {
+  what?: string;
+}
+const { what = '이 페이지의 수치' } = Astro.props;
+---
+
+<div class="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="note">
+  <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-amber-600" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
+  <p><strong class="font-bold">샘플 데이터입니다.</strong> {what}는 화면 확인용 예시이며 실제와 다릅니다. 실제 데이터가 들어오면 이 안내는 사라집니다.</p>
+</div>

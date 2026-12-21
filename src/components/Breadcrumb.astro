@@ -1,0 +1,25 @@
+---
+/** 화면용 브레드크럼. 마지막 항목은 현재 페이지(링크 없음). */
+interface Props {
+  trail: { name: string; path?: string }[];
+}
+const { trail } = Astro.props;
+---
+
+<nav aria-label="현재 위치" class="flex items-center gap-1.5 overflow-hidden text-xs text-slate-500">
+  {
+    trail.map((t, i) => {
+      const last = i === trail.length - 1;
+      return (
+        <>
+          {i > 0 && <span aria-hidden="true">/</span>}
+          {last || !t.path ? (
+            <span class="truncate text-slate-400" aria-current={last ? 'page' : undefined}>{t.name}</span>
+          ) : (
+            <a href={t.path} class="shrink-0 font-medium hover:text-emerald-700">{t.name}</a>
+          )}
+        </>
+      );
+    })
+  }
+</nav>

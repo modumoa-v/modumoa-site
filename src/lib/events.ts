@@ -43,10 +43,48 @@ export const UPDATED_AT = data.updated_at;
 /** 원본 전체 항목 (최근 마감 참고분 포함) */
 export const ALL_ITEMS: EventItem[] = Array.isArray(data.items) ? data.items : [];
 
+/** YYYY-MM-DD 에 n일 더하기 */
+export function addDaysISO(iso: string, n: number): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/** 마감 후에도 상세 페이지를 유지하는 기간(일). 데일리 글·외부 링크가 하루 만에 깨지지 않게 한다 */
+export const CLOSED_KEEP_DAYS = 30;
+/** 마감 후 검색 색인을 유지하는 기간(일). astro.config.mjs 의 값과 같아야 한다 */
+export const CLOSED_INDEX_DAYS = 7;
+
 /** 진행 중(마감일이 빌드 날짜와 같거나 이후)인 항목만 */
 export const ACTIVE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= BUILD_DATE).sort(
   (a, b) => a.deadline.localeCompare(b.deadline) || b.id - a.id
 );
+
+/** 상세 페이지를 만드는 항목: 진행 중 + 최근 마감분 */
+export const PAGE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= addDaysISO(BUILD_DATE, -CLOSED_KEEP_DAYS));
+
+export const isClosed = (it: EventItem): boolean => it.deadline < BUILD_DATE;
+export const isIndexable = (it: EventItem): boolean => it.deadline >= addDaysISO(BUILD_DATE, -CLOSED_INDEX_DAYS);
+
+/** hint 를 「참여 방법」과 「정답」으로 분리 */
+export function parseHint(item: EventItem): { method: string; answer: string } {
+  const m = item.hint.match(/정답:\s*(.+)$/);
+  const answer = m ? m[1].trim() : '';
+  const method = answer ? item.hint.replace(/\s*·?\s*정답:.*$/, '').trim() : item.hint.trim();
+  return { method, answer };
+}
+export const hasAnswer = (it: EventItem): boolean => /정답:\s*\S/.test(it.hint);
+
+/** 보상 유형 (OG 이미지 템플릿 · 제휴 카드 매칭용) */
+export type RewardType = 'naverpay' | 'gifticon' | 'giftcard' | 'cash' | 'goods' | 'etc';
+export function rewardType(item: EventItem): RewardType {
+  const t = item.tags;
+  if (t.includes('네이버페이')) return 'naverpay';
+  if (t.includes('기프티콘')) return 'gifticon';
+  if (t.includes('상품권')) return 'giftcard';
+  if (t.includes('현금')) return 'cash';
+  if (t.includes('실물')) return 'goods';
+  return 'etc';
+}
 
 /** 경품 텍스트에서 가장 큰 원화 금액을 어림 (정렬용) */
 export function rewardValue(reward: string): number {
@@ -224,7 +262,7 @@ export function participationFacts(item: EventItem): ConditionRow[] {
 
 /** 같은 카테고리의 마감 임박 이벤트 (상세 하단 추천) */
 export function relatedItems(item: EventItem, limit = 3): EventItem[] {
-  const same = ACTIVE_ITEMS.filter((it) => it.id !== item.id && it.category === item.category && it.deadline >= BUILD_DATE);
+  const same = ACTIVE_ITEMS.filter((it) => it.id !== item.id && it.category === item.category);
   same.sort((a, b) => {
     const ha = a.tags.includes('고보상') ? 0 : 1;
     const hb = b.tags.includes('고보상') ? 0 : 1;
@@ -233,8 +271,32 @@ export function relatedItems(item: EventItem, limit = 3): EventItem[] {
   return same.slice(0, limit);
 }
 
+const PAGE_INDEX = new Map(PAGE_ITEMS.map((it) => [it.id, it]));
+/** 상세 페이지가 있는 항목 조회 (마감 30일 이내 포함) */
 export function byId(id: number): EventItem | undefined {
-  return ACTIVE_ITEMS.find((it) => it.id === id);
+  return PAGE_INDEX.get(id);
+}
+
+/** 데이터 갱신 시각 → "12.21 09:18" (KST) */
+export function formatUpdatedAt(iso: string = UPDATED_AT): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return BUILD_DATE;
+  const parts = new Intl.DateTimeFormat('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(d);
+  const get = (t: string) => parts.find((p) => p.type === t)?.value ?? '';
+  return `${get('month')}.${get('day')} ${get('hour')}:${get('minute')}`;
+}
+
+/** "12월 21일" */
+export function formatMonthDay(iso: string): string {
+  const [, m, d] = iso.split('-').map(Number);
+  return `${m}월 ${d}일`;
 }
 
 export const STATS = {
@@ -243,4 +305,8 @@ export const STATS = {
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
   highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,
   today: ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE).length,
+  quiz: ACTIVE_ITEMS.filter((it) => it.tags.includes('퀴즈')).length,
+  answers: ACTIVE_ITEMS.filter(hasAnswer).length,
+  /** 가장 큰 id — 「지난 방문 이후 새 이벤트」 계산용 */
+  maxId: ACTIVE_ITEMS.reduce((m, it) => Math.max(m, it.id), 0),
 };

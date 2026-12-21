@@ -1,0 +1,410 @@
+/**
+ * 방문·행동 로그.
+ *
+ * 무엇을 기록하나
+ *   page_view · deal_click · outbound_click · affiliate_click · nav_click · button_click
+ *   done_toggle · save_toggle · search · input_use · faq_open · scroll_depth
+ *   ad_view · page_leave · pwa_install · js_error
+ *
+ * 어디로 보내나 (<html> 의 data-* 로 주입, 값이 없으면 그 경로는 꺼진다)
+ *   data-ga-id        → Google 애널리틱스 4
+ *   data-cf-beacon    → Cloudflare 웹 분석 (쿠키 없음, 페이지뷰만)
+ *   data-log-endpoint → 자체 수집 주소 (sendBeacon, 식별자 없음)
+ *
+ * 개인정보를 남기지 않기 위한 규칙
+ *   - 방문자를 구분하는 ID 를 만들거나 저장하지 않는다.
+ *   - 주소의 쿼리스트링은 utm_* · f · source 만 남기고 버린다 (검색어 ?q= 포함).
+ *   - 직접 입력한 글자는 메일·긴 숫자를 지우고 40자로 자른다. 금액은 구간으로만 남긴다.
+ *   - 붙여 넣는 칸(textarea)은 내용을 읽지 않고 길이만 남긴다.
+ *   - 외부 링크는 호스트 이름만 남긴다.
+ *   - 추적 거부 신호(GPC·DNT)나 「방문 통계 끄기」가 켜져 있으면 아무것도 보내지 않는다.
+ */
+
+export const NO_TRACK_KEY = 'modumoa:noTrack:v1';
+const DEBUG_KEY = 'modumoa:trackDebug';
+
+type Params = Record<string, string | number | boolean | undefined>;
+interface LogEntry {
+  name: string;
+  params: Params;
+  sent: boolean;
+}
+declare global {
+  interface Window {
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+    __mmLog?: LogEntry[];
+  }
+}
+
+const root = document.documentElement;
+const GA_ID = root.dataset.gaId || '';
+const CF_TOKEN = root.dataset.cfBeacon || '';
+const ENDPOINT = root.dataset.logEndpoint || '';
+const PAGE_TYPE = root.dataset.pageType || 'other';
+
+function lsGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** 방문자가 추적을 원하지 않는다고 밝힌 경우 */
+export function isOptedOut(): boolean {
+  const nav = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return lsGet(NO_TRACK_KEY) === '1' || nav.globalPrivacyControl === true || navigator.doNotTrack === '1';
+}
+
+const debug = lsGet(DEBUG_KEY) === '1' || /[?&]track_debug\b/.test(location.search);
+const enabled = !isOptedOut() && !navigator.webdriver;
+const hasSink = Boolean(GA_ID || ENDPOINT);
+
+// ── 값 정리 ────────────────────────────────────────────────────────────────
+
+/** 직접 입력한 글자에서 메일·긴 숫자를 지우고 자른다 */
+export function cleanText(s: string, max = 40): string {
+  return s
+    .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[메일]')
+    .replace(/\d[\d\s-]{5,}\d/g, '[숫자]')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, max);
+}
+
+/** 금액은 구간으로만 남긴다 */
+export function amountBucket(n: number): string {
+  if (!Number.isFinite(n) || n <= 0) return '0';
+  const steps: [number, string][] = [
+    [1_000_000, '100만 미만'],
+    [5_000_000, '100만~500만'],
+    [10_000_000, '500만~1000만'],
+    [30_000_000, '1000만~3000만'],
+    [50_000_000, '3000만~5000만'],
+    [100_000_000, '5000만~1억'],
+    [300_000_000, '1억~3억'],
+  ];
+  for (const [limit, label] of steps) if (n < limit) return label;
+  return '3억 이상';
+}
+
+const KEEP_QUERY = /^(utm_[a-z]+|f|source)$/;
+/** 쿼리스트링에서 허용한 항목만 남긴 주소 */
+function cleanUrl(href: string): string {
+  try {
+    const u = new URL(href, location.href);
+    const kept = new URLSearchParams();
+    u.searchParams.forEach((v, k) => {
+      if (KEEP_QUERY.test(k)) kept.set(k, v.slice(0, 60));
+    });
+    const q = kept.toString();
+    return u.origin + u.pathname + (q ? `?${q}` : '');
+  } catch {
+    return location.origin + location.pathname;
+  }
+}
+function refHost(): string {
+  try {
+    return document.referrer ? new URL(document.referrer).host : '';
+  } catch {
+    return '';
+  }
+}
+
+// ── 전송 ───────────────────────────────────────────────────────────────────
+
+let count = 0;
+const MAX_EVENTS = 150;
+
+function gtag(..._args: unknown[]): void {
+  // gtag 는 배열이 아니라 arguments 객체를 받아야 한다
+  // eslint-disable-next-line prefer-rest-params
+  (window.dataLayer = window.dataLayer || []).push(arguments);
+}
+
+function loadScript(src: string, attrs: Record<string, string> = {}): void {
+  const s = document.createElement('script');
+  s.src = src;
+  s.async = true;
+  for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
+  document.head.appendChild(s);
+}
+
+function initSinks(): void {
+  if (!enabled) return;
+  if (GA_ID) {
+    window.gtag = gtag;
+    gtag('js', new Date());
+    gtag('config', GA_ID, {
+      send_page_view: false,
+      // 광고 맞춤·교차 기기 식별에 쓰지 않는다
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false,
+      page_location: cleanUrl(location.href),
+      page_referrer: document.referrer ? cleanUrl(document.referrer) : undefined,
+    });
+    loadScript(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(GA_ID)}`);
+  }
+  if (CF_TOKEN) {
+    loadScript('https://static.cloudflareinsights.com/beacon.min.js', { defer: '', 'data-cf-beacon': JSON.stringify({ token: CF_TOKEN }) });
+  }
+}
+
+/** 이벤트 한 건을 기록한다. 페이지 스크립트에서도 불러 쓸 수 있다. */
+export function track(name: string, params: Params = {}): void {
+  const clean: Params = { page_type: PAGE_TYPE };
+  for (const [k, v] of Object.entries(params)) {
+    if (v === undefined || v === '') continue;
+    clean[k] = typeof v === 'string' ? v.slice(0, 100) : v;
+  }
+  const send = enabled && hasSink && count < MAX_EVENTS;
+  if (debug) {
+    (window.__mmLog = window.__mmLog || []).push({ name, params: clean, sent: send });
+    if (window.__mmLog.length > 300) window.__mmLog.shift();
+    console.debug('[track]', name, clean, send ? '' : '(전송 안 함)');
+  }
+  if (!send) return;
+  count += 1;
+
+  // 로그 전송이 실패해도 화면 동작과 다음 기록에는 영향을 주지 않는다
+  try {
+    if (GA_ID) gtag('event', name, clean);
+    if (ENDPOINT && navigator.sendBeacon) {
+      const body = JSON.stringify({ n: name, p: location.pathname, r: refHost(), d: clean, ts: Date.now() });
+      // text/plain 으로 보내 사전 요청(preflight) 없이 전송한다
+      navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' }));
+    }
+  } catch (err) {
+    if (debug) console.debug('[track] 전송 실패', err);
+  }
+}
+
+// ── 자동 기록 ──────────────────────────────────────────────────────────────
+
+/** 클릭한 요소가 속한 구역 이름 */
+function sectionOf(el: Element): string {
+  const box = el.closest<HTMLElement>('[data-track-section],section[aria-labelledby],section[aria-label],nav[aria-label],aside[aria-label],header,footer');
+  if (!box) return 'main';
+  if (box.dataset.trackSection) return box.dataset.trackSection;
+  const labelled = box.getAttribute('aria-labelledby');
+  if (labelled) return labelled.replace(/-heading$/, '');
+  return box.getAttribute('aria-label') || box.tagName.toLowerCase();
+}
+
+/** 화면에 적힌 문구(사이트가 쓴 글자)를 짧게 */
+const labelOf = (el: HTMLElement): string => cleanText(el.dataset.track || el.getAttribute('aria-label') || el.textContent || '', 40);
+
+function dealIdOf(el: Element, path = ''): number | undefined {
+  const fromPath = /^\/deal\/(\d+)\//.exec(path);
+  if (fromPath) return Number(fromPath[1]);
+  const card = el.closest<HTMLElement>('.event-card[data-id]');
+  if (card) return Number(card.dataset.id);
+  const here = /^\/deal\/(\d+)\//.exec(location.pathname);
+  return here ? Number(here[1]) : undefined;
+}
+
+function positionOf(el: Element): number | undefined {
+  const item = el.closest('.event-card, li');
+  if (!item || !item.parentElement) return undefined;
+  const siblings = Array.from(item.parentElement.children).filter((c) => c.tagName === item.tagName && !(c as HTMLElement).hidden);
+  const i = siblings.indexOf(item);
+  return i >= 0 ? i + 1 : undefined;
+}
+
+function onClick(e: MouseEvent): void {
+  const t = e.target as Element | null;
+  if (!t || !t.closest) return;
+
+  // 완료·찜 표시
+  const doneBtn = t.closest<HTMLElement>('[data-done-toggle],[data-done-for]');
+  const saveBtn = t.closest<HTMLElement>('[data-save-for]');
+  if (doneBtn || saveBtn) {
+    const btn = (doneBtn || saveBtn)!;
+    const id = Number(btn.dataset.doneFor || btn.dataset.saveFor) || dealIdOf(btn);
+    // 눌린 뒤의 상태는 다음 틱에 반영된다
+    window.setTimeout(() => track(doneBtn ? 'done_toggle' : 'save_toggle', { item_id: id, state: btn.getAttribute('aria-pressed') === 'true' ? 'on' : 'off', section: sectionOf(btn) }), 0);
+    return;
+  }
+
+  const link = t.closest<HTMLAnchorElement>('a[href]');
+  if (link) {
+    const raw = link.getAttribute('href') || '';
+    if (raw.startsWith('#')) return void track('nav_click', { link_path: raw.slice(0, 40), section: sectionOf(link), label: labelOf(link) });
+    if (raw.startsWith('mailto:')) return void track('outbound_click', { link_kind: 'mailto', section: sectionOf(link) });
+    let url: URL;
+    try {
+      url = new URL(link.href);
+    } catch {
+      return;
+    }
+    const base = { section: sectionOf(link), label: labelOf(link), position: positionOf(link) };
+    if (url.host !== location.host) {
+      const affiliate = /\bsponsored\b/.test(link.rel);
+      track(affiliate ? 'affiliate_click' : 'outbound_click', { ...base, link_host: url.host, item_id: dealIdOf(link) });
+    } else if (/^\/deal\/\d+\//.test(url.pathname)) {
+      track('deal_click', { ...base, item_id: dealIdOf(link, url.pathname), link_path: url.pathname });
+    } else {
+      track('nav_click', { ...base, link_path: url.pathname });
+    }
+    return;
+  }
+
+  const btn = t.closest<HTMLElement>('button,[role="button"],summary');
+  if (btn && btn.tagName !== 'SUMMARY') {
+    const key = btn.dataset.quick || btn.dataset.cat || btn.dataset.mode || btn.dataset.amount || btn.id || '';
+    window.setTimeout(() => {
+      const pressed = btn.getAttribute('aria-pressed') ?? btn.dataset.active;
+      track('button_click', {
+        label: labelOf(btn),
+        // 금액 버튼은 사이트가 정해 둔 값이라 그대로 남겨도 된다
+        button_key: key.slice(0, 40),
+        state: pressed == null ? undefined : pressed === 'true' ? 'on' : 'off',
+        section: sectionOf(btn),
+      });
+    }, 0);
+  }
+}
+
+// 입력 칸: 같은 칸·같은 값은 한 번만
+const lastValue = new Map<string, string>();
+const timers = new Map<string, number>();
+
+function describeInput(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement): { name: string; params: Params } | null {
+  const field = el.id || el.getAttribute('name') || el.tagName.toLowerCase();
+  const section = sectionOf(el);
+  if (el instanceof HTMLTextAreaElement) return { name: 'input_use', params: { field, value: `길이 ${el.value.length}`, section } };
+  if (el instanceof HTMLSelectElement) return { name: 'input_use', params: { field, value: el.value.slice(0, 40), section } };
+  const type = el.type;
+  if (type === 'password' || type === 'email' || type === 'tel' || type === 'hidden' || type === 'file') return null;
+  if (type === 'checkbox') return { name: 'input_use', params: { field, value: el.checked ? 'on' : 'off', section } };
+  if (type === 'radio') return el.checked ? { name: 'input_use', params: { field, value: el.value.slice(0, 40), section } } : null;
+  if (type === 'search' || /search|query|^q$/i.test(field)) {
+    const term = cleanText(el.value, 40);
+    return term.length >= 2 ? { name: 'search', params: { search_term: term, section } } : null;
+  }
+  const numeric = type === 'number' || el.inputMode === 'numeric' || el.inputMode === 'decimal';
+  if (numeric) {
+    const n = Number(el.value.replace(/[^\d.]/g, ''));
+    if (!n) return null;
+    return { name: 'input_use', params: { field, value: /amount|money|price/i.test(field) ? amountBucket(n) : String(Math.min(n, 100000)), section } };
+  }
+  return { name: 'input_use', params: { field, value: cleanText(el.value, 40), section } };
+}
+
+function onInput(e: Event, delay: number): void {
+  const el = e.target;
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) return;
+  const key = el.id || el.getAttribute('name') || el.tagName;
+  window.clearTimeout(timers.get(key));
+  timers.set(
+    key,
+    window.setTimeout(() => {
+      const d = describeInput(el);
+      if (!d) return;
+      const sig = JSON.stringify(d.params);
+      if (lastValue.get(key) === sig) return;
+      lastValue.set(key, sig);
+      track(d.name, d.params);
+    }, delay),
+  );
+}
+
+function watchScroll(): void {
+  const marks = [25, 50, 75, 90];
+  let maxPct = 0;
+  let ticking = false;
+  const measure = () => {
+    ticking = false;
+    const doc = document.documentElement;
+    const scrollable = doc.scrollHeight - window.innerHeight;
+    if (scrollable < 400) return; // 한 화면짜리 페이지는 재지 않는다
+    const pct = Math.round((window.scrollY / scrollable) * 100);
+    if (pct <= maxPct) return;
+    while (marks.length && pct >= marks[0]) track('scroll_depth', { percent: marks.shift() });
+    maxPct = pct;
+  };
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(measure);
+      }
+    },
+    { passive: true },
+  );
+
+  // 떠날 때: 머문 시간(구간)과 가장 멀리 내린 위치
+  const started = Date.now();
+  let left = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'hidden' || left) return;
+    left = true;
+    const sec = Math.round((Date.now() - started) / 1000);
+    const stay = sec < 10 ? '10초 미만' : sec < 30 ? '10~30초' : sec < 60 ? '30~60초' : sec < 180 ? '1~3분' : sec < 600 ? '3~10분' : '10분 이상';
+    track('page_leave', { stay, max_scroll: Math.min(100, maxPct) });
+  });
+}
+
+function watchAds(): void {
+  if (!('IntersectionObserver' in window)) return;
+  const seen = new WeakSet<Element>();
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        if (!en.isIntersecting || seen.has(en.target)) continue;
+        seen.add(en.target);
+        io.unobserve(en.target);
+        const el = en.target as HTMLElement;
+        track('ad_view', { placement: el.dataset.adPlacement || el.dataset.offerId || 'unknown', kind: el.dataset.offerId ? 'affiliate' : 'ad' });
+      }
+    },
+    { threshold: 0.5 },
+  );
+  document.querySelectorAll('[data-ad-placement],[data-offer-id]').forEach((el) => io.observe(el));
+}
+
+function init(): void {
+  initSinks();
+
+  const ref = refHost();
+  track('page_view', {
+    page_location: cleanUrl(location.href),
+    page_title: document.title.slice(0, 100),
+    item_id: dealIdOf(document.body),
+    referrer_host: ref && ref !== location.host ? ref : undefined,
+    // 홈 화면에 추가해 연 경우
+    display_mode: window.matchMedia?.('(display-mode: standalone)').matches ? 'standalone' : undefined,
+  });
+
+  document.addEventListener('click', onClick, true);
+  document.addEventListener('change', (e) => onInput(e, 0), true);
+  document.addEventListener('input', (e) => onInput(e, 1500), true);
+  // <details> 의 toggle 은 버블링하지 않아 캡처 단계에서 받는다
+  document.addEventListener(
+    'toggle',
+    (e) => {
+      const d = e.target as HTMLDetailsElement;
+      if (d.tagName !== 'DETAILS' || !d.open) return;
+      track('faq_open', { label: cleanText(d.querySelector('summary')?.textContent || '', 60), section: sectionOf(d) });
+    },
+    true,
+  );
+  watchScroll();
+  watchAds();
+  window.addEventListener('appinstalled', () => track('pwa_install'));
+
+  let errors = 0;
+  window.addEventListener('error', (e) => {
+    if (errors++ >= 3) return;
+    const file = (e.filename || '').split('?')[0].split('/').pop() || '';
+    track('js_error', { message: cleanText(e.message || '', 80), file: file.slice(0, 40), line: e.lineno || undefined });
+  });
+}
+
+try {
+  init();
+} catch (err) {
+  if (debug) console.debug('[track] 초기화 실패', err);
+}

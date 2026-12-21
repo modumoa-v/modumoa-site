@@ -1,6 +1,6 @@
 ---
 import type { EventItem } from '../lib/events';
-import { badgeTags, ddayLabel, formatDateShort, rewardValue, daysBetween, BUILD_DATE } from '../lib/events';
+import { badgeTags, ddayLabel, formatDateShort, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
 
 interface Props {
   item: EventItem;
@@ -13,13 +13,16 @@ const dday = ddayLabel(item.deadline, BUILD_DATE);
 const diff = daysBetween(BUILD_DATE, item.deadline);
 const value = rewardValue(item.reward);
 const badges = badgeTags(item.tags, 4);
+const answer = hasAnswer(item);
 
 const ddayClass =
-  diff <= 0
-    ? 'bg-rose-500 text-white'
-    : diff <= 3
-      ? 'bg-amber-100 text-amber-800'
-      : 'bg-slate-100 text-slate-600';
+  diff < 0
+    ? 'bg-slate-200 text-slate-500'
+    : diff === 0
+      ? 'bg-rose-500 text-white'
+      : diff <= 3
+        ? 'bg-amber-100 text-amber-800'
+        : 'bg-slate-100 text-slate-600';
 
 const TAG_STYLE: Record<string, string> = {
   '10초컷': 'bg-emerald-600 text-white',
@@ -42,11 +45,15 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   data-value={value}
   data-category={item.category}
   data-tags={item.tags.join(' ')}
+  data-answer={answer ? '1' : undefined}
   hidden={hidden || undefined}
 >
   <div class="flex items-center justify-between gap-2">
     <span class="truncate text-[13px] font-semibold text-slate-500">{item.org || '주최사 미상'}</span>
-    <span class:list={['dday shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', ddayClass]} data-dday>{dday}</span>
+    <span class="flex shrink-0 items-center gap-1">
+      <span class="new-badge hidden rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white" data-new>NEW</span>
+      <span class:list={['dday rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', ddayClass]} data-dday>{dday}</span>
+    </span>
   </div>
 
   <h3 class="event-title mt-2 line-clamp-2 text-[15px] font-bold leading-snug text-slate-900">
@@ -71,6 +78,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   }
 
   <div class="mt-3 flex flex-wrap gap-1.5">
+    {answer && <span class="rounded-md bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold leading-tight text-white">정답 확인</span>}
     {
       badges.map((b) => (
         <span class:list={['rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(b)]}>{b}</span>
@@ -79,7 +87,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   </div>
 
   <div class="mt-auto flex items-center justify-between pt-3">
-    <span class="text-xs font-medium text-slate-400 transition group-hover:text-emerald-600">상세 보기 →</span>
+    <span class="text-xs font-medium text-slate-400 transition group-hover:text-emerald-600">{answer ? '정답·참여 방법 →' : '상세 보기 →'}</span>
     <button
       type="button"
       class="done-toggle relative z-10 inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700"

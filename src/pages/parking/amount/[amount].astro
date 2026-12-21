@@ -1,0 +1,122 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import ParkingTable from '../../../components/ParkingTable.astro';
+import SampleNotice from '../../../components/SampleNotice.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import Faq from '../../../components/Faq.astro';
+import { PARKING, PARKING_AMOUNTS, PARKING_IS_SAMPLE, rankParking } from '../../../lib/finance';
+import { formatMonthDay } from '../../../lib/events';
+import { won, wonShort } from '../../../lib/calc';
+import { breadcrumb, faqPage, itemList, webPage } from '../../../lib/seo';
+
+/** 금액별 랜딩 — "파킹통장 1000만원 이자" 같은 검색을 받는다 */
+export function getStaticPaths() {
+  return PARKING_AMOUNTS.map((a) => ({ params: { amount: a.slug }, props: { amount: a.amount, slug: a.slug } }));
+}
+
+const { amount, slug } = Astro.props as { amount: number; slug: string };
+const path = `/parking/amount/${slug}/`;
+const rows = rankParking(amount);
+const top = rows[0];
+const last = rows[rows.length - 1];
+const label = wonShort(amount);
+const updatedDate = PARKING.updated_at.slice(0, 10);
+const gapYear = Math.round((top.effective - last.effective) * amount) / 100;
+
+const title = `파킹통장 ${label} 이자 — 하루·한 달 세후 이자 순위 (${formatMonthDay(updatedDate)})`;
+const description = PARKING_IS_SAMPLE
+  ? `파킹통장에 ${label}을 맡기면 하루·한 달에 이자를 얼마 받는지, 금액 구간과 한도를 반영해 세후 기준으로 비교합니다.`
+  : `${formatMonthDay(updatedDate)} 기준 ${label}을 맡기면 ${top.bank} ${top.product}가 하루 세후 ${won(top.perDay)}원, 30일 ${won(top.perMonth)}원으로 가장 많습니다. 파킹통장 ${rows.length}개 비교.`;
+
+const FAQ = [
+  {
+    q: `파킹통장에 ${label}을 넣으면 하루 이자가 얼마인가요?`,
+    a: `이 표 기준으로 가장 높은 상품은 하루 세후 ${won(top.perDay)}원, 가장 낮은 상품은 ${won(last.perDay)}원입니다. 금리가 바뀌면 달라지므로 가입 전 공식 페이지에서 확인하세요.`,
+  },
+  {
+    q: `${label}이면 어떤 통장이 유리한가요?`,
+    a: `최고금리가 높아도 적용 한도가 ${label}보다 작으면 실효 금리가 낮아집니다. 이 표는 ${label} 전체에 붙는 실효 금리순이라 그대로 비교하면 됩니다.`,
+  },
+  { q: '세후 이자는 어떻게 계산하나요?', a: '세전 이자에서 이자소득세 15.4%를 뺀 금액입니다. 하루 이자는 연 이자를 365로 나눠 계산합니다.' },
+];
+
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '파킹통장 금리 비교', path: '/parking/' },
+  { name: `${label} 이자`, path },
+];
+const jsonLd = [
+  breadcrumb(Astro.site, trail),
+  webPage(Astro.site, { name: `파킹통장 ${label} 이자 순위`, description, path, dateModified: PARKING.updated_at }),
+  itemList(Astro.site, `파킹통장 ${label} 이자 순위`, rows.map((r) => ({ name: `${r.bank} ${r.product}`, path })), rows.length),
+  faqPage(FAQ),
+];
+---
+
+<BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+
+    <header class="mt-4">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">파킹통장 {label} 이자 순위</h1>
+      <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
+        {label}을 맡겼을 때 하루·한 달에 받는 세후 이자를 금액 구간과 한도까지 반영해 비교했습니다.
+        <time datetime={PARKING.updated_at} class="ml-1 text-slate-400">{formatMonthDay(updatedDate)} 기준</time>
+      </p>
+    </header>
+
+    {PARKING_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 표의 상품과 금리" /></div>}
+
+    <dl class="mt-5 grid gap-3 sm:grid-cols-3">
+      <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
+        <dt class="text-xs font-semibold text-emerald-800">가장 많이 주는 곳</dt>
+        <dd class="mt-1 text-[15px] font-extrabold text-slate-900">{top.bank} {top.product}</dd>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <dt class="text-xs font-semibold text-slate-500">하루 세후 이자 (1위)</dt>
+        <dd class="mt-1 text-xl font-extrabold tabular-nums text-slate-900">{won(top.perDay)}원</dd>
+      </div>
+      <div class="rounded-2xl border border-slate-200 bg-white p-4">
+        <dt class="text-xs font-semibold text-slate-500">1위와 꼴찌의 1년 차이 (세전)</dt>
+        <dd class="mt-1 text-xl font-extrabold tabular-nums text-slate-900">{won(gapYear)}원</dd>
+      </div>
+    </dl>
+
+    <section class="mt-5" aria-labelledby="table-heading">
+      <h2 id="table-heading" class="sr-only">파킹통장 {label} 이자 순위표</h2>
+      <ParkingTable rows={rows} />
+      <p class="mt-2 text-xs leading-relaxed text-slate-400">
+        우대 조건을 모두 채운 경우로 계산했습니다. 「제휴」 표시가 있는 링크로 가입하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.
+      </p>
+    </section>
+
+    <AdSlot placement="article" class="mt-8" />
+
+    <section class="mt-8" aria-labelledby="other-heading">
+      <h2 id="other-heading" class="text-lg font-extrabold tracking-tight text-slate-900">다른 금액으로 보기</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {
+          PARKING_AMOUNTS.map((a) => (
+            <li>
+              <a
+                href={`/parking/amount/${a.slug}/`}
+                aria-current={a.slug === slug ? 'page' : undefined}
+                class:list={[
+                  'inline-flex rounded-full border px-3.5 py-1.5 text-sm font-semibold',
+                  a.slug === slug ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700',
+                ]}
+              >
+                {wonShort(a.amount)}
+              </a>
+            </li>
+          ))
+        }
+        <li><a href={`/parking/?amount=${amount}`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">직접 입력 →</a></li>
+      </ul>
+    </section>
+
+    <div class="mt-12"><Faq items={FAQ} /></div>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>

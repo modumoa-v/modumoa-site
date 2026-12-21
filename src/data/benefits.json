@@ -1,0 +1,37 @@
+{
+  "updated_at": "2026-12-21T06:00:00+09:00",
+  "is_sample": true,
+  "base_year": 2027,
+  "items": [
+    {
+      "id": "first-meeting-voucher",
+      "name": "첫만남이용권",
+      "type": "once",
+      "amount_by_order": [2000000, 3000000, 3000000],
+      "provider": "정부",
+      "note": "출생 신고 후 바우처(국민행복카드 포인트)로 지급",
+      "url": "https://www.bokjiro.go.kr/"
+    },
+    {
+      "id": "parent-benefit",
+      "name": "부모급여",
+      "type": "monthly",
+      "schedule": [
+        { "from_month": 0, "to_month": 11, "amount": 1000000 },
+        { "from_month": 12, "to_month": 23, "amount": 500000 }
+      ],
+      "provider": "정부",
+      "note": "어린이집 이용 시 보육료를 뺀 차액 지급",
+      "url": "https://www.bokjiro.go.kr/"
+    },
+    {
+      "id": "child-allowance",
+      "name": "아동수당",
+      "type": "monthly",
+      "schedule": [{ "from_month": 0, "to_month": 95, "amount": 100000 }],
+      "provider": "정부",
+      "note": "만 8세 미만(0~95개월)",
+      "url": "https://www.bokjiro.go.kr/"
+    }
+  ]
+}

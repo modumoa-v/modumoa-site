@@ -1,0 +1,185 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import ParkingTable from '../../components/ParkingTable.astro';
+import SampleNotice from '../../components/SampleNotice.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Faq from '../../components/Faq.astro';
+import { PARKING, PARKING_AMOUNTS, PARKING_IS_SAMPLE, rankParking } from '../../lib/finance';
+import { formatUpdatedAt, formatMonthDay } from '../../lib/events';
+import { won, wonShort } from '../../lib/calc';
+import { breadcrumb, faqPage, itemList, webPage } from '../../lib/seo';
+
+const path = '/parking/';
+const DEFAULT_AMOUNT = 10000000;
+const rows = rankParking(DEFAULT_AMOUNT);
+const top = rows[0];
+const updatedDate = PARKING.updated_at.slice(0, 10);
+
+const title = `파킹통장 금리 비교 — 내 금액 기준 실효 금리 순위 (${formatMonthDay(updatedDate)})`;
+const description = PARKING_IS_SAMPLE
+  ? '파킹통장 금리를 금액 구간과 한도까지 반영한 실효 금리순으로 비교합니다. 금액을 넣으면 하루·한 달 세후 이자를 바로 계산합니다.'
+  : `${formatMonthDay(updatedDate)} 기준 파킹통장 ${rows.length}개 비교. 1,000만 원을 맡기면 ${top.bank} ${top.product}가 하루 세후 ${won(top.perDay)}원으로 가장 많습니다. 금액을 바꿔 순위를 다시 보세요.`;
+
+const FAQ = [
+  { q: '실효 금리가 최고금리와 다른 이유는 무엇인가요?', a: '최고금리는 정해진 금액 구간까지만 적용되는 경우가 많습니다. 실효 금리는 맡기는 금액 전체에 대해 구간별 금리를 나눠 계산한 평균 금리입니다.' },
+  { q: '세후 이자는 어떻게 계산하나요?', a: '세전 이자에서 이자소득세 15.4%(소득세 14% + 지방소득세 1.4%)를 뺀 금액입니다. 하루 이자는 연 이자를 365로 나눠 계산합니다.' },
+  { q: '순위는 어떤 기준으로 정해지나요?', a: '입력한 금액 기준 실효 금리가 높은 순서입니다. 제휴 여부는 순위에 반영하지 않습니다.' },
+  { q: '우대 조건은 반영되어 있나요?', a: '표의 금리는 각 상품의 우대 조건을 모두 채웠다고 보고 계산합니다. 조건은 상품명 아래에 적어 두었으니 채울 수 있는지 확인하세요.' },
+];
+
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '파킹통장 금리 비교', path },
+];
+const jsonLd = [
+  breadcrumb(Astro.site, trail),
+  webPage(Astro.site, { name: '파킹통장 금리 비교', description, path, dateModified: PARKING.updated_at }),
+  itemList(Astro.site, '파킹통장 금리 순위 (1,000만 원 기준)', rows.map((r) => ({ name: `${r.bank} ${r.product}`, path })), rows.length),
+  faqPage(FAQ),
+];
+---
+
+<BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd}>
+  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+
+    <header class="mt-4">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">파킹통장 금리 비교</h1>
+      <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
+        광고에 나오는 최고금리가 아니라, 맡기는 금액 전체에 실제로 붙는 <strong class="text-slate-800">실효 금리</strong> 순서로 정렬했습니다.
+        <time datetime={PARKING.updated_at} class="ml-1 text-slate-400">{formatUpdatedAt(PARKING.updated_at)} 갱신</time>
+      </p>
+    </header>
+
+    {PARKING_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 표의 상품과 금리" /></div>}
+
+    <!-- 금액 입력: 첫 화면에서 바로 계산 -->
+    <section class="mt-5 rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm sm:p-6" aria-labelledby="amount-heading">
+      <h2 id="amount-heading" class="text-base font-extrabold text-slate-900">얼마를 맡길 건가요?</h2>
+      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <label class="relative block flex-1">
+          <span class="sr-only">맡길 금액 (원)</span>
+          <input
+            id="amount-input"
+            type="text"
+            inputmode="numeric"
+            autocomplete="off"
+            value={won(DEFAULT_AMOUNT)}
+            class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-4 pr-10 text-right text-xl font-extrabold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          />
+          <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">원</span>
+        </label>
+        <div class="no-scrollbar flex gap-1.5 overflow-x-auto" role="group" aria-label="금액 빠른 선택">
+          {
+            PARKING_AMOUNTS.map((a) => (
+              <button type="button" data-amount={a.amount} class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white" data-active={a.amount === DEFAULT_AMOUNT ? 'true' : 'false'}>
+                {wonShort(a.amount).replace(' 원', '')}
+              </button>
+            ))
+          }
+        </div>
+      </div>
+      <p class="mt-3 text-sm text-slate-700" aria-live="polite">
+        <span id="amount-label" class="font-bold">{wonShort(DEFAULT_AMOUNT)}</span>을 맡기면 가장 많이 주는 곳은
+        <strong id="best-name" class="text-emerald-700">{top.bank} {top.product}</strong> — 하루 <strong id="best-day" class="tabular-nums">{won(top.perDay)}</strong>원, 30일
+        <strong id="best-month" class="tabular-nums">{won(top.perMonth)}</strong>원 (세후)
+      </p>
+    </section>
+
+    <section class="mt-5" aria-labelledby="table-heading">
+      <h2 id="table-heading" class="sr-only">파킹통장 순위표</h2>
+      <ParkingTable rows={rows} />
+      <p class="mt-2 text-xs leading-relaxed text-slate-400">
+        세후 이자는 이자소득세 15.4%를 뺀 금액이며, 우대 조건을 모두 채운 경우로 계산했습니다. 금리는 수시로 바뀌니 가입 전 금융사 공식 페이지에서 확인하세요.
+        「제휴」 표시가 있는 링크로 가입하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.
+      </p>
+    </section>
+
+    <AdSlot placement="article" class="mt-8" />
+
+    <section class="mt-8" aria-labelledby="by-amount-heading">
+      <h2 id="by-amount-heading" class="text-lg font-extrabold tracking-tight text-slate-900">금액별 이자 순위</h2>
+      <ul class="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+        {
+          PARKING_AMOUNTS.map((a) => (
+            <li>
+              <a href={`/parking/amount/${a.slug}/`} class="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
+                파킹통장 {wonShort(a.amount)} 이자 <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <p class="mt-3 text-sm text-slate-600">
+        예금·적금과 비교하려면 <a href="/calc/interest/" class="font-semibold text-emerald-700 underline">세후 이자 계산기</a>를 쓰세요.
+      </p>
+    </section>
+
+    <div class="mt-12"><Faq items={FAQ} /></div>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>
+
+<script>
+  import { effectiveRate, parkingInterest, won, wonShort, type Tier } from '../../lib/calc';
+
+  const input = document.getElementById('amount-input') as HTMLInputElement | null;
+  const table = document.getElementById('parking-table');
+  if (input && table) {
+    const tbody = table.querySelector('tbody')!;
+    const rows = Array.from(tbody.querySelectorAll<HTMLElement>('[data-row]')).map((el) => ({
+      el,
+      tiers: JSON.parse(el.dataset.tiers || '[]') as Tier[],
+      max: Number(el.dataset.max || 0),
+      name: el.dataset.name || '',
+    }));
+    const quick = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-amount]'));
+    const set = (id: string, text: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    };
+
+    function recalc(amount: number) {
+      const ranked = rows
+        .map((r) => ({ ...r, eff: effectiveRate(amount, r.tiers), day: parkingInterest(amount, r.tiers, 1).net, month: parkingInterest(amount, r.tiers, 30).net }))
+        .sort((a, b) => b.eff - a.eff || b.max - a.max);
+      ranked.forEach((r, i) => {
+        r.el.querySelector('[data-rank]')!.textContent = String(i + 1);
+        r.el.querySelector('[data-eff]')!.textContent = r.eff.toFixed(2);
+        r.el.querySelector('[data-day]')!.textContent = won(r.day);
+        r.el.querySelector('[data-month]')!.textContent = won(r.month);
+        tbody.appendChild(r.el);
+      });
+      const best = ranked[0];
+      if (best) {
+        set('amount-label', wonShort(amount));
+        set('best-name', best.name);
+        set('best-day', won(best.day));
+        set('best-month', won(best.month));
+      }
+      for (const b of quick) b.dataset.active = String(Number(b.dataset.amount) === amount);
+    }
+
+    const parse = (v: string) => Math.min(100_000_000_000, Number(v.replace(/[^\d]/g, '')) || 0);
+    input.addEventListener('input', () => {
+      const amount = parse(input.value);
+      input.value = amount ? won(amount) : '';
+      recalc(amount);
+    });
+    for (const b of quick) {
+      b.addEventListener('click', () => {
+        const amount = Number(b.dataset.amount);
+        input.value = won(amount);
+        recalc(amount);
+      });
+    }
+
+    // 계산기 등에서 ?amount= 로 넘어온 금액을 받는다
+    const fromUrl = parse(new URLSearchParams(location.search).get('amount') || '');
+    if (fromUrl > 0) {
+      input.value = won(fromUrl);
+      recalc(fromUrl);
+    }
+  }
+</script>

@@ -1,0 +1,60 @@
+---
+import type { GetStaticPaths, Page } from 'astro';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EventCard from '../../../components/EventCard.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, type EventItem } from '../../../lib/events';
+import { breadcrumb, itemList, webPage } from '../../../lib/seo';
+
+/** 전체 이벤트를 60건씩 넘겨 보는 목록 — 모든 상세 페이지로 가는 내부 링크를 보장한다 */
+export const getStaticPaths = (({ paginate }) => paginate(ACTIVE_ITEMS, { pageSize: 60 })) satisfies GetStaticPaths;
+
+const { page } = Astro.props as { page: Page<EventItem> };
+const n = page.currentPage;
+const path = n === 1 ? '/events/all/' : `/events/all/${n}/`;
+const title = `전체 이벤트 ${page.total}건 — 마감 임박순 ${n}/${page.lastPage}쪽`;
+const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${page.total}건을 마감이 가까운 순서로 정리한 목록입니다. ${page.start + 1}~${page.end + 1}번째 이벤트.`;
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '모아보기', path: '/events/' },
+  { name: `전체 이벤트 ${n}쪽`, path },
+];
+const jsonLd = [
+  breadcrumb(Astro.site, trail),
+  webPage(Astro.site, { type: 'CollectionPage', name: title, description, path, dateModified: UPDATED_AT }),
+  itemList(Astro.site, '전체 이벤트', page.data.map((it) => ({ name: it.title, path: `/deal/${it.id}/` })), page.total),
+];
+const pageHref = (i: number) => (i === 1 ? '/events/all/' : `/events/all/${i}/`);
+const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
+---
+
+<BaseLayout title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-6xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total}건</span></h1>
+    <p class="mt-2 text-[15px] text-slate-600">마감 임박순 · {n}/{page.lastPage}쪽. 조건으로 골라 보려면 <a href="/" class="font-semibold text-emerald-700 underline">홈의 검색·필터</a>를 쓰세요.</p>
+
+    <div class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      {page.data.map((it) => <EventCard item={it} />)}
+    </div>
+
+    <nav class="mt-8 flex flex-wrap items-center justify-center gap-1.5" aria-label="쪽 이동">
+      {
+        pages.map((i) => (
+          <a
+            href={pageHref(i)}
+            aria-current={i === n ? 'page' : undefined}
+            class:list={[
+              'inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2 text-sm font-semibold tabular-nums',
+              i === n ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700',
+            ]}
+          >
+            {i}
+          </a>
+        ))
+      }
+    </nav>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>

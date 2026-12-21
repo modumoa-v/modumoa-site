@@ -1,0 +1,216 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import Faq from '../../components/Faq.astro';
+import { PARKING, PARKING_IS_SAMPLE } from '../../lib/finance';
+import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
+
+const path = '/calc/interest/';
+const title = '이자 계산기 — 예금·적금·파킹통장 세후 이자';
+const description = '예금·적금·파킹통장 이자를 이자소득세 15.4%를 뺀 세후 금액으로 계산합니다. 금액·금리·기간만 넣으면 세전 이자, 세금, 실수령액을 바로 보여 줍니다.';
+
+const FAQ = [
+  { q: '이자에는 세금이 얼마나 붙나요?', a: '일반과세는 이자의 15.4%(이자소득세 14% + 지방소득세 1.4%)를 뗍니다. 조합 예탁금 같은 저율과세 상품은 1.4%, 비과세 상품은 세금이 없습니다.' },
+  { q: '예금과 적금은 같은 금리여도 이자가 다른가요?', a: '다릅니다. 예금은 처음부터 전액에 이자가 붙지만, 적금은 매달 넣은 돈마다 남은 기간만큼만 이자가 붙습니다. 같은 금리라면 적금 이자는 대략 예금의 절반 수준입니다.' },
+  { q: '파킹통장 이자는 어떻게 계산하나요?', a: '매일 잔액에 (연 금리 ÷ 365)를 곱해 하루 이자를 계산합니다. 이 계산기는 입력한 금액을 기간 내내 그대로 둔 경우로 계산합니다.' },
+  { q: '복리 상품도 계산할 수 있나요?', a: '이 계산기는 단리 기준입니다. 월복리 상품은 결과보다 조금 더 받습니다.' },
+];
+
+// 실데이터일 때만 결과 아래에 「이 금액 기준 파킹통장 TOP 3」를 보여 준다
+const parkingData = PARKING_IS_SAMPLE ? [] : PARKING.items.map((p) => ({ name: `${p.bank} ${p.product}`, tiers: p.tiers, max: p.max_rate }));
+
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '계산기', path: '/calc/' },
+  { name: '세후 이자 계산기', path },
+];
+const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name: '세후 이자 계산기', description, path }), faqPage(FAQ)];
+
+const FIELD = 'w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3 pr-10 text-right text-lg font-bold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200';
+const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition data-[active=true]:bg-white data-[active=true]:text-emerald-700 data-[active=true]:shadow-sm';
+---
+
+<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-3xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">세후 이자 계산기</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">예금·적금·파킹통장 이자를 세금을 뺀 실수령액으로 계산합니다.</p>
+
+    <section id="calc" class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-parking={JSON.stringify(parkingData)}>
+      <div class="flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="상품 종류">
+        <button type="button" class={SEG} data-mode="deposit" data-active="true">예금</button>
+        <button type="button" class={SEG} data-mode="saving" data-active="false">적금</button>
+        <button type="button" class={SEG} data-mode="parking" data-active="false">파킹통장</button>
+      </div>
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-3">
+        <label class="block">
+          <span id="amount-caption" class="text-xs font-semibold text-slate-500">맡길 금액</span>
+          <span class="relative mt-1 block">
+            <input id="f-amount" type="text" inputmode="numeric" autocomplete="off" value="10,000,000" class={FIELD} />
+            <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
+          </span>
+        </label>
+        <label class="block">
+          <span class="text-xs font-semibold text-slate-500">연 금리 (세전)</span>
+          <span class="relative mt-1 block">
+            <input id="f-rate" type="text" inputmode="decimal" autocomplete="off" value="3.0" class={FIELD} />
+            <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">%</span>
+          </span>
+        </label>
+        <label class="block">
+          <span id="period-caption" class="text-xs font-semibold text-slate-500">기간</span>
+          <span class="relative mt-1 block">
+            <input id="f-period" type="text" inputmode="numeric" autocomplete="off" value="12" class={FIELD} />
+            <span id="period-unit" class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">개월</span>
+          </span>
+        </label>
+      </div>
+
+      <fieldset class="mt-4">
+        <legend class="text-xs font-semibold text-slate-500">과세 방식</legend>
+        <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
+          <label class="inline-flex items-center gap-1.5"><input type="radio" name="tax" value="normal" checked class="accent-emerald-600" /> 일반과세 15.4%</label>
+          <label class="inline-flex items-center gap-1.5"><input type="radio" name="tax" value="low" class="accent-emerald-600" /> 저율과세 1.4%</label>
+          <label class="inline-flex items-center gap-1.5"><input type="radio" name="tax" value="free" class="accent-emerald-600" /> 비과세</label>
+        </div>
+      </fieldset>
+
+      <!-- 결과 -->
+      <div class="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite">
+        <p class="text-xs font-bold tracking-wider text-emerald-700">세후 이자</p>
+        <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">0</span><span class="ml-1 text-lg">원</span></p>
+        <dl class="mt-4 grid grid-cols-3 gap-3 text-sm">
+          <div><dt class="text-xs text-slate-500">세전 이자</dt><dd class="font-bold tabular-nums text-slate-800"><span id="r-gross">0</span>원</dd></div>
+          <div><dt class="text-xs text-slate-500">세금</dt><dd class="font-bold tabular-nums text-slate-800"><span id="r-tax">0</span>원</dd></div>
+          <div><dt class="text-xs text-slate-500">만기 수령액</dt><dd class="font-bold tabular-nums text-slate-800"><span id="r-total">0</span>원</dd></div>
+        </dl>
+        <p id="r-note" class="mt-3 text-xs text-emerald-900/70"></p>
+      </div>
+
+      <!-- 결과 직후: 같은 금액으로 볼 수 있는 파킹통장 -->
+      <div class="mt-4" id="parking-top" hidden>
+        <p class="text-sm font-bold text-slate-800"><span id="pt-amount"></span> 기준 파킹통장 TOP 3 <span class="font-normal text-slate-500">(30일 세후 이자)</span></p>
+        <ol id="pt-list" class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm"></ol>
+      </div>
+      <p class="mt-3 text-sm">
+        <a id="parking-link" href="/parking/" class="font-semibold text-emerald-700 underline">이 금액으로 파킹통장 금리 순위 보기 →</a>
+      </p>
+    </section>
+
+    <AdSlot placement="article" class="mt-8" />
+
+    <section class="mt-8" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="text-lg font-extrabold tracking-tight text-slate-900">계산 방식</h2>
+      <div class="prose-mm mt-3">
+        <ul>
+          <li><strong>예금</strong>: 원금 × 연 금리 × (개월 수 ÷ 12)</li>
+          <li><strong>적금</strong>: 월 납입액 × 연 금리 ÷ 12 × 개월 수 × (개월 수 + 1) ÷ 2</li>
+          <li><strong>파킹통장</strong>: 잔액 × 연 금리 ÷ 365 × 일수</li>
+          <li><strong>세후 이자</strong>: 세전 이자 − 세전 이자 × 세율 (원 단위 미만 버림)</li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="mt-10"><Faq items={FAQ} /></div>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>
+
+<script>
+  import { depositInterest, parkingInterest, savingInterest, won, wonShort, type TaxKind, type Tier } from '../../lib/calc';
+
+  type Mode = 'deposit' | 'saving' | 'parking';
+  const root = document.getElementById('calc');
+  if (root) {
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const amountEl = $<HTMLInputElement>('f-amount');
+    const rateEl = $<HTMLInputElement>('f-rate');
+    const periodEl = $<HTMLInputElement>('f-period');
+    const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mode]'));
+    const parking = JSON.parse(root.dataset.parking || '[]') as { name: string; tiers: Tier[]; max: number }[];
+    let mode: Mode = 'deposit';
+
+    const num = (v: string) => Number(v.replace(/[^\d.]/g, '')) || 0;
+    const taxKind = () => (root.querySelector<HTMLInputElement>('input[name="tax"]:checked')?.value || 'normal') as TaxKind;
+
+    function compute() {
+      const amount = Math.min(num(amountEl.value), 1e12);
+      const rate = Math.min(num(rateEl.value), 100);
+      const period = Math.min(Math.floor(num(periodEl.value)), mode === 'parking' ? 3650 : 600);
+      const kind = taxKind();
+
+      let res;
+      let principal = amount;
+      let note = '';
+      if (mode === 'deposit') {
+        res = depositInterest(amount, rate, period, kind);
+        note = `${wonShort(amount)}을 ${period}개월 동안 연 ${rate}%로 맡긴 경우 (단리)`;
+      } else if (mode === 'saving') {
+        res = savingInterest(amount, rate, period, kind);
+        principal = amount * period;
+        note = `매달 ${wonShort(amount)}씩 ${period}개월 동안 연 ${rate}%로 넣은 경우 (단리) · 원금 합계 ${won(principal)}원`;
+      } else {
+        res = parkingInterest(amount, [{ up_to: null, rate }], period, kind);
+        note = `${wonShort(amount)}을 ${period}일 동안 연 ${rate}%로 둔 경우 · 하루 세후 약 ${won(period > 0 ? res.net / period : 0)}원`;
+      }
+      $('r-net').textContent = won(res.net);
+      $('r-gross').textContent = won(res.gross);
+      $('r-tax').textContent = won(res.tax);
+      $('r-total').textContent = won(principal + res.net);
+      $('r-note').textContent = note;
+
+      const base = mode === 'saving' ? principal : amount;
+      ($('parking-link') as HTMLAnchorElement).href = base > 0 ? `/parking/?amount=${Math.round(base)}` : '/parking/';
+      const box = $('parking-top');
+      if (parking.length && base > 0) {
+        const top = parking
+          .map((p) => ({ name: p.name, net: parkingInterest(base, p.tiers, 30).net, max: p.max }))
+          .sort((a, b) => b.net - a.net || b.max - a.max)
+          .slice(0, 3);
+        $('pt-amount').textContent = wonShort(base);
+        const list = $('pt-list');
+        list.textContent = '';
+        top.forEach((p, i) => {
+          const li = document.createElement('li');
+          li.className = 'flex items-center justify-between gap-3 px-3 py-2';
+          const name = document.createElement('span');
+          name.className = 'min-w-0 truncate font-semibold text-slate-800';
+          name.textContent = `${i + 1}. ${p.name}`;
+          const val = document.createElement('span');
+          val.className = 'shrink-0 font-bold tabular-nums text-emerald-700';
+          val.textContent = `${won(p.net)}원`;
+          li.append(name, val);
+          list.appendChild(li);
+        });
+        box.hidden = false;
+      } else box.hidden = true;
+    }
+
+    function setMode(next: Mode) {
+      mode = next;
+      for (const b of modeBtns) b.dataset.active = String(b.dataset.mode === mode);
+      $('amount-caption').textContent = mode === 'saving' ? '매달 넣을 금액' : mode === 'parking' ? '넣어 둘 금액' : '맡길 금액';
+      $('period-caption').textContent = mode === 'parking' ? '보관 기간' : '기간';
+      $('period-unit').textContent = mode === 'parking' ? '일' : '개월';
+      if (mode === 'parking' && periodEl.value === '12') periodEl.value = '30';
+      if (mode !== 'parking' && periodEl.value === '30') periodEl.value = '12';
+      if (mode === 'saving' && amountEl.value === '10,000,000') amountEl.value = '500,000';
+      if (mode !== 'saving' && amountEl.value === '500,000') amountEl.value = '10,000,000';
+      compute();
+    }
+
+    amountEl.addEventListener('input', () => {
+      const n = Math.floor(num(amountEl.value));
+      amountEl.value = n ? won(n) : '';
+      compute();
+    });
+    rateEl.addEventListener('input', compute);
+    periodEl.addEventListener('input', compute);
+    root.querySelectorAll('input[name="tax"]').forEach((el) => el.addEventListener('change', compute));
+    for (const b of modeBtns) b.addEventListener('click', () => setMode(b.dataset.mode as Mode));
+
+    compute();
+  }
+</script>

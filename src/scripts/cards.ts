@@ -1,0 +1,85 @@
+/**
+ * 모든 페이지 공통: 이벤트 카드·목록의 D-day 보정과 완료/찜 표시.
+ * 페이지는 빌드 시점 날짜로 만들어지므로, 방문 시점의 한국 날짜로 D-day 를 다시 계산한다.
+ */
+import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, daysBetween, kstToday, readSet, toggleIn } from './store';
+
+const DDAY_COLORS = ['bg-rose-500', 'text-white', 'bg-amber-100', 'text-amber-800', 'bg-slate-100', 'text-slate-600', 'bg-slate-200', 'text-slate-500'];
+
+export function refreshDdays(root: ParentNode = document): void {
+  const today = kstToday().iso;
+  root.querySelectorAll<HTMLElement>('[data-dday]').forEach((badge) => {
+    const deadline = badge.closest<HTMLElement>('[data-deadline]')?.dataset.deadline;
+    if (!deadline) return;
+    const diff = daysBetween(today, deadline);
+    badge.textContent = diff < 0 ? '마감' : diff === 0 ? 'D-DAY' : `D-${diff}`;
+    badge.classList.remove(...DDAY_COLORS);
+    if (diff < 0) badge.classList.add('bg-slate-200', 'text-slate-500');
+    else if (diff === 0) badge.classList.add('bg-rose-500', 'text-white');
+    else if (diff <= 3) badge.classList.add('bg-amber-100', 'text-amber-800');
+    else badge.classList.add('bg-slate-100', 'text-slate-600');
+  });
+}
+
+export function syncMarks(root: ParentNode = document): void {
+  const done = readSet(DONE_KEY);
+  const saved = readSet(SAVED_KEY);
+
+  root.querySelectorAll<HTMLElement>('.event-card').forEach((card) => {
+    const id = Number(card.dataset.id);
+    const isDone = done.has(id);
+    card.classList.toggle('is-done', isDone);
+    const btn = card.querySelector<HTMLButtonElement>('[data-done-toggle]');
+    if (!btn) return;
+    btn.setAttribute('aria-pressed', String(isDone));
+    btn.classList.toggle('border-emerald-500', isDone);
+    btn.classList.toggle('bg-emerald-50', isDone);
+    btn.classList.toggle('text-emerald-700', isDone);
+    const label = btn.querySelector<HTMLElement>('[data-done-label]');
+    if (label) label.textContent = isDone ? '완료됨' : '완료';
+  });
+
+  root.querySelectorAll<HTMLElement>('[data-done-for]').forEach((btn) => {
+    const on = done.has(Number(btn.dataset.doneFor));
+    btn.setAttribute('aria-pressed', String(on));
+    const label = btn.querySelector<HTMLElement>('[data-label]');
+    if (label) label.textContent = on ? '참여 완료' : '완료 표시';
+  });
+  root.querySelectorAll<HTMLElement>('[data-save-for]').forEach((btn) => {
+    const on = saved.has(Number(btn.dataset.saveFor));
+    btn.setAttribute('aria-pressed', String(on));
+    const label = btn.querySelector<HTMLElement>('[data-label]');
+    if (label) label.textContent = on ? '찜함' : '찜하기';
+  });
+}
+
+export function syncAll(root: ParentNode = document): void {
+  refreshDdays(root);
+  syncMarks(root);
+}
+
+document.addEventListener('click', (e) => {
+  const t = e.target as HTMLElement | null;
+  if (!t) return;
+  const inCard = t.closest<HTMLElement>('[data-done-toggle]');
+  if (inCard) {
+    e.preventDefault();
+    const card = inCard.closest<HTMLElement>('.event-card');
+    if (card) toggleIn(DONE_KEY, Number(card.dataset.id));
+    return;
+  }
+  const doneBtn = t.closest<HTMLElement>('[data-done-for]');
+  if (doneBtn) {
+    toggleIn(DONE_KEY, Number(doneBtn.dataset.doneFor));
+    return;
+  }
+  const saveBtn = t.closest<HTMLElement>('[data-save-for]');
+  if (saveBtn) toggleIn(SAVED_KEY, Number(saveBtn.dataset.saveFor));
+});
+
+document.addEventListener(CHANGE_EVENT, () => syncMarks());
+window.addEventListener('storage', (e) => {
+  if (e.key === DONE_KEY || e.key === SAVED_KEY) syncMarks();
+});
+
+syncAll();

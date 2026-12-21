@@ -1,0 +1,203 @@
+# 데이터 공급 규격
+
+수집 파이프라인이 채워 넣을 파일과 형식입니다. 아래 파일만 바꿔서 커밋하면 사이트가 다시 빌드됩니다.
+형식이 틀리면 빌드가 멈추고 `[data] src/data/<파일> items[3] (id): …` 형태로 어디가 틀렸는지 알려 줍니다.
+
+| 파일 | 갱신 주기 | 쓰이는 곳 |
+| --- | --- | --- |
+| `src/data/events.json` | 매일 | 홈, `/deal/<id>/`, `/events/…`, `/daily/` |
+| `src/content/daily/*.md` | 매일 | `/daily/<파일명>/`, RSS |
+| `src/data/parking.json` | 매주 | `/parking/`, `/parking/amount/…`, 이자 계산기 |
+| `src/data/cards.json` | 매달 | `/cards/` |
+| `src/data/benefits.json` | 제도 변경 시 | `/calc/childbirth/` |
+| `src/content/guides/*.md` | 수시 | `/guides/<파일명>/`, RSS |
+| `src/data/offers.json` | 제휴 계약 시 | 이벤트 상세·가이드 아래 제휴 안내 |
+
+## 샘플 표시
+
+지금 들어 있는 `parking.json` · `cards.json` · `benefits.json` 과 가이드 2편은 **가짜 샘플**입니다.
+샘플인 동안에는 화면에 안내가 뜨고, 해당 페이지는 `noindex` 이며 사이트맵에서 빠집니다.
+
+- JSON: 최상위 `"is_sample": true` 를 **지우거나 `false`** 로 바꾸면 실데이터로 취급합니다.
+- 가이드: frontmatter 의 `sample: true` 를 지웁니다.
+
+실데이터를 넣을 때 이 값을 함께 바꾸지 않으면 검색에 노출되지 않습니다.
+
+## 공통 규칙
+
+- 인코딩 UTF-8, 날짜 `YYYY-MM-DD`, 시각 ISO 8601 (`2026-12-21T06:00:00+09:00`).
+- 금액은 원 단위 정수, 금리는 연 % 숫자 (`3.5`).
+- `id` 는 영문 소문자·숫자·하이픈만. 한 번 정한 `id` 는 바꾸지 않습니다.
+- 공개해도 되는 값만 넣습니다. 내부 메모, 수집 계정, 담당자 이름은 넣지 않습니다.
+
+## `src/data/events.json` (기존 규격 그대로)
+
+```jsonc
+{
+  "updated_at": "2026-12-21T09:18:30+09:00",
+  "total": 781,
+  "items": [
+    {
+      "id": 1572,                    // 정수. 새 이벤트일수록 큰 값 (「새 이벤트」 표시 기준)
+      "org": "수원특례시",
+      "title": "…",
+      "category": "SNS이벤트",        // SNS이벤트 | 설문·퀴즈 | 공모전 | 투표 | 출첵·적립 | 이벤트 | 기타
+      "reward": "달력 100명",
+      "won_amount": 0,
+      "deadline": "2026-12-21",
+      "announce": "2026-12-24",      // 없으면 ""
+      "url": "https://…",
+      "tags": ["무로그인", "10초컷", "퀴즈"],
+      "hint": "참여 방법 · 정답: ①번"   // "정답:" 뒤의 글자가 정답으로 표시된다
+    }
+  ]
+}
+```
+
+- 마감일이 지난 항목은 목록에서 빠지고, 상세 페이지는 30일 동안 「마감」 표시로 남습니다. **마감된 항목을 파일에서 바로 지우지 마세요.** 지우면 검색으로 들어온 사람이 404 를 봅니다.
+- `tags` 의 `무로그인` · `10초컷` · `퀴즈` · `설문` · `인스타` · `유튜브` 등은 모아보기 페이지(`/events/…`) 분류에 쓰입니다.
+- 앱 퀴즈(토스·캐시워크 등) 정답도 같은 형식으로 넣으면 됩니다. `tags` 에 `퀴즈` 와 `앱퀴즈`, `hint` 에 `정답: …` 을 넣어 주세요.
+
+## `src/content/daily/<날짜>-<주제>.md`
+
+파일명이 주소가 됩니다: `2026-12-21-quiz-answers.md` → `/daily/2026-12-21-quiz-answers/`
+
+```markdown
+---
+title: "12월 21일 퀴즈 이벤트 정답 모음 44개"     # 5~70자
+description: "12월 21일 기준 … 정리했습니다."       # 20~170자
+date: 2026-12-21
+kind: quiz-answers            # closing-today | quiz-answers | weekly | note
+event_ids: [1406, 1350, 1333] # events.json 의 id. 이 순서대로 본문 아래에 목록(정답 포함)이 붙는다
+---
+
+본문 (마크다운). 목록은 event_ids 로 자동 생성되므로 본문에는 요약과 주의할 점만 쓴다.
+```
+
+`npm run new-daily` 가 `events.json` 으로 그날의 글 2편(오늘 마감 TOP 10, 퀴즈 정답 모음)을 만듭니다.
+날짜를 지정하려면 `npm run new-daily -- 2026-12-22`, 덮어쓰려면 `-- --force`.
+
+## `src/data/parking.json`
+
+```jsonc
+{
+  "updated_at": "2026-12-21T06:00:00+09:00",
+  "is_sample": true,                 // 실데이터면 지운다
+  "items": [
+    {
+      "id": "abc-savings-parking",
+      "bank": "○○저축은행",
+      "product": "○○ 파킹통장",
+      "sector": "savings",           // bank(1금융권) | savings(저축은행) | securities(증권사 CMA 등)
+      "base_rate": 2.0,              // 조건 없이 받는 금리
+      "max_rate": 3.5,               // 광고에 나오는 최고금리
+      "tiers": [                     // 금액 구간별 금리. 우대 조건을 모두 채운 경우로 적는다
+        { "up_to": 5000000, "rate": 3.5 },   // 500만 원까지 3.5%
+        { "up_to": null, "rate": 2.0 }       // 그 초과분 2.0%. 마지막 구간만 null
+      ],
+      "conditions": ["마케팅 수신 동의"],
+      "interest_cycle": "monthly",   // daily | monthly
+      "protected": true,             // 예금자보호 대상 여부
+      "url": "https://…",            // 금융사 공식 상품 페이지
+      "affiliate_url": "",           // 제휴 링크가 있으면. 있으면 「제휴」 표시가 붙는다
+      "note": ""
+    }
+  ]
+}
+```
+
+순위는 **입력 금액 기준 실효 금리**로만 정해집니다. `tiers` 가 순위와 이자 계산의 근거이므로 한도 구간을 정확히 넣어 주세요.
+
+## `src/data/cards.json`
+
+```jsonc
+{
+  "updated_at": "2026-12-21T06:00:00+09:00",
+  "month": "2026-12",                // 제목에 「12월」로 쓰인다
+  "is_sample": true,
+  "items": [
+    {
+      "id": "abc-life-card",
+      "issuer": "○○카드",
+      "name": "○○ 생활 카드",
+      "channel": "○○페이 앱",        // 신청 경로
+      "cashback": 150000,
+      "spend_required": 200000,
+      "spend_by": "발급 다음 달 말까지",
+      "annual_fee": 15000,
+      "target": "직전 6개월 해당 카드사 결제 이력 없는 고객",
+      "deadline": "2026-12-31",      // 지나면 표에서 자동으로 빠진다
+      "conditions": ["이벤트 페이지에서 신청 후 발급"],
+      "url": "https://…",
+      "affiliate_url": "",
+      "review_no": "",               // 광고 심의필 번호. affiliate_url 을 쓰면 필수 (없으면 빌드 실패)
+      "note": ""
+    }
+  ]
+}
+```
+
+## `src/data/benefits.json`
+
+```jsonc
+{
+  "updated_at": "2026-12-21T06:00:00+09:00",
+  "is_sample": true,
+  "base_year": 2027,
+  "items": [
+    { "id": "first-meeting-voucher", "name": "첫만남이용권", "type": "once",
+      "amount_by_order": [2000000, 3000000, 3000000],        // [첫째, 둘째, 셋째 이상]
+      "provider": "정부", "note": "…", "url": "https://…" },
+    { "id": "parent-benefit", "name": "부모급여", "type": "monthly",
+      "schedule": [                                          // 아이 개월 수 구간 (양 끝 포함)
+        { "from_month": 0, "to_month": 11, "amount": 1000000 },
+        { "from_month": 12, "to_month": 23, "amount": 500000 }
+      ],
+      "provider": "정부" }
+  ]
+}
+```
+
+## `src/content/guides/<slug>.md`
+
+```markdown
+---
+title: "미환급금 한 번에 조회하는 방법"    # 5~70자
+description: "…"                          # 20~170자
+category: "환급·조회"                     # 목록에서 묶는 분류
+published: 2026-12-21
+updated: 2026-12-21                       # 고칠 때마다 갱신 (검색엔진에 수정일로 전달)
+sample: true                              # 실제 글이면 지운다
+calc: interest                            # 선택: interest | childbirth
+event_tags: ["무로그인"]                   # 선택: 이 태그의 진행 중 이벤트를 글 아래에 추천
+faq:
+  - q: "질문"
+    a: "답"
+sources:
+  - name: "정부24"
+    url: "https://www.gov.kr/"
+---
+
+본문 (마크다운). `## 소제목` 이 3개 이상이면 목차가 자동으로 생긴다.
+```
+
+## `src/data/offers.json`
+
+```jsonc
+{
+  "items": [
+    {
+      "id": "abc-card-2026-12",
+      "advertiser": "○○카드",
+      "title": "…", "desc": "…", "cta": "혜택 보기",
+      "url": "https://…",
+      "placements": ["event", "guide"],  // event | parking | cards | calc | guide
+      "match_tags": ["네이버페이"],        // 선택: 이벤트 태그와 겹치면 우선 노출
+      "review_no": "",
+      "active": true
+    }
+  ]
+}
+```
+
+비어 있으면 제휴 안내 대신 사이트 안의 비교표·계산기 링크가 나옵니다.

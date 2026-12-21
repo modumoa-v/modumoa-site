@@ -5,7 +5,7 @@ import { SITE } from '../lib/site';
 
 <BaseLayout
   title="페이지를 찾을 수 없습니다 (404)"
-  description="요청하신 페이지가 없거나 마감되어 목록에서 제외된 이벤트입니다."
+  description="요청하신 페이지가 없거나, 마감일이 지나 목록에서 제외된 이벤트입니다. 홈에서 진행 중인 이벤트를 확인해 보세요."
   path="/404/"
   tab="deals"
   noindex={true}
@@ -20,5 +20,11 @@ import { SITE } from '../lib/site';
     <a href="/" class="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
       혜택·이벤트 목록 보기 <span aria-hidden="true">→</span>
     </a>
+    <ul class="mt-6 flex flex-wrap justify-center gap-2 text-sm">
+      <li><a href="/events/today/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">오늘 마감</a></li>
+      <li><a href="/events/quiz/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">퀴즈 정답</a></li>
+      <li><a href="/daily/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">오늘의 정리</a></li>
+      <li><a href="/guides/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">혜택 가이드</a></li>
+    </ul>
   </div>
 </BaseLayout>

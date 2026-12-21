@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay } from '../../lib/events';
+import { HUBS, HUB_COUNTS, hubHref } from '../../lib/hubs';
+import { breadcrumb, itemList, webPage } from '../../lib/seo';
+
+const path = '/events/';
+const title = `이벤트 모아보기 — 유형별·보상별 ${HUBS.length}가지`;
+const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${ACTIVE_ITEMS.length}건을 오늘 마감, 퀴즈 정답, 무로그인, 네이버페이, 기프티콘 등 ${HUBS.length}가지 기준으로 나눠 볼 수 있습니다.`;
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '모아보기', path },
+];
+const jsonLd = [
+  breadcrumb(Astro.site, trail),
+  webPage(Astro.site, { type: 'CollectionPage', name: '이벤트 모아보기', description, path, dateModified: UPDATED_AT }),
+  itemList(Astro.site, '이벤트 모아보기', HUBS.map((h) => ({ name: h.heading, path: hubHref(h.slug) }))),
+];
+---
+
+<BaseLayout title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
+  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">이벤트 모아보기</h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">진행 중인 이벤트 {ACTIVE_ITEMS.length}건을 기준별로 나눴습니다. 건수는 매일 갱신됩니다.</p>
+
+    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        HUBS.map((h) => (
+          <li>
+            <a href={hubHref(h.slug)} class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
+              <span class="flex items-baseline justify-between gap-2">
+                <span class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700">{h.heading}</span>
+                <span class="shrink-0 text-sm font-bold tabular-nums text-emerald-700">{HUB_COUNTS[h.slug]}건</span>
+              </span>
+              <span class="mt-1 text-sm leading-relaxed text-slate-500">{h.intro}</span>
+            </a>
+          </li>
+        ))
+      }
+      <li>
+        <a href="/events/all/" class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-900 p-4 text-white shadow-sm transition hover:bg-slate-800">
+          <span class="flex items-baseline justify-between gap-2">
+            <span class="text-base font-extrabold">전체 이벤트</span>
+            <span class="shrink-0 text-sm font-bold tabular-nums text-emerald-300">{ACTIVE_ITEMS.length}건</span>
+          </span>
+          <span class="mt-1 text-sm leading-relaxed text-slate-300">마감 임박순으로 처음부터 끝까지 넘겨 봅니다.</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+</BaseLayout>

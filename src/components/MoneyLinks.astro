@@ -1,0 +1,82 @@
+---
+import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE, CARDS, pickOffers, rankParking, activeCards } from '../lib/finance';
+import { BUILD_DATE } from '../lib/events';
+import { won } from '../lib/calc';
+
+/**
+ * 금융 비교·계산기로 넘기는 블록.
+ * - offers.json 에 맞는 제휴 안내가 있으면 「제휴」 표시와 함께 먼저 보여 준다.
+ * - 없으면 사이트 안의 비교표·계산기로 연결한다. 샘플 데이터인 동안은 수치를 쓰지 않는다.
+ */
+interface Props {
+  /** offers.json 의 placements 값 */
+  placement?: string;
+  /** 이벤트 태그 (제휴 안내 매칭용) */
+  tags?: string[];
+  heading?: string;
+}
+const { placement = 'event', tags = [], heading = '이벤트보다 큰 혜택도 챙기세요' } = Astro.props;
+
+const offers = pickOffers(placement, tags, 2);
+const topParking = PARKING_IS_SAMPLE ? null : rankParking(10000000)[0];
+const topCard = CARDS_IS_SAMPLE ? null : activeCards(BUILD_DATE)[0];
+const cardMonth = Number(CARDS.month.split('-')[1]);
+---
+
+<section aria-labelledby="money-heading">
+  <h2 id="money-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">{heading}</h2>
+
+  {
+    offers.length > 0 && (
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        {offers.map((o) => (
+          <a
+            href={o.url}
+            target="_blank"
+            rel="sponsored nofollow noopener"
+            data-offer-id={o.id}
+            data-track={`제휴 ${o.id}`}
+            class="group relative rounded-2xl border border-amber-200 bg-amber-50/60 p-5 transition hover:border-amber-300 hover:shadow-md"
+          >
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800">
+              <span class="rounded bg-amber-200 px-1.5 py-0.5 text-[10px]">제휴</span>
+              {o.advertiser}
+            </span>
+            <span class="mt-1.5 block text-base font-extrabold text-slate-900">{o.title}</span>
+            <span class="mt-1 block text-sm text-slate-600">{o.desc}</span>
+            <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-amber-800 transition group-hover:gap-2">{o.cta} <span aria-hidden="true">→</span></span>
+            {o.review_no && <span class="mt-2 block text-[11px] text-slate-400">{o.review_no}</span>}
+          </a>
+        ))}
+      </div>
+    )
+  }
+  {
+    offers.length > 0 && (
+      <p class="mt-2 text-[11px] leading-relaxed text-slate-400">「제휴」 표시가 있는 링크로 가입·신청하면 모두모아가 수수료를 받을 수 있습니다. 비교표의 순위는 제휴 여부와 관계없이 정해집니다.</p>
+    )
+  }
+
+  <div class="mt-3 grid gap-3 sm:grid-cols-3">
+    <a href="/parking/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
+      <span class="text-xs font-bold text-emerald-700">파킹통장 금리 비교</span>
+      <span class="mt-1.5 block text-base font-extrabold text-slate-900">
+        {topParking ? `1,000만 원 맡기면 하루 ${won(topParking.perDay)}원` : '내 금액으로 금리 순위 보기'}
+      </span>
+      <span class="mt-1 block text-sm text-slate-600">{topParking ? `${topParking.bank} ${topParking.product} 기준 · 세후` : '금액 구간·한도까지 반영한 실효 금리순'}</span>
+      <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-emerald-700 transition group-hover:gap-2">비교표 보기 <span aria-hidden="true">→</span></span>
+    </a>
+    <a href="/cards/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 to-white p-5 shadow-sm transition hover:border-sky-300 hover:shadow-md">
+      <span class="text-xs font-bold text-sky-700">{cardMonth}월 카드 캐시백</span>
+      <span class="mt-1.5 block text-base font-extrabold text-slate-900">{topCard ? `최대 ${won(topCard.cashback)}원 캐시백` : '신규 발급 캐시백 한눈에'}</span>
+      <span class="mt-1 block text-sm text-slate-600">{topCard ? `${topCard.issuer} ${topCard.name} · ${won(topCard.spend_required)}원 이용 조건` : '이용 조건·연회비·마감일 비교'}</span>
+      <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-sky-700 transition group-hover:gap-2">캐시백 표 보기 <span aria-hidden="true">→</span></span>
+    </a>
+    <a href="/calc/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm transition hover:border-violet-300 hover:shadow-md">
+      <span class="text-xs font-bold text-violet-700">계산기</span>
+      <span class="mt-1.5 block text-base font-extrabold text-slate-900">세후 이자·지원금 바로 계산</span>
+      <span class="mt-1 block text-sm text-slate-600">예금·적금·파킹통장 이자, 출산·육아 지원금</span>
+      <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-violet-700 transition group-hover:gap-2">계산기 열기 <span aria-hidden="true">→</span></span>
+    </a>
+  </div>
+</section>

@@ -62,3 +62,115 @@ details > summary::-webkit-details-marker {
 details[open] .faq-chevron {
   transform: rotate(180deg);
 }
+
+/* 「지난 방문 이후 새로 올라온 이벤트」 표시 */
+.event-card.is-new .new-badge {
+  display: inline-flex;
+}
+
+/* 마감된 이벤트 카드 */
+.event-card.is-closed {
+  opacity: 0.6;
+}
+
+/* 광고 지면 — 콘텐츠와 구분되도록 라벨을 붙이고, 채워지지 않으면 자리를 접는다 */
+.ad-slot {
+  margin-inline: auto;
+  width: 100%;
+  min-height: 120px;
+}
+.ad-slot .ad-label {
+  margin-bottom: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #94a3b8;
+}
+.ad-slot:has(ins[data-ad-status="unfilled"]) {
+  display: none;
+}
+
+/* 마크다운 본문 (데일리 글 · 가이드) */
+.prose-mm {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #334155;
+}
+.prose-mm > * + * {
+  margin-top: 1em;
+}
+.prose-mm h2 {
+  margin-top: 2em;
+  font-size: 1.3rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+  scroll-margin-top: 110px;
+}
+.prose-mm h3 {
+  margin-top: 1.6em;
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: #0f172a;
+  scroll-margin-top: 110px;
+}
+.prose-mm a {
+  font-weight: 600;
+  color: #047857;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.prose-mm strong {
+  font-weight: 700;
+  color: #0f172a;
+}
+.prose-mm ul,
+.prose-mm ol {
+  padding-left: 1.3em;
+}
+.prose-mm ul {
+  list-style: disc;
+}
+.prose-mm ol {
+  list-style: decimal;
+}
+.prose-mm li + li {
+  margin-top: 0.35em;
+}
+.prose-mm blockquote {
+  border-left: 3px solid #a7f3d0;
+  background: #f0fdf4;
+  padding: 0.7em 1em;
+  border-radius: 0 12px 12px 0;
+  color: #065f46;
+}
+.prose-mm table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.prose-mm th,
+.prose-mm td {
+  border-bottom: 1px solid #e2e8f0;
+  padding: 0.6em 0.8em;
+  text-align: left;
+  white-space: nowrap;
+}
+.prose-mm th {
+  font-size: 12px;
+  font-weight: 700;
+  color: #64748b;
+}
+.prose-mm code {
+  border-radius: 6px;
+  background: #f1f5f9;
+  padding: 0.15em 0.4em;
+  font-size: 0.9em;
+}
+.prose-mm hr {
+  margin-block: 2em;
+  border-color: #e2e8f0;
+}
