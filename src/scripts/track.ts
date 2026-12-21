@@ -423,15 +423,19 @@ function watchScroll(): void {
   let ticking = false;
   const measure = () => {
     ticking = false;
+    // 휴대폰에서는 문서가 아니라 안쪽 상자(#page-scroll)가 스크롤된다
+    const box = document.getElementById('page-scroll');
+    const inner = !!box && getComputedStyle(box).overflowY !== 'visible';
     const doc = document.documentElement;
-    const scrollable = doc.scrollHeight - window.innerHeight;
+    const scrollable = inner ? box!.scrollHeight - box!.clientHeight : doc.scrollHeight - window.innerHeight;
     if (scrollable < 400) return; // 한 화면짜리 페이지는 재지 않는다
-    const pct = Math.round((window.scrollY / scrollable) * 100);
+    const pct = Math.round(((inner ? box!.scrollTop : window.scrollY) / scrollable) * 100);
     if (pct <= maxPct) return;
     while (marks.length && pct >= marks[0]) track('scroll_depth', { percent: marks.shift() });
     maxPct = pct;
   };
-  window.addEventListener(
+  // capture: 안쪽 상자의 scroll 은 위로 전달되지 않으므로 내려가는 단계에서 잡는다 (문서 스크롤도 함께 잡힌다)
+  document.addEventListener(
     'scroll',
     () => {
       if (!ticking) {
@@ -439,7 +443,7 @@ function watchScroll(): void {
         requestAnimationFrame(measure);
       }
     },
-    { passive: true },
+    { passive: true, capture: true },
   );
 
   // 떠날 때: 머문 시간(구간)과 가장 멀리 내린 위치

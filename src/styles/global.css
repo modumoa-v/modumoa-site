@@ -14,6 +14,35 @@
  *   --side-w          사이드바 한 칸의 폭
  *   --prose-w         긴 글 문단의 최대 폭
  */
+/*
+ * 휴대폰: 문서 전체 대신 머리글 아래 상자(#page-scroll)만 스크롤한다.
+ * 문서가 스크롤되지 않으므로 브라우저 주소창이 접혔다 펴졌다 하지 않는다.
+ * 머리글을 상자 밖에 두어 상자가 화면 전체를 덮지 않게 한다 (전체를 덮으면 일부 브라우저가 문서 스크롤처럼 다뤄 주소창을 접는다).
+ */
+@media (max-width: 639px) and (pointer: coarse) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  body > header {
+    position: static;
+    flex: none;
+  }
+  #page-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 @theme static {
   --container-site: 80rem;
   --breakpoint-side: 112.5rem;

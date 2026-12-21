@@ -151,6 +151,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       화면이 side 기준(기본 1800px) 이상이라 본문 바깥에 여백이 남을 때만 [사이드바 | 본문 | 사이드바] 3단이 된다.
       사이드바가 본문을 밀어 좁히는 일은 없다. 그보다 좁은 화면에서는 사이드바 내용이 본문 안/아래로 들어간다.
     -->
+    <!-- 휴대폰에서는 문서 대신 이 상자가 스크롤된다 (브라우저 주소창이 접히지 않게 — global.css 의 #page-scroll) -->
+    <div id="page-scroll">
     <div class:list={[hasSide && 'has-side side:grid side:grid-cols-[minmax(var(--side-w),1fr)_minmax(0,var(--container-site))_minmax(var(--side-w),1fr)]']}>
       {
         hasSide && (
@@ -181,6 +183,38 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       }
     </div>
     <Footer />
+    </div>
+    <script is:inline>
+      // 휴대폰(안쪽 상자 스크롤)에서 뒤로 가기로 돌아왔을 때 보던 위치를 되살린다. 위치는 탭을 닫으면 사라진다.
+      (function () {
+        var box = document.getElementById('page-scroll');
+        if (!box) return;
+        var inner = function () {
+          return getComputedStyle(box).overflowY !== 'visible';
+        };
+        var key = 'modumoa:scroll:' + location.pathname + location.search;
+        try {
+          var nav = performance.getEntriesByType('navigation')[0];
+          if (inner() && nav && nav.type === 'back_forward') {
+            var y = Number(sessionStorage.getItem(key) || 0);
+            if (y > 0) {
+              var go = function () {
+                box.style.scrollBehavior = 'auto';
+                box.scrollTop = y;
+                box.style.scrollBehavior = '';
+              };
+              go();
+              window.addEventListener('load', go, { once: true });
+            }
+          }
+        } catch (e) {}
+        window.addEventListener('pagehide', function () {
+          try {
+            if (inner()) sessionStorage.setItem(key, String(Math.round(box.scrollTop)));
+          } catch (e) {}
+        });
+      })();
+    </script>
     <script>
       import '../scripts/cards';
       import '../scripts/track';
