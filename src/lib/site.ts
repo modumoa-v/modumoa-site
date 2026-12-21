@@ -35,9 +35,9 @@ export const INTEGRATIONS = {
 } as const;
 
 export const TABS = [
-  { href: '/daily/', key: 'daily', label: '오늘의 정리', short: '오늘의 정리' },
-  { href: '/quiz/', key: 'quiz', label: '앱테크 퀴즈', short: '앱테크 퀴즈' },
   { href: '/', key: 'deals', label: '이벤트 현황판', short: '현황판' },
+  { href: '/daily/', key: 'daily', label: '오늘의 정리', short: '오늘의 정리' },
+  { href: '/quiz/', key: 'quiz', label: '퀴즈 정답', short: '퀴즈 정답' },
   { href: '/parking/', key: 'parking', label: '파킹통장', short: '파킹통장' },
   { href: '/cards/', key: 'cards', label: '카드 캐시백', short: '카드' },
   { href: '/calc/', key: 'calc', label: '계산기', short: '계산기' },
