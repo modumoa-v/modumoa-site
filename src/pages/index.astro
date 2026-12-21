@@ -683,18 +683,31 @@ const STAT =
       const matchedSet = new Set(matched);
       for (const card of cards) if (!matchedSet.has(card)) card.hidden = true;
 
-      const frag = document.createDocumentFragment();
       matched.forEach((card, i) => {
         card.hidden = i >= limit;
-        frag.appendChild(card);
       });
-      grid!.appendChild(frag);
+      // 카드는 서버가 마감순으로 내려 주므로 보통은 이미 순서대로 놓여 있다.
+      // 그때는 옮기지 않는다 — 다시 붙이면 보이는 카드를 전부 새로 배치하고 그리게 된다.
+      const pos = new Map<Element, number>(Array.from(grid!.children, (el, i) => [el, i]));
+      let last = -1;
+      const inOrder = matched.every((card) => {
+        const p = pos.get(card) ?? -1;
+        const ok = p > last;
+        last = p;
+        return ok;
+      });
+      if (!inOrder) {
+        const frag = document.createDocumentFragment();
+        for (const card of matched) frag.appendChild(card);
+        grid!.appendChild(frag);
+      }
 
       // 인피드 광고는 정해 둔 개수(AD_AFTER)만큼 카드가 나온 뒤에 둔다 (결과가 적으면 목록 끝)
       if (adEl) {
         const shownCards = matched.slice(0, limit);
-        if (shownCards.length > AD_AFTER) grid!.insertBefore(adEl, shownCards[AD_AFTER]);
-        else grid!.appendChild(adEl);
+        const before = shownCards.length > AD_AFTER ? shownCards[AD_AFTER] : null;
+        // 이미 그 자리에 있으면 그대로 둔다
+        if (before ? adEl.nextElementSibling !== before : grid!.lastElementChild !== adEl) grid!.insertBefore(adEl, before);
       }
 
       const shown = Math.min(matched.length, limit);

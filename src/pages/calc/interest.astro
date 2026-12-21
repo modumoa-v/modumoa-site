@@ -6,6 +6,7 @@ import Faq from '../../components/Faq.astro';
 import SupportCards from '../../components/SupportCards.astro';
 import OfferCards from '../../components/OfferCards.astro';
 import { PARKING, PARKING_IS_SAMPLE } from '../../lib/finance';
+import { depositInterest, parkingInterest, won, wonShort } from '../../lib/calc';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
 
 const path = '/calc/interest/';
@@ -21,6 +22,16 @@ const FAQ = [
 
 // 실데이터일 때만 결과 아래에 「이 금액 기준 파킹통장 TOP 3」를 보여 준다
 const parkingData = PARKING_IS_SAMPLE ? [] : PARKING.items.map((p) => ({ name: `${p.bank} ${p.product}`, tiers: p.tiers, max: p.max_rate }));
+
+// 처음 화면의 입력값(아래 입력 칸의 value 와 같아야 한다)으로 결과를 미리 계산해 내려 준다.
+// 스크립트가 뒤늦게 결과를 채우면 안내 문구와 TOP 3 가 생기면서 그 아래 내용이 밀려 화면이 들썩인다.
+const INIT = { amount: 10_000_000, rate: 3, period: 12 };
+const initRes = depositInterest(INIT.amount, INIT.rate, INIT.period, 'normal');
+const initNote = `${wonShort(INIT.amount)}을 ${INIT.period}개월 동안 연 ${INIT.rate}%로 맡긴 경우 (단리)`;
+const initTop = parkingData
+  .map((p) => ({ name: p.name, net: parkingInterest(INIT.amount, p.tiers, 30).net, max: p.max }))
+  .sort((a, b) => b.net - a.net || b.max - a.max)
+  .slice(0, 3);
 
 const trail = [
   { name: '홈', path: '/' },
@@ -82,22 +93,31 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       <!-- 결과 -->
       <div class="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite">
         <p class="text-xs font-bold tracking-wider text-emerald-700">세후 이자</p>
-        <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">0</span><span class="ml-1 text-lg">원</span></p>
+        <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">{won(initRes.net)}</span><span class="ml-1 text-lg">원</span></p>
         <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
-          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">세전 이자</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-gross">0</span>원</dd></div>
-          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">세금</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-tax">0</span>원</dd></div>
-          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">만기 수령액</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-total">0</span>원</dd></div>
+          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">세전 이자</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-gross">{won(initRes.gross)}</span>원</dd></div>
+          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">세금</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-tax">{won(initRes.tax)}</span>원</dd></div>
+          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">만기 수령액</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-total">{won(INIT.amount + initRes.net)}</span>원</dd></div>
         </dl>
-        <p id="r-note" class="mt-3 text-xs text-emerald-900/70"></p>
+        <p id="r-note" class="mt-3 text-xs text-emerald-900/70">{initNote}</p>
       </div>
 
       <!-- 결과 직후: 같은 금액으로 볼 수 있는 파킹통장 -->
-      <div class="mt-4" id="parking-top" hidden>
-        <p class="text-sm font-bold text-slate-800"><span id="pt-amount"></span> 기준 파킹통장 TOP 3 <span class="whitespace-nowrap font-normal text-slate-500">(30일 세후 이자)</span></p>
-        <ol id="pt-list" class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm"></ol>
+      <div class="mt-4" id="parking-top" hidden={initTop.length === 0}>
+        <p class="text-sm font-bold text-slate-800"><span id="pt-amount">{wonShort(INIT.amount)}</span> 기준 파킹통장 TOP 3 <span class="whitespace-nowrap font-normal text-slate-500">(30일 세후 이자)</span></p>
+        <ol id="pt-list" class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">
+          {
+            initTop.map((p, i) => (
+              <li class="flex items-center justify-between gap-3 px-3 py-2">
+                <span class="min-w-0 font-semibold text-slate-800">{i + 1}. {p.name}</span>
+                <span class="shrink-0 font-bold tabular-nums text-emerald-700">{won(p.net)}원</span>
+              </li>
+            ))
+          }
+        </ol>
       </div>
       <p class="mt-3 text-sm">
-        <a id="parking-link" href="/parking/" class="font-semibold text-emerald-700 underline">이 금액으로 파킹통장 금리 순위 보기 →</a>
+        <a id="parking-link" href={`/parking/?amount=${INIT.amount}`} class="font-semibold text-emerald-700 underline">이 금액으로 파킹통장 금리 순위 보기 →</a>
       </p>
     </section>
 
