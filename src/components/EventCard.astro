@@ -60,7 +60,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   <div class="ec-head flex items-center justify-between gap-2">
     <span class="truncate text-[13px] font-semibold text-slate-500">{item.org || '주최사 미상'}</span>
     <span class="flex shrink-0 items-center gap-1">
-      {answer && <span class="whitespace-nowrap rounded-full bg-sky-600 px-1.5 py-0.5 text-[10px] font-bold text-white">정답 확인</span>}
+      {answer && <span class="whitespace-nowrap rounded-full bg-sky-600 px-1.5 py-0.5 text-[10px] font-bold text-white" title="정답 확인됨">정답<span class="sr-only"> 확인</span></span>}
       <span class="new-badge hidden rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white" data-new>NEW</span>
       <span class:list={['dday whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', ddayClass]} data-dday>{dday}</span>
     </span>
