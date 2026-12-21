@@ -22,7 +22,7 @@ export const LIST = {
    * 상세 필터(난이도·플랫폼·경품·분야)를 처음에 펼쳐 둘지 — 방문자가 접거나 펼치면 그 선택을 기억한다.
    * auto: 휴대폰에서는 접고 넓은 화면에서는 펼친다 · open: 항상 펼침 · closed: 항상 접음
    */
-  filtersOpen: 'auto' as 'auto' | 'open' | 'closed',
+  filtersOpen: 'closed' as 'auto' | 'open' | 'closed',
   /** 인피드 광고를 몇 번째 카드 뒤에 둘지 */
   adAfter: 12,
 } as const;

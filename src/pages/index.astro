@@ -265,11 +265,11 @@ const STAT =
         <button
           id="filters-toggle"
           type="button"
-          aria-expanded="true"
+          aria-expanded={LIST.filtersOpen === 'closed' ? 'false' : 'true'}
           aria-controls="detail-filters"
           data-label="상세 필터"
           title="난이도 · 플랫폼 · 경품 · 분야"
-          class:list={[FACET_CHIP, 'group aria-expanded:border-slate-300 aria-expanded:bg-slate-100 aria-expanded:text-slate-900']}
+          class:list={[FACET_CHIP, 'group ml-auto shrink-0 aria-expanded:border-slate-300 aria-expanded:bg-slate-100 aria-expanded:text-slate-900']}
         >
           상세필터
           <span id="filters-toggle-count" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
@@ -277,7 +277,7 @@ const STAT =
         </button>
       </div>
 
-      <div id="detail-filters" data-open="auto" class="mt-2 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:data-[open=auto]:hidden">
+      <div id="detail-filters" data-open={LIST.filtersOpen === 'open' ? 'true' : LIST.filtersOpen === 'closed' ? 'false' : 'auto'} class="mt-2 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:data-[open=auto]:hidden">
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
           {LEVELS.map((lv) => (
@@ -321,7 +321,7 @@ const STAT =
           if (!box || !btn) return;
           var v = null;
           try {
-            v = localStorage.getItem('modumoa:filtersOpen:v1');
+            v = localStorage.getItem('modumoa:filtersOpen:v2');
           } catch (e) {}
           var open = v === '1' ? true : v === '0' ? false : filtersOpen === 'open' ? true : filtersOpen === 'closed' ? false : window.matchMedia('(min-width: 640px)').matches;
           box.dataset.open = String(open);
