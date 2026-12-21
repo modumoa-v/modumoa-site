@@ -32,10 +32,6 @@ const toc = headings.filter((h) => h.depth === 2);
 const { title, description, date, kind, event_ids, faq } = post.data;
 // 정답이 채워진 줄만 보여 준다
 const apptech = post.data.apptech.filter((q) => q.answer.trim());
-// 퀴즈 자리만 만들어 두고 정답이 아직 하나도 없는 글
-const apptechPending = post.data.apptech.length > 0 && apptech.length === 0;
-// 본문 없이 정답 표·목록만 있는 글은 본문 칸을 그리지 않는다
-const hasBody = (post.body ?? '').trim().length > 0;
 // 검색용 제목: 제목에 연도가 없으면 글 날짜의 연도를 앞에 붙인다 (예: 2026년 12월 21일 이벤트 정리 1차 …)
 const seoTitle = /20\d{2}/.test(title) ? title : `${date.slice(0, 4)}년 ${title}`;
 const [dy, dm, dd] = date.split('-').map(Number);
@@ -107,14 +103,11 @@ const jsonLd = [
         </p>
       )}
 
-      {hasBody && <div class="prose-mm mt-6 max-sm:mt-4"><Content /></div>}
-      {apptechPending && (
-        <p class="mt-6 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-600">오늘의 퀴즈 정답이 아직 올라오지 않았습니다. 확인되는 대로 이 글에 채워집니다.</p>
-      )}
+      <div class="prose-mm mt-6 max-sm:mt-4"><Content /></div>
 
       {
         apptech.length > 0 && (
-          <section id="app-quiz" class:list={['scroll-mt-20', hasBody ? 'mt-8' : 'mt-6']} aria-labelledby="app-quiz-heading">
+          <section id="app-quiz" class="mt-8 scroll-mt-20" aria-labelledby="app-quiz-heading">
             <h2 id="app-quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">앱테크·오늘의 퀴즈 정답</h2>
             <p class="mt-1 text-xs text-slate-500">{dateLabel} 기준입니다. 회차·시간대에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.</p>
             <dl class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm">
