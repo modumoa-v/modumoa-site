@@ -393,29 +393,42 @@ export function winnerCount(reward: string): number {
   return n;
 }
 
-/** 「추천순」 점수 (가중치는 src/lib/ui.ts 의 RECOMMEND) */
-export function recommendScore(it: EventItem): number {
-  let score = 0;
-  for (const l of LEVELS) if (it.tags.includes(l)) score += RECOMMEND.level[l] ?? 0;
-  if (it.tags.includes('10초컷')) score += RECOMMEND.tenSecond;
-  if (it.tags.includes('고보상')) score += RECOMMEND.highReward;
+/** 가산점 — 고보상 + 당첨 인원 (가중치는 src/lib/ui.ts 의 RECOMMEND) */
+export function bonusScore(it: EventItem): number {
+  let score = it.tags.includes('고보상') ? RECOMMEND.highReward : 0;
   const winners = winnerCount(it.reward);
   const step = RECOMMEND.winners.find(([min]) => winners >= min);
   if (step) score += step[1];
   return score;
 }
+/**
+ * 쉬운 순서 — 작을수록 쉽다. 난이도(무로그인 → 간단 → 보통 → 복잡) 순이고, 같은 난이도 안에서는 「10초컷」이 앞.
+ * 난이도 태그가 없으면 맨 뒤.
+ */
+export function easeRank(it: EventItem): number {
+  const level = LEVELS.findIndex((l) => it.tags.includes(l));
+  return (level === -1 ? LEVELS.length : level) * 2 + (it.tags.includes('10초컷') ? 0 : 1);
+}
+/** 「쉬운 것부터」 점수 — 난이도 + 10초컷 + 가산점 */
+export function recommendScore(it: EventItem): number {
+  let score = bonusScore(it);
+  for (const l of LEVELS) if (it.tags.includes(l)) score += RECOMMEND.level[l] ?? 0;
+  if (it.tags.includes('10초컷')) score += RECOMMEND.tenSecond;
+  return score;
+}
 
 export type SortKey = (typeof LIST.sorts)[number]['key'];
-const byDeadline = (a: EventItem, b: EventItem): number => a.deadline.localeCompare(b.deadline) || b.id - a.id;
 /**
- * 목록 정렬 함수. 홈 스크립트(src/pages/index.astro)가 카드의 data-score · data-deadline · data-id 로 같은 순서를 낸다 —
- * 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
+ * 목록 정렬 함수. 홈 스크립트(src/pages/index.astro)가 카드의 data-deadline · data-ease · data-bonus · data-score · data-id 로
+ * 같은 순서를 낸다 — 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
  */
 export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
-  recommend: (a, b) => recommendScore(b) - recommendScore(a) || byDeadline(a, b),
-  deadline: byDeadline,
+  // 마감 날짜 → 같은 날 안에서 쉬운 것 → 가산점 큰 것 → 새로 올라온 것
+  deadline: (a, b) => a.deadline.localeCompare(b.deadline) || easeRank(a) - easeRank(b) || bonusScore(b) - bonusScore(a) || b.id - a.id,
+  // 점수 높은 것 → 마감 가까운 것 → 새로 올라온 것
+  easy: (a, b) => recommendScore(b) - recommendScore(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id,
 };
-/** 홈 목록에 쓰는 순서 — 기본 정렬(LIST.defaultSort)로 늘어놓은 진행 중 이벤트 */
+/** 홈 목록에 쓰는 순서 — 기본 정렬(LIST.defaultSort)로 늘어놓은 진행 중 이벤트. ACTIVE_ITEMS(마감일 → id)와는 같은 날 안의 순서가 다르다 */
 export const HOME_ITEMS: EventItem[] = [...ACTIVE_ITEMS].sort(SORTERS[LIST.defaultSort]);
 
 const countBy = (opts: FacetOption[], keys: (it: EventItem) => string[]) =>

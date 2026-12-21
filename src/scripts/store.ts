@@ -9,8 +9,8 @@ export const LIST_VIEW_KEY = 'modumoa:listView:v1';
 export const FILTERS_OPEN_KEY = 'modumoa:filtersOpen:v2';
 /** 한 번에 보여 줄 이벤트 수 */
 export const PAGE_SIZE_KEY = 'modumoa:pageSize:v1';
-/** 이벤트 목록 정렬 ('recommend' · 'deadline') */
-export const SORT_KEY = 'modumoa:sort:v1';
+/** 이벤트 목록 정렬 ('deadline' 마감 임박순 · 'easy' 쉬운 것부터) */
+export const SORT_KEY = 'modumoa:sort:v2';
 export const CHANGE_EVENT = 'modumoa:change';
 
 export function readSet(key: string): Set<number> {

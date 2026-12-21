@@ -24,7 +24,7 @@ const TILES = [
   { label: '무로그인', count: STATS.noLogin, facet: 'lv', value: '무로그인', color: 'text-slate-900' },
   { label: '고보상 (5만 원 이상)', count: STATS.highReward, facet: 'rw', value: 'high', color: 'text-amber-700' },
 ];
-// 목록은 기본 정렬(LIST.defaultSort — 추천순)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
+// 목록은 기본 정렬(LIST.defaultSort — 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
 const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.label ?? '';
 const restCount = ACTIVE_ITEMS.length - firstItems.length;
@@ -393,7 +393,7 @@ const STAT =
       // 기본과 다른 정렬을 골라 둔 방문자: 전체 카드를 받아 다시 늘어놓을 때까지 목록을 흐리게 둔다 (순서가 눈앞에서 뒤바뀌지 않게).
       // 스크립트가 끝내 못 풀면 4초 뒤 스스로 푼다
       try {
-        var s = new URLSearchParams(location.search).get('sort') || localStorage.getItem('modumoa:sort:v1');
+        var s = new URLSearchParams(location.search).get('sort') || localStorage.getItem('modumoa:sort:v2');
         if (s && s !== defaultSort && sortKeys.indexOf(s) !== -1) {
           document.documentElement.dataset.sortWait = '1';
           setTimeout(function () {
@@ -467,12 +467,14 @@ const STAT =
 
   /**
    * 정렬 함수 — src/lib/events.ts 의 SORTERS 와 같은 순서를 내야 한다 (서버가 그린 첫 화면과 어긋나지 않게).
-   * 추천순: 점수(data-score) 높은 것 → 마감 가까운 것 → 새로 올라온 것 / 마감 임박순: 마감 가까운 것 → 새로 올라온 것
+   * deadline 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것(data-ease 작은 것) → 가산점(data-bonus) 큰 것 → 새로 올라온 것
+   * easy     쉬운 것부터: 점수(data-score) 높은 것 → 마감 가까운 것 → 새로 올라온 것
    */
-  const byDeadline = (a: HTMLElement, b: HTMLElement) => (a.dataset.deadline || '').localeCompare(b.dataset.deadline || '') || Number(b.dataset.id || 0) - Number(a.dataset.id || 0);
+  const num = (el: HTMLElement, key: string) => Number(el.dataset[key] || 0);
+  const byDate = (a: HTMLElement, b: HTMLElement) => (a.dataset.deadline || '').localeCompare(b.dataset.deadline || '');
   const SORTERS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
-    recommend: (a, b) => Number(b.dataset.score || 0) - Number(a.dataset.score || 0) || byDeadline(a, b),
-    deadline: byDeadline,
+    deadline: (a, b) => byDate(a, b) || num(a, 'ease') - num(b, 'ease') || num(b, 'bonus') - num(a, 'bonus') || num(b, 'id') - num(a, 'id'),
+    easy: (a, b) => num(b, 'score') - num(a, 'score') || byDate(a, b) || num(b, 'id') - num(a, 'id'),
   };
 
   const grid = document.getElementById('event-grid');
@@ -727,7 +729,7 @@ const STAT =
       // 기본과 다른 정렬은 전체 카드를 받은 뒤에 한다 — 첫 화면 카드(기본 정렬의 앞부분)만 다시 늘어놓으면 엉뚱한 순서가 잠깐 보인다
       const canSort = sortKey === SERVER_SORT || loaded || restFailed;
       if (canSort) {
-        matched.sort(SORTERS[sortKey] || byDeadline);
+        matched.sort(SORTERS[sortKey] || SORTERS.deadline);
         sortReady();
       }
 

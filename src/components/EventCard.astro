@@ -1,6 +1,6 @@
 ---
 import type { EventItem } from '../lib/events';
-import { addedDate, cardBadges, ddayLabel, facetTokens, formatDateShort, recommendScore, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
+import { addedDate, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, recommendScore, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
 
 interface Props {
   item: EventItem;
@@ -47,6 +47,8 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   data-id={item.id}
   data-deadline={item.deadline}
   data-value={value}
+  data-ease={easeRank(item)}
+  data-bonus={bonusScore(item)}
   data-score={recommendScore(item)}
   data-category={item.category}
   data-tags={item.tags.join(' ')}

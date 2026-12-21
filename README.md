@@ -69,7 +69,7 @@ Cloudflare 대시보드의 빌드 변수로만 넣습니다. 비워 두면 관�
 | --- | --- |
 | 본문 폭, 사이드바가 뜨는 화면 폭, 사이드바 폭, 긴 글 문단 폭 | `src/styles/global.css` 맨 위의 `@theme` · `:root` (`--container-site` · `--breakpoint-side` · `--side-w` · `--prose-w`) |
 | 첫 화면 카드 수, 「○개씩 보기」 선택지·기본값, 기본 보기 방식(격자·목록), 인피드 광고 위치, 홈의 글·가이드 개수 | `src/lib/ui.ts` |
-| 홈 목록의 정렬 선택지·기본 정렬(`LIST.sorts` · `LIST.defaultSort`), 「추천순」 점수 가중치(`RECOMMEND`), 카드에 보여 줄 태그 수(`CARD.maxTags`) | `src/lib/ui.ts` (정렬 함수는 `src/lib/events.ts` 의 `SORTERS` 와 `src/pages/index.astro` 스크립트의 `SORTERS` 가 같아야 한다) |
+| 홈 목록의 정렬 선택지·기본 정렬(`LIST.sorts` · `LIST.defaultSort`), 정렬 점수 가중치(`RECOMMEND`), 카드에 보여 줄 태그 수(`CARD.maxTags`) | `src/lib/ui.ts` (정렬 함수는 `src/lib/events.ts` 의 `SORTERS` 와 `src/pages/index.astro` 스크립트의 `SORTERS` 가 같아야 한다) |
 | 탭 순서·이름, 사이트 이름·설명 | `src/lib/site.ts` (`TABS` · `SITE`) |
 | 난이도·플랫폼 칩 구성 | `src/lib/events.ts` (`LEVELS` · `PLATFORMS`) |
 | 후원·요청 카드, 광고, 방문 통계, 도메인, 문의 메일 | Cloudflare 빌드 변수 (아래 「환경변수」) — 값을 비우거나 이름 뒤에 `_OFF` 를 붙이면 꺼진다 |
