@@ -1,0 +1,180 @@
+---
+/**
+ * 연봉 실수령액 계산기 본체 — /calc/salary/ 와 금액별 페이지(/calc/salary/5000/)가 함께 쓴다.
+ * 처음 화면의 숫자는 빌드할 때 계산해 HTML 에 넣고, 값을 바꾸면 브라우저가 같은 함수(src/lib/salary.ts)로 다시 계산한다.
+ */
+import { MEAL_NONTAX, PAYROLL_DATA as P, SALARY_QUICK, manLabel, monthlyNet } from '../lib/salary';
+import { won } from '../lib/calc';
+
+interface Props {
+  /** 처음에 보여 줄 연봉 (만 원) */
+  man?: number;
+}
+const { man = 4000 } = Astro.props;
+const r = monthlyNet({ annual: man * 10000 });
+
+const FIELD = 'w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3 text-right text-lg font-bold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200';
+const SELECT = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200';
+const UNIT = 'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400';
+const CHIP = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white';
+
+const DEDUCTIONS = [
+  { id: 'pension', name: '국민연금', how: `${P.pension.employee_rate}%`, value: r.pension },
+  { id: 'health', name: '건강보험', how: `${P.health.employee_rate}%`, value: r.health },
+  { id: 'care', name: '장기요양보험', how: `건강보험료의 ${P.care.ratio_to_health}%`, value: r.care },
+  { id: 'employment', name: '고용보험', how: `${P.employment.employee_rate}%`, value: r.employment },
+  { id: 'tax', name: '소득세', how: '간이세액표', value: r.incomeTax },
+  { id: 'local', name: '지방소득세', how: `소득세의 ${P.local_tax_ratio}%`, value: r.localTax },
+];
+---
+
+<section id="salary-calc" class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-track-section="salary-calc">
+  <div class="grid gap-4 sm:grid-cols-2">
+    <label class="block">
+      <span class="text-xs font-semibold text-slate-500">연봉 (세전)</span>
+      <span class="relative mt-1 block">
+        <input id="s-annual" type="text" inputmode="numeric" autocomplete="off" value={man.toLocaleString('ko-KR')} class:list={[FIELD, 'pr-14']} />
+        <span class={UNIT}>만 원</span>
+      </span>
+    </label>
+    <label class="block">
+      <span class="text-xs font-semibold text-slate-500">비과세액 (월 · 식대 등)</span>
+      <span class="relative mt-1 block">
+        <input id="s-nontax" type="text" inputmode="numeric" autocomplete="off" value={won(MEAL_NONTAX)} class:list={[FIELD, 'pr-10']} />
+        <span class={UNIT}>원</span>
+      </span>
+    </label>
+  </div>
+
+  <ul class="mt-3 flex flex-wrap gap-2" aria-label="연봉 빠른 선택">
+    {
+      SALARY_QUICK.map((q) => (
+        <li>
+          <button type="button" class={CHIP} data-amount={q} data-active={q === man ? 'true' : 'false'} aria-pressed={q === man ? 'true' : 'false'}>
+            {manLabel(q).replace(' 원', '')}
+          </button>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+    <label class="block">
+      <span class="text-xs font-semibold text-slate-500">부양가족 수 (본인 포함)</span>
+      <select id="s-family" class={SELECT}>
+        {Array.from({ length: 11 }, (_, i) => i + 1).map((n) => <option value={n}>{n}명{n === 1 ? ' (본인만)' : ''}</option>)}
+      </select>
+    </label>
+    <label class="block">
+      <span class="text-xs font-semibold text-slate-500">그중 8~20세 자녀 수</span>
+      <select id="s-kids" class={SELECT}>
+        {Array.from({ length: 8 }, (_, i) => i).map((n) => <option value={n}>{n === 0 ? '없음' : `${n}명`}</option>)}
+      </select>
+    </label>
+  </div>
+
+  <div class="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite">
+    <p class="text-xs font-bold tracking-wider text-emerald-700">월 실수령액</p>
+    <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">{won(r.net)}</span><span class="ml-1 text-lg">원</span></p>
+    <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
+      <div class="flex items-baseline justify-between gap-3 sm:block">
+        <dt class="whitespace-nowrap text-xs text-slate-500">세전 월급</dt>
+        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-monthly">{won(r.monthly)}</span>원</dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-3 sm:block">
+        <dt class="whitespace-nowrap text-xs text-slate-500">공제 합계</dt>
+        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-deduct">{won(r.deductions)}</span>원</dd>
+      </div>
+      <div class="flex items-baseline justify-between gap-3 sm:block">
+        <dt class="whitespace-nowrap text-xs text-slate-500">연 실수령액</dt>
+        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-annual-net">{won(r.annualNet)}</span>원</dd>
+      </div>
+    </dl>
+  </div>
+
+  <div class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+    <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+      <thead>
+        <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+          <th scope="col" class="py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">공제 항목</th>
+          <th scope="col" class="hidden whitespace-nowrap py-2.5 pr-3 font-semibold sm:table-cell">근로자 부담</th>
+          <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">매달 떼는 금액</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          DEDUCTIONS.map((d) => (
+            <tr class="border-b border-slate-100 last:border-0">
+              <th scope="row" class="py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3">
+                {d.name}
+                <span class="mt-0.5 block text-[11px] font-normal text-slate-500 sm:hidden">{d.how}</span>
+              </th>
+              <td class="hidden whitespace-nowrap py-3 pr-3 text-xs text-slate-500 sm:table-cell">{d.how}</td>
+              <td class="whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4"><span id={`d-${d.id}`}>{won(d.value)}</span>원</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </div>
+  <p id="s-note" class="mt-2 text-xs leading-relaxed text-slate-400">
+    연봉을 12로 나눠 매달 같은 금액을 받는 경우의 참고용 계산입니다. 실제 급여는 회사의 비과세 항목·공제·상여금 지급 방식에 따라 다를 수 있습니다.
+  </p>
+</section>
+
+<script>
+  import { monthlyNet } from '../lib/salary';
+  import { won } from '../lib/calc';
+
+  const root = document.getElementById('salary-calc');
+  if (root) {
+    const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+    const num = (v: string) => Number(v.replace(/[^\d]/g, '')) || 0;
+    const annualEl = $<HTMLInputElement>('s-annual');
+    const nontaxEl = $<HTMLInputElement>('s-nontax');
+    const familyEl = $<HTMLSelectElement>('s-family');
+    const kidsEl = $<HTMLSelectElement>('s-kids');
+    const quick = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-amount]'));
+
+    function compute() {
+      // 연봉은 만 원 단위로 받는다 (최대 1,000억 원)
+      const man = Math.min(num(annualEl.value), 10_000_000);
+      const family = Number(familyEl.value) || 1;
+      // 8~20세 자녀는 부양가족 안에 들어가므로 (가족 수 − 1)명을 넘을 수 없다
+      if (Number(kidsEl.value) > family - 1) kidsEl.value = String(Math.max(0, Math.min(family - 1, kidsEl.options.length - 1)));
+      const r = monthlyNet({ annual: man * 10000, nontax: num(nontaxEl.value), family, kids: Number(kidsEl.value) || 0 });
+
+      $('r-net').textContent = won(r.net);
+      $('r-monthly').textContent = won(r.monthly);
+      $('r-deduct').textContent = won(r.deductions);
+      $('r-annual-net').textContent = won(r.annualNet);
+      $('d-pension').textContent = won(r.pension);
+      $('d-health').textContent = won(r.health);
+      $('d-care').textContent = won(r.care);
+      $('d-employment').textContent = won(r.employment);
+      $('d-tax').textContent = won(r.incomeTax);
+      $('d-local').textContent = won(r.localTax);
+      for (const b of quick) {
+        const on = Number(b.dataset.amount) === man;
+        b.dataset.active = String(on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+    }
+
+    for (const el of [annualEl, nontaxEl]) {
+      el.addEventListener('input', () => {
+        const n = num(el.value);
+        el.value = n ? won(n) : '';
+        compute();
+      });
+    }
+    familyEl.addEventListener('change', compute);
+    kidsEl.addEventListener('change', compute);
+    for (const b of quick) {
+      b.addEventListener('click', () => {
+        annualEl.value = won(Number(b.dataset.amount));
+        compute();
+      });
+    }
+  }
+</script>

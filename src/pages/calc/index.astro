@@ -3,13 +3,17 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import { PARKING_AMOUNTS } from '../../lib/finance';
 import { wonShort } from '../../lib/calc';
+import { SALARY_PRESETS, SALARY_YEAR, manLabel } from '../../lib/salary';
+import { LEAVE_YEAR } from '../../lib/parental-leave';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 const path = '/calc/';
-const title = '계산기 모음 — 세후 이자·출산 지원금';
-const description = '예금·적금·파킹통장 세후 이자 계산기와 출산·육아 지원금 계산기. 금액과 기간만 넣으면 세금을 뺀 실수령액을 바로 계산합니다.';
+const title = '계산기 모음 — 연봉 실수령액·세후 이자·육아휴직 급여';
+const description = '연봉 실수령액, 예금·적금·파킹통장 세후 이자, 육아휴직 급여, 출산·육아 지원금 계산기. 금액과 기간만 넣으면 실제로 받는 돈을 바로 계산합니다.';
 const TOOLS = [
+  { href: '/calc/salary/', name: `${SALARY_YEAR} 연봉 실수령액 계산기`, desc: '연봉에서 4대보험과 소득세를 떼고 실제로 받는 월급을 계산합니다.', tone: 'amber' },
   { href: '/calc/interest/', name: '세후 이자 계산기', desc: '예금·적금·파킹통장 이자를 세금 15.4%를 뺀 실수령액으로 계산합니다.', tone: 'emerald' },
+  { href: '/calc/parental-leave/', name: `${LEAVE_YEAR} 육아휴직 급여 계산기`, desc: '통상임금과 휴직 개월 수로 달마다 받는 급여와 총액을 계산합니다.', tone: 'rose' },
   { href: '/calc/childbirth/', name: '출산·육아 지원금 계산기', desc: '출생 순위와 아이 개월 수로 앞으로 받을 지원금 총액을 계산합니다.', tone: 'violet' },
   { href: '/parking/', name: '파킹통장 금액별 순위', desc: '맡길 금액을 넣으면 실효 금리순으로 다시 정렬합니다.', tone: 'sky' },
 ];
@@ -17,6 +21,8 @@ const TONE: Record<string, string> = {
   emerald: 'from-emerald-50 hover:border-emerald-300 text-emerald-700',
   violet: 'from-violet-50 hover:border-violet-300 text-violet-700',
   sky: 'from-sky-50 hover:border-sky-300 text-sky-700',
+  amber: 'from-amber-50 hover:border-amber-300 text-amber-700',
+  rose: 'from-rose-50 hover:border-rose-300 text-rose-700',
 };
 const trail = [
   { name: '홈', path: '/' },
@@ -49,7 +55,20 @@ const jsonLd = [
       }
     </ul>
 
-    <section class="mt-10" aria-labelledby="amount-heading">
+    <section class="mt-10" aria-labelledby="salary-heading">
+      <h2 id="salary-heading" class="text-lg font-extrabold tracking-tight text-slate-900">연봉별 실수령액</h2>
+      <ul class="mt-3 flex flex-wrap gap-2">
+        {
+          SALARY_PRESETS.map((man) => (
+            <li>
+              <a href={`/calc/salary/${man}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">{manLabel(man)}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="mt-8" aria-labelledby="amount-heading">
       <h2 id="amount-heading" class="text-lg font-extrabold tracking-tight text-slate-900">금액별 파킹통장 이자</h2>
       <ul class="mt-3 flex flex-wrap gap-2">
         {

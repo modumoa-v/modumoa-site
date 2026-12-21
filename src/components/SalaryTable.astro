@@ -1,0 +1,41 @@
+---
+/** 연봉별 월 실수령액 표 — 금액별 페이지로 이어지는 링크를 겸한다. 숫자는 빌드할 때 계산한다. */
+import { SALARY_PRESETS, manLabel, monthlyNet } from '../lib/salary';
+import { won } from '../lib/calc';
+
+interface Props {
+  /** 지금 보고 있는 연봉 (만 원) — 그 줄을 강조한다 */
+  current?: number;
+}
+const { current } = Astro.props;
+const rows = SALARY_PRESETS.map((man) => ({ man, r: monthlyNet({ annual: man * 10000 }) }));
+---
+
+<div class="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+  <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+    <thead>
+      <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+        <th scope="col" class="whitespace-nowrap py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">연봉</th>
+        <th scope="col" class="hidden whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:table-cell">세전 월급</th>
+        <th scope="col" class="whitespace-nowrap py-2.5 pr-2 text-right font-semibold sm:pr-3">공제 합계</th>
+        <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">월 실수령액</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map(({ man, r }) => (
+          <tr class:list={['border-b border-slate-100 last:border-0', man === current && 'bg-emerald-50/70']}>
+            <th scope="row" class="whitespace-nowrap py-3 pl-3 pr-2 font-bold sm:pl-4 sm:pr-3">
+              <a href={`/calc/salary/${man}/`} aria-current={man === current ? 'page' : undefined} class="text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-emerald-700">
+                {manLabel(man)}
+              </a>
+            </th>
+            <td class="hidden whitespace-nowrap py-3 pr-3 text-right tabular-nums text-slate-600 sm:table-cell">{won(r.monthly)}원</td>
+            <td class="whitespace-nowrap py-3 pr-2 text-right tabular-nums text-slate-600 sm:pr-3">{won(r.deductions)}원</td>
+            <td class="whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4">{won(r.net)}원</td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>

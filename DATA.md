@@ -10,6 +10,8 @@
 | `src/data/parking.json` | 매주 | `/parking/`, `/parking/amount/…`, 이자 계산기 |
 | `src/data/cards.json` | 매달 | `/cards/` |
 | `src/data/benefits.json` | 제도 변경 시 | `/calc/childbirth/` |
+| `src/data/payroll-<연도>.json` · `income-tax-table-<연도>.json` | 해마다 (요율·간이세액표가 바뀔 때) | `/calc/salary/`, `/calc/salary/<만원>/` |
+| `src/data/parental-leave-<연도>.json` | 제도 변경 시 | `/calc/parental-leave/` |
 | `src/content/guides/*.md` | 수시 | `/guides/<파일명>/`, RSS |
 | `src/data/affiliates.json` | 제휴 캠페인이 바뀔 때 | 이벤트 상세·비교표·계산기 아래 제휴 추천 블록 |
 
@@ -182,6 +184,17 @@ faq:                               # 선택. 글 아래 자주 묻는 질문 + F
   ]
 }
 ```
+
+## 계산기 기준값 — `payroll-2026.json` · `income-tax-table-2026.json` · `parental-leave-2026.json`
+
+연봉 실수령액·육아휴직 급여 계산기가 쓰는 요율과 상한입니다. 수집 파이프라인이 매일 바꾸는 파일이 아니라, **법령·고시가 바뀔 때 사람이 원문을 확인하고 고치는 파일**입니다.
+
+- 값을 바꿀 때는 같은 파일의 `sources`(무엇을 · 어느 자료에서 · 주소 · 확인일 `checked`)도 함께 고칩니다. 화면의 「기준 자료와 출처」가 이 값으로 만들어집니다.
+- 공식 원문에서 확인하지 못한 값은 넣지 않습니다.
+- `income-tax-table-2026.json` 은 소득세법 시행령 [별표 2] 근로소득 간이세액표를 그대로 옮긴 것입니다. `rows` 의 한 줄은 `[월급여 이상(천원), 미만(천원), 가족 1명 세액, …, 가족 11명 세액]` 이고, 별표가 개정되면 일부만 손대지 말고 통째로 다시 만듭니다.
+- 고친 뒤에는 `node scripts/check-calc.mjs` 를 돌립니다. 원문에서 옮겨 둔 대조값(간이세액표 줄, 보험료 예시, 급여 상한)과 계산 결과가 하나라도 다르면 실패합니다. 요율이 바뀌었다면 스크립트의 대조값도 새 원문 값으로 바꿉니다.
+- 해가 바뀌면 새 연도 파일을 만들고 `src/lib/salary.ts` · `src/lib/parental-leave.ts` 의 import 경로를 바꿉니다. 화면의 연도 표기는 파일의 `year` 에서 나옵니다.
+- 연봉별 랜딩 페이지 목록은 `src/lib/salary.ts` 의 `SALARY_PRESETS`(만 원 단위)입니다.
 
 ## `src/content/guides/<slug>.md`
 

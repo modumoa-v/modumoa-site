@@ -1,0 +1,141 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Breadcrumb from '../../../components/Breadcrumb.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import Faq from '../../../components/Faq.astro';
+import SupportCards from '../../../components/SupportCards.astro';
+import SalaryCalc from '../../../components/SalaryCalc.astro';
+import SalaryMethod from '../../../components/SalaryMethod.astro';
+import SalaryTable from '../../../components/SalaryTable.astro';
+import { MEAL_NONTAX, PAYROLL_DATA as P, SALARY_PRESETS, SALARY_YEAR, manLabel, monthlyNet } from '../../../lib/salary';
+import { won, wonShort } from '../../../lib/calc';
+import { breadcrumb, faqPage, webPage } from '../../../lib/seo';
+
+/** 금액별 랜딩 — "연봉 5000 실수령액" 같은 검색을 받는다. 금액 목록은 src/lib/salary.ts 의 SALARY_PRESETS */
+export function getStaticPaths() {
+  return SALARY_PRESETS.map((man, i) => ({
+    params: { amount: String(man) },
+    props: { man, prev: SALARY_PRESETS[i - 1] ?? null, next: SALARY_PRESETS[i + 1] ?? null },
+  }));
+}
+
+const { man, prev, next } = Astro.props as { man: number; prev: number | null; next: number | null };
+const path = `/calc/salary/${man}/`;
+const label = manLabel(man);
+const r = monthlyNet({ annual: man * 10000 });
+const insurance = r.pension + r.health + r.care + r.employment;
+const taxes = r.incomeTax + r.localTax;
+/** 부양가족 수에 따라 달라지는 소득세와 실수령액 (자녀 세액공제는 넣지 않은 값) */
+const byFamily = [1, 2, 3, 4].map((family) => ({ family, r: monthlyNet({ annual: man * 10000, family }) }));
+
+const name = `${SALARY_YEAR} 연봉 ${label} 실수령액`;
+const title = `${name} — 월 ${won(r.net)}원`;
+const description = `${SALARY_YEAR}년 기준 연봉 ${label}의 월 실수령액은 ${won(r.net)}원입니다. 세전 월급 ${won(r.monthly)}원에서 4대보험 ${won(insurance)}원, 소득세·지방소득세 ${won(taxes)}원을 뺀 금액 (식대 ${wonShort(MEAL_NONTAX)} 비과세·부양가족 1명 기준).`;
+
+const FAQ = [
+  {
+    q: `연봉 ${label}이면 한 달에 얼마를 받나요?`,
+    a: `${SALARY_YEAR}년 기준 세전 월급 ${won(r.monthly)}원에서 공제 ${won(r.deductions)}원을 빼고 ${won(r.net)}원을 받습니다. 식대 ${wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다.`,
+  },
+  {
+    q: `연봉 ${label}에서 4대보험은 얼마나 떼나요?`,
+    a: `국민연금 ${won(r.pension)}원, 건강보험 ${won(r.health)}원, 장기요양보험 ${won(r.care)}원, 고용보험 ${won(r.employment)}원으로 매달 ${won(insurance)}원입니다.`,
+  },
+  {
+    q: `연봉 ${label}의 소득세는 얼마인가요?`,
+    a: `근로소득 간이세액표 기준으로 소득세 ${won(r.incomeTax)}원과 지방소득세 ${won(r.localTax)}원을 매달 뗍니다. 부양가족이 3명이면 소득세가 ${won(byFamily[2].r.incomeTax)}원으로 줄어듭니다.`,
+  },
+  {
+    q: '퇴직금이 연봉에 포함된 계약이면 어떻게 되나요?',
+    a: `연봉을 13으로 나눠 12번은 월급으로, 1번은 퇴직금으로 받는 계약이라면 세전 월급이 ${won(Math.floor((man * 10000) / 13))}원으로 줄어듭니다. 이 경우 연봉 칸에 12개월치 금액(연봉 × 12 ÷ 13)을 넣어 계산하세요.`,
+  },
+];
+
+const trail = [
+  { name: '홈', path: '/' },
+  { name: '계산기', path: '/calc/' },
+  { name: '연봉 실수령액 계산기', path: '/calc/salary/' },
+  { name: `연봉 ${label}`, path },
+];
+const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { name, description, path, dateModified: P.checked }), faqPage(FAQ)];
+const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-emerald-300';
+---
+
+<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+    <Breadcrumb trail={trail} />
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+      <span class="whitespace-nowrap">{SALARY_YEAR} 연봉 {label}</span> <span class="whitespace-nowrap">실수령액</span>
+    </h1>
+    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
+      연봉 {label}이면 세전 월급은 <span class="whitespace-nowrap">{won(r.monthly)}원</span>, 4대보험과 세금 <span class="whitespace-nowrap">{won(r.deductions)}원</span>을 떼고
+      <strong class="whitespace-nowrap font-extrabold text-emerald-700">월 {won(r.net)}원</strong>을 받습니다.
+      <span class="text-slate-500">(식대 {wonShort(MEAL_NONTAX)} 비과세 · 부양가족 1명 기준)</span>
+    </p>
+
+    <SalaryCalc man={man} />
+
+    <nav class="mt-4 flex gap-3" aria-label="가까운 연봉">
+      {
+        prev && (
+          <a href={`/calc/salary/${prev}/`} class={STEP}>
+            <span class="text-xs text-slate-500">← 낮은 연봉</span>
+            <span class="text-sm font-extrabold text-slate-900">{manLabel(prev)}</span>
+          </a>
+        )
+      }
+      {
+        next && (
+          <a href={`/calc/salary/${next}/`} class:list={[STEP, 'text-right']}>
+            <span class="text-xs text-slate-500">높은 연봉 →</span>
+            <span class="text-sm font-extrabold text-slate-900">{manLabel(next)}</span>
+          </a>
+        )
+      }
+    </nav>
+
+    <SupportCards class="mt-5 side:hidden" />
+
+    <section class="mt-8" aria-labelledby="family-heading">
+      <h2 id="family-heading" class="text-lg font-extrabold tracking-tight text-slate-900">부양가족 수에 따른 실수령액</h2>
+      <p class="mt-1 text-sm text-slate-600">가족 수가 늘면 매달 떼는 소득세가 줄어듭니다. 4대보험료는 같습니다.</p>
+      <div class="relative mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+          <thead>
+            <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
+              <th scope="col" class="whitespace-nowrap py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">부양가족</th>
+              <th scope="col" class="whitespace-nowrap py-2.5 pr-2 text-right font-semibold sm:pr-3">소득세</th>
+              <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">월 실수령액</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              byFamily.map((f) => (
+                <tr class="border-b border-slate-100 last:border-0">
+                  <th scope="row" class="whitespace-nowrap py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3">{f.family}명{f.family === 1 && <span class="font-normal text-slate-500"> (본인)</span>}</th>
+                  <td class="whitespace-nowrap py-3 pr-2 text-right tabular-nums text-slate-600 sm:pr-3">{won(f.r.incomeTax)}원</td>
+                  <td class="whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4">{won(f.r.net)}원</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="mt-8" aria-labelledby="table-heading">
+      <h2 id="table-heading" class="text-lg font-extrabold tracking-tight text-slate-900">다른 연봉의 실수령액</h2>
+      <div class="mt-3"><SalaryTable current={man} /></div>
+      <p class="mt-3 text-sm text-slate-600">
+        표에 없는 금액은 <a href="/calc/salary/" class="font-semibold text-emerald-700 underline">연봉 실수령액 계산기</a>에서 직접 넣어 계산할 수 있습니다.
+      </p>
+    </section>
+
+    <AdSlot placement="article" class="mt-8" />
+
+    <SalaryMethod />
+
+    <div class="mt-10"><Faq items={FAQ} /></div>
+    <AdSlot placement="bottom" class="mt-10" />
+  </div>
+</BaseLayout>
