@@ -332,9 +332,11 @@ const STAT =
       </script>
 
       <!-- 켜진 조건 요약 + 한 번에 지우기 -->
-      <div id="active-filters" hidden class="mt-2.5 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2">
-        <p id="active-summary" class="min-w-0 text-[13px] font-semibold text-slate-700 sm:truncate"></p>
-        <button id="clear-filters" type="button" class="shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold text-emerald-700 hover:bg-emerald-50">조건 지우기</button>
+      <div id="active-filters" hidden class="mt-2.5 flex flex-wrap items-center gap-1.5 border-t border-slate-100 pt-2.5">
+        <span class="mr-0.5 whitespace-nowrap text-xs font-semibold text-slate-400">적용된 조건</span>
+        <!-- 칩은 스크립트가 채운다. 줄(조건 종류)마다 색이 다르고, 칩을 누르면 그 조건만 풀린다 -->
+        <div id="active-chips" class="contents"></div>
+        <button id="clear-filters" type="button" class="ml-auto inline-flex min-h-8 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-800">모두 지우기</button>
       </div>
     </div>
   </section>
@@ -450,7 +452,17 @@ const STAT =
     const chipEls = facetEls.filter((b) => !('tile' in b.dataset));
     const clearAllBtn = document.querySelector<HTMLButtonElement>('[data-clear-all]');
     const activeBox = document.getElementById('active-filters');
-    const activeSummary = document.getElementById('active-summary');
+    const activeChips = document.getElementById('active-chips');
+    /** 적용된 조건 칩의 색 — 조건 종류별 (Tailwind 가 클래스를 찾을 수 있게 전체 문자열로 둔다) */
+    const CHIP_TONE: Record<string, string> = {
+      st: 'border-emerald-200 bg-emerald-50 text-emerald-800 hover:border-emerald-400',
+      lv: 'border-blue-200 bg-blue-50 text-blue-800 hover:border-blue-400',
+      pf: 'border-violet-200 bg-violet-50 text-violet-800 hover:border-violet-400',
+      rw: 'border-amber-200 bg-amber-50 text-amber-900 hover:border-amber-400',
+      cat: 'border-teal-200 bg-teal-50 text-teal-800 hover:border-teal-400',
+      q: 'border-slate-300 bg-slate-100 text-slate-800 hover:border-slate-500',
+    };
+    const X_ICON = '<svg viewBox="0 0 24 24" class="h-3.5 w-3.5 shrink-0 opacity-60" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
     const clearBtn = document.getElementById('clear-filters') as HTMLButtonElement | null;
     /** 「오늘 신규」 기준일 = 사이트를 마지막으로 만든 날 */
     const newDate = grid.dataset.buildDate || '';
@@ -567,11 +579,25 @@ const STAT =
         clearAllBtn.setAttribute('aria-pressed', String(none));
       }
       // 켜진 조건 요약
-      if (activeBox && activeSummary) {
+      if (activeBox && activeChips) {
         const labelOf = (f: Facet) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label || sel[f] || '';
-        const parts = [...picked.map(labelOf), query.trim() ? `"${query.trim()}"` : ''].filter(Boolean);
-        activeBox.hidden = parts.length === 0;
-        activeSummary.textContent = parts.join(' · ');
+        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : [])];
+        activeBox.hidden = items.length === 0;
+        activeChips.textContent = '';
+        for (const it of items) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.removeFilter = it.key;
+          b.dataset.label = `조건 해제: ${it.text}`;
+          b.className = `inline-flex min-h-8 max-w-full items-center gap-1 rounded-full border py-1 pl-3 pr-2 text-[13px] font-bold transition ${CHIP_TONE[it.key] || CHIP_TONE.q}`;
+          b.setAttribute('aria-label', `${it.text} 조건 해제`);
+          const t = document.createElement('span');
+          t.className = 'min-w-0 break-all';
+          t.textContent = it.text;
+          b.appendChild(t);
+          b.insertAdjacentHTML('beforeend', X_ICON);
+          activeChips.appendChild(b);
+        }
       }
       // 접어 둔 상세 필터 안에서 고른 조건 수
       if (detailCount) {
@@ -769,6 +795,17 @@ const STAT =
     };
     resetBtn?.addEventListener('click', resetAll);
     clearBtn?.addEventListener('click', resetAll);
+    // 적용된 조건 칩을 누르면 그 조건만 푼다
+    activeChips?.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-remove-filter]');
+      if (!b) return;
+      const key = b.dataset.removeFilter || '';
+      if (key === 'q') {
+        query = '';
+        if (searchInput) searchInput.value = '';
+      } else delete sel[key as Facet];
+      update();
+    });
     clearAllBtn?.addEventListener('click', resetAll);
 
     let searchTimer: number | undefined;
