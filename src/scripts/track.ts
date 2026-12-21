@@ -252,7 +252,7 @@ function onClick(e: MouseEvent): void {
 
   const btn = t.closest<HTMLElement>('button,[role="button"],summary');
   if (btn && btn.tagName !== 'SUMMARY') {
-    const key = btn.dataset.quick || btn.dataset.level || btn.dataset.platform || btn.dataset.cat || btn.dataset.mode || btn.dataset.amount || btn.id || '';
+    const key = btn.dataset.quick || btn.dataset.viewBtn || btn.dataset.level || btn.dataset.platform || btn.dataset.cat || btn.dataset.mode || btn.dataset.amount || btn.id || '';
     window.setTimeout(() => {
       const pressed = btn.getAttribute('aria-pressed') ?? btn.dataset.active;
       track('button_click', {

@@ -33,7 +33,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
-  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">세후 이자 계산기</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600">예금·적금·파킹통장 이자를 세금을 뺀 실수령액으로 계산합니다.</p>
@@ -82,17 +82,17 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       <div class="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite">
         <p class="text-xs font-bold tracking-wider text-emerald-700">세후 이자</p>
         <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">0</span><span class="ml-1 text-lg">원</span></p>
-        <dl class="mt-4 grid grid-cols-3 gap-3 text-sm">
-          <div><dt class="text-xs text-slate-500">세전 이자</dt><dd class="font-bold tabular-nums text-slate-800"><span id="r-gross">0</span>원</dd></div>
-          <div><dt class="text-xs text-slate-500">세금</dt><dd class="font-bold tabular-nums text-slate-800"><span id="r-tax">0</span>원</dd></div>
-          <div><dt class="text-xs text-slate-500">만기 수령액</dt><dd class="font-bold tabular-nums text-slate-800"><span id="r-total">0</span>원</dd></div>
+        <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
+          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">세전 이자</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-gross">0</span>원</dd></div>
+          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">세금</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-tax">0</span>원</dd></div>
+          <div class="flex items-baseline justify-between gap-3 sm:block"><dt class="whitespace-nowrap text-xs text-slate-500">만기 수령액</dt><dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-total">0</span>원</dd></div>
         </dl>
         <p id="r-note" class="mt-3 text-xs text-emerald-900/70"></p>
       </div>
 
       <!-- 결과 직후: 같은 금액으로 볼 수 있는 파킹통장 -->
       <div class="mt-4" id="parking-top" hidden>
-        <p class="text-sm font-bold text-slate-800"><span id="pt-amount"></span> 기준 파킹통장 TOP 3 <span class="font-normal text-slate-500">(30일 세후 이자)</span></p>
+        <p class="text-sm font-bold text-slate-800"><span id="pt-amount"></span> 기준 파킹통장 TOP 3 <span class="whitespace-nowrap font-normal text-slate-500">(30일 세후 이자)</span></p>
         <ol id="pt-list" class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm"></ol>
       </div>
       <p class="mt-3 text-sm">
@@ -100,7 +100,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       </p>
     </section>
 
-    <SupportCards class="mt-5 xl:hidden" />
+    <SupportCards class="mt-5 min-[1800px]:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
 

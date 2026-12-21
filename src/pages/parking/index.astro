@@ -42,14 +42,14 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
-  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
     <header class="mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">파킹통장 금리 비교</h1>
       <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
         광고에 나오는 최고금리가 아니라, 맡기는 금액 전체에 실제로 붙는 <strong class="text-slate-800">실효 금리</strong> 순서로 정렬했습니다.
-        <time datetime={PARKING.updated_at} class="ml-1 text-slate-400">{formatUpdatedAt(PARKING.updated_at)} 갱신</time>
+        <time datetime={PARKING.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt(PARKING.updated_at)} 갱신</time>
       </p>
     </header>
 
@@ -97,7 +97,7 @@ const jsonLd = [
       </p>
     </section>
 
-    <SupportCards class="mt-5 xl:hidden" />
+    <SupportCards class="mt-5 min-[1800px]:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
 
@@ -107,8 +107,9 @@ const jsonLd = [
         {
           PARKING_AMOUNTS.map((a) => (
             <li>
-              <a href={`/parking/amount/${a.slug}/`} class="block rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
-                파킹통장 {wonShort(a.amount)} 이자 <span aria-hidden="true">→</span>
+              <a href={`/parking/amount/${a.slug}/`} class="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-bold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
+                <span>파킹통장 <span class="whitespace-nowrap">{wonShort(a.amount)} 이자</span></span>
+                <span class="shrink-0 text-slate-400" aria-hidden="true">→</span>
               </a>
             </li>
           ))

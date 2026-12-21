@@ -21,7 +21,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { name: title
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
-  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{heading}</h1>
     {updated && <p class="mt-1 text-xs text-slate-400">최종 수정 {updated.replace(/-/g, '.')}</p>}

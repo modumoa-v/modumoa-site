@@ -57,7 +57,7 @@ const jsonLd = [
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="deals" ogImage={`/og/hub/${hub.slug}.png`} noindex={count === 0} jsonLd={jsonLd}>
-  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
     <header class="mt-4">
@@ -95,12 +95,12 @@ const jsonLd = [
           ))}
         </ol>
       ) : (
-        <div class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3">
+        <div class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4">
           {shown.map((it, i) => (
             <>
               <EventCard item={it} />
               {i === 11 && shown.length > 15 && (
-                <div class="sm:col-span-2 @5xl:col-span-3 empty:hidden"><AdSlot placement="infeed" /></div>
+                <div class="sm:col-span-2 @5xl:col-span-3 @7xl:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
               )}
             </>
           ))}

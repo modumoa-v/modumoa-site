@@ -48,7 +48,9 @@ const fullTitle = path === '/' || title.length > 58 ? title : `${title} | ${SITE
 const ogImageUrl = new URL(ogImage, Astro.site).toString();
 // PC 사이드바: 한쪽에 후원·요청 카드, 반대쪽에 광고 1개. 둘 다 없으면 사이드바 자체를 만들지 않는다
 const hasSupport = Boolean(INTEGRATIONS.donateUrl || INTEGRATIONS.requestUrl);
-const hasSide = hasSupport || sideAdEnabled;
+// 페이지가 왼쪽 사이드바에 넣을 내용을 slot="side" 로 줄 수 있다 (홈의 「오늘의 정리」)
+const hasSideSlot = Astro.slots.has('side');
+const hasSide = hasSupport || sideAdEnabled || hasSideSlot;
 const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 const { adsenseClient, gaId, cfBeaconToken, logEndpoint, naverVerification, googleVerification } = INTEGRATIONS;
 
@@ -144,14 +146,18 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     >
     <Header tab={tab} />
     <!--
-      1280px 이상: [사이드바 | 본문(최대 1024px) | 사이드바] 3단. 본문 폭은 모든 페이지가 같다(max-w-5xl). 사이드바는 스크롤해도 따라온다(sticky).
-      그보다 좁으면 사이드바를 숨기고 후원·요청 카드를 본문 아래로 내린다.
+      본문 폭은 모든 페이지가 같다(max-w-7xl = 1280px).
+      화면이 1800px 이상이라 본문 바깥에 여백이 남을 때만 [사이드바 | 본문 | 사이드바] 3단이 된다.
+      사이드바가 본문을 밀어 좁히는 일은 없다. 그보다 좁은 화면에서는 사이드바 내용이 본문 안/아래로 들어간다.
     -->
-    <div class:list={[hasSide && 'has-side xl:grid xl:grid-cols-[minmax(15rem,1fr)_minmax(0,64rem)_minmax(15rem,1fr)]']}>
+    <div class:list={[hasSide && 'has-side min-[1800px]:grid min-[1800px]:grid-cols-[minmax(15rem,1fr)_minmax(0,80rem)_minmax(15rem,1fr)]']}>
       {
         hasSide && (
-          <aside class="hidden xl:block" aria-label="후원·요청">
-            <div class="sticky top-[4.5rem] ml-auto w-60 pb-8 pl-2 pr-6 pt-10">{hasSupport && <SupportCards variant="side" />}</div>
+          <aside class="hidden min-[1800px]:block" aria-label="사이드바">
+            <div class="sticky top-[4.5rem] ml-auto flex w-60 flex-col gap-3 pb-8 pl-2 pr-6 pt-10">
+              <slot name="side" />
+              {hasSupport && <SupportCards variant="side" />}
+            </div>
           </aside>
         )
       }
@@ -159,7 +165,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         <slot />
         {
           hasSupport && supportBelow && (
-            <div class="mx-auto mt-12 max-w-5xl px-4 sm:px-6 xl:hidden">
+            <div class="mx-auto mt-12 max-w-7xl px-4 sm:px-6 min-[1800px]:hidden">
               <SupportCards />
             </div>
           )
@@ -167,7 +173,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       </main>
       {
         hasSide && (
-          <aside class="hidden xl:block" aria-label="광고">
+          <aside class="hidden min-[1800px]:block" aria-label="광고">
             <div class="sticky top-[4.5rem] w-60 pb-8 pl-6 pr-2 pt-10">{sideAdEnabled && <AdSlot placement="side" />}</div>
           </aside>
         )

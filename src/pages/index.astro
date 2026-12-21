@@ -62,13 +62,15 @@ const jsonLd = [
 ];
 
 const CHIP_BASE =
-  'inline-flex min-h-10 shrink-0 select-none items-center gap-1.5 rounded-full border bg-white px-3.5 text-[13px] font-semibold transition active:scale-[0.97] sm:min-h-9';
+  'inline-flex min-h-10 shrink-0 select-none items-center gap-1.5 whitespace-nowrap rounded-full border bg-white px-3.5 text-[13px] font-semibold transition active:scale-[0.97] sm:min-h-9';
 const QUICK_CHIP = `${CHIP_BASE} border-slate-200 text-slate-600 hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white data-[active=true]:shadow-sm`;
 const FACET_CHIP = `${CHIP_BASE} border-slate-200 text-slate-600 hover:border-slate-400 hover:text-slate-900 data-[active=true]:border-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white data-[active=true]:shadow-sm`;
 const CAT_CHIP =
-  'inline-flex min-h-9 shrink-0 select-none items-center gap-1 rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 active:scale-[0.97] data-[active=true]:border-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white sm:min-h-8';
+  'inline-flex min-h-9 shrink-0 select-none items-center gap-1 whitespace-nowrap rounded-full border border-slate-200 bg-white px-3 text-xs font-medium text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 active:scale-[0.97] data-[active=true]:border-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white sm:min-h-8';
+const VIEW_BTN =
+  'inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[10px] px-2.5 text-[13px] font-semibold text-slate-500 transition hover:text-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white';
 const CHIP_ROW = 'no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5';
-const ROW_LABEL = 'w-9 shrink-0 text-xs font-semibold text-slate-400';
+const ROW_LABEL = 'w-10 shrink-0 whitespace-nowrap text-xs font-semibold text-slate-400';
 const COUNT = 'text-[11px] font-bold tabular-nums opacity-70';
 const LEVEL_DOT: Record<string, string> = { 무로그인: 'bg-sky-500', 간단: 'bg-emerald-500', 보통: 'bg-amber-500', 복잡: 'bg-rose-500' };
 const LEVEL_HELP: Record<string, string> = {
@@ -84,7 +86,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
   <!-- 현황판 -->
   <section class="hero-panel relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-white">
     <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-5xl px-4 pb-7 pt-8 sm:px-6 sm:pt-11">
+    <div class="relative mx-auto max-w-7xl px-4 pb-5 pt-6 sm:px-6 sm:pt-7">
       <p class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-xs font-semibold text-emerald-700 shadow-sm">
         <span class="relative flex h-1.5 w-1.5">
           <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
@@ -93,14 +95,14 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
         <time datetime={UPDATED_AT}>{formatUpdatedAt()} 갱신</time>
         <span id="new-note" hidden class="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white">지난 방문 이후 새 이벤트 <span id="new-count">0</span>건</span>
       </p>
-      <h1 class="mt-4 text-[26px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-4xl">
-        오늘 참여할 수 있는 <span class="bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">혜택·이벤트 {STATS.total}건</span>
+      <h1 class="mt-3 text-[26px] font-extrabold leading-tight tracking-tight text-slate-900 sm:text-[32px]">
+        오늘 참여할 수 있는 <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">혜택·이벤트 {STATS.total}건</span>
       </h1>
-      <p class="mt-2 max-w-2xl text-[15px] leading-relaxed text-slate-600">
+      <p class="mt-1.5 max-w-4xl text-[15px] leading-relaxed text-slate-600">
         공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 로그인 없이 끝나는 것부터 골라 보세요.
       </p>
 
-      <div class="mt-5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
+      <div class="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         <a href="/events/today/" class={STAT}>
           <span class="text-xs font-semibold text-slate-500">오늘 마감</span>
           <span class="mt-0.5 text-2xl font-extrabold tabular-nums text-rose-600">{STATS.today}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
@@ -125,32 +127,60 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     </div>
   </section>
 
-  <!-- 오늘의 정리 (데일리 글) -->
+  <!--
+    오늘의 정리 — 이벤트 목록을 아래로 밀지 않도록 자리를 적게 쓴다.
+    1800px 이상: 왼쪽 사이드바(스크롤을 따라옴) / 그보다 좁으면 한 줄짜리 띠(옆으로 밀어 보기)
+  -->
+  <Fragment slot="side">
+    {
+      daily.length > 0 && (
+        <nav aria-labelledby="side-daily-heading" class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm" data-track-section="side-daily">
+          <div class="flex items-center justify-between gap-2 px-1">
+            <h2 id="side-daily-heading" class="text-sm font-extrabold tracking-tight text-slate-900">오늘의 정리</h2>
+            <a href="/daily/" class="whitespace-nowrap text-[11px] font-semibold text-emerald-700 hover:underline">전체 →</a>
+          </div>
+          <ul class="mt-2 space-y-0.5">
+            {daily.map((p) => (
+              <li>
+                <a href={`/daily/${p.id}/`} class="group block rounded-xl px-2 py-2 transition hover:bg-emerald-50">
+                  <span class="flex items-center gap-1.5 whitespace-nowrap text-[11px] font-bold text-emerald-700">
+                    {dailyLabel(p)}
+                    <span class="font-medium text-slate-400">{formatMonthDay(p.data.date)}</span>
+                  </span>
+                  <span class="mt-0.5 line-clamp-2 block text-[13px] font-semibold leading-snug text-slate-800 group-hover:text-emerald-700">{p.data.title}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )
+    }
+  </Fragment>
   {
     daily.length > 0 && (
-      <section class="mx-auto mt-6 max-w-5xl px-4 sm:px-6" aria-labelledby="daily-heading">
-        <div class="flex items-end justify-between gap-3">
-          <h2 id="daily-heading" class="text-lg font-extrabold tracking-tight text-slate-900">오늘의 정리</h2>
-          <a href="/daily/" class="text-xs font-semibold text-emerald-700 hover:underline">지난 글 보기 →</a>
-        </div>
-        <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {daily.map((p) => (
-            <a href={`/daily/${p.id}/`} class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
-              <span class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700">
-                {dailyLabel(p)}
-                <span class="font-medium text-slate-400">{formatMonthDay(p.data.date)}</span>
-              </span>
-              <span class="mt-1 block text-[15px] font-bold leading-snug text-slate-900 group-hover:text-emerald-700">{p.data.title}</span>
-              <span class="mt-1 line-clamp-2 block text-sm text-slate-500">{p.data.description}</span>
-            </a>
-          ))}
+      <section class="mx-auto mt-4 max-w-7xl px-4 sm:px-6 min-[1800px]:hidden" aria-labelledby="daily-heading">
+        <div class="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white py-1.5 pl-3.5 pr-2 shadow-sm">
+          <h2 id="daily-heading" class="shrink-0 whitespace-nowrap text-[13px] font-extrabold tracking-tight text-slate-900">오늘의 정리</h2>
+          <div class="no-scrollbar flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto py-0.5">
+            {daily.map((p) => (
+              <a
+                href={`/daily/${p.id}/`}
+                title={p.data.title}
+                class="inline-flex min-h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-200 bg-slate-50 px-3 text-[13px] font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
+              >
+                <span class="text-[11px] font-bold text-emerald-700">{dailyLabel(p)}</span>
+                <span class="max-w-[13rem] truncate sm:max-w-[18rem]">{p.data.title.replace(/^\d+월 \d+일\s*/, '')}</span>
+              </a>
+            ))}
+          </div>
+          <a href="/daily/" class="shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50">전체 →</a>
         </div>
       </section>
     )
   }
 
   <!-- 검색 + 필터 -->
-  <section class="mx-auto mt-6 max-w-5xl px-4 sm:px-6" aria-label="검색 및 필터">
+  <section class="mx-auto mt-6 max-w-7xl px-4 sm:px-6" aria-label="검색 및 필터">
     <div class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
       <form id="search-form" role="search" class="relative" autocomplete="off">
         <label for="search-input" class="sr-only">이벤트 검색</label>
@@ -219,7 +249,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
         </button>
       </div>
 
-      <div class="mt-2 flex flex-col gap-2 border-t border-slate-100 pt-2.5 lg:flex-row lg:flex-wrap lg:gap-x-6">
+      <div class="mt-2 flex flex-col gap-1.5 border-t border-slate-100 pt-2.5">
         <!-- 난이도 4단계 -->
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
@@ -242,7 +272,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       </div>
 
       <!-- 분야 칩 -->
-      <div class:list={[CHIP_ROW, 'mt-2']} role="group" aria-label="분야 필터">
+      <div class:list={[CHIP_ROW, 'mt-1.5']} role="group" aria-label="분야 필터">
         <span class={ROW_LABEL}>분야</span>
         <button type="button" class={CAT_CHIP} data-cat="all" data-active="true" aria-pressed="true">전체</button>
         {cats.map((c) => (
@@ -267,19 +297,46 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
   </section>
 
   <!-- 목록 -->
-  <section class="mx-auto mt-5 max-w-5xl px-4 sm:px-6" aria-label="이벤트 목록">
-    <div class="flex flex-wrap items-center justify-between gap-2">
+  <section class="mx-auto mt-5 max-w-7xl px-4 sm:px-6" aria-label="이벤트 목록">
+    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <p class="text-sm text-slate-600" aria-live="polite">
-        <span id="result-count" class="font-semibold text-slate-900">전체 {ACTIVE_ITEMS.length}개</span>
+        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900">전체 {ACTIVE_ITEMS.length}개</span>
         <span class="mx-1 text-slate-300">·</span>
-        <span id="result-sort" class="font-medium text-slate-500">마감 임박순</span>
+        <span id="result-sort" class="whitespace-nowrap font-medium text-slate-500">마감 임박순</span>
       </p>
-      <p class="text-xs text-slate-400">카드의 <span class="font-semibold">완료</span>를 누르면 '완료 숨김' 필터에서 숨겨집니다</p>
+      <div class="flex items-center gap-2">
+        <!-- 보기 방식: 격자 ↔ 목록 (이 브라우저에 기억) -->
+        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm" role="group" aria-label="보기 방식">
+          <button type="button" class={VIEW_BTN} data-view-btn="grid" data-active="true" aria-pressed="true" title="격자로 보기">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" /></svg>
+            격자
+          </button>
+          <button type="button" class={VIEW_BTN} data-view-btn="list" data-active="false" aria-pressed="false" title="목록으로 보기">
+            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
+            목록
+          </button>
+        </div>
+        <label class="relative inline-flex items-center">
+          <span class="sr-only">한 번에 볼 개수</span>
+          <select id="page-size" class="h-9 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-0 pl-3 pr-8 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200">
+            <option value="24">24개씩</option>
+            <option value="60" selected>60개씩</option>
+            <option value="120">120개씩</option>
+          </select>
+          <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </label>
+      </div>
     </div>
 
-    <div id="event-grid" class="mt-3 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3" data-total={ACTIVE_ITEMS.length} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <!-- 저장해 둔 보기 방식을 첫 화면부터 적용한다 (깜빡임 방지) -->
+    <script is:inline>
+      try {
+        if (localStorage.getItem('modumoa:listView:v1') === '1') document.documentElement.dataset.view = 'list';
+      } catch (e) {}
+    </script>
+    <div id="event-grid" class="mt-3 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       {firstItems.map((item) => <EventCard item={item} />)}
-      <div id="infeed-ad" class="sm:col-span-2 @5xl:col-span-3 empty:hidden"><AdSlot placement="infeed" /></div>
+      <div id="infeed-ad" class="sm:col-span-2 @5xl:col-span-3 @7xl:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
     </div>
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
@@ -300,17 +357,17 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     </noscript>
   </section>
 
-  <div class="mx-auto mt-14 max-w-5xl px-4 sm:px-6">
+  <div class="mx-auto mt-14 max-w-7xl px-4 sm:px-6">
     <MoneyLinks placement="event" />
   </div>
 
   <!-- 가이드 -->
   {
     guides.length > 0 && (
-      <section class="mx-auto mt-12 max-w-5xl px-4 sm:px-6" aria-labelledby="guide-heading">
+      <section class="mx-auto mt-12 max-w-7xl px-4 sm:px-6" aria-labelledby="guide-heading">
         <div class="flex items-end justify-between gap-3">
           <h2 id="guide-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">놓치기 쉬운 생활 혜택</h2>
-          <a href="/guides/" class="text-xs font-semibold text-emerald-700 hover:underline">가이드 전체 →</a>
+          <a href="/guides/" class="shrink-0 text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap">가이드 전체 →</a>
         </div>
         <div class="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {guides.map((g) => (
@@ -325,7 +382,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     )
   }
 
-  <div class="mx-auto mt-12 max-w-5xl px-4 sm:px-6">
+  <div class="mx-auto mt-12 max-w-7xl px-4 sm:px-6">
     <AdSlot placement="bottom" class="mb-10" />
     <Faq items={FAQ} />
   </div>
@@ -333,9 +390,9 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
 
 <script>
   import { syncAll } from '../scripts/cards';
-  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, SEEN_KEY, addDays, kstToday, readFlag, readNumber, readSet, writeFlag, writeNumber } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, addDays, kstToday, readFlag, readNumber, readSet, writeFlag, writeNumber } from '../scripts/store';
 
-  const PAGE_SIZE = 60;
+  const PAGE_SIZES = [24, 60, 120];
   type Quick = 'all' | 'new' | 'ten' | 'soon' | 'answer' | 'high';
 
   const grid = document.getElementById('event-grid');
@@ -373,7 +430,14 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     let cat = 'all';
     let query = params.get('q') || '';
     let hideDone = readFlag(HIDE_DONE_KEY);
-    let limit = PAGE_SIZE;
+    // 한 번에 볼 개수와 보기 방식은 이 브라우저에 기억한다
+    const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
+    const sizeSelect = document.getElementById('page-size') as HTMLSelectElement | null;
+    const storedSize = readNumber(PAGE_SIZE_KEY);
+    let pageSize = storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : 60;
+    let listView = readFlag(LIST_VIEW_KEY);
+    if (sizeSelect) sizeSelect.value = String(pageSize);
+    let limit = pageSize;
     let done = readSet(DONE_KEY);
     if (searchInput && query) searchInput.value = query;
 
@@ -458,6 +522,13 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
         activeBox.hidden = parts.length === 0;
         activeSummary.textContent = parts.join(' · ');
       }
+      for (const b of viewBtns) {
+        const on = (b.dataset.viewBtn === 'list') === listView;
+        b.dataset.active = String(on);
+        b.setAttribute('aria-pressed', String(on));
+      }
+      if (listView) document.documentElement.dataset.view = 'list';
+      else delete document.documentElement.dataset.view;
       if (hideDoneBtn) {
         hideDoneBtn.dataset.active = String(hideDone);
         hideDoneBtn.setAttribute('aria-pressed', String(hideDone));
@@ -533,7 +604,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
      * 나머지 카드를 아직 못 불러왔으면 불러온 뒤 한 번 더 적용한다.
      */
     async function update(resetLimit = true) {
-      if (resetLimit) limit = PAGE_SIZE;
+      if (resetLimit) limit = pageSize;
       syncChips();
       syncUrl();
       apply();
@@ -584,6 +655,19 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
         update();
       });
     }
+    for (const b of viewBtns) {
+      b.addEventListener('click', () => {
+        listView = b.dataset.viewBtn === 'list';
+        writeFlag(LIST_VIEW_KEY, listView);
+        syncChips();
+      });
+    }
+    sizeSelect?.addEventListener('change', () => {
+      const n = Number(sizeSelect.value);
+      pageSize = PAGE_SIZES.includes(n) ? n : 60;
+      writeNumber(PAGE_SIZE_KEY, pageSize);
+      update();
+    });
     hideDoneBtn?.addEventListener('click', () => {
       hideDone = !hideDone;
       writeFlag(HIDE_DONE_KEY, hideDone);
@@ -636,7 +720,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
       update();
     });
     moreBtn?.addEventListener('click', () => {
-      limit += PAGE_SIZE;
+      limit += pageSize;
       update(false);
     });
 
@@ -659,7 +743,7 @@ const STAT = 'group flex flex-col rounded-2xl border border-slate-200 bg-white p
     syncChips();
     apply();
     const warm = () => ensureAll().then(() => { apply(); markNew(); });
-    if (quick !== 'all' || level || platform || query || hideDone) warm();
+    if (quick !== 'all' || level || platform || query || hideDone || pageSize > PAGE_SIZES[1]) warm();
     else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 2500 });
     else setTimeout(warm, 1200);
   }

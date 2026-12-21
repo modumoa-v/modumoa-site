@@ -30,7 +30,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
-  <div class="mx-auto max-w-5xl px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-7xl px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">출산·육아 지원금 계산기</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600">출생 순위와 아이 개월 수를 넣으면 앞으로 받을 전국 공통 지원금을 항목별로 계산합니다. ({BENEFITS.base_year}년 기준)</p>
@@ -63,13 +63,13 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       </div>
 
       <div class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
-        <table class="w-full min-w-[520px] border-collapse text-left text-sm">
+        <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
-              <th scope="col" class="py-2.5 pl-4 pr-3 font-semibold">지원금</th>
-              <th scope="col" class="py-2.5 pr-3 font-semibold">지급</th>
-              <th scope="col" class="py-2.5 pr-3 text-right font-semibold">이번 달</th>
-              <th scope="col" class="py-2.5 pr-4 text-right font-semibold">앞으로 합계</th>
+              <th scope="col" class="py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">지원금</th>
+              <th scope="col" class="hidden whitespace-nowrap py-2.5 pr-3 font-semibold sm:table-cell">지급</th>
+              <th scope="col" class="whitespace-nowrap py-2.5 pr-2 text-right font-semibold sm:pr-3">이번 달</th>
+              <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">앞으로 합계</th>
             </tr>
           </thead>
           <tbody id="b-rows"></tbody>
@@ -80,7 +80,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       </p>
     </section>
 
-    <SupportCards class="mt-5 xl:hidden" />
+    <SupportCards class="mt-5 min-[1800px]:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
 
@@ -165,11 +165,16 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
         total += future;
         const tr = document.createElement('tr');
         tr.className = 'border-b border-slate-100 last:border-0';
+        const nameCell = cell(b.name, 'py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3');
+        const sub = document.createElement('span');
+        sub.className = 'mt-0.5 block text-[11px] font-normal text-slate-500 sm:hidden';
+        sub.textContent = how;
+        nameCell.appendChild(sub);
         tr.append(
-          cell(b.name, 'py-3 pl-4 pr-3 font-bold text-slate-900'),
-          cell(how, 'py-3 pr-3 text-xs text-slate-500'),
-          cell(b.type === 'monthly' ? `${won(now)}원` : '—', 'py-3 pr-3 text-right tabular-nums text-slate-700'),
-          cell(`${won(future)}원`, 'py-3 pr-4 text-right font-bold tabular-nums text-slate-900'),
+          nameCell,
+          cell(how, `hidden py-3 pr-3 text-xs text-slate-500 sm:table-cell ${how.length <= 6 ? 'whitespace-nowrap' : ''}`),
+          cell(b.type === 'monthly' ? `${won(now)}원` : '—', 'whitespace-nowrap py-3 pr-2 text-right tabular-nums text-slate-700 sm:pr-3'),
+          cell(`${won(future)}원`, 'whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4'),
         );
         rowsEl.appendChild(tr);
       }
