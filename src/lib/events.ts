@@ -365,8 +365,11 @@ export const PLATFORMS: FacetOption[] = [
  * 플랫폼 묶음 — 여러 플랫폼을 한 칩으로 거른다. 플랫폼 줄(pf)의 값으로 함께 쓰이므로 key 가 PLATFORMS 와 겹치면 안 된다.
  * 필터 전용이다: 카드에 보이는 플랫폼 배지(cardBadges)와 정렬의 참여 창구 단계(channelOf)는 PLATFORMS 만 본다.
  */
+const SITE_KEY = 'site';
 export const PLATFORM_GROUPS: FacetOption[] = [
   { key: 'form', label: '폼(네이버·구글)', short: '폼', tags: ['네이버폼', '구글폼', '폼제출'], help: '네이버폼·구글폼 등 응모 폼을 내는 이벤트' },
+  // 태그로 정하지 않는다: 위 플랫폼·폼 어디에도 들지 않는 이벤트가 여기에 든다 (platformGroupKeys 참고)
+  { key: SITE_KEY, label: '공식홈', tags: [], help: 'SNS·응모 폼이 아니라 주최 기관 홈페이지나 공공 참여 누리집에서 참여하는 이벤트' },
 ];
 /** 받는 것 */
 export const REWARDS: FacetOption[] = [
@@ -381,7 +384,11 @@ export const CATEGORY_HIDDEN = ['SNS이벤트'];
 
 const keysOf = (opts: FacetOption[], it: EventItem): string[] => opts.filter((o) => o.tags.some((t) => it.tags.includes(t))).map((o) => o.key);
 export const platformKeys = (it: EventItem): string[] => keysOf(PLATFORMS, it);
-export const platformGroupKeys = (it: EventItem): string[] => keysOf(PLATFORM_GROUPS, it);
+export const platformGroupKeys = (it: EventItem): string[] => {
+  const keys = keysOf(PLATFORM_GROUPS, it);
+  // 「공식홈」 — 인스타·유튜브·블로그·카카오·폼 어디에도 들지 않으면 주최 측 누리집에서 참여하는 것으로 본다
+  return keys.length || platformKeys(it).length ? keys : [SITE_KEY];
+};
 export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
 
 /** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */

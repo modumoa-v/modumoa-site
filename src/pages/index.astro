@@ -15,11 +15,17 @@ const PAGE_SIZE = LIST.firstPaint;
 const cats = categoryCounts(ACTIVE_ITEMS).filter((c) => !CATEGORY_HIDDEN.includes(c.name));
 const platforms = PLATFORMS.filter((o) => STATS.platforms[o.key] > 0);
 const rewards = REWARDS.filter((o) => STATS.rewards[o.key] > 0);
-/** 빠른 필터 줄의 플랫폼 칩 — 폼 묶음 → 유튜브 → 인스타 (나머지 플랫폼은 상세필터의 플랫폼 줄) */
-const QUICK_PLATFORMS = [
-  ...PLATFORM_GROUPS.map((o) => ({ ...o, count: STATS.platformGroups[o.key] })),
-  ...['youtube', 'insta'].flatMap((k) => PLATFORMS.filter((o) => o.key === k)).map((o) => ({ ...o, count: STATS.platforms[o.key] })),
-];
+/**
+ * 빠른 필터 줄의 플랫폼 칩 — 폼 묶음 → 유튜브 → 인스타 → 공식홈 (나머지 플랫폼은 상세필터의 플랫폼 줄).
+ * QUICK_WIDE_ONLY 에 든 칩은 640px 이상에서만 빠른 줄에 두고, 휴대폰은 상세필터의 플랫폼 줄에서 고른다.
+ */
+const QUICK_ORDER = ['form', 'youtube', 'insta', 'site'];
+const QUICK_WIDE_ONLY = ['site'];
+const QUICK_PLATFORMS = QUICK_ORDER.flatMap((k) => [...PLATFORM_GROUPS, ...PLATFORMS].filter((o) => o.key === k)).map((o) => ({
+  ...o,
+  count: STATS.platformGroups[o.key] ?? STATS.platforms[o.key] ?? 0,
+  wideOnly: QUICK_WIDE_ONLY.includes(o.key),
+}));
 
 /**
  * 상단 숫자판 — 누르면 다른 페이지로 가지 않고 아래 목록에 그 조건을 건다.
@@ -265,7 +271,7 @@ const STAT =
           <div id="quick-chips" class="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5" role="group" aria-label="빠른 필터">
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체</button>
             {QUICK_PLATFORMS.map((o) => (
-              <button type="button" class={QUICK_CHIP} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" disabled={o.count === 0} title={o.help}>
+              <button type="button" class:list={[QUICK_CHIP, o.wideOnly && 'max-sm:hidden']} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" disabled={o.count === 0} title={o.help}>
                 {o.short && o.label.startsWith(o.short) ? <span>{o.short}<span class="max-sm:hidden">{o.label.slice(o.short.length)}</span></span> : o.label}<span class={COUNT} data-count style={cw(o.count)}>{o.count}</span>
               </button>
             ))}
@@ -345,6 +351,11 @@ const STAT =
           {platforms.map((o) => (
             <button type="button" class={FACET_CHIP} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
               {o.label}<span class={COUNT} data-count style={cw(STATS.platforms[o.key])}>{STATS.platforms[o.key]}</span>
+            </button>
+          ))}
+          {QUICK_PLATFORMS.filter((o) => o.wideOnly && o.count > 0).map((o) => (
+            <button type="button" class:list={[FACET_CHIP, 'sm:hidden']} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
+              {o.label}<span class={COUNT} data-count style={cw(o.count)}>{o.count}</span>
             </button>
           ))}
         </div>
@@ -673,7 +684,7 @@ const STAT =
     const fadeL = document.getElementById('quick-fade-l');
     const fadeR = document.getElementById('quick-fade-r');
     /** 빠른 줄에 있는 조건 칩 */
-    const quickChips = chipEls.filter((b) => quickRow?.contains(b));
+    const quickChips = chipEls.filter((b) => quickRow?.contains(b) && b.getClientRects().length > 0);
     const searchForm = document.getElementById('search-form') as HTMLFormElement | null;
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
     const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
