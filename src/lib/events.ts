@@ -435,12 +435,15 @@ export function channelOf(it: EventItem): (typeof RECOMMEND.channels)[number] {
   return it.tags.includes('로그인필요') ? 'other' : 'form';
 }
 /**
- * 쉬운 순서 — 작을수록 앞. 참여 창구 단계 → 난이도(무로그인 → 간단 → 보통 → 복잡) → 같은 난이도 안에서는 「10초컷」이 앞.
- * 난이도 태그가 없으면 그 단계의 맨 뒤.
+ * 쉬운 순서 — 작을수록 앞. 난이도가 먼저, 같은 난이도 안에서 참여 창구 단계(폼 → 유튜브 → 인스타 → 그 밖).
+ * 난이도는 카드에 보이는 배지 순서와 같다: 10초컷 → 무로그인 → 간단 → 보통 → 복잡 (난이도 태그가 없으면 맨 뒤).
+ * 「10초컷」끼리는 창구가 같을 때 원래 난이도가 쉬운 쪽(무로그인 → 간단)이 앞.
  */
 export function easeRank(it: EventItem): number {
   const level = LEVELS.findIndex((l) => it.tags.includes(l));
-  return RECOMMEND.channels.indexOf(channelOf(it)) * 100 + (level === -1 ? LEVELS.length : level) * 2 + (it.tags.includes('10초컷') ? 0 : 1);
+  const levelRank = level === -1 ? LEVELS.length : level;
+  const difficulty = it.tags.includes('10초컷') ? 0 : 1 + levelRank;
+  return difficulty * 100 + RECOMMEND.channels.indexOf(channelOf(it)) * 10 + levelRank;
 }
 /** 「쉬운 것부터」 점수 — 난이도 + 10초컷 + 가산점 */
 export function recommendScore(it: EventItem): number {
@@ -456,7 +459,7 @@ export type SortKey = (typeof LIST.sorts)[number]['key'];
  * 같은 순서를 낸다 — 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
  */
 export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
-  // 마감 날짜 → 같은 날 안에서 참여 창구 단계 → 쉬운 것 → 가산점 큰 것 → 새로 올라온 것
+  // 마감 날짜 → 같은 날 안에서 난이도 쉬운 것 → 참여 창구 단계 → 가산점 큰 것 → 새로 올라온 것
   deadline: (a, b) => a.deadline.localeCompare(b.deadline) || easeRank(a) - easeRank(b) || bonusScore(b) - bonusScore(a) || b.id - a.id,
   // 점수 높은 것 → 마감 가까운 것 → 새로 올라온 것
   easy: (a, b) => recommendScore(b) - recommendScore(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id,
