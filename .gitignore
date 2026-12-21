@@ -23,6 +23,8 @@ src/data/added.generated.json
 .wrangler/
 .dev.vars
 
-# 작업 도구가 쓰는 폴더 · 내려받은 로그
+# 작업 도구가 쓰는 폴더
 .claude/
+
+# 내려받은 방문 로그·키 (이 PC 에만 둔다)
 .logs/

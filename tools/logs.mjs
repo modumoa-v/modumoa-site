@@ -1,0 +1,761 @@
+#!/usr/bin/env node
+/**
+ * 방문 로그를 이 PC 로 내려받아, 이 PC 안에서만 본다.
+ *
+ *   npm run logs            내려받기 + 조회 화면 열기
+ *   npm run logs:pull       내려받기만                     (node tools/logs.mjs pull)
+ *   npm run logs:view       조회 화면만                    (node tools/logs.mjs view)
+ *   npm run logs:serve      조회 화면 + 주기적으로 자동 내려받기 (node tools/logs.mjs serve)
+ *
+ * 구조
+ *   - 사이트(Cloudflare)에는 로그가 쌓이기만 한다. 웹에는 관리자 화면이 없다.
+ *   - pull 은 /api/pull 에서 "마지막으로 받은 번호 다음부터"만 받아 .logs/events.ndjson 에 덧붙인다.
+ *   - view·serve 는 그 파일을 읽어 http://127.0.0.1:4390 에서만 화면을 띄운다 (다른 기기에서는 열리지 않는다).
+ *   - serve 는 창 없이 띄워 두는 용도다. 절대 입력을 기다리지 않고, 저장된 키가 있을 때만 자동으로 내려받는다.
+ *   - .logs/ 는 저장소에 올라가지 않는다 (.gitignore).
+ *
+ * 옵션
+ *   --site <주소>     내려받을 사이트 (기본: 환경변수 MODUMOA_SITE → astro.config.mjs 의 기본 주소)
+ *   --remember        입력한 키를 .logs/key 에 저장해 다음부터 묻지 않는다 (내려받기에 성공했을 때만 저장)
+ *   --keep-days <n>   이 PC 에 보관할 기간 (기본 90일, 지난 줄은 지운다)
+ *   --reset           받아 둔 로그를 지우고 처음부터 다시 받는다 (pull 에서만)
+ *   --port <n>        조회 화면 포트 (기본 4390)
+ *   --no-open         브라우저를 자동으로 열지 않는다
+ *   --interval <분>   serve 가 자동으로 내려받는 간격 (기본 10분)
+ *
+ * 키 (Cloudflare 에 Secret 으로 넣은 ADMIN_PASSWORD 와 같은 값)
+ *   환경변수 MODUMOA_KEY → .logs/key 파일 → 터미널에서 직접 입력(글자는 보이지 않는다, pull 에서만) 순으로 찾는다.
+ *   키는 화면에 찍지 않는다. 한 번 틀리면 그 IP 는 1시간 동안 잠기므로, 틀렸다는 응답을 받으면 자동 내려받기를 멈춘다.
+ */
+import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:http';
+import { spawn } from 'node:child_process';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const DIR = resolve(root, '.logs');
+const EVENTS = resolve(DIR, 'events.ndjson');
+const STATE = resolve(DIR, 'state.json');
+const KEYFILE = resolve(DIR, 'key');
+const SETTINGS = resolve(DIR, 'settings.json');
+const VIEWER = resolve(root, 'tools/log-viewer.html');
+
+const DEFAULT_KEEP_DAYS = 90;
+const DEFAULT_PORT = 4390;
+const DEFAULT_INTERVAL_MIN = 10;
+const PAGE_LIMIT = 5000;
+/** 서버가 틀린 키를 낸 IP 를 잠그는 시간보다 조금 길게 — 이 동안은 같은 키로 다시 시도하지 않는다 */
+const RETRY_AFTER_DENIED_MS = 61 * 60 * 1000;
+
+// ── 인자 ───────────────────────────────────────────────────────────────────
+const argv = process.argv.slice(2);
+const command = argv.find((a) => !a.startsWith('-')) || 'help';
+const flag = (name) => argv.includes(`--${name}`);
+const option = (name) => {
+  const i = argv.indexOf(`--${name}`);
+  return i >= 0 && argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[i + 1] : undefined;
+};
+
+const readJson = (file, fallback) => {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8'));
+  } catch {
+    return fallback;
+  }
+};
+const writeJson = (file, value) => {
+  mkdirSync(DIR, { recursive: true });
+  writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+};
+
+function defaultSite() {
+  try {
+    const m = readFileSync(resolve(root, 'astro.config.mjs'), 'utf8').match(/const DEFAULT_SITE = '([^']+)'/);
+    if (m) return m[1];
+  } catch {}
+  return '';
+}
+function siteUrl() {
+  const raw = option('site') || process.env.MODUMOA_SITE || process.env.SITE_URL || defaultSite();
+  if (!raw) throw new Error('사이트 주소를 알 수 없습니다. --site https://… 로 알려 주세요.');
+  const u = new URL(raw);
+  const local = u.hostname === '127.0.0.1' || u.hostname === 'localhost';
+  if (u.protocol !== 'https:' && !local) throw new Error('키를 보내는 주소는 https 여야 합니다.');
+  return u.origin;
+}
+
+// ── 키 ─────────────────────────────────────────────────────────────────────
+/** 입력을 기다리지 않고 얻을 수 있는 키 (환경변수 → .logs/key). 없으면 null */
+function storedKey() {
+  if (process.env.MODUMOA_KEY) return { key: process.env.MODUMOA_KEY, from: 'env', sig: `env:${process.env.MODUMOA_KEY.length}` };
+  try {
+    const saved = readFileSync(KEYFILE, 'utf8').trim();
+    if (saved) return { key: saved, from: 'file', sig: `file:${statSync(KEYFILE).mtimeMs}` };
+  } catch {}
+  return null;
+}
+/** 터미널에서 글자를 보이지 않게 입력받는다 */
+function askHidden(question) {
+  return new Promise((done, fail) => {
+    const input = process.stdin;
+    if (!input.isTTY) return fail(new Error('키를 입력받을 수 없는 환경입니다. 터미널 창에서 직접 실행하거나, 환경변수 MODUMOA_KEY 또는 .logs/key 파일을 쓰세요.'));
+    process.stdout.write(question);
+    let value = '';
+    input.setRawMode(true);
+    input.resume();
+    input.setEncoding('utf8');
+    const onData = (chunk) => {
+      for (const ch of chunk) {
+        if (ch === '\r' || ch === '\n') {
+          input.setRawMode(false);
+          input.pause();
+          input.removeListener('data', onData);
+          process.stdout.write('\n');
+          return done(value);
+        }
+        if (ch === '\u0003') {
+          input.setRawMode(false);
+          process.stdout.write('\n');
+          process.exit(130);
+        }
+        if (ch === '\u0008' || ch === '\u007f') value = value.slice(0, -1);
+        else if (ch >= ' ') value += ch;
+      }
+      return undefined;
+    };
+    input.on('data', onData);
+    return undefined;
+  });
+}
+
+// ── 내려받기 ───────────────────────────────────────────────────────────────
+const DENIED_HELP = [
+  '내려받지 못했습니다 (없는 주소로 응답).',
+  '  다음 중 하나입니다.',
+  '  · 키가 틀렸습니다.',
+  '  · 직전에 키를 틀려서 이 IP 가 1시간 동안 잠긴 상태입니다. (잠긴 동안에는 맞는 키도 통하지 않습니다)',
+  '  · Cloudflare 에 ADMIN_PASSWORD 가 Secret 으로 설정되지 않았거나 12자 미만입니다.',
+  '  · 새 서버 코드가 아직 배포되지 않았습니다.',
+].join('\n');
+
+let pulling = false;
+/**
+ * 마지막으로 받은 번호 다음부터 끝까지 받는다. 입력을 기다리지 않는다.
+ * @returns {{ status: 'ok' | 'denied' | 'error' | 'busy', total: number, lastId: number, message?: string }}
+ */
+async function pullOnce(site, key, keepDays = DEFAULT_KEEP_DAYS) {
+  if (pulling) return { status: 'busy', total: 0, lastId: 0 };
+  pulling = true;
+  try {
+    mkdirSync(DIR, { recursive: true });
+    const state = readJson(STATE, {});
+    if (state.site && state.site !== site) {
+      return { status: 'error', total: 0, lastId: 0, message: `받아 둔 로그는 ${state.site} 의 것입니다. 다른 사이트(${site})에서 받으려면 pull --reset 을 실행하세요.` };
+    }
+    let after = Number(state.lastId) || 0;
+    let total = 0;
+    for (let round = 0; round < 400; round += 1) {
+      const res = await fetch(`${site}/api/pull?after=${after}&limit=${PAGE_LIMIT}`, {
+        headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' },
+        redirect: 'manual',
+      });
+      if (res.status === 404) return { status: 'denied', total, lastId: after };
+      if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
+        return { status: 'error', total, lastId: after, message: `내려받지 못했습니다 (응답 ${res.status}).` };
+      }
+      const body = await res.json();
+      const rows = Array.isArray(body.rows) ? body.rows : [];
+      if (rows.length) {
+        appendFileSync(EVENTS, `${rows.map((r) => JSON.stringify(r)).join('\n')}\n`, 'utf8');
+        total += rows.length;
+        after = Number(body.next) || rows[rows.length - 1].id;
+        writeJson(STATE, { ...readJson(STATE, {}), site, lastId: after, pulledAt: Date.now(), serverKeepDays: body.keepDays });
+      }
+      if (!body.more) break;
+    }
+    writeJson(STATE, { ...readJson(STATE, {}), site, lastId: after, pulledAt: Date.now() });
+    const pruned = prune(keepDays);
+    return { status: 'ok', total, lastId: after, pruned };
+  } catch (err) {
+    return { status: 'error', total: 0, lastId: 0, message: `사이트에 연결하지 못했습니다 (${err && err.message ? err.message : err}).` };
+  } finally {
+    pulling = false;
+  }
+}
+
+/** 보관 기간이 지난 줄을 지운다. 지운 줄 수를 돌려준다 */
+function prune(keepDays) {
+  if (!existsSync(EVENTS)) return 0;
+  const cutoff = Date.now() - keepDays * 86400_000;
+  const lines = readFileSync(EVENTS, 'utf8').split('\n').filter(Boolean);
+  const kept = lines.filter((line) => {
+    const m = line.match(/"ts":(\d+)/);
+    return !m || Number(m[1]) >= cutoff;
+  });
+  if (kept.length === lines.length) return 0;
+  writeFileSync(EVENTS, kept.length ? `${kept.join('\n')}\n` : '', 'utf8');
+  return lines.length - kept.length;
+}
+
+/** 명령줄의 pull — 저장된 키가 없으면 터미널에서 묻는다 */
+async function pullCommand() {
+  const site = siteUrl();
+  if (flag('reset')) {
+    rmSync(EVENTS, { force: true });
+    rmSync(STATE, { force: true });
+    console.log('[logs] 받아 둔 로그를 지웠습니다. 처음부터 다시 받습니다.');
+  }
+  let found = storedKey();
+  if (!found) {
+    const typed = (await askHidden('내려받기 키 (Cloudflare 의 ADMIN_PASSWORD, 입력한 글자는 보이지 않습니다): ')).trim();
+    if (!typed) throw new Error('키가 비어 있습니다.');
+    found = { key: typed, from: 'prompt' };
+  }
+  const out = await pullOnce(site, found.key, Number(option('keep-days')) || DEFAULT_KEEP_DAYS);
+  if (out.status === 'denied') {
+    console.error(`[logs] ${DENIED_HELP}`);
+    process.exit(1);
+  }
+  if (out.status !== 'ok') throw new Error(out.message || '내려받지 못했습니다.');
+  if (flag('remember') && found.from === 'prompt') {
+    mkdirSync(DIR, { recursive: true });
+    writeFileSync(KEYFILE, `${found.key}\n`, { encoding: 'utf8', mode: 0o600 });
+    console.log('[logs] 키를 .logs/key 에 저장했습니다. 이 PC 계정을 쓰는 사람은 이 파일을 읽을 수 있습니다.');
+  }
+  console.log(`[logs] 새로 받은 로그 ${out.total.toLocaleString('ko-KR')}건 (마지막 번호 ${out.lastId})${out.pruned ? ` · 보관 기간이 지난 ${out.pruned.toLocaleString('ko-KR')}건 정리` : ''}`);
+}
+
+// ── 집계 ───────────────────────────────────────────────────────────────────
+const kstDay = (ms) => new Date(ms + 9 * 3600_000).toISOString().slice(0, 10);
+const addDays = (day, n) => {
+  const [y, m, d] = day.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+};
+const top = (map, limit) =>
+  [...map.entries()]
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, limit)
+    .map(([key, n]) => ({ key, n }));
+const bump = (map, key, by = 1) => {
+  if (key === undefined || key === null || key === '') return;
+  const k = String(key);
+  map.set(k, (map.get(k) || 0) + by);
+};
+
+export const CHANNELS = ['검색', 'SNS·메신저', '다른 사이트', '캠페인 링크', '직접 입력·즐겨찾기'];
+const SOCIAL =
+  /(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|t\.co|x\.com|twitter\.com|kakao\.com|kakaocorp\.com|youtube\.com|youtu\.be|band\.us|threads\.net|threads\.com|tiktok\.com|t\.me|telegram\.org|line\.me|linkedin\.com|pinterest\.[a-z.]+|blog\.naver\.com|cafe\.naver\.com)$/;
+const SEARCH = /(^|\.)(naver|google|daum|bing|zum|nate|yahoo|duckduckgo)\.[a-z.]+$/;
+/** 방문의 첫 화면 기록으로 유입 채널을 정한다 */
+export function channelOf(d = {}) {
+  if (d.utm_source || d.utm_medium || d.utm_campaign) return '캠페인 링크';
+  const host = String(d.referrer_host || '').toLowerCase();
+  if (host) {
+    // 네이버 블로그·카페는 검색이 아니라 공유로 본다
+    if (SOCIAL.test(host)) return 'SNS·메신저';
+    if (SEARCH.test(host)) return '검색';
+    return '다른 사이트';
+  }
+  // 들어온 곳은 없지만 앱 안에서 열렸으면 그 앱에서 공유된 링크로 본다
+  if (/앱$/.test(String(d._br || ''))) return 'SNS·메신저';
+  return '직접 입력·즐겨찾기';
+}
+
+/** 지역 표시 — 시·도와 도시 이름이 같으면(서울 등) 한 번만 적는다 */
+const placeOf = (d) => {
+  const area = String(d._area || '');
+  const city = String(d._city || '');
+  return city && !area.endsWith(city) ? `${area} ${city}`.trim() : area;
+};
+
+const stateLabel = (v) => (v === 'on' || v === 'true' || v === true ? '켬' : v === 'off' || v === 'false' || v === false ? '끔' : '');
+/** 방문 목록의 동작 한 줄 */
+function stepText(row) {
+  const d = row.d || {};
+  switch (row.n) {
+    case 'page_view':
+      return '';
+    case 'deal_click':
+      return d.link_path || '';
+    case 'outbound_click':
+      return d.link_host || d.link_kind || '';
+    case 'affiliate_click':
+      return d.offer_id ? `${d.offer_id}${d.network ? ` (${d.network})` : ''}` : d.link_host || '';
+    case 'nav_click':
+      return [d.label, d.link_path].filter(Boolean).join(' → ');
+    case 'button_click':
+      return `${d.label || d.button_key || ''}${d.state ? ` · ${stateLabel(d.state)}` : ''}`;
+    case 'search':
+      return d.search_term ? `"${d.search_term}"` : '';
+    case 'faq_open':
+      return d.label || '';
+    case 'done_toggle':
+    case 'save_toggle':
+      return stateLabel(d.state);
+    case 'page_leave':
+      return [d.stay, d.max_scroll !== undefined ? `${d.max_scroll}%까지 봄` : ''].filter(Boolean).join(' · ');
+    case 'js_error':
+      return `${d.message || ''} — ${d.file || ''}:${d.line || ''}`;
+    default:
+      return Object.entries(d)
+        .filter(([k]) => k !== 'page_type')
+        .map(([k, v]) => `${k}=${v}`)
+        .join('  ');
+  }
+}
+
+/**
+ * 로그 줄 목록으로 집계를 만든다.
+ * @param rows  { id, ts, n, p, r, dv, s, ip, d } 의 배열 (번호 오름차순)
+ * @param opts  { days, myIps, exclude }
+ */
+export function computeStats(rows, opts = {}) {
+  const days = Math.min(400, Math.max(1, Number(opts.days) || 7));
+  const myIps = new Set(opts.myIps || []);
+  const exclude = Boolean(opts.exclude);
+  const now = Date.now();
+  const to = kstDay(now);
+  const from = addDays(to, -(days - 1));
+  const startMs = Date.parse(`${from}T00:00:00+09:00`);
+  const dayList = [];
+  for (let i = 0; i < days; i += 1) dayList.push(addDays(from, i));
+  const daily = new Map(dayList.map((d) => [d, { day: d, page_view: 0, visits: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
+  const hours = Array.from({ length: 24 }, () => 0);
+  const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
+  const names = ['pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors'];
+  const maps = Object.fromEntries(names.map((k) => [k, new Map()]));
+  const channels = new Map(CHANNELS.map((k) => [k, 0]));
+  const offers = new Map();
+  const offer = (id) => {
+    if (!id) return null;
+    const k = String(id);
+    if (!offers.has(k)) offers.set(k, { id: k, network: '', views: 0, clicks: 0 });
+    return offers.get(k);
+  };
+  const adSlots = new Map();
+  const deals = new Map();
+  const deal = (id) => {
+    if (!Number.isFinite(id)) return null;
+    if (!deals.has(id)) deals.set(id, { id, views: 0, clicks: 0, outbound: 0, done: 0, saved: 0 });
+    return deals.get(id);
+  };
+  const STAY_ORDER = ['10초 미만', '10~30초', '30~60초', '1~3분', '3~10분', '10분 이상'];
+  const stays = new Map(STAY_ORDER.map((k) => [k, 0]));
+  let leaveN = 0;
+  let scrollSum = 0;
+
+  const visits = new Map(); // 탭 방문 번호 → 방문 한 건
+  let looseVisits = 0; // 방문 번호가 없는 옛 기록의 첫 화면 수
+  const ips = new Map(); // IP → 그 IP 의 접속 요약
+  let withoutIp = 0;
+  let excluded = 0;
+
+  for (const row of rows) {
+    if (!row || row.ts < startMs) continue;
+    const d = row.d || {};
+    const ip = row.ip || '';
+    // IP 표는 내 접속을 빼기 전의 전체로 만든다 (어느 것이 내 접속인지 가려 보려는 표이므로)
+    if (ip) {
+      if (!ips.has(ip)) ips.set(ip, { ip, events: 0, sids: new Set(), pages: 0, area: '', org: '', last: 0 });
+      const x = ips.get(ip);
+      x.events += 1;
+      if (row.s) x.sids.add(row.s);
+      if (row.n === 'page_view') {
+        x.pages += 1;
+        if (d._area) x.area = placeOf(d);
+        if (d._org) x.org = d._org;
+      }
+      x.last = Math.max(x.last, row.ts);
+    } else withoutIp += 1;
+    if (exclude && ip && myIps.has(ip)) {
+      excluded += 1;
+      continue;
+    }
+
+    const slot = daily.get(kstDay(row.ts));
+    totals.events += 1;
+    if (row.n in totals) totals[row.n] += 1;
+    if (slot && row.n !== 'visits' && row.n in slot) slot[row.n] += 1;
+
+    // 방문 단위로 묶기
+    let visit = null;
+    if (row.s) {
+      visit = visits.get(row.s);
+      if (!visit) {
+        visit = { s: row.s, start: row.ts, end: row.ts, ip, mine: myIps.has(ip), dv: row.dv, area: '', org: '', br: '', os: '', visitor: '', channel: '', ref: '', kw: '', utm: '', landing: '', pages: 0, actions: 0, steps: [], more: 0 };
+        visits.set(row.s, visit);
+        if (slot) slot.visits += 1;
+      }
+      visit.end = Math.max(visit.end, row.ts);
+      if (row.n !== 'ad_view') {
+        if (row.n !== 'page_view' && row.n !== 'page_leave') visit.actions += 1;
+        const item = Number(d.item_id);
+        if (visit.steps.length < 60) visit.steps.push({ ts: row.ts, n: row.n, p: row.p, t: stepText(row), item: d.item_id !== undefined && Number.isFinite(item) ? item : undefined });
+        else visit.more += 1;
+      }
+    }
+
+    switch (row.n) {
+      case 'page_view': {
+        bump(maps.pages, row.p);
+        bump(maps.pageTypes, d.page_type);
+        bump(maps.devices, row.dv);
+        hours[new Date(row.ts + 9 * 3600_000).getUTCHours()] += 1;
+        bump(maps.refPaths, d.ref_path);
+        bump(maps.keywords, d.search_kw);
+        bump(maps.browsers, d._br);
+        bump(maps.oses, d._os);
+        bump(maps.areas, d._area);
+        bump(maps.cities, d._city ? placeOf(d) || d._city : '');
+        bump(maps.orgs, d._org);
+        bump(maps.screens, d.screen);
+        bump(maps.langs, d.lang);
+        const utm = [d.utm_source, d.utm_medium, d.utm_campaign].filter(Boolean).join(' / ');
+        if (utm) bump(maps.campaigns, utm);
+        const isEntry = visit ? visit.pages === 0 : d.entry === 'y';
+        // 들어온 경로: 방문의 첫 화면은 들어온 곳이 없으면 「직접 방문」으로, 그 뒤 화면은 밖에서 돌아온 경우만 센다
+        bump(maps.referrers, d.referrer_host || (isEntry ? '직접 방문·알 수 없음' : ''));
+        if (isEntry) {
+          const ch = channelOf(d);
+          channels.set(ch, (channels.get(ch) || 0) + 1);
+          bump(maps.landings, row.p);
+          bump(maps.visitors, d.visitor);
+          if (!visit) {
+            looseVisits += 1;
+            if (slot) slot.visits += 1;
+          } else {
+            visit.channel = ch;
+            visit.ref = d.ref_path || d.referrer_host || '';
+            visit.kw = d.search_kw || '';
+            visit.utm = utm;
+            visit.landing = row.p;
+            visit.visitor = d.visitor || '';
+          }
+        }
+        if (visit) {
+          visit.pages += 1;
+          if (d._area) visit.area = placeOf(d);
+          if (d._org) visit.org = d._org;
+          if (d._br) visit.br = d._br;
+          if (d._os) visit.os = d._os;
+        }
+        if (Number(d.nth) > 0) bump(maps.depth, Number(d.nth) >= 5 ? '5번째 이상' : `${Number(d.nth)}번째 화면`);
+        const x = deal(Number(d.item_id));
+        if (x && row.p.startsWith('/deal/')) x.views += 1;
+        break;
+      }
+      case 'deal_click': {
+        const x = deal(Number(d.item_id));
+        if (x) x.clicks += 1;
+        break;
+      }
+      case 'outbound_click': {
+        bump(maps.outHosts, d.link_host || d.link_kind);
+        const x = deal(Number(d.item_id));
+        if (x) x.outbound += 1;
+        break;
+      }
+      case 'affiliate_click': {
+        bump(maps.affiliates, d.offer_id ? `${d.offer_id} (${d.network || 'direct'})` : d.link_host);
+        // 캠페인 카드가 아닌 제휴 링크(비교표의 공식 페이지 버튼)는 사이트 이름으로 묶는다
+        const o = offer(d.offer_id || (d.link_host ? `링크: ${d.link_host}` : ''));
+        if (o) {
+          o.clicks += 1;
+          if (d.network) o.network = String(d.network);
+        }
+        break;
+      }
+      case 'ad_view': {
+        if (d.kind === 'affiliate') {
+          const o = offer(d.placement);
+          if (o) o.views += 1;
+        } else bump(adSlots, d.placement);
+        break;
+      }
+      case 'button_click':
+        bump(maps.buttons, `${d.label || d.button_key || '?'}${d.state ? ` · ${d.state === 'on' ? '켬' : '끔'}` : ''}`);
+        break;
+      case 'nav_click':
+        bump(maps.navs, d.link_path);
+        break;
+      case 'search':
+        bump(maps.searches, d.search_term);
+        break;
+      case 'faq_open':
+        bump(maps.faqs, d.label);
+        break;
+      case 'done_toggle':
+      case 'save_toggle': {
+        const x = deal(Number(d.item_id));
+        if (x && d.state !== 'off' && d.state !== 'false') x[row.n === 'done_toggle' ? 'done' : 'saved'] += 1;
+        break;
+      }
+      case 'page_leave':
+        if (stays.has(d.stay)) {
+          stays.set(d.stay, stays.get(d.stay) + 1);
+          leaveN += 1;
+          scrollSum += Number(d.max_scroll) || 0;
+        }
+        break;
+      case 'js_error':
+        bump(maps.errors, `${d.message || '?'} — ${d.file || '?'}:${d.line || '?'}`);
+        break;
+      default:
+    }
+  }
+
+  const out = {
+    range: { days, from, to },
+    generatedAt: now,
+    exclude,
+    excludedEvents: excluded,
+    withoutIp,
+    totals,
+    visits: visits.size + looseVisits,
+    channels: CHANNELS.map((key) => ({ key, n: channels.get(key) || 0 })),
+    visitList: [...visits.values()]
+      .sort((a, b) => b.start - a.start)
+      .slice(0, 150)
+      .map((v) => ({ ...v, seconds: Math.round((v.end - v.start) / 1000) })),
+    ips: [...ips.values()]
+      .map((x) => ({ ip: x.ip, visits: x.sids.size, pages: x.pages, events: x.events, area: x.area, org: x.org, last: x.last, mine: myIps.has(x.ip) }))
+      .sort((a, b) => b.visits - a.visits || b.events - a.events)
+      .slice(0, 40),
+    stay: { samples: leaveN, avgScroll: leaveN ? Math.round(scrollSum / leaveN) : 0, buckets: STAY_ORDER.map((key) => ({ key, n: stays.get(key) })) },
+    daily: [...daily.values()],
+    hours,
+    revenue: {
+      offers: [...offers.values()].sort((a, b) => b.clicks - a.clicks || b.views - a.views).slice(0, 40),
+      adSlots: top(adSlots, 10),
+    },
+    deals: [...deals.values()].sort((a, b) => b.views + b.clicks + b.outbound - (a.views + a.clicks + a.outbound)).slice(0, 40),
+  };
+  const limits = { pages: 30, pageTypes: 12, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15 };
+  for (const k of names) out[k] = top(maps[k], limits[k]);
+  return out;
+}
+
+// ── 조회 화면 (이 PC 안에서만) ──────────────────────────────────────────────
+let cache = { mtime: -1, size: -1, rows: [] };
+function loadRows() {
+  if (!existsSync(EVENTS)) return [];
+  const st = statSync(EVENTS);
+  if (st.mtimeMs === cache.mtime && st.size === cache.size) return cache.rows;
+  const rows = [];
+  for (const line of readFileSync(EVENTS, 'utf8').split('\n')) {
+    if (!line) continue;
+    try {
+      rows.push(JSON.parse(line));
+    } catch {
+      // 깨진 줄은 건너뛴다
+    }
+  }
+  cache = { mtime: st.mtimeMs, size: st.size, rows };
+  return rows;
+}
+const isIp = (v) => typeof v === 'string' && /^[0-9a-f.:]{3,45}$/i.test(v);
+const loadSettings = () => {
+  const s = readJson(SETTINGS, {});
+  return { myIps: Array.isArray(s.myIps) ? s.myIps.filter(isIp).slice(0, 50) : [] };
+};
+
+/**
+ * 조회 서버. auto 가 true 면(serve) 저장된 키로 주기적으로 내려받는다.
+ * 어떤 경우에도 입력을 기다리지 않는다.
+ */
+function startServer({ auto }) {
+  const port = Number(option('port')) || DEFAULT_PORT;
+  const intervalMin = Math.max(1, Number(option('interval')) || DEFAULT_INTERVAL_MIN);
+  const keepDays = Number(option('keep-days')) || DEFAULT_KEEP_DAYS;
+  const allowedHosts = new Set([`127.0.0.1:${port}`, `localhost:${port}`]);
+  let site = '';
+  let siteError = '';
+  try {
+    site = siteUrl();
+  } catch (err) {
+    siteError = err.message;
+  }
+
+  // 내려받기 상태 (화면 위쪽에 보여 준다)
+  const sync = { auto, intervalMin, running: false, nextAt: 0, lastTry: 0, lastResult: '', message: '', deniedAt: 0, deniedSig: '' };
+  /** @param manual 화면의 「지금 내려받기」로 부른 경우 */
+  async function syncNow(manual) {
+    if (siteError) {
+      sync.message = siteError;
+      return sync;
+    }
+    const found = storedKey();
+    if (!found) {
+      sync.lastResult = 'nokey';
+      sync.message = '키가 저장되지 않아 새 로그를 내려받지 못했습니다 — 터미널에서 `node tools/logs.mjs pull --remember` 를 한 번 실행하세요.';
+      return sync;
+    }
+    // 틀렸다는 응답을 받은 뒤에는 같은 키로 다시 두드리지 않는다 (잠금이 계속 연장되는 것을 막는다)
+    const state = readJson(STATE, {});
+    const recovered = (Number(state.pulledAt) || 0) > sync.deniedAt; // 터미널에서 따로 받아 성공한 경우
+    if (sync.deniedAt && !recovered && found.sig === sync.deniedSig && Date.now() < sync.deniedAt + RETRY_AFTER_DENIED_MS) {
+      const mins = Math.ceil((sync.deniedAt + RETRY_AFTER_DENIED_MS - Date.now()) / 60000);
+      sync.message = `키가 맞지 않거나 잠긴 상태라 내려받기를 멈췄습니다. 약 ${mins}분 뒤에 다시 시도할 수 있습니다. 키를 고쳤다면 터미널에서 \`node tools/logs.mjs pull --remember\` 를 실행하세요.`;
+      return sync;
+    }
+    if (sync.running) return sync;
+    sync.running = true;
+    sync.lastTry = Date.now();
+    try {
+      const out = await pullOnce(site, found.key, keepDays);
+      sync.lastResult = out.status;
+      if (out.status === 'ok') {
+        sync.deniedAt = 0;
+        sync.message = manual ? `새로 받은 로그 ${out.total.toLocaleString('ko-KR')}건` : '';
+      } else if (out.status === 'denied') {
+        sync.deniedAt = Date.now();
+        sync.deniedSig = found.sig;
+        sync.message = '내려받지 못했습니다 — 키가 틀렸거나, 직전에 틀려서 이 IP 가 1시간 잠겼거나, 사이트에 ADMIN_PASSWORD 가 설정되지 않았습니다. 자동 내려받기를 멈췄습니다.';
+      } else if (out.status === 'error') {
+        sync.message = out.message || '내려받지 못했습니다.';
+      }
+    } finally {
+      sync.running = false;
+    }
+    return sync;
+  }
+  const syncView = () => {
+    const state = readJson(STATE, {});
+    return { auto: sync.auto, intervalMin: sync.intervalMin, running: sync.running, hasKey: Boolean(storedKey()), lastOk: Number(state.pulledAt) || 0, lastTry: sync.lastTry, lastResult: sync.lastResult, nextAt: sync.auto && !sync.deniedAt ? sync.nextAt : 0, stopped: Boolean(sync.deniedAt), message: sync.message, site: state.site || site };
+  };
+
+  const SECURE = {
+    'Cache-Control': 'no-store',
+    'X-Content-Type-Options': 'nosniff',
+    'X-Frame-Options': 'DENY',
+    'Referrer-Policy': 'no-referrer',
+    'Cross-Origin-Resource-Policy': 'same-origin',
+  };
+  const send = (res, status, type, body) => {
+    res.writeHead(status, { 'Content-Type': type, ...SECURE });
+    res.end(body);
+  };
+  const json = (res, value, status = 200) => send(res, status, 'application/json; charset=utf-8', JSON.stringify(value));
+
+  const server = createServer((req, res) => {
+    try {
+      // 이 PC 의 브라우저가 이 주소로 직접 연 요청만 받는다 (다른 사이트가 몰래 부르는 것을 막는다)
+      if (!allowedHosts.has(String(req.headers.host || '').toLowerCase())) return send(res, 403, 'text/plain; charset=utf-8', '이 PC 에서만 볼 수 있습니다.');
+      const origin = req.headers.origin;
+      if (origin && !allowedHosts.has(origin.replace(/^https?:\/\//, '').toLowerCase())) return send(res, 403, 'text/plain; charset=utf-8', '허용하지 않는 요청입니다.');
+      const url = new URL(req.url || '/', `http://127.0.0.1:${port}`);
+
+      if (req.method === 'GET' && url.pathname === '/') {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Content-Security-Policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          ...SECURE,
+        });
+        return res.end(readFileSync(VIEWER, 'utf8'));
+      }
+      if (req.method === 'GET' && url.pathname === '/stats') {
+        const settings = loadSettings();
+        const rows = loadRows();
+        const stats = computeStats(rows, { days: Number(url.searchParams.get('days')) || 7, myIps: settings.myIps, exclude: url.searchParams.get('exclude') === '1' });
+        return json(res, { ...stats, local: { rows: rows.length, oldest: rows.length ? rows[0].ts : 0, keepDays }, sync: syncView(), myIps: settings.myIps });
+      }
+      if (req.method === 'GET' && url.pathname === '/titles') {
+        const out = {};
+        try {
+          const { items } = JSON.parse(readFileSync(resolve(root, 'src/data/events.json'), 'utf8'));
+          for (const it of items || []) out[it.id] = `${it.org ? `[${it.org}] ` : ''}${it.title}`;
+        } catch {}
+        return json(res, out);
+      }
+      if (req.method === 'GET' && url.pathname === '/settings') return json(res, loadSettings());
+      if (req.method === 'POST' && url.pathname === '/pull') {
+        // 브라우저의 fetch 로만 부를 수 있게 한다 (다른 사이트의 폼 전송을 막는다)
+        if (!String(req.headers['content-type'] || '').startsWith('application/json')) return send(res, 415, 'text/plain; charset=utf-8', 'JSON 만 받습니다.');
+        req.resume();
+        syncNow(true).then(
+          () => json(res, syncView()),
+          (err) => send(res, 500, 'text/plain; charset=utf-8', `오류: ${err && err.message ? err.message : err}`),
+        );
+        return undefined;
+      }
+      if (req.method === 'POST' && url.pathname === '/settings') {
+        if (!String(req.headers['content-type'] || '').startsWith('application/json')) return send(res, 415, 'text/plain; charset=utf-8', 'JSON 만 받습니다.');
+        let text = '';
+        req.setEncoding('utf8');
+        req.on('data', (c) => {
+          text += c;
+          if (text.length > 8192) req.destroy();
+        });
+        req.on('end', () => {
+          try {
+            const body = JSON.parse(text);
+            const myIps = [...new Set((Array.isArray(body.myIps) ? body.myIps : []).filter(isIp).map((v) => v.toLowerCase()))].slice(0, 50);
+            writeJson(SETTINGS, { myIps });
+            json(res, { myIps });
+          } catch {
+            send(res, 400, 'text/plain; charset=utf-8', '형식이 맞지 않습니다.');
+          }
+        });
+        return undefined;
+      }
+      return send(res, 404, 'text/plain; charset=utf-8', '없는 주소입니다.');
+    } catch (err) {
+      return send(res, 500, 'text/plain; charset=utf-8', `오류: ${err && err.message ? err.message : err}`);
+    }
+  });
+  server.on('error', (err) => {
+    console.error(err.code === 'EADDRINUSE' ? `[logs] ${port} 포트를 이미 쓰고 있습니다. 조회 화면이 이미 떠 있거나, --port 로 다른 번호를 주세요.` : `[logs] ${err.message}`);
+    process.exit(1);
+  });
+  // 127.0.0.1 에만 연다 — 같은 공유기의 다른 기기에서는 접속할 수 없다
+  server.listen(port, '127.0.0.1', () => {
+    const address = `http://127.0.0.1:${port}/`;
+    const rows = loadRows();
+    console.log(`[logs] 조회 화면: ${address}  (이 PC 에서만 열립니다 · 로그 ${rows.length.toLocaleString('ko-KR')}건 · 끄려면 Ctrl+C)`);
+    if (auto) {
+      let lastLogged = '';
+      const tick = () => {
+        sync.nextAt = Date.now() + intervalMin * 60000;
+        syncNow(false).then((s) => {
+          // 같은 안내를 주기마다 되풀이해 찍지 않는다
+          // (멈춘 뒤의 안내는 남은 시간만 바뀌므로 한 번만 찍는다)
+          const sig = s.deniedAt ? 'denied' : s.message;
+          if (s.message && sig !== lastLogged) console.log(`[logs] ${s.message}`);
+          lastLogged = sig;
+        });
+      };
+      tick();
+      setInterval(tick, intervalMin * 60000);
+      console.log(`[logs] ${intervalMin}분마다 자동으로 내려받습니다 (저장된 키가 있을 때만).`);
+    } else if (!rows.length) {
+      console.log('[logs] 받아 둔 로그가 없습니다. 먼저 npm run logs:pull 을 실행하세요.');
+    }
+    if (!flag('no-open')) openBrowser(address);
+  });
+}
+
+function openBrowser(address) {
+  try {
+    const cmd = process.platform === 'win32' ? ['cmd', ['/c', 'start', '', address]] : process.platform === 'darwin' ? ['open', [address]] : ['xdg-open', [address]];
+    spawn(cmd[0], cmd[1], { stdio: 'ignore', detached: true }).unref();
+  } catch {
+    // 열지 못하면 주소만 보여 준 것으로 충분하다
+  }
+}
+
+// ── 실행 ───────────────────────────────────────────────────────────────────
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  try {
+    if (command === 'pull') await pullCommand();
+    else if (command === 'view') startServer({ auto: false });
+    else if (command === 'serve') startServer({ auto: true });
+    else {
+      console.log(['사용법', '  npm run logs         내려받기 + 조회 화면', '  npm run logs:pull    내려받기만', '  npm run logs:view    조회 화면만', '  npm run logs:serve   조회 화면 + 자동 내려받기 (창 없이 띄워 두는 용도)', '', '자세한 옵션은 tools/logs.mjs 맨 위의 설명을 보세요.'].join('\n'));
+    }
+  } catch (err) {
+    console.error(`[logs] ${err && err.message ? err.message : err}`);
+    process.exit(1);
+  }
+}

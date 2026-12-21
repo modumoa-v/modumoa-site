@@ -14,6 +14,10 @@
     "new-daily": "node scripts/new-daily.mjs",
     "gen-icons": "node scripts/gen-icons.mjs",
     "indexnow": "node scripts/indexnow.mjs",
+    "logs": "node tools/logs.mjs pull && node tools/logs.mjs view",
+    "logs:pull": "node tools/logs.mjs pull",
+    "logs:view": "node tools/logs.mjs view",
+    "logs:serve": "node tools/logs.mjs serve",
     "stamp-added": "node scripts/stamp-added.mjs"
   },
   "dependencies": {

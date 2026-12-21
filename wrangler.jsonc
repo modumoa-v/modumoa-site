@@ -2,15 +2,14 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "modumoa-site",
   "compatibility_date": "2025-12-01",
-  // 정적 사이트(dist) 앞에 작은 서버를 둔다: 방문 로그 수신(/api/log)과 관리자 화면(/admin/).
-  // 파일이 있는 주소는 서버를 거치지 않고 바로 나가고, 없는 주소만 worker/index.js 가 받는다.
+  // 정적 사이트(dist) 앞에 작은 서버를 둔다: 방문 로그 수신(/api/log)과 로그 내려받기(/api/pull).
+  // 웹에는 관리자 화면이 없다 — 로그는 운영자 PC 에서 `npm run logs` 로 내려받아 그 PC 안에서만 본다.
   "main": "worker/index.js",
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    // 관리자 화면과 로그 수신은 항상 서버 코드(worker)가 먼저 받는다.
-    // 이 줄이 없으면 브라우저로 직접 들어갈 때 없는 페이지(404)로 처리된다.
+    // /api/ 아래만 서버 코드(worker)가 받는다. 그 밖의 주소는 파일이 있으면 그대로, 없으면 404 페이지.
     "run_worker_first": ["/api/*"]
   },
   // 로그 저장소 (Durable Object + SQLite). 따로 만들 것 없이 배포하면 생긴다.
@@ -18,6 +17,6 @@
     "bindings": [{ "name": "LOG_STORE", "class_name": "LogStore" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LogStore"] }]
-  // 관리자 비밀번호(ADMIN_PASSWORD)는 여기에 적지 않는다.
+  // 로그 내려받기 키(ADMIN_PASSWORD)는 여기에 적지 않는다.
   // Cloudflare 대시보드 → Settings → Variables and Secrets 에 Secret 으로 넣는다.
 }
