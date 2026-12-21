@@ -14,14 +14,14 @@ const ON_NARROW = 'max-sm:bg-emerald-600 max-sm:font-semibold max-sm:text-white 
 // 가운데 메뉴 줄에 놓는 탭과, 오른쪽 「내 기록」 옆에 단추로 놓는 탭
 const MENU = TABS.filter((t) => !UTILITY_TABS.includes(t.key));
 const UTILITY = TABS.filter((t) => UTILITY_TABS.includes(t.key));
-const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition';
+const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition max-sm:min-h-9 max-sm:border-0 max-sm:px-1.5';
 const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (key === 'cards' && CARDS_IS_SAMPLE);
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
   <div class="mx-auto max-w-site px-4 sm:px-6">
-    <div class="flex h-14 items-center justify-between gap-3">
-      <a href="/" class="group flex shrink-0 items-center gap-2" aria-label="모두모아 홈">
+    <div class="flex h-14 items-center justify-between gap-3 max-sm:h-12">
+      <a href="/" class="group flex shrink-0 items-center gap-2 max-sm:min-h-9" aria-label="모두모아 홈">
         <span
           class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 text-white shadow-sm transition group-hover:scale-105"
           aria-hidden="true"
@@ -77,14 +77,15 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
     </div>
 
     <!-- 모바일·태블릿 탭 -->
-    <nav class="flex justify-between gap-1 pb-2.5 lg:hidden" aria-label="주요 메뉴">
+    <nav class="no-scrollbar flex justify-between gap-1 pb-2.5 max-sm:-mx-2 max-sm:gap-0 max-sm:overflow-x-auto max-sm:pb-0 lg:hidden" aria-label="주요 메뉴">
       {
         MENU.map((t) => (
           <a
             href={t.href}
             aria-current={tab === t.key ? 'page' : undefined}
             class:list={[
-              'min-h-9 flex-auto items-center justify-center gap-1 rounded-full px-1 text-[13px] whitespace-nowrap transition-colors sm:flex-none sm:px-3.5',
+              'min-h-9 flex-auto items-center justify-center gap-1 rounded-full px-1 text-[13px] whitespace-nowrap transition-colors max-sm:min-w-9 max-sm:shrink-0 max-sm:rounded-none max-sm:border-b-2 max-sm:bg-transparent max-sm:shadow-none sm:flex-none sm:px-3.5',
+              tab === t.key || narrowParent === t.key ? 'max-sm:border-emerald-600 max-sm:font-bold max-sm:text-emerald-700' : 'max-sm:border-transparent',
               t.key in NARROW_HIDDEN_TABS ? 'hidden sm:inline-flex' : 'inline-flex',
               tab === t.key ? ON : narrowParent === t.key ? ON_NARROW : OFF,
             ]}

@@ -81,13 +81,13 @@ const jsonLd = [
 ---
 
 <BaseLayout title={seoTitle} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
-  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
     <div class="mt-4 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
     <article class="min-w-0">
       <header>
-        <p class="flex items-center gap-2 text-xs font-bold text-emerald-700">
+        <p class="flex max-sm:flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
           <span class="rounded bg-emerald-50 px-1.5 py-0.5">{dailyLabel(post)}</span>
           <time datetime={date} class="font-medium text-slate-500">{formatDateLong(date)}</time>
           <span class="font-medium text-slate-400">· {SITE.author}</span>
@@ -103,7 +103,7 @@ const jsonLd = [
         </p>
       )}
 
-      <div class="prose-mm mt-6"><Content /></div>
+      <div class="prose-mm mt-6 max-sm:mt-4"><Content /></div>
 
       {
         apptech.length > 0 && (

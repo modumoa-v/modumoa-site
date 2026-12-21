@@ -58,7 +58,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   hidden={hidden || undefined}
 >
   <div class="ec-head flex items-center justify-between gap-2">
-    <span class="truncate text-[13px] font-semibold text-slate-500">{item.org || '주최사 미상'}</span>
+    <span class="text-[13px] font-semibold text-slate-500 sm:truncate">{item.org || '주최사 미상'}</span>
     <span class="flex shrink-0 items-center gap-1">
       {answer && <span class="whitespace-nowrap rounded-full bg-sky-600 px-1.5 py-0.5 text-[10px] font-bold text-white" title="정답 확인됨">정답<span class="sr-only"> 확인</span></span>}
       <span class="new-badge hidden rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-bold text-white" data-new>NEW</span>
@@ -66,13 +66,13 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
     </span>
   </div>
 
-  <h3 class="event-title mt-2 line-clamp-2 text-[15px] font-bold leading-snug text-slate-900">
+  <h3 class="event-title mt-2 text-[15px] font-bold leading-snug text-slate-900 max-sm:mt-1 sm:line-clamp-2">
     <a href={`/deal/${item.id}/`} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
       {item.title}
     </a>
   </h3>
 
-  <p class="ec-meta mt-1.5 text-xs text-slate-500">
+  <p class="ec-meta mt-1.5 text-xs text-slate-500 max-sm:mt-1">
     <span class="font-medium text-slate-600">{item.category}</span>
     <span class="mx-1 text-slate-300">·</span>마감 {formatDateShort(item.deadline)}
     {item.announce && <><span class="mx-1 text-slate-300">·</span>발표 {formatDateShort(item.announce)}</>}
@@ -80,14 +80,14 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
 
   {
     item.reward && (
-      <div class="ec-reward mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900">
+      <div class="ec-reward mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 max-sm:mt-2 max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5">
         <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-gift" /></svg>
-        <span class="line-clamp-2">{item.reward}</span>
+        <span class="max-sm:min-w-0 sm:line-clamp-2">{item.reward}</span>
       </div>
     )
   }
 
-  <div class="ec-tags mt-3 flex flex-wrap gap-1.5">
+  <div class="ec-tags mt-3 flex flex-wrap gap-1.5 max-sm:mt-1.5">
     {
       badges.map((b) => (
         <span class:list={['whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(b)]}>{b}</span>
@@ -95,11 +95,11 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
     }
   </div>
 
-  <div class="ec-foot mt-auto flex items-center justify-between pt-3">
-    <span class="ec-more text-xs font-medium text-slate-400 transition group-hover:text-emerald-600">{answer ? '정답·참여 방법 →' : '상세 보기 →'}</span>
+  <div class="ec-foot mt-auto flex items-center justify-between pt-3 max-sm:gap-2 max-sm:whitespace-nowrap max-sm:pt-1.5">
+    <span class="ec-more text-xs font-medium text-slate-400 transition group-hover:text-emerald-600 max-sm:font-semibold max-sm:text-slate-600">{answer ? '정답·참여 방법 →' : '상세 보기 →'}</span>
     <button
       type="button"
-      class="done-toggle relative z-10 inline-flex items-center gap-1 rounded-full border before:absolute before:-inset-2.5 before:content-[''] border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700"
+      class="done-toggle relative z-10 inline-flex items-center gap-1 rounded-full border before:absolute before:-inset-2.5 before:content-[''] border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700 max-sm:min-h-9 max-sm:rounded-lg max-sm:text-xs max-sm:before:inset-0"
       data-done-toggle
       aria-pressed="false"
       title="완료 표시하면 '완료 숨김' 필터에서 숨겨집니다"
