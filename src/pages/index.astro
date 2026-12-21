@@ -123,7 +123,7 @@ const STAT =
       </p>
       <h1 class="mt-2 text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mt-1 max-sm:text-[clamp(1rem,5vw,1.375rem)] sm:mt-3 sm:text-[32px]">
         <span class="whitespace-nowrap">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
-        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">오늘 {STATS.total}건</span>
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent"><span class="max-sm:hidden">오늘 </span>{STATS.total}건</span>
       </h1>
       <p class="mt-1.5 max-w-4xl text-[15px] leading-relaxed text-slate-600 max-sm:sr-only">
         공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 로그인 없이 끝나는 것부터 골라 보세요.
@@ -141,12 +141,6 @@ const STAT =
             <svg viewBox="0 0 24 24" class="size-3.5 group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
         )}
-        <!-- 휴대폰의 「상세필터」 단추 — 아래 칩 줄의 #filters-toggle 을 대신 누른다 -->
-        <button type="button" id="filters-toggle-m" data-proxy aria-expanded="false" aria-controls="detail-filters" data-label="상세 필터" class="group flex-1">
-          상세필터
-          <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
-          <svg viewBox="0 0 24 24" class="size-3.5 group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </button>
         <!-- 돋보기는 줄 오른쪽 끝 (검색창의 「닫기」와 같은 자리) -->
         <button type="button" id="search-toggle" aria-label="이벤트 검색" aria-expanded="false" aria-controls="search-form" data-label="검색 펼치기·접기" class="relative w-11">
           <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m20 20-4.5-4.5" /></svg>
@@ -310,7 +304,7 @@ const STAT =
         </button>
       </div>
 
-      <div id="detail-filters" data-open={LIST.filtersOpen === 'open' ? 'true' : LIST.filtersOpen === 'closed' ? 'false' : 'auto'} class="mt-2 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:data-[open=auto]:hidden">
+      <div id="detail-filters" data-open={LIST.filtersOpen === 'open' ? 'true' : LIST.filtersOpen === 'closed' ? 'false' : 'auto'} class="mt-2 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:rounded-xl max-sm:border max-sm:border-slate-200 max-sm:bg-white max-sm:px-3 max-sm:py-2 max-sm:data-[open=auto]:hidden">
         <div class={CHIP_ROW} role="group" aria-label="상태 필터">
           <span class={ROW_LABEL}>상태</span>
           <button
@@ -402,9 +396,9 @@ const STAT =
 
   <!-- 목록 -->
   <section class="event-results mx-auto mt-2.5 max-w-site px-4 sm:mt-5 sm:px-6" aria-label="이벤트 목록">
-    <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
+    <div id="result-bar" class="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
       <p class="text-[13px] text-slate-600 sm:text-sm" aria-live="polite">
-        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown">전체 {ACTIVE_ITEMS.length}개</span><span id="result-total" hidden class="max-sm:block max-sm:text-[11px] max-sm:font-medium max-sm:text-slate-500"> (전체 {ACTIVE_ITEMS.length}개 중)</span></span>
+        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown">전체 {ACTIVE_ITEMS.length}개</span><span id="result-total" hidden class="max-sm:hidden"> (전체 {ACTIVE_ITEMS.length}개 중)</span></span>
       </p>
       <div class="flex items-center gap-2 max-sm:gap-1">
         <!-- 정렬 (이 브라우저에 기억). 선택지·기본값은 src/lib/ui.ts 의 LIST.sorts · LIST.defaultSort -->
@@ -415,8 +409,8 @@ const STAT =
           </select>
           <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400 max-sm:right-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </label>
-        <!-- 보기 방식: 격자 ↔ 목록 (이 브라우저에 기억) -->
-        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm" role="group" aria-label="보기 방식">
+        <!-- 보기 방식: 격자 ↔ 목록 (이 브라우저에 기억). 휴대폰은 한 줄에 카드 하나라 차이가 없어 고르지 않는다 -->
+        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm max-sm:hidden" role="group" aria-label="보기 방식">
           <button type="button" class={VIEW_BTN} data-view-btn="grid" data-active="true" aria-pressed="true" title="격자로 보기">
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" /></svg>
             <span class="max-sm:sr-only">격자</span>
@@ -426,23 +420,37 @@ const STAT =
             <span class="max-sm:sr-only">목록</span>
           </button>
         </div>
-        <label class="relative inline-flex items-center">
+        <!-- 한 번에 볼 개수. 휴대폰은 가장 적은 개수로 고정하고 「더 보기」로 잇는다 -->
+        <label class="relative inline-flex items-center max-sm:hidden">
           <span class="sr-only">한 번에 볼 개수</span>
           <select id="page-size" class="h-9 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-0 pl-3 pr-8 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 max-sm:pl-2.5 max-sm:pr-6">
             {LIST.pageSizes.map((n) => <option value={n} selected={n === LIST.defaultPageSize}>{n}개씩</option>)}
           </select>
           <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400 max-sm:right-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </label>
+        <!-- 휴대폰의 「상세필터」 단추 — 칩 줄의 #filters-toggle 을 대신 누른다. 펼침 상자는 이 줄 바로 아래로 옮겨 온다 -->
+        <button type="button" id="filters-toggle-m" data-proxy aria-expanded="false" aria-controls="detail-filters" data-label="상세 필터" data-active="false" class="group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white pl-3 pr-2 text-[13px] font-semibold text-slate-700 aria-expanded:border-emerald-500 aria-expanded:text-emerald-800 data-[active=true]:border-emerald-500 sm:hidden">
+          상세필터
+          <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
+          <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
       </div>
     </div>
 
     <!-- 저장해 둔 보기 방식을 첫 화면부터 적용한다 (깜빡임 방지) -->
     <script is:inline define:vars={{ defaultView: LIST.defaultView, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
+      var phone = window.matchMedia('(max-width: 639.98px)').matches;
       try {
         var v = localStorage.getItem('modumoa:listView:v1');
-        if (v === '1' || (v === null && defaultView === 'list')) document.documentElement.dataset.view = 'list';
+        if (!phone && (v === '1' || (v === null && defaultView === 'list'))) document.documentElement.dataset.view = 'list';
       } catch (e) {
-        if (defaultView === 'list') document.documentElement.dataset.view = 'list';
+        if (!phone && defaultView === 'list') document.documentElement.dataset.view = 'list';
+      }
+      // 휴대폰: 「상세필터」 단추가 이 도구줄에 있으므로 펼침 상자도 바로 아래로 옮긴다 (단추 위에서 펼쳐져 단추가 밀려나지 않게)
+      if (phone) {
+        var bar = document.getElementById('result-bar');
+        var box = document.getElementById('detail-filters');
+        if (bar && box) bar.after(box);
       }
       // 기본과 다른 정렬을 골라 둔 방문자: 전체 카드를 받아 다시 늘어놓을 때까지 목록을 흐리게 둔다 (순서가 눈앞에서 뒤바뀌지 않게).
       // 스크립트가 끝내 못 풀면 4초 뒤 스스로 푼다
@@ -698,9 +706,11 @@ const STAT =
     const DEFAULT_SIZE = Number(grid.dataset.pageSize) || PAGE_SIZES[0];
     const AD_AFTER = Number(grid.dataset.adAfter) || 12;
     const storedSize = readNumber(PAGE_SIZE_KEY);
-    let pageSize = storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
+    /** 휴대폰 폭: 개수는 가장 적은 값으로, 보기 방식은 격자로 고정한다 (고르는 단추도 없다) */
+    const PHONE = window.matchMedia('(max-width: 639.98px)').matches;
+    let pageSize = PHONE ? Math.min(...PAGE_SIZES) : storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
     const storedView = readNumber(LIST_VIEW_KEY);
-    let listView = storedView == null ? grid.dataset.defaultView === 'list' : storedView === 1;
+    let listView = PHONE ? false : storedView == null ? grid.dataset.defaultView === 'list' : storedView === 1;
     if (sizeSelect) sizeSelect.value = String(pageSize);
     // 정렬: 주소의 ?sort= → 이 브라우저에 기억해 둔 값 → 기본값 순으로 정한다
     const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
