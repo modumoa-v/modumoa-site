@@ -574,8 +574,18 @@ html[data-view='list'] #event-grid .ec-foot {
   html:not([data-view='list']) .event-card {
     contain-intrinsic-size: auto 252px;
   }
+  /* 한 줄 제목은 두 줄 자리의 가운데에 둔다 (경품 칸과 같은 방식). 두 줄 넘는 제목을 줄이는 일은 안쪽 링크가 맡는다 */
   html:not([data-view='list']) .event-card .event-title {
+    display: flex;
+    align-items: center;
     min-height: 2lh;
+  }
+  html:not([data-view='list']) .event-card .event-title > a {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
   }
   html:not([data-view='list']) .event-card .ec-reward {
     min-height: calc(2lh + 1rem);
