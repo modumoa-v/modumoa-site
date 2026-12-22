@@ -27,9 +27,9 @@ const PLATFORM_EXTRA = PLATFORM_GROUPS.map((o) => ({ ...o, count: STATS.platform
  * 휴대폰은 phone 이 붙은 세 개만, 숫자 없이 보여 준다 (건수는 목록 도구줄에). phoneOnly 는 PC 에 나오지 않는다.
  */
 const QUICK = [
-  { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, phone: true, color: 'text-rose-600' },
+  { label: '오늘 마감', phoneLabel: '오늘마감', facet: 'st', value: 'today', count: STATS.today, phone: true, color: 'text-rose-600' },
   { label: '오늘 신규', facet: 'st', value: 'new', count: STATS.newToday },
-  { label: '간단', phoneLabel: '간단 참여', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
+  { label: '간단', phoneLabel: '간단참여', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
   { label: '무로그인', facet: 'lv', value: '무로그인', count: STATS.noLogin },
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
