@@ -26,6 +26,36 @@ const sourcePostId = answered.length
   ? [...answered.reduce((m, q) => m.set(q.postId, (m.get(q.postId) ?? 0) + 1), new Map<string, number>())].sort((a, b) => b[1] - a[1])[0][0]
   : undefined;
 
+/**
+ * 줄 하나를 화면용으로 다듬는다.
+ * - "앱 종류 — 제목" 은 제목만 굵게 쓰고, 앱 종류("행운퀴즈")는 작은 글씨로 옆에 둔다. 앱 이름은 묶음 머리말에 있으니 뗀다.
+ * - 메모 앞의 날짜가 머리말의 기준 날짜와 같으면 뗀다 ("12월 22일 10:00" → "10:00"). "12월 22일자" 처럼 붙어 있는 말은 건드리지 않는다.
+ */
+const escapeRe = (v: string) => v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const sameDate = new RegExp(`^${escapeRe(appDateLabel)}(?=$|\\s|·)\\s*(?:·\\s*)?`);
+function rowOf(q: ApptechSlot, label = '') {
+  const cut = q.name.indexOf(' — ');
+  const title = cut > 0 ? q.name.slice(cut + 3).trim() : q.name;
+  let kind = cut > 0 ? q.name.slice(0, cut).trim() : '';
+  if (label && kind.startsWith(`${label} `)) kind = kind.slice(label.length).trim();
+  const note = appDateLabel ? (q.note ?? '').replace(sameDate, '').trim() : (q.note ?? '').trim();
+  return { title, kind, note, question: q.question, answer: q.answer };
+}
+/** 묶음 하나: 줄마다 종류가 모두 같으면 머리말에 한 번만 적고 줄에서는 뺀다 (캐시워크 · 돈버는퀴즈). 섞여 있으면 줄마다 적는다 */
+function groupOf(key: string, label: string, slots: ApptechSlot[]) {
+  const rows = slots.map((q) => rowOf(q, label));
+  const shared = rows.length > 1 && rows[0].kind && rows.every((r) => r.kind === rows[0].kind) ? rows[0].kind : '';
+  return { key, label, shared, rows: rows.map((r) => ({ ...r, sub: [shared ? '' : r.kind, r.note].filter(Boolean).join(' · ') })) };
+}
+const groups = [
+  ...apps.filter((a) => a.slots.length > 0).map((a) => groupOf(a.key, a.label, a.slots)),
+  ...(rest.length > 0 ? [groupOf('rest', '그 밖의 퀴즈', rest)] : []),
+];
+const waiting = apps.filter((a) => a.slots.length === 0);
+// 한 줄: 좁은 화면(태블릿까지)은 위아래로, PC 에서는 [퀴즈 | 문제 | 정답] 세 칸 — 정답 칸의 왼쪽 끝과 너비가 줄마다 같다
+const ROW = 'px-4 py-3 max-sm:px-3 max-sm:py-2.5 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)_19rem] lg:items-center lg:gap-x-6';
+const ANSWER = 'mt-1.5 inline-flex max-w-full items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5 lg:col-start-3 lg:mt-0 lg:flex';
+
 // 맨 아래 링크용: 이벤트 퀴즈는 현황판이 담당한다 (홈 「정답 확인」과 같은 기준)
 const eventQuiz = ACTIVE_ITEMS.filter(hasAnswer);
 const eventQuizToday = eventQuiz.filter((it) => it.deadline === BUILD_DATE).length;
@@ -102,62 +132,58 @@ const jsonLd = [
         회차·시간대에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.
       </p>
 
-      <!-- 앱별 칸: 정답이 없는 앱도 칸은 그대로 두고 「아직 올라오지 않았습니다」로 적는다 -->
-      <div class="mt-3 grid items-start gap-3 sm:grid-cols-2 @5xl:grid-cols-4">
+      {
+        groups.length > 1 && (
+          <nav class="mt-3 flex flex-wrap gap-2" aria-label="앱별로 바로 가기">
+            {groups.map((g) => (
+              <a href={`#app-${g.key}`} class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-bold text-slate-700 hover:border-sky-300 hover:text-sky-800" data-label={`앱 바로 가기 ${g.label}`}>
+                {g.label}
+                <span class="tabular-nums text-sky-700">{g.rows.length}</span>
+              </a>
+            ))}
+          </nav>
+        )
+      }
+
+      <!-- 앱마다 한 묶음, 묶음 안은 [퀴즈 | 문제 | 정답] 줄. 묶음을 옆으로 나란히 두지 않는다 — 앱마다 개수가 달라 길이가 들쭉날쭉해진다 -->
+      <div class="mt-3 space-y-3">
         {
-          apps.map((a) => (
-            <section class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none" aria-labelledby={`app-${a.key}`}>
-              <h3 id={`app-${a.key}`} class="flex flex-wrap items-baseline gap-x-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5">
-                <span class="text-[15px] font-extrabold text-slate-900">{a.label}</span>
-                <span class="text-xs font-medium text-slate-500">{a.hint}</span>
+          groups.map((g) => (
+            <section id={`app-${g.key}`} class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none" aria-labelledby={`app-${g.key}-title`}>
+              <h3 id={`app-${g.key}-title`} class="flex flex-wrap items-baseline gap-x-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 max-sm:px-3">
+                <span class="text-[15px] font-extrabold text-slate-900">{g.label}</span>
+                {g.shared && <span class="text-xs font-medium text-slate-500">{g.shared}</span>}
+                <span class="ml-auto text-xs font-bold tabular-nums text-sky-700">{g.rows.length}개</span>
               </h3>
-              {a.slots.length === 0 ? (
-                <p class="px-4 py-5 text-sm font-semibold text-slate-400">아직 올라오지 않았습니다</p>
-              ) : (
-                <dl class="divide-y divide-slate-100">
-                  {a.slots.map((q: ApptechSlot) => (
-                    <div class="px-4 py-3.5 max-sm:px-3 max-sm:py-2.5">
-                      <dt class="text-sm font-bold text-slate-900">{q.name}</dt>
-                      <dd class="mt-1 text-sm text-slate-700">
-                        {q.question && <span class="block text-slate-600">{q.question}</span>}
-                        <span class="mt-1.5 inline-flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5">
-                          <span class="whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
-                          <strong class="text-[15px] font-extrabold text-sky-900">{q.answer}</strong>
-                        </span>
-                        {q.note && <span class="mt-1 block text-xs text-slate-500">{q.note}</span>}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+              <dl class="divide-y divide-slate-100">
+                {g.rows.map((r) => (
+                  <div class={ROW}>
+                    <dt class="lg:col-start-1">
+                      <span class="block text-sm font-bold leading-snug text-slate-900">{r.title}</span>
+                      {r.sub && <span class="mt-0.5 block text-xs text-slate-500">{r.sub}</span>}
+                    </dt>
+                    <dd class="mt-1 text-sm lg:contents">
+                      {r.question && <span class="block leading-relaxed text-slate-600 lg:col-start-2">{r.question}</span>}
+                      <span class={ANSWER}>
+                        <span class="shrink-0 whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
+                        <strong class="min-w-0 text-[15px] font-extrabold leading-snug text-sky-900">{r.answer}</strong>
+                      </span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
             </section>
           ))
         }
       </div>
+      {
+        waiting.length > 0 && (
+          <p class="mt-3 text-[13px] leading-relaxed text-slate-500">
+            <span class="font-bold text-slate-600">아직 올라오지 않았습니다</span> — {waiting.map((a) => `${a.label}(${a.hint})`).join(' · ')}
+          </p>
+        )
+      }
     </section>
-
-    {
-      rest.length > 0 && (
-        <section class="mt-8" aria-labelledby="rest-quiz-heading" data-track-section="quiz-rest">
-          <h2 id="rest-quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">그 밖의 퀴즈 정답 <span class="ml-0.5 text-sky-700">{rest.length}개</span></h2>
-          <dl class="mt-3 grid items-start gap-3 sm:grid-cols-2 @5xl:grid-cols-3">
-            {rest.map((q) => (
-              <div class="page-card rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm">
-                <dt class="text-sm font-bold text-slate-900">{q.name}</dt>
-                <dd class="mt-1 text-sm text-slate-700">
-                  {q.question && <span class="block text-slate-600">{q.question}</span>}
-                  <span class="mt-1.5 inline-flex flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5">
-                    <span class="whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
-                    <strong class="text-[15px] font-extrabold text-sky-900">{q.answer}</strong>
-                  </span>
-                  {q.note && <span class="mt-1 block text-xs text-slate-500">{q.note}</span>}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )
-    }
 
     <AdSlot placement="article" class="mt-8" />
 

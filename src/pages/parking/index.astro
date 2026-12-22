@@ -130,7 +130,7 @@ const jsonLd = [
 </BaseLayout>
 
 <script>
-  import { effectiveRate, parkingInterest, won, wonShort, type Tier } from '../../lib/calc';
+  import { bindAmountInput, effectiveRate, parkingInterest, won, wonShort, type Tier } from '../../lib/calc';
 
   const input = document.getElementById('amount-input') as HTMLInputElement | null;
   const table = document.getElementById('parking-table');
@@ -170,11 +170,7 @@ const jsonLd = [
     }
 
     const parse = (v: string) => Math.min(100_000_000_000, Number(v.replace(/[^\d]/g, '')) || 0);
-    input.addEventListener('input', () => {
-      const amount = parse(input.value);
-      input.value = amount ? won(amount) : '';
-      recalc(amount);
-    });
+    bindAmountInput(input, () => recalc(parse(input.value)));
     for (const b of quick) {
       b.addEventListener('click', () => {
         const amount = Number(b.dataset.amount);
