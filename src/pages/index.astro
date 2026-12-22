@@ -785,8 +785,8 @@ const STAT =
       for (const card of list) {
         const d = card.dataset;
         const answer = d.answer === '1';
-        // 검색 대상은 자료(주최사·제목·분야·경품·태그)만 — 「완료」「상세 보기」「NEW」 같은 화면 글자는 넣지 않는다
-        const hay = [textOf(card, '.ec-head > span'), textOf(card, '.event-title'), d.category || '', textOf(card, '.ec-reward'), d.tags || '', answer ? '정답' : '']
+        // 검색 대상은 자료(주최사·제목(화면에 줄여 보인 것 + 원래 제목)·분야·경품·태그)만 — 「완료」「상세 보기」「NEW」 같은 화면 글자는 넣지 않는다
+        const hay = [textOf(card, '.ec-head > span'), textOf(card, '.event-title'), card.querySelector('.event-title a')?.getAttribute('aria-label') || '', d.category || '', textOf(card, '.ec-reward'), d.tags || '', answer ? '정답' : '']
           .join(' ')
           .toLowerCase()
           .replace(/\s+/g, ' ')
