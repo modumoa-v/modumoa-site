@@ -558,11 +558,12 @@ html[data-sort-wait] #event-grid {
   }
   .mark-btn::before { inset: 0; }
 }
-/* 좁은 폰: 그림을 빼서 경품 글자가 한 줄 더 내려가지 않게 한다 */
-@media (width < 380px) {
-  .event-card .mark-set { gap: 0.25rem; }
-  .event-card .mark-btn { min-width: 2.25rem; padding-inline: 0.375rem; }
-  .event-card .mark-btn svg { display: none; }
+/* 휴대폰 카드: 오른쪽 위에 상자 없이 그림과 글자만. 누르는 높이(36px)가 줄 높이를 늘리지 않게 위아래를 당긴다 */
+@media (width < 640px) {
+  .event-card .mark-set { gap: 0; margin: -0.4375rem -0.5rem; }
+  .event-card .mark-btn { gap: 0.1875rem; padding: 0 0.4375rem; border: 0; background: none; }
+  .event-card .mark-btn svg { width: 1rem; height: 1rem; }
+  .event-card .save-toggle[aria-pressed='true'] { color: #b45309; }
 }
 
 /* 머리글 「찜·완료」 옆 숫자 — 찜한 건수 */
@@ -748,17 +749,17 @@ html[data-view='list'] #event-grid .ec-foot {
 @media (width < 640px) {
   .cv-auto { contain-intrinsic-size: auto 106px; }
   .event-card {
-    padding: 0.625rem 0.75rem;
+    padding: 0.75rem 0.875rem;
     border-radius: 0.875rem;
     box-shadow: none;
     translate: none;
   }
   .event-card:not([hidden]) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas: 'head tags tags' 'title title title' 'reward reward foot' 'meta meta foot';
-    column-gap: 0.5rem;
-    row-gap: 0.1875rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'head tags foot' 'title title title' 'reward reward reward';
+    column-gap: 0.25rem;
+    row-gap: 0.375rem;
     align-items: center;
   }
   .event-card > * { margin: 0; padding: 0; }
@@ -766,10 +767,29 @@ html[data-view='list'] #event-grid .ec-foot {
     grid-area: head;
     flex-direction: row-reverse;
     justify-content: flex-end;
-    gap: 0.375rem;
   }
+  /* 주최사 · 할 일 · 날짜는 상세에서 본다 — 카드에는 고르는 데 필요한 것만 */
+  .event-card .ec-head > span:first-child,
+  .event-card .ec-meta,
+  .event-card .ec-extra { display: none; }
   .event-card .ec-head > span:last-child { flex-direction: row-reverse; }
-  .event-card .ec-tags { grid-area: tags; justify-self: end; flex-wrap: nowrap; gap: 0.25rem; }
+  /* 자리가 모자라면(아주 좁은 폰) 마지막 칩이 아랫줄로 밀려 안 보인다 — 찜 단추와 겹치지 않게 */
+  .event-card .ec-tags { grid-area: tags; height: 1.375rem; overflow: hidden; gap: 0.25rem; }
+  .event-card .ec-level { order: -1; }
+  /* 칩은 모두 같은 모양으로 한 줄에 */
+  .event-card .ec-head > span:last-child > span:not(.hidden),
+  .event-card .ec-tags > span:not(.ec-extra) {
+    display: inline-flex;
+    align-items: center;
+    height: 1.375rem;
+    padding: 0 0.4375rem;
+    border-radius: 0.375rem;
+    box-shadow: none;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .event-card .ec-plain { background: #f1f5f9; color: #475569; }
   .event-card .event-title { grid-area: title; font-size: 1rem; line-height: 1.35; }
   .event-card .ec-reward {
     grid-area: reward;
@@ -785,8 +805,7 @@ html[data-view='list'] #event-grid .ec-foot {
     -webkit-line-clamp: 2;
     line-clamp: 2;
   }
-  .event-card .ec-meta { grid-area: meta; }
-  .event-card .ec-foot { grid-area: foot; align-self: end; justify-self: end; }
+  .event-card .ec-foot { grid-area: foot; }
   .event-card .ec-more { display: none; }
 }
 
