@@ -1,6 +1,6 @@
 import raw from '../data/events.json';
 import { CARD, LIST, RECOMMEND } from './ui';
-import { RETIRED_TAGS, answerOf, isEasy, methodOf, missingInfo, steps } from './participation.mjs';
+import { RETIRED_TAGS, answerOf, bansAutomation, isEasy, methodOf, missingInfo, steps } from './participation.mjs';
 
 export interface EventItem {
   id: number;
@@ -432,24 +432,33 @@ export function easeRank(it: EventItem): number {
   const count = Math.min(steps(it).length || 9, 9);
   return missingInfo(it) * 1000 + (level === -1 ? LEVELS.length : level) * 100 + count * 10 + RECOMMEND.channels.indexOf(channelOf(it));
 }
-/** 「쉬운 것부터」 점수 — 난이도 + 할 일 한 가지 + 가산점. 경품·방법이 불명확한 것은 모두 뒤로 보낸다 */
-export function recommendScore(it: EventItem): number {
-  let score = bonusScore(it);
-  for (const l of LEVELS) if (it.tags.includes(l)) score += RECOMMEND.level[l] ?? 0;
-  if (isEasy(it)) score += RECOMMEND.oneStep;
-  return score - missingInfo(it) * RECOMMEND.missingInfo;
+/**
+ * 「추천순」의 순서 — 작을수록 앞. 백의 자리 묶음 → 십의 자리 난이도 → 일의 자리 참여 창구.
+ *   묶음    0 D-5 이내 무로그인·간단 → 1 D-5 이내 보통 → 2 D-6 이상 무로그인·간단 → 3 D-6 이상 보통 → 4 복잡이거나 AI·자동화 금지
+ *   난이도  무로그인 → 간단(할 일 한 가지) → 간단 → 보통 → 복잡
+ *   창구    폼 → 유튜브 → 인스타 → 공식홈 → 그 밖(블로그·카카오)
+ * 값이 같으면 마감이 가까운 것 → 경품·방법이 적힌 것 → 새로 올라온 것 순이다 (SORTERS.best).
+ * 날짜는 빌드한 날 기준이라 서버가 그린 순서와 브라우저가 다시 늘어놓는 순서가 어긋나지 않는다.
+ */
+export function bestRank(it: EventItem): number {
+  const has = (t: string) => it.tags.includes(t);
+  const level = has('무로그인') ? 0 : has('간단') ? (isEasy(it) ? 1 : 2) : has('복잡') ? 4 : 3;
+  const late = daysBetween(BUILD_DATE, it.deadline) > LIST.soonDays;
+  const group = level === 4 || bansAutomation(it) ? 4 : (late ? 2 : 0) + (level === 3 ? 1 : 0);
+  const channel = { nform: 0, gform: 0, youtube: 1, insta: 2, site: 3, other: 4 }[channelOf(it)];
+  return group * 100 + level * 10 + channel;
 }
 
 export type SortKey = (typeof LIST.sorts)[number]['key'];
 /**
- * 목록 정렬 함수. 홈 스크립트(src/pages/index.astro)가 카드의 data-deadline · data-ease · data-bonus · data-score · data-id 로
+ * 목록 정렬 함수. 홈 스크립트(src/pages/index.astro)가 카드의 data-deadline · data-best · data-ease · data-bonus · data-id 로
  * 같은 순서를 낸다 — 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
  */
 export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
+  // bestRank(묶음 → 난이도 → 참여 창구) → 마감 가까운 것 → 정보가 다 있는 것 → 새로 올라온 것
+  best: (a, b) => bestRank(a) - bestRank(b) || a.deadline.localeCompare(b.deadline) || missingInfo(a) - missingInfo(b) || b.id - a.id,
   // 마감 날짜 → 같은 날 안에서 easeRank(정보가 빠진 것은 뒤로 → 난이도 → 할 일 수 → 참여 창구) → 가산점 큰 것 → 새로 올라온 것
   deadline: (a, b) => a.deadline.localeCompare(b.deadline) || easeRank(a) - easeRank(b) || bonusScore(b) - bonusScore(a) || b.id - a.id,
-  // 점수 높은 것 → 마감 가까운 것 → 새로 올라온 것
-  easy: (a, b) => recommendScore(b) - recommendScore(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id,
 };
 /** 홈 목록에 쓰는 순서 — 기본 정렬(LIST.defaultSort)로 늘어놓은 진행 중 이벤트. ACTIVE_ITEMS(마감일 → id)와는 같은 날 안의 순서가 다르다 */
 export const HOME_ITEMS: EventItem[] = [...ACTIVE_ITEMS].sort(SORTERS[LIST.defaultSort]);
@@ -465,7 +474,6 @@ export const STATS = {
   rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
   easy: ACTIVE_ITEMS.filter(isEasy).length,
-  easyToday: ACTIVE_ITEMS.filter((it) => isEasy(it) && it.deadline === BUILD_DATE).length,
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
   highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,
   today: ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE).length,

@@ -41,10 +41,10 @@ const TILES = [
 ];
 /** 휴대폰 빠른 칸 — 폰은 「오늘 끝나는 것」과 「금방 되는 것」만 앞에 둔다. 나머지 조건은 상세필터에 있다 */
 const PHONE_QUICK = [
-  { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, first: STATS.today, color: 'text-rose-600' },
-  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.easy, first: STATS.easyToday, color: 'text-emerald-700' },
+  { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, color: 'text-rose-600' },
+  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.easy, color: 'text-emerald-700' },
 ];
-// 목록은 기본 정렬(LIST.defaultSort — 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
+// 목록은 기본 정렬(LIST.defaultSort — 추천순: 마감이 가깝고 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
 const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.label ?? '';
 const restCount = ACTIVE_ITEMS.length - firstItems.length;
@@ -258,7 +258,7 @@ const STAT =
       -->
       <!--
         빠른 필터 — 플랫폼 위주 한 줄. 오늘 신규·오늘 마감·정답 확인·무로그인·고보상은 위 숫자판이 맡고, 상세필터 안에도 모두 있다.
-        휴대폰은 「오늘 마감 · 쉬운 것 · 전체」 세 칸만 두고(처음에는 오늘 마감이 켜져 있다) 나머지 조건은 상세필터에서 고른다. 「상세필터」는 목록 도구줄로, 「완료 숨김」은 상세필터의 상태 줄로 옮긴다.
+        휴대폰은 「전체 · 오늘 마감 · 쉬운 것」 세 칸만 두고 나머지 조건은 상세필터에서 고른다. 「상세필터」는 목록 도구줄로, 「완료 숨김」은 상세필터의 상태 줄로 옮긴다.
       -->
       <div class="mt-2.5 flex items-start gap-1.5 max-sm:mt-0 max-sm:gap-0 sm:mt-3">
         <div class="relative min-w-0 flex-1">
@@ -266,7 +266,7 @@ const STAT =
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
             {PHONE_QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0}>
-                {t.label}<span class:list={[COUNT, t.color]} data-count data-first={t.first} style={cw(t.count)}>{t.count}</span>
+                {t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
               </button>
             ))}
             {QUICK_PLATFORMS.map((o) => (
@@ -460,20 +460,6 @@ const STAT =
       } catch (e) {
         if (!phone && defaultView === 'list') document.documentElement.dataset.view = 'list';
       }
-      // 휴대폰: 여기까지는 칸을 비워 두었다가(아래 style 의 data-ready) 맞는 색·숫자로 한 번에 보여 준다
-      document.documentElement.dataset.ready = '1';
-      // 휴대폰: 「오늘 마감」이 켜진 채 시작한다 — 본 스크립트가 돌기 전에 칸 색이 바뀌어 보이지 않게 미리 켠다
-      if (phone && !/[?&](f|lv|pf|rw|cat|q)=/.test(location.search)) {
-        var first = document.querySelector('#quick-chips [data-value="today"]:not(:disabled)');
-        if (first) {
-          document.documentElement.setAttribute('data-today-only', '');
-          first.dataset.active = 'true';
-          document.getElementById('filter-all').dataset.active = 'false';
-          document.getElementById('result-shown').textContent = first.querySelector('[data-count]').textContent + '개';
-          // 칸의 숫자도 「오늘 마감」이 켜진 상태의 값으로 미리 맞춘다 (전체 기준 숫자가 보였다가 바뀌지 않게)
-          document.querySelectorAll('#quick-chips [data-first]').forEach(function (el) { el.textContent = el.dataset.first; });
-        }
-      }
       // 휴대폰: 「상세필터」 단추가 이 도구줄에 있으므로 펼침 상자도 바로 아래로 옮긴다 (단추 위에서 펼쳐져 단추가 밀려나지 않게)
       if (phone) {
         var bar = document.getElementById('result-bar');
@@ -560,10 +546,6 @@ const STAT =
       border-radius: 50%;
     }
     #search-input::-webkit-search-cancel-button { display: none; }
-    /* 느린 폰에서 스크립트보다 화면이 먼저 그려져도, 바뀌기 전의 숫자·색은 보이지 않게 한다 (자리는 그대로 잡아 둔다) */
-    @media (scripting: enabled) {
-      html:not([data-ready]) :is(#quick-chips, #result-count) { visibility: hidden; }
-    }
     /* 세 칸을 똑같이 나눈다. 오늘 마감·쉬운 것은 함께 켤 수 있고, 다시 누르면 풀린다 */
     #quick-chips {
       display: grid;
@@ -574,7 +556,6 @@ const STAT =
       overflow: visible;
     }
     #quick-chips > span { display: none; }
-    #filter-all { order: 1; }
     #quick-chips button {
       justify-content: center;
       min-height: 2.5rem;
@@ -626,10 +607,10 @@ const STAT =
   /**
    * 정렬 함수 — src/lib/events.ts 의 SORTERS 와 같은 순서를 내야 한다 (서버가 그린 첫 화면과 어긋나지 않게).
    * deadline 마감 임박순: 마감 날짜 → 같은 날 안에서 정보가 다 있고 쉬운 것(data-ease 작은 것) → 가산점(data-bonus) 큰 것 → 새로 올라온 것
-   * easy     쉬운 것부터: 점수(data-score) 높은 것 → 마감 가까운 것 → 새로 올라온 것
+   * best     추천순: data-best 작은 것(묶음 → 난이도 → 참여 창구) → 마감 가까운 것 → 정보가 다 있는 것(data-ease 의 천의 자리) → 새로 올라온 것
    */
   /** 카드에서 한 번만 읽어 두는 값 — 정렬·필터·검색 때마다 data-* 를 다시 읽지 않는다 */
-  type Info = { id: number; deadline: string; ease: number; bonus: number; score: number; added: string; answer: boolean; hay: string; facets: Set<string> };
+  type Info = { id: number; deadline: string; ease: number; bonus: number; best: number; added: string; answer: boolean; hay: string; facets: Set<string> };
   const INFO = new WeakMap<HTMLElement, Info>();
   const info = (el: HTMLElement) => INFO.get(el)!;
   const byDate = (a: HTMLElement, b: HTMLElement) => {
@@ -639,7 +620,7 @@ const STAT =
   };
   const SORTERS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
     deadline: (a, b) => byDate(a, b) || info(a).ease - info(b).ease || info(b).bonus - info(a).bonus || info(b).id - info(a).id,
-    easy: (a, b) => info(b).score - info(a).score || byDate(a, b) || info(b).id - info(a).id,
+    best: (a, b) => info(a).best - info(b).best || byDate(a, b) || Math.floor(info(a).ease / 1000) - Math.floor(info(b).ease / 1000) || info(b).id - info(a).id,
   };
 
   const grid = document.getElementById('event-grid');
@@ -703,10 +684,6 @@ const STAT =
     }
     // 예전 주소(?f=high)는 경품 칩으로 옮긴다
     if (params.get('f') === 'high' && usable('rw', 'high')) sel.rw = 'high';
-    // 휴대폰: 조건 없이 들어오면 「오늘 마감」부터 보여 준다 (마감 임박순의 앞부분이라 처음 그린 카드가 그대로 남는다).
-    // 방문자가 「전체」를 고르면 주소에 f=all 을 남겨, 상세를 보고 돌아와도 전체가 유지되게 한다
-    const autoToday = window.matchMedia('(max-width: 639.98px)').matches && !FACETS.some((f) => sel[f]) && !params.has('f') && !params.has('q') && usable('st', 'today');
-    if (autoToday) sel.st = 'today';
     let query = params.get('q') ?? searchInput?.value ?? '';
     let hideDone = readFlag(HIDE_DONE_KEY);
     // 한 번에 볼 개수와 보기 방식은 이 브라우저에 기억한다
@@ -783,7 +760,7 @@ const STAT =
           deadline: d.deadline || '',
           ease: Number(d.ease || 0),
           bonus: Number(d.bonus || 0),
-          score: Number(d.score || 0),
+          best: Number(d.best || 0),
           added: d.added || '',
           answer,
           hay,
@@ -826,7 +803,6 @@ const STAT =
         if (sel[f]) p.set(URL_KEY[f], sel[f]!);
         else p.delete(URL_KEY[f]);
       }
-      if (PHONE && !FACETS.some((f) => sel[f])) p.set('f', 'all');
       // 기본 정렬이 아닐 때만 주소에 남긴다
       if (sortKey !== SERVER_SORT) p.set('sort', sortKey);
       else p.delete('sort');
@@ -1035,7 +1011,7 @@ const STAT =
 
       const shown = Math.min(matched.length, limit);
       // 나머지 카드를 아직 못 불러온 상태에서는 서버가 알려 준 전체 건수를 그대로 쓴다
-      // 「오늘 마감」 하나만 켠 첫 화면은 빌드한 날이 그대로면 서버가 센 수가 맞다 (다 불러오기 전에 적은 수가 잠깐 보이지 않게)
+      // 「오늘 마감」 하나만 켠 화면은 빌드한 날이 그대로면 서버가 센 수가 맞다 (다 불러오기 전에 적은 수가 잠깐 보이지 않게)
       const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hideDone && today === newDate;
       const knownTotal = loaded ? matched.length : onlyToday ? todayTotal : filtering ? matched.length : total;
       if (countEl) countEl.textContent = !filtering ? `전체 ${knownTotal}개` : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
@@ -1231,12 +1207,6 @@ const STAT =
     syncChips();
     apply();
     const warm = () => ensureAll().then(() => {
-      // 오늘 마감이 하나도 없는 날(자정 직후 등)에는 전체를 보여 준다
-      const { iso } = kstToday();
-      if (autoToday && sel.st === 'today' && !cards.some((c) => info(c).deadline === iso)) {
-        delete sel.st;
-        syncChips();
-      }
       apply();
       markNew();
     });

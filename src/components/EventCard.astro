@@ -1,6 +1,6 @@
 ---
 import type { EventItem } from '../lib/events';
-import { addedDate, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, recommendScore, rewardValue, stepText, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
+import { addedDate, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, rewardValue, stepText, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
 import { displayTitle } from '../lib/display';
 
 interface Props {
@@ -53,7 +53,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   data-value={value}
   data-ease={easeRank(item)}
   data-bonus={bonusScore(item)}
-  data-score={recommendScore(item)}
+  data-best={bestRank(item)}
   data-category={item.category}
   data-tags={item.tags.join(' ')}
   data-answer={answer ? '1' : undefined}
