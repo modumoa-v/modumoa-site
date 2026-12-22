@@ -47,7 +47,7 @@ export function syncMarks(root: ParentNode = document): void {
     const on = saved.has(Number(btn.dataset.saveFor));
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
-    if (label) label.textContent = on ? '찜함' : btn.hasAttribute('data-short') ? '찜' : '찜하기';
+    if (label) label.textContent = btn.hasAttribute('data-short') ? '찜' : on ? '찜함' : '찜하기'; // 카드에서는 색만 바뀐다
   });
 
   const count = document.querySelector<HTMLElement>('[data-my-count]');

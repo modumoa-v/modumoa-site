@@ -95,7 +95,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             b.dataset[`${kind}For`] = String(id);
             b.dataset.short = '';
             b.setAttribute('aria-pressed', String(on));
-            b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${kind === 'save' ? 'bookmark' : 'check'}"></use></svg><span data-label>${kind === 'save' ? (on ? '찜함' : '찜') : on ? '완료됨' : '완료'}</span>`;
+            b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${kind === 'save' ? 'bookmark' : 'check'}"></use></svg><span data-label>${kind === 'save' ? '찜' : on ? '완료됨' : '완료'}</span>`;
             return b;
           };
           const row = (it, isDone) => {
