@@ -46,21 +46,13 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
       <!-- 넓은 화면은 찜과 완료를 나란히, 좁은 화면은 탭으로 고른 것만 (data-off) -->
       <div class="lg:mt-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
       <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" class="mt-4 max-lg:data-off:hidden" data-track-section="my-saved">
-        <h2 class={HEAD}>찜 <span data-n="n-saved" class="tabular-nums text-amber-700">0</span></h2>
-        <h3 class="mb-2 text-base font-extrabold text-slate-900 max-lg:hidden">마감 빠른 순 <span class="text-sm font-medium text-slate-500">완료한 것은 뒤로</span></h3>
+        <h2 class={HEAD}>찜 <span data-n="n-saved" class="tabular-nums text-amber-700">0</span> <span class="text-sm font-medium tracking-normal text-slate-500">마감 빠른 순</span></h2>
         <ul id="list-saved" class={LIST}></ul>
       </section>
 
       <section id="panel-done" role="tabpanel" aria-labelledby="tab-done" class="mt-4 max-lg:data-off:hidden" data-track-section="my-done" data-off>
-        <h2 class={HEAD}>완료 <span data-n="n-done" class="tabular-nums text-emerald-700">0</span></h2>
-        <div id="box-wait">
-          <h2 class="mb-2 text-base font-extrabold text-slate-900">발표 대기 <span id="n-wait" class="tabular-nums text-sky-700">0</span></h2>
-          <ul id="list-wait" class={LIST}></ul>
-        </div>
-        <div id="box-past" class="mt-6 first:mt-0">
-          <h2 class="mb-2 text-base font-extrabold text-slate-900">지난 기록 <span class="text-sm font-medium text-slate-500">발표가 지났거나 발표일을 모르는 것</span></h2>
-          <ul id="list-past" class={LIST}></ul>
-        </div>
+        <h2 class={HEAD}>완료 <span data-n="n-done" class="tabular-nums text-emerald-700">0</span> <span class="text-sm font-medium tracking-normal text-slate-500">발표 빠른 순</span></h2>
+        <ul id="list-done" class={LIST}></ul>
       </section>
       </div>
 
@@ -156,18 +148,16 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             // 처음 열 때: 찜한 것이 없고 완료한 것만 있으면 「완료」부터
             if (!tab) open(location.hash === '#done' || (!saved.size && done.size) ? 'done' : 'saved');
             const pick = (set) => (list || []).filter((it) => set.has(it.id));
-            const wait = pick(done).filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
-            const past = pick(done).filter((it) => !it.announce || it.announce < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
+            // 완료: 기다릴 발표가 있는 것(발표 빠른 순) → 나머지(최근 마감 순)
+            const mineDone = pick(done);
+            const wait = mineDone.filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
+            const rest = mineDone.filter((it) => !it.announce || it.announce < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
             // 찜: 아직 참여할 것(마감 빠른 순) → 참여를 마친 것 → 참여하지 못하고 끝난 것
             const rank = (it) => (done.has(it.id) ? 1 : it.deadline < today ? 2 : 0);
             const mine = pick(saved).sort((a, b) => rank(a) - rank(b) || a.deadline.localeCompare(b.deadline));
             const rows = (items) => items.map((it) => row(it, saved.has(it.id), done.has(it.id)));
-            put('n-wait', wait.length);
-            document.getElementById('box-wait').hidden = !wait.length;
-            document.getElementById('box-past').hidden = wait.length > 0 && !past.length;
             fill('list-saved', rows(mine), text || '찜한 이벤트가 없습니다. 이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
-            fill('list-wait', rows(wait), '');
-            fill('list-past', rows(past), text || '완료한 이벤트가 없습니다. 참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
+            fill('list-done', rows([...wait, ...rest]), text || '완료한 이벤트가 없습니다. 참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
             root.removeAttribute('data-wait');
           };
           window.myRecords = { draw, first: null };
