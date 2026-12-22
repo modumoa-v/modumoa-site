@@ -33,9 +33,6 @@ export function syncMarks(root: ParentNode = document): void {
     const btn = card.querySelector<HTMLButtonElement>('[data-done-toggle]');
     if (!btn) return;
     btn.setAttribute('aria-pressed', String(isDone));
-    btn.classList.toggle('border-emerald-500', isDone);
-    btn.classList.toggle('bg-emerald-50', isDone);
-    btn.classList.toggle('text-emerald-700', isDone);
     const label = btn.querySelector<HTMLElement>('[data-done-label]');
     if (label) label.textContent = isDone ? '완료됨' : '완료';
   });
@@ -44,14 +41,22 @@ export function syncMarks(root: ParentNode = document): void {
     const on = done.has(Number(btn.dataset.doneFor));
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
-    if (label) label.textContent = on ? '참여 완료' : '완료 표시';
+    if (label) label.textContent = btn.hasAttribute('data-short') ? (on ? '완료됨' : '완료') : on ? '참여 완료' : '완료 표시';
   });
   root.querySelectorAll<HTMLElement>('[data-save-for]').forEach((btn) => {
     const on = saved.has(Number(btn.dataset.saveFor));
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
-    if (label) label.textContent = on ? '찜함' : '찜하기';
+    if (label) label.textContent = on ? '찜함' : btn.hasAttribute('data-short') ? '찜' : '찜하기';
   });
+
+  const count = document.querySelector<HTMLElement>('[data-my-count]');
+  if (count) {
+    const n = [...saved].filter((id) => !done.has(id)).length;
+    count.hidden = !n;
+    count.textContent = n > 99 ? '99+' : String(n);
+    count.setAttribute('aria-label', `찜 ${n}건`);
+  }
 }
 
 export function syncAll(root: ParentNode = document): void {
@@ -79,6 +84,55 @@ export function warmCards(): void {
 }
 warmCards();
 
+/**
+ * 찜·완료를 누른 뒤 화면 아래에 잠깐 뜨는 알림. 켜면 「내 기록」으로 가는 길을, 끄면 되돌리기를 준다.
+ * 「완료 숨김」을 켜 두면 카드가 바로 사라지므로 완료는 켤 때도 되돌리기를 준다.
+ */
+let toast: HTMLElement | null = null;
+let toastTimer = 0;
+function hideToast(): void {
+  toast?.removeAttribute('data-show');
+}
+function notify(key: string, id: number, on: boolean): void {
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.className = 'mark-toast';
+    toast.setAttribute('role', 'status');
+    document.body.append(toast);
+    toast.addEventListener('pointerenter', () => window.clearTimeout(toastTimer));
+    toast.addEventListener('pointerleave', () => (toastTimer = window.setTimeout(hideToast, 2000)));
+  }
+  const text = document.createElement('span');
+  const saved = key === SAVED_KEY;
+  text.textContent = saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? '완료로 표시했어요' : '완료 표시를 풀었어요';
+  toast.replaceChildren(text);
+  if (!(saved && on)) {
+    const undo = document.createElement('button');
+    undo.type = 'button';
+    undo.textContent = '되돌리기';
+    undo.addEventListener('click', () => {
+      if (readSet(key).has(id) === on) toggleIn(key, id);
+      hideToast();
+    });
+    toast.append(undo);
+  }
+  if (on) {
+    const link = document.createElement('a');
+    link.href = saved ? '/my/' : '/my/#done';
+    link.textContent = '내 기록 보기';
+    toast.append(link);
+  }
+  window.clearTimeout(toastTimer);
+  requestAnimationFrame(() => toast?.setAttribute('data-show', ''));
+  toastTimer = window.setTimeout(hideToast, 4000);
+}
+function mark(key: string, id: number, btn: HTMLElement): void {
+  const on = toggleIn(key, id);
+  // 「내 기록」에서는 누른 줄이 바로 새로 그려진다. 방문 기록(track.ts)이 읽을 상태를 누른 단추에도 남긴다
+  btn.setAttribute('aria-pressed', String(on));
+  notify(key, id, on);
+}
+
 document.addEventListener('click', (e) => {
   const t = e.target as HTMLElement | null;
   if (!t) return;
@@ -86,16 +140,16 @@ document.addEventListener('click', (e) => {
   if (inCard) {
     e.preventDefault();
     const card = inCard.closest<HTMLElement>('.event-card');
-    if (card) toggleIn(DONE_KEY, Number(card.dataset.id));
+    if (card) mark(DONE_KEY, Number(card.dataset.id), inCard);
     return;
   }
   const doneBtn = t.closest<HTMLElement>('[data-done-for]');
   if (doneBtn) {
-    toggleIn(DONE_KEY, Number(doneBtn.dataset.doneFor));
+    mark(DONE_KEY, Number(doneBtn.dataset.doneFor), doneBtn);
     return;
   }
   const saveBtn = t.closest<HTMLElement>('[data-save-for]');
-  if (saveBtn) toggleIn(SAVED_KEY, Number(saveBtn.dataset.saveFor));
+  if (saveBtn) mark(SAVED_KEY, Number(saveBtn.dataset.saveFor), saveBtn);
 });
 
 // 숫자 입력 칸: 누르면 기존 값이 전체 선택되어 바로 덮어쓸 수 있고, Enter 를 누르면 입력을 마친다

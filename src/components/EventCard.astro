@@ -116,15 +116,15 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
 
   <div class="ec-foot mt-auto flex items-center justify-between pt-3 max-sm:gap-2 max-sm:whitespace-nowrap max-sm:pt-1.5">
     <span class="ec-more text-xs font-medium text-slate-400 transition group-hover:text-emerald-600 max-sm:font-semibold max-sm:text-slate-600">{answer ? '정답·참여 방법 →' : '상세 보기 →'}</span>
-    <button
-      type="button"
-      class="done-toggle relative z-10 inline-flex items-center gap-1 rounded-full border before:absolute before:-inset-2.5 before:content-[''] border-slate-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-500 transition hover:border-emerald-300 hover:text-emerald-700 max-sm:min-h-9 max-sm:rounded-lg max-sm:text-xs max-sm:before:inset-0"
-      data-done-toggle
-      aria-pressed="false"
-      title="완료 표시하면 '완료 숨김' 필터에서 숨겨집니다"
-    >
-      <svg viewBox="0 0 24 24" class="h-3 w-3" aria-hidden="true"><use href="#i-check" /></svg>
-      <span data-done-label>완료</span>
-    </button>
+    <span class="mark-set">
+      <button type="button" class="mark-btn save-toggle" data-save-for={item.id} data-short aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg>
+        <span data-label>찜</span>
+      </button>
+      <button type="button" class="mark-btn done-toggle" data-done-toggle aria-pressed="false" title="완료 표시하면 '완료 숨김' 필터에서 숨겨집니다">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check" /></svg>
+        <span data-done-label>완료</span>
+      </button>
+    </span>
   </div>
 </article>

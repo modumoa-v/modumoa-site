@@ -12,6 +12,8 @@ const trail = [
 ];
 /** 기록이 없을 때 보여 줄 이벤트 */
 const picks = pickThree([...ACTIVE_ITEMS].sort(SORTERS.best)).map((p) => p.item);
+const TAB = 'min-h-10 flex-1 rounded-full px-6 text-[15px] font-bold text-slate-600 transition aria-selected:bg-white aria-selected:text-emerald-700 aria-selected:shadow-sm sm:min-w-32';
+const LIST = 'divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white';
 const BTN = 'inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700';
 ---
 
@@ -29,31 +31,30 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
     <div id="my-root" data-wait class="group/my data-wait:invisible">
       <section class="mt-5 hidden group-data-empty/my:block" aria-labelledby="empty-heading" data-track-section="my-empty">
         <h2 id="empty-heading" class="text-lg font-extrabold tracking-tight text-slate-900">아직 저장한 이벤트가 없습니다</h2>
-        <p class="mt-1 text-[15px] leading-relaxed text-slate-600">참여한 이벤트에 「완료」를, 관심 있는 이벤트에 「찜하기」를 누르면 발표일과 함께 여기에 모입니다. 회원가입은 필요 없습니다.</p>
+        <p class="mt-1 text-[15px] leading-relaxed text-slate-600">참여한 이벤트에 「완료」를, 관심 있는 이벤트에 「찜」을 누르면 발표일과 함께 여기에 모입니다. 회원가입은 필요 없습니다.</p>
         <div class="mt-4 grid gap-4 max-sm:gap-1.5 sm:grid-cols-2 @5xl:grid-cols-3">{picks.map((it) => <EventCard item={it} />)}</div>
         <p class="mt-4"><a href="/" class="inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700">진행 중인 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
       </section>
 
       <div class="group-data-empty/my:hidden">
-      <dl class="mt-5 grid grid-cols-3 gap-2.5 text-center">
-        <div class="rounded-2xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">찜</dt><dd id="n-saved" class="text-xl font-extrabold tabular-nums text-slate-900">0</dd></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">참여 완료</dt><dd id="n-done" class="text-xl font-extrabold tabular-nums text-emerald-700">0</dd></div>
-        <div class="rounded-2xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">발표 대기</dt><dd id="n-wait" class="text-xl font-extrabold tabular-nums text-sky-700">0</dd></div>
-      </dl>
+      <div class="mt-5 flex rounded-full bg-slate-100 p-1 sm:inline-flex" role="tablist" aria-label="내 기록">
+        <button type="button" role="tab" id="tab-saved" aria-controls="panel-saved" aria-selected="true" class={TAB}>찜 <span id="n-saved" class="tabular-nums">0</span></button>
+        <button type="button" role="tab" id="tab-done" aria-controls="panel-done" aria-selected="false" tabindex="-1" class={TAB}>완료 <span id="n-done" class="tabular-nums">0</span></button>
+      </div>
 
-      <section class="mt-7" aria-labelledby="saved-heading">
-        <h2 id="saved-heading" class="text-lg font-extrabold tracking-tight text-slate-900">찜한 이벤트 <span class="text-sm font-medium text-slate-400">마감 임박순</span></h2>
-        <ul id="list-saved" class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white"></ul>
+      <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" class="mt-4" data-track-section="my-saved">
+        <ul id="list-saved" class={LIST}></ul>
       </section>
 
-      <section class="mt-8" aria-labelledby="wait-heading">
-        <h2 id="wait-heading" class="text-lg font-extrabold tracking-tight text-slate-900">발표 대기 <span class="text-sm font-medium text-slate-400">참여 완료 · 발표일순</span></h2>
-        <ul id="list-wait" class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white"></ul>
-      </section>
-
-      <section class="mt-8" aria-labelledby="past-heading">
-        <h2 id="past-heading" class="text-lg font-extrabold tracking-tight text-slate-900">지난 기록 <span class="text-sm font-medium text-slate-400">발표일이 지났거나 발표일 정보 없음</span></h2>
-        <ul id="list-past" class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white"></ul>
+      <section id="panel-done" role="tabpanel" aria-labelledby="tab-done" class="mt-4" data-track-section="my-done" hidden>
+        <div id="box-wait">
+          <h2 class="mb-2 text-base font-extrabold text-slate-900">발표 대기 <span id="n-wait" class="tabular-nums text-sky-700">0</span></h2>
+          <ul id="list-wait" class={LIST}></ul>
+        </div>
+        <div id="box-past" class="mt-6 first:mt-0">
+          <h2 class="mb-2 text-base font-extrabold text-slate-900">지난 기록 <span class="text-sm font-medium text-slate-500">발표가 지났거나 발표일을 모르는 것</span></h2>
+          <ul id="list-past" class={LIST}></ul>
+        </div>
       </section>
 
       </div>
@@ -87,45 +88,81 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
           };
           const put = (id, n) => (document.getElementById(id).textContent = String(n));
 
-          const row = (it, kind) => {
-            const li = el('li', 'group relative flex items-start gap-3 px-4 py-3 transition-colors hover:bg-slate-50');
-            const body = el('div', 'min-w-0 flex-1');
-            const meta = el('p', 'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500');
-            meta.append(el('span', 'font-semibold text-slate-600', it.org || '주최사 미상'));
+          /** 카드와 같은 단추. 누르는 일은 src/scripts/cards.ts 가 맡는다 */
+          const mark = (id, kind, on) => {
+            const b = el('button', `mark-btn ${kind}-toggle`);
+            b.type = 'button';
+            b.dataset[`${kind}For`] = String(id);
+            b.dataset.short = '';
+            b.setAttribute('aria-pressed', String(on));
+            b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${kind === 'save' ? 'bookmark' : 'check'}"></use></svg><span data-label>${kind === 'save' ? (on ? '찜함' : '찜') : on ? '완료됨' : '완료'}</span>`;
+            return b;
+          };
+          const row = (it, isDone) => {
             const d = days(it.deadline);
-            meta.append(el('span', '', d < 0 ? `마감 ${fmt(it.deadline)} (종료)` : d === 0 ? '오늘 마감' : `마감 ${fmt(it.deadline)} (D-${d})`));
+            const li = el('li', `group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-slate-50${!isDone && d < 0 ? ' opacity-60' : ''}`);
+            const meta = el('p', 'col-span-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 sm:col-span-1');
+            meta.append(el('span', 'font-semibold text-slate-600', it.org || '주최사 미상'));
+            meta.append(el('span', d === 0 && !isDone ? 'font-bold text-rose-600' : '', d < 0 ? `마감 ${fmt(it.deadline)} (종료)` : d === 0 ? '오늘 마감' : `마감 ${fmt(it.deadline)} (D-${d})`));
             if (it.announce) {
               const n = days(it.announce);
               meta.append(el('span', 'font-semibold text-sky-700', n < 0 ? `발표 ${fmt(it.announce)} (지남)` : n === 0 ? '오늘 발표' : `발표 ${fmt(it.announce)} (D-${n})`));
             }
-            const a = el('a', 'mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500', it.title);
+            const a = el('a', 'col-span-2 mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500 sm:col-span-1', it.title);
             a.href = `/deal/${it.id}/`;
-            body.append(meta, a);
-            if (it.reward) body.append(el('p', 'mt-0.5 text-xs text-emerald-800', it.reward));
-            const rm = el('button', 'relative z-10 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:border-rose-300 hover:text-rose-600', '삭제');
-            rm.type = 'button';
-            rm.dataset.remove = String(it.id);
-            rm.dataset.kind = kind;
-            li.append(body, rm);
+            const marks = el('span', 'mark-set col-start-2 max-sm:mt-1.5 sm:row-span-3 sm:row-start-1');
+            if (!isDone) marks.append(mark(it.id, 'save', true));
+            marks.append(mark(it.id, 'done', isDone));
+            li.append(meta, a, el('p', 'col-start-1 mt-0.5 text-[13px] text-emerald-800', it.reward || ''), marks);
             return li;
           };
-          const fill = (id, rows, empty) => document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'px-4 py-6 text-center text-sm text-slate-400', empty)]));
+          const fill = (id, rows, empty) => document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'px-4 py-8 text-center text-sm text-slate-500', empty)]));
+
+          const tabs = ['saved', 'done'].map((k) => document.getElementById(`tab-${k}`));
+          let tab = '';
+          const open = (k) => {
+            tab = k;
+            for (const t of tabs) {
+              const on = t.id === `tab-${k}`;
+              t.setAttribute('aria-selected', String(on));
+              t.tabIndex = on ? 0 : -1;
+              document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+            }
+          };
+          tabs.forEach((t, i) => {
+            t.addEventListener('click', () => open(t.id.slice(4)));
+            t.addEventListener('keydown', (e) => {
+              if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+              const next = tabs[1 - i];
+              open(next.id.slice(4));
+              next.focus();
+            });
+          });
+          addEventListener('hashchange', () => location.hash === '#done' && open('done'));
 
           /** list 가 없으면 개수만 적고 목록 자리에 안내(text)를 둔다 */
           const draw = (list, text) => {
-            const saved = ids('modumoa:saved:v1');
             const done = ids('modumoa:done:v1');
+            // 찜했더라도 참여를 마쳤으면 「완료」에만 둔다
+            const saved = new Set([...ids('modumoa:saved:v1')].filter((id) => !done.has(id)));
             root.toggleAttribute('data-empty', !saved.size && !done.size);
             put('n-saved', saved.size);
             put('n-done', done.size);
+            // 처음 열 때: 찜한 것이 없고 완료한 것만 있으면 「완료」부터
+            if (!tab) open(location.hash === '#done' || (!saved.size && done.size) ? 'done' : 'saved');
             const pick = (set) => (list || []).filter((it) => set.has(it.id));
             const wait = pick(done).filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
             const past = pick(done).filter((it) => !it.announce || it.announce < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
-            const open = pick(saved).filter((it) => it.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline));
-            put('n-wait', list ? wait.length : '–');
-            fill('list-saved', open.map((it) => row(it, 'saved')), text || '찜한 이벤트가 없습니다. 이벤트 상세의 「찜하기」를 눌러 보세요.');
-            fill('list-wait', wait.map((it) => row(it, 'done')), text || '발표를 기다리는 이벤트가 없습니다.');
-            fill('list-past', past.map((it) => row(it, 'done')), text || '지난 기록이 없습니다.');
+            // 아직 참여할 수 있는 것을 마감 빠른 순으로, 끝난 것은 그 아래에
+            const mine = pick(saved);
+            const live = mine.filter((it) => it.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline));
+            const over = mine.filter((it) => it.deadline < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
+            put('n-wait', wait.length);
+            document.getElementById('box-wait').hidden = !wait.length;
+            document.getElementById('box-past').hidden = wait.length > 0 && !past.length;
+            fill('list-saved', [...live, ...over].map((it) => row(it, false)), text || '찜한 이벤트가 없습니다. 이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
+            fill('list-wait', wait.map((it) => row(it, true)), '');
+            fill('list-past', past.map((it) => row(it, true)), text || '완료한 이벤트가 없습니다. 참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
             root.removeAttribute('data-wait');
           };
           window.myRecords = { draw, first: null };
@@ -191,7 +228,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
 
   const root = document.getElementById('my-root');
   if (root) {
-    // 그리는 일은 위의 페이지 안 스크립트(window.myRecords)가 한다. 여기서는 최신 내용으로 맞추고 삭제를 처리한다
+    // 그리는 일은 위의 페이지 안 스크립트(window.myRecords)가 한다. 여기서는 최신 내용으로 맞춘다
     const records = (window as unknown as { myRecords: { draw: (list: Lite[]) => void; first: Promise<Lite[]> | null } }).myRecords;
     let list: Lite[] | null = cachedMine();
     let drawn = JSON.stringify(list);
@@ -212,15 +249,6 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
           .then((all) => records.draw((list = all)))
           .catch(() => {});
     });
-    root.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-remove]');
-      if (!btn) return;
-      const key = btn.dataset.kind === 'saved' ? SAVED_KEY : DONE_KEY;
-      const set = readSet(key);
-      set.delete(Number(btn.dataset.remove));
-      writeSet(key, set);
-    });
-
     const text = document.getElementById('backup-text') as HTMLTextAreaElement;
     const msg = document.getElementById('backup-msg')!;
     document.getElementById('backup-make')?.addEventListener('click', () => {

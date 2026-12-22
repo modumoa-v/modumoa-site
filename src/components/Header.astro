@@ -75,10 +75,11 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
       <a
         href="/my/"
         aria-current={isMy ? 'page' : undefined}
-        class:list={[PILL, isMy ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
+        class:list={[PILL, 'relative', isMy ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
       >
         <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 max-sm:size-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
         <span class="max-sm:sr-only">내 기록</span>
+        <span class="my-count" data-my-count hidden></span>
       </a>
       </div>
     </div>
