@@ -485,6 +485,7 @@ export const STATS = {
   rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
   quick: ACTIVE_ITEMS.filter(isQuick).length,
+  quickToday: ACTIVE_ITEMS.filter((it) => isQuick(it) && it.deadline === BUILD_DATE).length,
   tenSecond: ACTIVE_ITEMS.filter((it) => it.tags.includes('10초컷')).length,
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
   highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,

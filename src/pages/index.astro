@@ -41,8 +41,8 @@ const TILES = [
 ];
 /** 휴대폰 빠른 칸 — 폰은 「오늘 끝나는 것」과 「금방 되는 것」만 앞에 둔다. 나머지 조건은 상세필터에 있다 */
 const PHONE_QUICK = [
-  { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, color: 'text-rose-600' },
-  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.quick, color: 'text-emerald-700' },
+  { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, first: STATS.today, color: 'text-rose-600' },
+  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.quick, first: STATS.quickToday, color: 'text-emerald-700' },
 ];
 // 목록은 기본 정렬(LIST.defaultSort — 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
@@ -266,7 +266,7 @@ const STAT =
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
             {PHONE_QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0}>
-                {t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
+                {t.label}<span class:list={[COUNT, t.color]} data-count data-first={t.first} style={cw(t.count)}>{t.count}</span>
               </button>
             ))}
             {QUICK_PLATFORMS.map((o) => (
@@ -460,6 +460,8 @@ const STAT =
       } catch (e) {
         if (!phone && defaultView === 'list') document.documentElement.dataset.view = 'list';
       }
+      // 휴대폰: 여기까지는 칸을 비워 두었다가(아래 style 의 data-ready) 맞는 색·숫자로 한 번에 보여 준다
+      document.documentElement.dataset.ready = '1';
       // 휴대폰: 「오늘 마감」이 켜진 채 시작한다 — 본 스크립트가 돌기 전에 칸 색이 바뀌어 보이지 않게 미리 켠다
       if (phone && !/[?&](f|lv|pf|rw|cat|q)=/.test(location.search)) {
         var first = document.querySelector('#quick-chips [data-value="today"]:not(:disabled)');
@@ -467,6 +469,8 @@ const STAT =
           first.dataset.active = 'true';
           document.getElementById('filter-all').dataset.active = 'false';
           document.getElementById('result-shown').textContent = first.querySelector('[data-count]').textContent + '개';
+          // 칸의 숫자도 「오늘 마감」이 켜진 상태의 값으로 미리 맞춘다 (전체 기준 숫자가 보였다가 바뀌지 않게)
+          document.querySelectorAll('#quick-chips [data-first]').forEach(function (el) { el.textContent = el.dataset.first; });
         }
       }
       // 휴대폰: 「상세필터」 단추가 이 도구줄에 있으므로 펼침 상자도 바로 아래로 옮긴다 (단추 위에서 펼쳐져 단추가 밀려나지 않게)
@@ -555,6 +559,10 @@ const STAT =
       border-radius: 50%;
     }
     #search-input::-webkit-search-cancel-button { display: none; }
+    /* 느린 폰에서 스크립트보다 화면이 먼저 그려져도, 바뀌기 전의 숫자·색은 보이지 않게 한다 (자리는 그대로 잡아 둔다) */
+    @media (scripting: enabled) {
+      html:not([data-ready]) :is(#quick-chips, #result-count) { visibility: hidden; }
+    }
     /* 세 칸을 똑같이 나눈다. 오늘 마감·쉬운 것은 함께 켤 수 있고, 다시 누르면 풀린다 */
     #quick-chips {
       display: grid;
