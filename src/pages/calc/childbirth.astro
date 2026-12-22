@@ -27,6 +27,11 @@ const trail = [
   { name: '출산·육아 지원금 계산기', path },
 ];
 const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name: '출산·육아 지원금 계산기', description, path }), faqPage(FAQ)];
+/** 한 번만 받는 지원금 이름 (첫만남이용권·임신·출산 진료비 바우처) */
+const onceNames = BENEFITS.items
+  .filter((b) => b.type === 'once')
+  .map((b) => b.name)
+  .join('·');
 const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
 ---
 
@@ -57,13 +62,18 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
         </label>
       </div>
 
-      <div class="mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite">
+      <div id="b-box" class="group mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite" data-empty="false">
         <p class="text-xs font-bold tracking-wider text-violet-700">앞으로 받을 금액</p>
-        <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="b-total">0</span><span class="ml-1 text-lg">원</span></p>
+        <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="b-total">0</span><span class="ml-1 text-lg group-data-[empty=true]:hidden">원</span></p>
         <p id="b-summary" class="mt-1 text-sm text-violet-900/80"></p>
+        <p id="b-split" class="mt-1 text-sm font-semibold text-violet-950" hidden>
+          {/* 한 줄로 둔다 — 줄을 바꾸면 빌드할 때 두 덩어리 사이의 띄어쓰기가 사라진다 */}
+          <span class="whitespace-nowrap">매달 받는 돈 <span id="b-split-monthly" class="tabular-nums">0</span>원 ·</span> <span class="whitespace-nowrap">바우처·이용권 <span id="b-split-once" class="tabular-nums">0</span>원</span>
+        </p>
+        {onceNames && <p class="mt-2 text-xs leading-relaxed text-violet-900/70">한 번 받는 지원금({onceNames})은 0개월(출생 예정 또는 출생 직후)일 때만 합계에 넣습니다.</p>}
       </div>
 
-      <div class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+      <div id="b-table" class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
         <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
@@ -122,7 +132,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
 </BaseLayout>
 
 <script>
-  import { won, zeroWhenEmpty } from '../../lib/calc';
+  import { won } from '../../lib/calc';
 
   interface Benefit {
     name: string;
@@ -144,10 +154,25 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       return td;
     };
 
+    const byId = (id: string) => document.getElementById(id)!;
+
     function compute() {
       const order = Number(orderEl.value);
-      const age = Math.max(0, Math.min(120, Math.floor(Number(ageEl.value) || 0)));
+      // 0 은 「출생 예정」이라는 뜻이라 빈칸과 다르다. 빈칸·음수·소수·120 초과는 0 으로 바꿔 계산하지 않고 다시 넣어 달라고 한다
+      const raw = ageEl.value.trim();
+      const valid = /^\d+$/.test(raw) && Number(raw) <= 120;
+      byId('b-box').dataset.empty = String(!valid);
+      byId('b-table').hidden = !valid;
+      if (!valid) {
+        rowsEl.textContent = '';
+        byId('b-total').textContent = '—';
+        byId('b-summary').textContent = '아이 개월 수를 0~120 사이로 입력해 주세요.';
+        byId('b-split').hidden = true;
+        return;
+      }
+      const age = Number(raw);
       let total = 0;
+      let onceTotal = 0;
       let monthlyNow = 0;
       let lastMonth = age;
       rowsEl.textContent = '';
@@ -160,6 +185,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
           const amt = b.amount_by_order?.[order] ?? 0;
           // 한 번 지급되는 지원금은 출생 직후(0개월)에만 「앞으로 받을 금액」에 넣는다
           future = age === 0 ? amt : 0;
+          onceTotal += future;
           how = age === 0 ? '한 번' : `한 번 (${won(amt)}원 · 이미 받았다고 보고 제외)`;
         } else {
           for (const s of b.schedule ?? []) {
@@ -190,14 +216,17 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
         rowsEl.appendChild(tr);
       }
 
-      document.getElementById('b-total')!.textContent = won(total);
-      document.getElementById('b-summary')!.textContent =
-        total > 0 ? `이번 달 ${won(monthlyNow)}원 · ${lastMonth}개월(만 ${Math.floor(lastMonth / 12)}세 ${lastMonth % 12}개월)까지 받는 금액의 합계` : '이 개월 수 이후로는 받을 전국 공통 지원금이 없습니다.';
+      byId('b-total').textContent = won(total);
+      byId('b-summary').textContent =
+        total > 0 ? `이번 달 ${won(monthlyNow)}원 · ${lastMonth}개월(만 ${Math.floor(lastMonth / 12)}세 ${lastMonth % 12}개월)까지 받는 금액의 합계` : '이 계산기에 등록된 지원금 중 앞으로 받을 것은 없습니다.';
+      // 합계 안에서 현금으로 매달 받는 돈과, 쓸 곳이 정해진 바우처·이용권을 나눠 보여 준다
+      byId('b-split').hidden = total <= 0;
+      byId('b-split-monthly').textContent = won(total - onceTotal);
+      byId('b-split-once').textContent = won(onceTotal);
     }
 
     orderEl.addEventListener('change', compute);
     ageEl.addEventListener('input', compute);
-    zeroWhenEmpty(ageEl, compute);
     compute();
   }
 </script>

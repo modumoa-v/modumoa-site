@@ -83,11 +83,14 @@ const jsonLd = [
           }
         </div>
       </div>
-      <p class="mt-3 text-sm text-slate-700" aria-live="polite">
-        <span id="amount-label" class="font-bold">{wonShort(DEFAULT_AMOUNT)}</span>을 맡기면 가장 많이 주는 곳은
-        <strong id="best-name" class="text-emerald-700">{top.bank} {top.product}</strong> — 하루 <strong id="best-day" class="tabular-nums">{won(top.perDay)}</strong>원, 30일
-        <strong id="best-month" class="tabular-nums">{won(top.perMonth)}</strong>원 (세후)
-      </p>
+      <p id="amount-limit" class="mt-2 text-xs text-amber-700" hidden>최대 1,000억 원까지 계산합니다.</p>
+      <div aria-live="polite">
+        <p id="best-line" class="mt-3 text-sm text-slate-700">
+          {/* 한 줄로 둔다 — 줄을 바꾸면 빌드할 때 태그 사이의 띄어쓰기가 사라진다 */}
+          <span id="amount-label" class="font-bold">{wonShort(DEFAULT_AMOUNT)}</span>을 맡기면 <span id="best-lead">가장 많이 주는 곳은</span> <strong id="best-name" class="text-emerald-700">{top.bank} {top.product}</strong> — 하루 <strong id="best-day" class="tabular-nums">{won(top.perDay)}</strong>원, 30일 <strong id="best-month" class="tabular-nums">{won(top.perMonth)}</strong>원 (세후)
+        </p>
+        <p id="amount-empty" class="mt-3 text-sm text-slate-600" hidden>금액을 입력하면 내 금액 기준 금리와 이자를 비교합니다.</p>
+      </div>
     </section>
 
     <section class="mt-5" aria-labelledby="table-heading">
@@ -130,7 +133,7 @@ const jsonLd = [
 </BaseLayout>
 
 <script>
-  import { bindAmountInput, effectiveRate, parkingInterest, won, wonShort, type Tier } from '../../lib/calc';
+  import { bindAmountInput, effectiveRate, parkingInterest, won, wonExact, type Tier } from '../../lib/calc';
 
   const input = document.getElementById('amount-input') as HTMLInputElement | null;
   const table = document.getElementById('parking-table');
@@ -148,20 +151,37 @@ const jsonLd = [
       if (el) el.textContent = text;
     };
 
+    /** 금액 칸의 상한 (1,000억 원) — 이자 계산기에서 넘겨받는 금액도 여기까지다 */
+    const MAX_AMOUNT = 100_000_000_000;
+    const limitEl = document.getElementById('amount-limit');
+    const show = (id: string, on: boolean) => {
+      const el = document.getElementById(id);
+      if (el) el.hidden = !on;
+    };
+
     function recalc(amount: number) {
-      const ranked = rows
-        .map((r) => ({ ...r, eff: effectiveRate(amount, r.tiers), day: parkingInterest(amount, r.tiers, 1).net, month: parkingInterest(amount, r.tiers, 30).net }))
-        .sort((a, b) => b.eff - a.eff || b.max - a.max);
+      // 0원이면 비교할 것이 없다 — 순위를 매기지 않고(표의 순서도 그대로) 금액을 넣어 달라고 한다
+      const empty = amount <= 0;
+      show('best-line', !empty);
+      show('amount-empty', empty);
+      const ranked = rows.map((r) => ({ ...r, eff: effectiveRate(amount, r.tiers), day: parkingInterest(amount, r.tiers, 1).net, month: parkingInterest(amount, r.tiers, 30).net }));
+      if (!empty) ranked.sort((a, b) => b.eff - a.eff || b.max - a.max);
       ranked.forEach((r, i) => {
-        r.el.querySelector('[data-rank]')!.textContent = String(i + 1);
-        r.el.querySelector('[data-eff]')!.textContent = r.eff.toFixed(2);
+        const eff = r.el.querySelector<HTMLElement>('[data-eff]')!;
+        r.el.querySelector('[data-rank]')!.textContent = empty ? '—' : String(i + 1);
+        eff.textContent = empty ? '—' : r.eff.toFixed(2);
+        // 금리 숫자 뒤의 % 는 숫자가 있을 때만 보인다
+        const unit = eff.nextElementSibling as HTMLElement | null;
+        if (unit) unit.hidden = empty;
         r.el.querySelector('[data-day]')!.textContent = won(r.day);
         r.el.querySelector('[data-month]')!.textContent = won(r.month);
-        tbody.appendChild(r.el);
+        if (!empty) tbody.appendChild(r.el);
       });
       const best = ranked[0];
-      if (best) {
-        set('amount-label', wonShort(amount));
+      if (best && !empty) {
+        set('amount-label', wonExact(amount));
+        // 금액이 아주 적어 이자가 모두 0원이면 「가장 많이 주는 곳」이라고 할 수 없다
+        set('best-lead', best.month > 0 ? '가장 많이 주는 곳은' : '실효 금리가 가장 높은 곳은');
         set('best-name', best.name);
         set('best-day', won(best.day));
         set('best-month', won(best.month));
@@ -169,12 +189,18 @@ const jsonLd = [
       for (const b of quick) b.dataset.active = String(Number(b.dataset.amount) === amount);
     }
 
-    const parse = (v: string) => Math.min(100_000_000_000, Number(v.replace(/[^\d]/g, '')) || 0);
-    bindAmountInput(input, () => recalc(parse(input.value)));
+    const parse = (v: string) => Math.min(MAX_AMOUNT, Number(v.replace(/[^\d]/g, '')) || 0);
+    bindAmountInput(input, () => recalc(parse(input.value)), {
+      max: MAX_AMOUNT,
+      onLimit: (hit) => {
+        if (limitEl) limitEl.hidden = !hit;
+      },
+    });
     for (const b of quick) {
       b.addEventListener('click', () => {
         const amount = Number(b.dataset.amount);
         input.value = won(amount);
+        if (limitEl) limitEl.hidden = true;
         recalc(amount);
       });
     }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * 계산기 검증 — 연봉 실수령액·육아휴직 급여 계산 함수가 공식 자료의 값과 맞는지 본다.
+ * 계산기 검증 — 연봉 실수령액·육아휴직 급여 계산 함수가 공식 자료의 값과 맞는지, 이자 계산이 1원도 어긋나지 않는지 본다.
  *
  *   node scripts/check-calc.mjs
  *
@@ -9,6 +9,7 @@
  */
 import { incomeTax, monthlyNet } from '../src/lib/salary.ts';
 import { leavePay } from '../src/lib/parental-leave.ts';
+import { annualInterest, depositInterest, effectiveRate, parkingInterest, savingInterest, wonExact } from '../src/lib/calc.ts';
 
 let fail = 0;
 let count = 0;
@@ -17,6 +18,20 @@ function eq(label, got, want) {
   if (got === want) return;
   fail++;
   console.error(`✗ ${label}: 계산 ${got.toLocaleString()} ≠ 원문 ${want.toLocaleString()} (차이 ${(got - want).toLocaleString()})`);
+}
+/** 글자·BigInt 처럼 뺄셈으로 차이를 낼 수 없는 값의 대조 */
+function same(label, got, want) {
+  count++;
+  if (got === want) return;
+  fail++;
+  console.error(`✗ ${label}: 계산 ${String(got)} ≠ 기대 ${String(want)}`);
+}
+/** 이자 결과 한 건: [세전 이자, 세금, 세후 이자] */
+function interest(label, r, [gross, tax, net]) {
+  eq(`${label} · 세전 이자`, r.gross, gross);
+  eq(`${label} · 세금`, r.tax, tax);
+  eq(`${label} · 세후 이자`, r.net, net);
+  same(`${label} · 정수 원본`, `${r.exact.gross}/${r.exact.tax}/${r.exact.net}`, `${gross}/${tax}/${net}`);
 }
 
 /* ---------- 1. 근로소득 간이세액표 (소득세법 시행령 별표 2, 2026. 2. 27. 개정) ---------- */
@@ -91,8 +106,59 @@ eq('부모함께 6개월 · 통상임금 320만', leavePay(3_200_000, 6, 'togeth
 eq('한부모 6개월 · 통상임금 400만', leavePay(4_000_000, 6, 'single').total, 3_000_000 * 3 + 2_000_000 * 3);
 eq('최대 18개월까지만', leavePay(3_000_000, 30).months.length, 18);
 
+// 하한 기준보다 적은 월급: 보험료 하한은 그대로 적용한다 (화면은 음수 실수령액 대신 안내를 보여 준다)
+const low = monthlyNet({ annual: 10_000, nontax: 0 }); // 월 833원
+eq('월 833원 · 국민연금 (하한 41만 원 × 4.75%)', low.pension, 19_470);
+eq('월 833원 · 공제 합계가 월급보다 크다', low.deductions > low.monthly ? 1 : 0, 1);
+// 비과세가 월급보다 크면 월급까지만 적용한다
+eq('비과세 > 월급 → 월급까지만', monthlyNet({ annual: 1_200_000, nontax: 200_000 }).nontax, 100_000);
+
+/* ---------- 5. 이자 계산 (정수 연산 — 소수 금리에서 1원이 깎이지 않아야 한다) ---------- */
+// 기대값은 손으로 푼 식: 세전 이자 = 원금 × 금리 × 기간, 세금 = 세전 이자(버리기 전) × 세율, 둘 다 원 미만 버림
+// 1,000,000 × 2.01% = 20,100 (예전 식은 20,099.999… 를 버려 20,099 가 나왔다) · 세금 20,100 × 15.4% = 3,095.4
+interest('예금 100만 · 2.01% · 12개월', depositInterest(1_000_000, 2.01, 12), [20_100, 3_095, 17_005]);
+interest('예금 100만 · 2.01% · 12개월 · 조합 1.4%', depositInterest(1_000_000, 2.01, 12, 'low'), [20_100, 281, 19_819]); // 281.4
+interest('예금 100만 · 2.01% · 12개월 · 조합 5.9%', depositInterest(1_000_000, 2.01, 12, 'low5'), [20_100, 1_185, 18_915]); // 1,185.9
+interest('예금 100만 · 2.01% · 12개월 · 비과세', depositInterest(1_000_000, 2.01, 12, 'free'), [20_100, 0, 20_100]);
+interest('예금 1,000만 · 3% · 12개월', depositInterest(10_000_000, 3, 12), [300_000, 46_200, 253_800]);
+// 1,000,000 × 4.35% × 7/12 = 25,375 (정확히 나누어떨어진다) · 세금 3,907.75
+interest('예금 100만 · 4.35% · 7개월', depositInterest(1_000_000, 4.35, 7), [25_375, 3_907, 21_468]);
+// 1,234,567 × 3.333% × 5/12 = 17,145.049… · 세금 2,640.33…
+interest('예금 1,234,567원 · 3.333% · 5개월', depositInterest(1_234_567, 3.333, 5), [17_145, 2_640, 14_505]);
+// 적금: 500,000 × 3% ÷ 12 × (12 × 13 ÷ 2) = 97,500 · 세금 15,015
+interest('적금 월 50만 · 3% · 12개월', savingInterest(500_000, 3, 12), [97_500, 15_015, 82_485]);
+// 300,000 × 4.6% ÷ 12 × (24 × 25 ÷ 2) = 345,000 · 세금 53,130
+interest('적금 월 30만 · 4.6% · 24개월', savingInterest(300_000, 4.6, 24), [345_000, 53_130, 291_870]);
+// 파킹: 10,000,000 × 3.65% ÷ 365 = 하루 1,000 · 세금 154
+interest('파킹 1,000만 · 3.65% · 1일', parkingInterest(10_000_000, [{ up_to: null, rate: 3.65 }], 1), [1_000, 154, 846]);
+// 구간 금리: 5천만까지 3.65% + 그 위 5천만 1% = 연 2,325,000 → 30일 191,095.89… · 세금 29,428.76…
+const TIERS = [{ up_to: 50_000_000, rate: 3.65 }, { up_to: null, rate: 1 }];
+interest('파킹 1억 · 구간 금리 · 30일', parkingInterest(100_000_000, TIERS, 30), [191_095, 29_428, 161_667]);
+// 한도 안: 3,000만 × 3.65% × 30/365 = 90,000 · 세금 13,860
+interest('파킹 3,000만 · 구간 금리(한도 안) · 30일', parkingInterest(30_000_000, TIERS, 30), [90_000, 13_860, 76_140]);
+eq('1년치 이자 100만 · 2.01%', annualInterest(1_000_000, [{ up_to: null, rate: 2.01 }]), 20_100);
+eq('실효 금리 1억 · 구간 금리 (2.325%)', effectiveRate(100_000_000, TIERS), 2.325);
+eq('실효 금리 0원 → 첫 구간 금리', effectiveRate(0, TIERS), 3.65);
+eq('0원 · 0% · 0개월은 0원', depositInterest(0, 3, 12).net + depositInterest(1_000_000, 0, 12).net + savingInterest(500_000, 3, 0).net, 0);
+// 입력 상한: 숫자(2^53)로는 1원 단위를 담지 못하는 크기라 정수 원본으로 본다
+// 적금 월 999,999,999,999 × 100% ÷ 12 × (600 × 601 ÷ 2) = 15,024,999,999,984,975
+same('적금 최대 입력 · 세전 이자', savingInterest(999_999_999_999, 100, 600, 'free').exact.gross, 15_024_999_999_984_975n);
+same('적금 최대 입력 · 세금 15.4%', savingInterest(999_999_999_999, 100, 600).exact.tax, 2_313_849_999_997_686n); // …,686.15
+same('예금 최대 입력 (1조 · 100% · 600개월)', depositInterest(1_000_000_000_000, 100, 600, 'free').exact.gross, 50_000_000_000_000n);
+same('파킹 최대 입력 (1조 · 100% · 3,650일)', parkingInterest(1_000_000_000_000, [{ up_to: null, rate: 100 }], 3650, 'free').exact.gross, 10_000_000_000_000n);
+
+/* ---------- 6. 금액 읽기 (반올림 없이) ---------- */
+same('350만 원', wonExact(3_500_000), '350만 원');
+same('350만 1,200원', wonExact(3_501_200), '350만 1,200원');
+same('1억 2,345만 6,789원', wonExact(123_456_789), '1억 2,345만 6,789원');
+same('1만 1원 (1.0만 원으로 반올림하지 않는다)', wonExact(10_001), '1만 1원');
+same('9,999원', wonExact(9_999), '9,999원');
+same('1,000억 원', wonExact(100_000_000_000), '1,000억 원');
+same('1조 원', wonExact(1_000_000_000_000), '1조 원');
+same('0원', wonExact(0), '0원');
+
 if (fail) {
-  console.error(`\n${count}개 중 ${fail}개가 원문과 다릅니다.`);
+  console.error(`\n${count}개 중 ${fail}개가 기대값과 다릅니다.`);
   process.exit(1);
 }
-console.log(`✓ 계산기 검증 통과 — ${count}개 대조값이 모두 원문과 같습니다.`);
+console.log(`✓ 계산기 검증 통과 — ${count}개 대조값이 모두 기대값과 같습니다.`);

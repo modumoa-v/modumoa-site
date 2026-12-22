@@ -95,6 +95,7 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
             <input id="l-wage" type="text" inputmode="numeric" autocomplete="off" value={won(DEFAULT_WAGE)} class={FIELD} />
             <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
           </span>
+          <span id="l-wage-limit" class="mt-1 block text-xs text-amber-700" hidden>최대 100억 원까지 계산합니다.</span>
         </label>
         <label class="block">
           <span class="text-xs font-semibold text-slate-500">휴직 개월 수</span>
@@ -116,17 +117,18 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
         }
       </ul>
 
-      <div class="mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite">
+      <div id="l-box" class="group mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite" data-empty="false">
         <p class="text-xs font-bold tracking-wider text-violet-700">받는 급여 합계</p>
-        <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="l-total">{won(base.total)}</span><span class="ml-1 text-lg">원</span></p>
+        <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="l-total">{won(base.total)}</span><span class="ml-1 text-lg group-data-[empty=true]:hidden">원</span></p>
+        <p id="l-empty" class="mt-1 text-sm font-semibold text-violet-900" hidden>월 통상임금을 입력해 주세요.</p>
         <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
           <div class="flex items-baseline justify-between gap-3 sm:block">
             <dt class="whitespace-nowrap text-xs text-slate-500">한 달 평균</dt>
-            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="l-avg">{won(base.total / DEFAULT_MONTHS)}</span>원</dd>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="l-avg">{won(base.total / DEFAULT_MONTHS)}</span><span class="group-data-[empty=true]:hidden">원</span></dd>
           </div>
           <div class="flex items-baseline justify-between gap-3 sm:block">
             <dt class="whitespace-nowrap text-xs text-slate-500">가장 많이 받는 달</dt>
-            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="l-max">{won(base.max)}</span>원</dd>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="l-max">{won(base.max)}</span><span class="group-data-[empty=true]:hidden">원</span></dd>
           </div>
           <div class="flex items-baseline justify-between gap-3 sm:block">
             <dt class="whitespace-nowrap text-xs text-slate-500">휴직 기간</dt>
@@ -135,7 +137,7 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
         </dl>
       </div>
 
-      <div class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+      <div id="l-table" class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
         <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
@@ -283,18 +285,27 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
       return node;
     };
 
+    /** 통상임금 칸의 상한 (100억 원) */
+    const MAX_WAGE = 10_000_000_000;
+    const limitEl = $('l-wage-limit');
+
     function compute() {
-      const wage = Math.min(num(wageEl.value), 1e10);
+      const wage = Math.min(num(wageEl.value), MAX_WAGE);
       const months = Number(monthsEl.value) || 1;
       const res = leavePay(wage, months, mode);
+      // 통상임금이 0 이면 계산하지 않는다 — 그대로 계산하면 하한(월 70만 원)이 적용돼 받지도 않을 금액이 나온다
+      const empty = wage <= 0;
 
-      $('l-total').textContent = won(res.total);
-      $('l-avg').textContent = won(res.months.length ? res.total / res.months.length : 0);
-      $('l-max').textContent = won(res.max);
+      $('l-box').dataset.empty = String(empty);
+      $('l-empty').hidden = !empty;
+      $('l-table').hidden = empty;
+      $('l-total').textContent = empty ? '—' : won(res.total);
+      $('l-avg').textContent = empty ? '—' : won(res.months.length ? res.total / res.months.length : 0);
+      $('l-max').textContent = empty ? '—' : won(res.max);
       $('l-period').textContent = String(res.months.length);
 
       rowsEl.textContent = '';
-      for (const m of res.months) {
+      for (const m of empty ? [] : res.months) {
         const tr = el('tr', 'border-b border-slate-100 last:border-0');
         const th = el('th', 'whitespace-nowrap py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3', `${m.month}개월`);
         th.setAttribute('scope', 'row');
@@ -311,11 +322,17 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
       }
     }
 
-    bindAmountInput(wageEl, compute);
+    bindAmountInput(wageEl, compute, {
+      max: MAX_WAGE,
+      onLimit: (hit) => {
+        limitEl.hidden = !hit;
+      },
+    });
     monthsEl.addEventListener('change', compute);
     for (const b of quick) {
       b.addEventListener('click', () => {
         wageEl.value = won(Number(b.dataset.amount));
+        limitEl.hidden = true;
         compute();
       });
     }

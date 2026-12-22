@@ -4,7 +4,7 @@
  * 처음 화면의 숫자는 빌드할 때 계산해 HTML 에 넣고, 값을 바꾸면 브라우저가 같은 함수(src/lib/salary.ts)로 다시 계산한다.
  */
 import { MEAL_NONTAX, PAYROLL_DATA as P, SALARY_QUICK, manLabel, monthlyNet } from '../lib/salary';
-import { won } from '../lib/calc';
+import { won, wonExact } from '../lib/calc';
 
 interface Props {
   /** 처음에 보여 줄 연봉 (만 원) */
@@ -15,6 +15,11 @@ const r = monthlyNet({ annual: man * 10000 });
 
 const FIELD = 'w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-3 text-right text-lg font-bold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200';
 const SELECT = 'mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200';
+/** 실수령액을 낼 수 없을 때 숫자 자리에 — 만 남기고 단위는 숨긴다 */
+const UNIT_OFF = 'group-data-[empty=true]:hidden';
+const HINT = 'mt-1 block text-xs leading-relaxed';
+/** 공제 합계가 월급보다 클 때의 이유 (4대보험료에는 하한이 있다) */
+const LOW_REASON = `세전 월급이 4대보험료를 매기는 하한 기준(국민연금 기준소득월액 ${wonExact(P.pension.min_base)} 등)보다 낮아, 공제 합계가 월급보다 큽니다.`;
 const UNIT = 'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400';
 const CHIP = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white';
 
@@ -36,6 +41,8 @@ const DEDUCTIONS = [
         <input id="s-annual" type="text" inputmode="numeric" autocomplete="off" value={man.toLocaleString('ko-KR')} class:list={[FIELD, 'pr-14']} />
         <span class={UNIT}>만 원</span>
       </span>
+      <span id="s-annual-read" class:list={[HINT, 'text-slate-500']}>연봉 {wonExact(man * 10000)}</span>
+      <span id="s-annual-hint" class:list={[HINT, 'text-amber-700']} hidden></span>
     </label>
     <label class="block">
       <span class="text-xs font-semibold text-slate-500">비과세액 (월 · 식대 등)</span>
@@ -43,6 +50,7 @@ const DEDUCTIONS = [
         <input id="s-nontax" type="text" inputmode="numeric" autocomplete="off" value={won(MEAL_NONTAX)} class:list={[FIELD, 'pr-10']} />
         <span class={UNIT}>원</span>
       </span>
+      <span id="s-nontax-hint" class:list={[HINT, 'text-amber-700']} hidden></span>
     </label>
   </div>
 
@@ -68,14 +76,15 @@ const DEDUCTIONS = [
     <label class="block">
       <span class="text-xs font-semibold text-slate-500">그중 8~20세 자녀 수</span>
       <select id="s-kids" class={SELECT}>
-        {Array.from({ length: 8 }, (_, i) => i).map((n) => <option value={n}>{n === 0 ? '없음' : `${n}명`}</option>)}
+        {Array.from({ length: 8 }, (_, i) => i).map((n) => <option value={n} disabled={n > 0}>{n === 0 ? '없음' : `${n}명`}</option>)}
       </select>
     </label>
   </div>
 
-  <div class="mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite">
+  <div id="r-box" class="group mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite" data-empty="false">
     <p class="text-xs font-bold tracking-wider text-emerald-700">월 실수령액</p>
-    <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">{won(r.net)}</span><span class="ml-1 text-lg">원</span></p>
+    <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">{won(r.net)}</span><span class:list={['ml-1 text-lg', UNIT_OFF]}>원</span></p>
+    <p id="r-warn" class="mt-1 text-sm leading-relaxed text-emerald-950" hidden><strong class="font-bold">예상 실수령액을 계산하기 어렵습니다.</strong> <span class="text-emerald-900/80">{LOW_REASON}</span></p>
     <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
       <div class="flex items-baseline justify-between gap-3 sm:block">
         <dt class="whitespace-nowrap text-xs text-slate-500">세전 월급</dt>
@@ -87,7 +96,7 @@ const DEDUCTIONS = [
       </div>
       <div class="flex items-baseline justify-between gap-3 sm:block">
         <dt class="whitespace-nowrap text-xs text-slate-500">연 실수령액</dt>
-        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-annual-net">{won(r.annualNet)}</span>원</dd>
+        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-annual-net">{won(r.annualNet)}</span><span class={UNIT_OFF}>원</span></dd>
       </div>
     </dl>
   </div>
@@ -124,7 +133,7 @@ const DEDUCTIONS = [
 
 <script>
   import { monthlyNet } from '../lib/salary';
-  import { bindAmountInput, won } from '../lib/calc';
+  import { bindAmountInput, won, wonExact } from '../lib/calc';
 
   const root = document.getElementById('salary-calc');
   if (root) {
@@ -136,18 +145,42 @@ const DEDUCTIONS = [
     const kidsEl = $<HTMLSelectElement>('s-kids');
     const quick = Array.from(root.querySelectorAll<HTMLButtonElement>('button[data-amount]'));
 
-    function compute() {
-      // 연봉은 만 원 단위로 받는다 (최대 1,000억 원)
-      const man = Math.min(num(annualEl.value), 10_000_000);
-      const family = Number(familyEl.value) || 1;
-      // 8~20세 자녀는 부양가족 안에 들어가므로 (가족 수 − 1)명을 넘을 수 없다
-      if (Number(kidsEl.value) > family - 1) kidsEl.value = String(Math.max(0, Math.min(family - 1, kidsEl.options.length - 1)));
-      const r = monthlyNet({ annual: man * 10000, nontax: num(nontaxEl.value), family, kids: Number(kidsEl.value) || 0 });
+    /** 연봉 칸의 상한: 만 원 단위로 1,000만 = 1,000억 원 */
+    const MAX_MAN = 10_000_000;
+    /** 비과세 칸의 상한: 100억 원 */
+    const MAX_NONTAX = 10_000_000_000;
+    /** 이보다 크면(10억 원 초과) 원 단위로 넣은 것일 수 있어 한 번 물어본다 */
+    const ASK_MAN = 100_000;
+    let annualHit = false;
+    let nontaxHit = false;
 
-      $('r-net').textContent = won(r.net);
+    function compute() {
+      // 연봉은 만 원 단위로 받는다
+      const man = Math.min(num(annualEl.value), MAX_MAN);
+      const family = Number(familyEl.value) || 1;
+      // 8~20세 자녀는 부양가족 안에 들어가므로 (가족 수 − 1)명을 넘을 수 없다 — 넘는 선택지는 고를 수 없게 하고, 가족 수를 줄이면 자녀 수도 따라 줄인다
+      for (const o of Array.from(kidsEl.options)) o.disabled = Number(o.value) > family - 1;
+      if (Number(kidsEl.value) > family - 1) kidsEl.value = String(Math.max(0, Math.min(family - 1, kidsEl.options.length - 1)));
+      const nontaxAsked = Math.min(num(nontaxEl.value), MAX_NONTAX);
+      const r = monthlyNet({ annual: man * 10000, nontax: nontaxAsked, family, kids: Number(kidsEl.value) || 0 });
+
+      // 넣은 값을 되짚어 보여 준다 (만 원 단위 칸이라 원 단위로 넣는 실수가 잦다)
+      $('s-annual-read').textContent = `연봉 ${wonExact(man * 10000)}`;
+      const annualHint = $('s-annual-hint');
+      annualHint.textContent = annualHit ? `최대 ${wonExact(MAX_MAN * 10000)}까지 계산합니다. 이 칸은 만 원 단위입니다.` : man > ASK_MAN ? '원 단위로 넣으셨나요? 이 칸은 만 원 단위입니다.' : '';
+      annualHint.hidden = annualHint.textContent === '';
+      const nontaxHint = $('s-nontax-hint');
+      nontaxHint.textContent = nontaxHit ? `최대 ${wonExact(MAX_NONTAX)}까지 계산합니다.` : r.monthly > 0 && nontaxAsked > r.monthly ? `비과세는 월급 ${won(r.monthly)}원까지만 적용했습니다.` : '';
+      nontaxHint.hidden = nontaxHint.textContent === '';
+
+      // 4대보험료에는 하한이 있어, 월급이 아주 적으면 공제 합계가 월급보다 커진다. 음수 실수령액 대신 까닭을 알린다
+      const short = r.deductions > r.monthly;
+      $('r-box').dataset.empty = String(short);
+      $('r-warn').hidden = !short;
+      $('r-net').textContent = short ? '—' : won(r.net);
+      $('r-annual-net').textContent = short ? '—' : won(r.annualNet);
       $('r-monthly').textContent = won(r.monthly);
       $('r-deduct').textContent = won(r.deductions);
-      $('r-annual-net').textContent = won(r.annualNet);
       $('d-pension').textContent = won(r.pension);
       $('d-health').textContent = won(r.health);
       $('d-care').textContent = won(r.care);
@@ -161,14 +194,28 @@ const DEDUCTIONS = [
       }
     }
 
-    for (const el of [annualEl, nontaxEl]) bindAmountInput(el, compute);
+    bindAmountInput(annualEl, compute, {
+      max: MAX_MAN,
+      onLimit: (hit) => {
+        annualHit = hit;
+      },
+    });
+    bindAmountInput(nontaxEl, compute, {
+      max: MAX_NONTAX,
+      onLimit: (hit) => {
+        nontaxHit = hit;
+      },
+    });
     familyEl.addEventListener('change', compute);
     kidsEl.addEventListener('change', compute);
     for (const b of quick) {
       b.addEventListener('click', () => {
         annualEl.value = won(Number(b.dataset.amount));
+        annualHit = false;
         compute();
       });
     }
+    // 뒤로 가기 등으로 브라우저가 선택값을 되살린 경우에도 화면과 계산이 맞도록 한 번 맞춘다
+    compute();
   }
 </script>
