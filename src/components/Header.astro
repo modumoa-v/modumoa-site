@@ -5,12 +5,12 @@ import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 interface Props {
   tab?: TabKey;
 }
-// 「내 기록」은 탭이 아니라 오른쪽 단추다 — 그 화면에서는 탭 줄 강조를 끄고 단추를 켠다
+// 「찜·완료」는 탭이 아니라 오른쪽 단추다 — 그 화면에서는 탭 줄 강조를 끄고 단추를 켠다
 const isMy = Astro.url.pathname.replace(/\/+$/, '') === '/my';
 const tab: TabKey | null = isMy ? null : (Astro.props.tab ?? 'deals');
 const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
 const OFF = 'bg-slate-100 font-medium text-slate-600';
-const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition max-sm:size-9 max-sm:justify-center max-sm:border-0 max-sm:p-0';
+const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-[15px] font-bold transition max-sm:size-10 max-sm:justify-center max-sm:border-0 max-sm:p-0';
 const isOn = (tabs: TabKey[]) => tab !== null && tabs.includes(tab);
 const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAMPLE) || (tabs.includes('cards') && CARDS_IS_SAMPLE);
 ---
@@ -77,8 +77,8 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
         aria-current={isMy ? 'page' : undefined}
         class:list={[PILL, 'relative', isMy ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
       >
-        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 max-sm:size-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
-        <span class="max-sm:sr-only">내 기록</span>
+        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] max-sm:size-[22px]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
+        <span class="max-sm:sr-only">찜·완료</span>
         <span class="my-count" data-my-count hidden></span>
       </a>
       </div>

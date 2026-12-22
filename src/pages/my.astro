@@ -8,7 +8,7 @@ import { pickThree } from '../lib/picks';
 const path = '/my/';
 const trail = [
   { name: '홈', path: '/' },
-  { name: '내 기록', path },
+  { name: '찜·완료', path },
 ];
 /** 기록이 없을 때 보여 줄 이벤트 */
 const picks = pickThree([...ACTIVE_ITEMS].sort(SORTERS.best)).map((p) => p.item);
@@ -17,11 +17,11 @@ const LIST = 'divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-w
 const BTN = 'inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700';
 ---
 
-<BaseLayout brandFirst title="내 기록" description="찜한 이벤트와 참여를 마친 이벤트를 발표일과 함께 모아 봅니다. 기록은 이 브라우저에만 저장됩니다." path={path} tab="deals" noindex>
+<BaseLayout brandFirst title="찜·완료" description="찜한 이벤트와 참여를 마친 이벤트를 발표일과 함께 모아 봅니다. 기록은 이 브라우저에만 저장됩니다." path={path} tab="deals" noindex>
   <noscript><style is:inline>#my-root[data-wait] { visibility: visible; }</style></noscript>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
-    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">내 기록</h1>
+    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">찜·완료</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
       찜하거나 완료 표시한 이벤트를 모아 봅니다. <span id="store-note">기록은 <strong class="text-slate-800">이 브라우저에만</strong> 저장되고 서버로 보내지 않습니다.</span>
     </p>
@@ -37,7 +37,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
       </section>
 
       <div class="group-data-empty/my:hidden">
-      <div class="mt-5 flex rounded-full bg-slate-100 p-1 sm:inline-flex" role="tablist" aria-label="내 기록">
+      <div class="mt-5 flex rounded-full bg-slate-100 p-1 sm:inline-flex" role="tablist" aria-label="찜·완료">
         <button type="button" role="tab" id="tab-saved" aria-controls="panel-saved" aria-selected="true" class={TAB}>찜 <span id="n-saved" class="tabular-nums">0</span></button>
         <button type="button" role="tab" id="tab-done" aria-controls="panel-done" aria-selected="false" tabindex="-1" class={TAB}>완료 <span id="n-done" class="tabular-nums">0</span></button>
       </div>

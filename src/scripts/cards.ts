@@ -83,7 +83,7 @@ export function warmCards(): void {
 warmCards();
 
 /**
- * 찜·완료를 누른 뒤 화면 아래에 잠깐 뜨는 알림. 켜면 「내 기록」으로 가는 길을, 끄면 되돌리기를 준다.
+ * 찜·완료를 누른 뒤 화면 아래에 잠깐 뜨는 알림. 켜면 「찜·완료」로 가는 길을, 끄면 되돌리기를 준다.
  * 「완료 숨김」을 켜 두면 카드가 바로 사라지므로 완료는 켤 때도 되돌리기를 준다.
  */
 let toast: HTMLElement | null = null;
@@ -117,7 +117,7 @@ function notify(key: string, id: number, on: boolean): void {
   if (on) {
     const link = document.createElement('a');
     link.href = saved ? '/my/' : '/my/#done';
-    link.textContent = '내 기록 보기';
+    link.textContent = '찜·완료 보기';
     toast.append(link);
   }
   window.clearTimeout(toastTimer);
@@ -126,7 +126,7 @@ function notify(key: string, id: number, on: boolean): void {
 }
 function mark(key: string, id: number, btn: HTMLElement): void {
   const on = toggleIn(key, id);
-  // 「내 기록」에서는 누른 줄이 바로 새로 그려진다. 방문 기록(track.ts)이 읽을 상태를 누른 단추에도 남긴다
+  // 「찜·완료」에서는 누른 줄이 바로 새로 그려진다. 방문 기록(track.ts)이 읽을 상태를 누른 단추에도 남긴다
   btn.setAttribute('aria-pressed', String(on));
   notify(key, id, on);
 }

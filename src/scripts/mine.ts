@@ -1,5 +1,5 @@
 /**
- * 「내 기록」을 열자마자 그리기 위해, 완료·찜한 이벤트의 제목·경품·날짜를 이 브라우저에 함께 저장해 둔다.
+ * 「찜·완료」를 열자마자 그리기 위해, 완료·찜한 이벤트의 제목·경품·날짜를 이 브라우저에 함께 저장해 둔다.
  * 서버로 보내는 것은 없다. 원본은 /data/events-lite.json 이고, 여기에는 내가 표시한 이벤트만 남긴다.
  */
 import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, readSet, readText, writeText } from './store';
@@ -40,7 +40,7 @@ export function cachedMine(): Lite[] | null {
 }
 
 let list: Promise<Lite[]> | null = null;
-/** 이벤트 목록을 받아 내 기록에 해당하는 것만 저장하고 돌려준다. 파일은 한 화면에서 한 번만 받는다 (이미 받고 있으면 started 로 넘긴다) */
+/** 이벤트 목록을 받아 내가 표시한 것에 해당하는 것만 저장하고 돌려준다. 파일은 한 화면에서 한 번만 받는다 (이미 받고 있으면 started 로 넘긴다) */
 export async function refreshMine(started: Promise<Lite[]> | null = null): Promise<Lite[]> {
   list ??= started ?? fetch(LITE_URL).then((r) => {
     if (!r.ok) throw new Error(String(r.status));
@@ -60,7 +60,7 @@ function storeMine(all: Lite[]): void {
   writeText(CACHE_KEY, JSON.stringify({ ids: [...mine], items: all.filter((it) => mine.has(it.id)) } satisfies Cache));
 }
 
-/** 완료·찜이 바뀌면 다음에 「내 기록」을 열 때 쓸 내용을 미리 저장한다 */
+/** 완료·찜이 바뀌면 다음에 「찜·완료」를 열 때 쓸 내용을 미리 저장한다 */
 let timer = 0;
 document.addEventListener(CHANGE_EVENT, (e) => {
   const key = (e as CustomEvent<{ key?: string }>).detail?.key;

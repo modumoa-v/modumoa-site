@@ -497,7 +497,7 @@ html[data-sort-wait] #event-grid {
   transition: opacity 0.15s;
 }
 
-/* 카드와 「내 기록」의 찜·완료 단추. 누르는 넓이는 보이는 것보다 넓다 (옆 단추와 겹치지 않게 옆으로는 조금만) */
+/* 카드와 「찜·완료」의 찜·완료 단추. 누르는 넓이는 보이는 것보다 넓다 (옆 단추와 겹치지 않게 옆으로는 조금만) */
 .mark-set {
   position: relative;
   z-index: 10;
@@ -562,7 +562,7 @@ html[data-sort-wait] #event-grid {
   .event-card .mark-btn svg { display: none; }
 }
 
-/* 머리글 「내 기록」 옆 숫자 — 찜한 건수 */
+/* 머리글 「찜·완료」 옆 숫자 — 찜한 건수 */
 .my-count {
   position: absolute;
   top: -0.375rem;

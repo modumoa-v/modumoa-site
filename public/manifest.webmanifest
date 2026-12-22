@@ -16,6 +16,6 @@
   "shortcuts": [
     { "name": "오늘 마감", "url": "/events/today/" },
     { "name": "퀴즈 정답", "url": "/events/quiz/" },
-    { "name": "내 기록", "url": "/my/" }
+    { "name": "찜·완료", "url": "/my/" }
   ]
 }
