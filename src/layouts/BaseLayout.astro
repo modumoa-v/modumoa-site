@@ -87,6 +87,10 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     {naverVerification && <meta name="naver-site-verification" content={naverVerification} />}
     {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
     <meta name="theme-color" content="#10b981" />
+    <!-- 검색 결과에 쓰이는 아이콘은 48px 배수의 정사각형이어야 한다 (ico = 16·32·48) -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
