@@ -15,34 +15,20 @@ const PAGE_SIZE = LIST.firstPaint;
 const cats = categoryCounts(ACTIVE_ITEMS).filter((c) => !CATEGORY_HIDDEN.includes(c.name));
 const platforms = PLATFORMS.filter((o) => STATS.platforms[o.key] > 0);
 const rewards = REWARDS.filter((o) => STATS.rewards[o.key] > 0);
-/**
- * 빠른 필터 줄의 플랫폼 칩 — 폼 묶음 → 유튜브 → 인스타 → 공식홈 (나머지 플랫폼은 상세필터의 플랫폼 줄).
- * QUICK_WIDE_ONLY 에 든 칩은 640px 이상에서만 빠른 줄에 두고, 휴대폰은 상세필터의 플랫폼 줄에서 고른다.
- */
-const QUICK_ORDER = ['form', 'youtube', 'insta', 'site'];
-const QUICK_WIDE_ONLY = ['site'];
-const QUICK_PLATFORMS = QUICK_ORDER.flatMap((k) => [...PLATFORM_GROUPS, ...PLATFORMS].filter((o) => o.key === k)).map((o) => ({
-  ...o,
-  count: STATS.platformGroups[o.key] ?? STATS.platforms[o.key] ?? 0,
-  wideOnly: QUICK_WIDE_ONLY.includes(o.key),
-}));
+/** 상세필터의 플랫폼 줄 끝에 두는 묶음 (폼 · 공식홈) */
+const PLATFORM_EXTRA = PLATFORM_GROUPS.map((o) => ({ ...o, count: STATS.platformGroups[o.key] ?? 0 })).filter((o) => o.count > 0);
 
 /**
- * 상단 숫자판 — 누르면 다른 페이지로 가지 않고 아래 목록에 그 조건을 건다.
- * 769px 이상: 5칸을 한 번에 다 보여 준다 / 768px 이하: 작은 카드 한 줄, 오늘 마감이 맨 앞.
- * 휴대폰은 「오늘 마감」을 열면 다섯 조건을 한 번에 보여 준다.
+ * 검색창 옆의 빠른 단추. 누르면 아래 목록에 그 조건을 건다. 참여하는 곳(폼·유튜브 …)은 상세필터에 있다.
+ * 휴대폰은 phone 이 붙은 「오늘 끝나는 것」과 「금방 되는 것」만 앞에 둔다. first 는 휴대폰 첫 화면(오늘 마감이 켜진 상태)의 숫자.
  */
-const TILES = [
-  { label: '오늘 신규', count: STATS.newToday, facet: 'st', value: 'new', phone: '신규', color: 'text-blue-600' },
-  { label: '오늘 마감', count: STATS.today, facet: 'st', value: 'today', phone: '오늘 마감', color: 'text-rose-600' },
-  { label: '퀴즈 정답 확인', count: STATS.answers, facet: 'st', value: 'answer', phone: '정답', color: 'text-sky-700' },
-  { label: '무로그인', count: STATS.noLogin, facet: 'lv', value: '무로그인', phone: '무로그인', color: 'text-slate-900' },
-  { label: '고보상 (5만 원 이상)', count: STATS.highReward, facet: 'rw', value: 'high', phone: '고보상', color: 'text-amber-700' },
-];
-/** 휴대폰 빠른 칸 — 폰은 「오늘 끝나는 것」과 「금방 되는 것」만 앞에 둔다. 나머지 조건은 상세필터에 있다 */
-const PHONE_QUICK = [
-  { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, first: STATS.today, color: 'text-rose-600' },
-  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.easy, first: STATS.easyToday, color: 'text-emerald-700' },
+const QUICK = [
+  { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, phone: true, first: STATS.today, color: 'text-rose-600' },
+  { label: '오늘 신규', facet: 'st', value: 'new', count: STATS.newToday, color: 'text-blue-600' },
+  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.easy, phone: true, first: STATS.easyToday, color: 'text-emerald-700' },
+  { label: '무로그인', facet: 'lv', value: '무로그인', count: STATS.noLogin, color: 'text-sky-700' },
+  { label: '퀴즈 정답', facet: 'st', value: 'answer', count: STATS.answers, color: 'text-sky-700' },
+  { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward, color: 'text-amber-700', help: '경품 표기 금액 5만 원 이상' },
 ];
 // 목록은 기본 정렬(LIST.defaultSort — 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
@@ -115,69 +101,33 @@ const LEVEL_HELP: Record<string, string> = {
   보통: '캡처·본인인증·회원가입·플랫폼 2개',
   복잡: '블로그 후기·공모·창작·공유·글쓰기',
 };
-const STAT =
-  'group flex flex-col rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm max-tab:min-w-fit max-tab:snap-start max-tab:rounded-xl max-tab:px-2.5 max-tab:py-1.5 max-sm:shrink-0 max-sm:basis-[calc((100%-1.125rem)/4.3)] sm:flex-1 transition hover:border-emerald-300 hover:shadow-md disabled:pointer-events-none disabled:opacity-60 data-[active=true]:border-emerald-500 data-[active=true]:ring-2 data-[active=true]:ring-emerald-200';
 ---
 
 <BaseLayout brandFirst title={title} description={description} path="/" tab="deals" jsonLd={jsonLd}>
-  <!-- 현황판 -->
-  <section class="hero-panel relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-white max-sm:border-0 max-sm:bg-none max-sm:bg-white">
-    <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl max-sm:hidden" aria-hidden="true"></div>
-    <div class="relative mx-auto max-w-site px-4 max-sm:flex max-sm:items-center max-sm:gap-1 max-sm:pt-1 sm:px-6 sm:pb-5 sm:pt-7">
-      <p class="inline-flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-emerald-200 bg-white/80 px-3 py-1 text-xs font-semibold text-emerald-700 shadow-sm max-sm:hidden">
-        <span class="relative flex h-1.5 w-1.5">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-        </span>
-        <time datetime={UPDATED_AT}>{formatUpdatedAt()} 갱신</time>
-        <span id="new-note" hidden class="rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white">지난 방문 이후 새 이벤트 <span id="new-count">0</span>건</span>
-      </p>
-      <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:mt-3 sm:text-[32px]">
+  <!-- 제목 한 줄: 제목 · 갱신 시각 · 오늘의 정리 -->
+  <section class="max-sm:bg-white">
+    <div class="mx-auto flex max-w-site items-center px-4 max-sm:gap-1 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-5">
+      <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:text-2xl">
         <span class="whitespace-nowrap max-sm:sr-only">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
-        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent"><span class="max-sm:hidden">오늘 </span>{STATS.total}건</span>
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent">{STATS.total}건</span>
       </h1>
-      <p class="mt-1.5 max-w-4xl text-[15px] leading-relaxed text-slate-600 max-sm:sr-only">
-        공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 로그인 없이 끝나는 것부터 골라 보세요.
+      <p class="mr-auto flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-medium text-slate-500 max-sm:hidden">
+        <time datetime={UPDATED_AT} class="whitespace-nowrap">{formatUpdatedAt()} 갱신</time>
+        <span id="new-note" hidden class="whitespace-nowrap rounded-full bg-blue-600 px-2 py-0.5 text-[11px] font-bold text-white">지난 방문 이후 새 이벤트 <span id="new-count">0</span>건</span>
       </p>
-
-      <!-- 휴대폰: 제목 줄 오른쪽에 「오늘의 정리」 링크와 검색 단추. 숫자판의 조건은 아래 빠른 칩 줄에 있다 -->
+      <!-- 제목 줄 오른쪽의 「오늘의 정리」. 사이드바가 있는 화면은 왼쪽 칸에 같은 것이 있어 감춘다. 검색 단추는 휴대폰만 -->
       {daily.length > 0 && (
-        <a href="/daily/" class="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap px-1 text-[13px] font-bold text-emerald-700 sm:hidden">오늘의 정리 {daily.length} ›</a>
+        <a href="/daily/" class="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap px-1 text-[13px] font-bold text-emerald-700 hover:underline side:hidden">오늘의 정리 {daily.length} ›</a>
       )}
       <button type="button" id="search-toggle" aria-label="이벤트 검색" aria-expanded="false" aria-controls="search-form" data-label="검색 펼치기·접기" class="relative -mr-2 flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-700 aria-expanded:bg-slate-100 sm:hidden">
         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m20 20-4.5-4.5" /></svg>
       </button>
 
-      <div
-        id="tiles"
-        class="no-scrollbar flex max-sm:hidden gap-1.5 sm:mt-4 max-tab:-mx-4 max-tab:snap-x max-tab:scroll-px-4 max-tab:overflow-x-auto max-tab:px-4 max-tab:pb-0.5 max-tab:sm:-mx-6 max-tab:sm:scroll-px-6 max-tab:sm:px-6 tab:grid tab:grid-cols-3 tab:gap-2.5 lg:grid-cols-5"
-        role="group"
-        aria-label="빠르게 골라 보기"
-      >
-        {TILES.map((t) => (
-          <button
-            type="button"
-            class:list={[STAT, t.value === 'today' && 'max-tab:order-first']}
-            data-tile
-            data-label={`숫자판 ${t.label}`}
-            data-facet={t.facet}
-            data-value={t.value}
-            data-active="false"
-            aria-pressed="false"
-            disabled={t.count === 0}
-            title="아래 목록에서 바로 보기"
-          >
-            <span class="whitespace-nowrap text-xs font-semibold text-slate-500">{t.value === 'new' ? <Fragment><span class="max-sm:hidden">오늘&nbsp;</span>신규</Fragment> : t.value === 'high' ? <Fragment>고보상<span class="max-tab:hidden"> (5만 원 이상)</span></Fragment> : t.value === 'answer' ? <Fragment>퀴즈 정답<span class="max-sm:hidden"> 확인</span></Fragment> : t.label}</span>
-            <span class:list={['mt-0.5 whitespace-nowrap text-2xl font-extrabold tabular-nums max-tab:mt-0 max-tab:text-lg max-tab:leading-6', t.color]}>{t.count}<span class="ml-0.5 text-sm font-bold text-slate-400">건</span></span>
-          </button>
-        ))}
-      </div>
     </div>
   </section>
 
   <!--
-    오늘의 정리 — 이벤트 목록을 아래로 밀지 않도록 자리를 적게 쓴다.
-    1800px 이상: 왼쪽 사이드바(스크롤을 따라옴) / 그보다 좁으면 한 줄짜리 띠(옆으로 밀어 보기)
+    오늘의 정리 — 1800px 이상에서만 왼쪽 사이드바에 글 제목까지 보여 준다. 그보다 좁으면 제목 줄의 링크 하나로 잇는다
   -->
   <Fragment slot="side">
     {
@@ -204,34 +154,12 @@ const STAT =
       )
     }
   </Fragment>
-  {
-    daily.length > 0 && (
-      <section id="daily-panel" class="mx-auto max-w-site px-4 max-sm:hidden sm:mt-4 sm:px-6 side:hidden" aria-labelledby="daily-heading">
-        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-2xl border border-slate-200 bg-white py-1.5 pl-3.5 pr-2 shadow-sm max-sm:justify-between max-sm:border-0 max-sm:p-0 max-sm:shadow-none">
-          <h2 id="daily-heading" class="shrink-0 whitespace-nowrap text-[13px] font-extrabold tracking-tight text-slate-900">오늘의 정리</h2>
-          <div id="daily-list" class="no-scrollbar flex min-w-0 items-center gap-1.5 py-0.5 max-sm:order-last max-sm:w-full max-sm:flex-col max-sm:items-stretch sm:flex-1 sm:overflow-x-auto">
-            {daily.map((p) => (
-              <a
-                href={`/daily/${p.id}/`}
-                title={p.data.title}
-                class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-[13px] max-sm:rounded-xl max-sm:py-1.5 sm:shrink-0 sm:whitespace-nowrap font-semibold text-slate-700 transition hover:border-emerald-300 hover:bg-white hover:text-emerald-700"
-              >
-                <span class="shrink-0 whitespace-nowrap text-[11px] font-bold text-emerald-700">{dailyLabel(p)}</span>
-                <span class="min-w-0 sm:max-w-[18rem] sm:truncate">{dailyListTitle(p, { dropDate: true })}</span>
-              </a>
-            ))}
-          </div>
-          <a href="/daily/" class="shrink-0 whitespace-nowrap rounded-lg px-2 py-1.5 text-xs font-bold text-emerald-700 hover:bg-emerald-50 max-sm:inline-flex max-sm:min-h-9 max-sm:items-center">전체 →</a>
-        </div>
-      </section>
-    )
-  }
-
   <!-- 검색 + 필터 -->
   <!-- 휴대폰의 위 여백은 --anchor-top 에 더한 12px과 맞춘다. -->
-  <section id="filters" class="mx-auto mt-3 max-w-site px-4 max-sm:mt-0 max-sm:bg-white max-sm:pb-2 sm:mt-6 sm:px-6" aria-label="검색 및 필터">
-    <div class="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm max-sm:border-0 max-sm:p-0 max-sm:shadow-none sm:p-4">
-      <form id="search-form" data-open="false" role="search" class="relative max-sm:mb-2 max-sm:pr-12 max-sm:data-[open=false]:hidden" autocomplete="off">
+  <section id="filters" class="mx-auto mt-3 max-w-site px-4 max-sm:mt-0 max-sm:bg-white max-sm:pb-2 sm:mt-3 sm:px-6" aria-label="검색 및 필터">
+    <div class="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm max-sm:border-0 max-sm:p-0 max-sm:shadow-none sm:p-3">
+      <div class="xl:flex xl:items-center xl:gap-3">
+      <form id="search-form" data-open="false" role="search" class="relative max-sm:mb-2 max-sm:pr-12 max-sm:data-[open=false]:hidden xl:min-w-0 xl:flex-1" autocomplete="off">
         <label for="search-input" class="sr-only">이벤트 검색</label>
         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
@@ -242,7 +170,7 @@ const STAT =
           inputmode="search"
           enterkeyhint="search"
           placeholder="이벤트명·주최사·경품"
-          class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-10 text-[15px] max-sm:py-2 max-sm:text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-10 text-[15px] xl:py-2 xl:text-sm max-sm:py-2 max-sm:text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200"
         />
         <button id="search-clear" type="button" hidden class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 max-sm:right-13 max-sm:p-2.5" aria-label="검색어 지우기">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
@@ -257,21 +185,16 @@ const STAT =
         칩 구성은 src/lib/events.ts 의 LEVELS · PLATFORMS · PLATFORM_GROUPS · REWARDS 에서 정한다.
       -->
       <!--
-        빠른 필터 — 플랫폼 위주 한 줄. 오늘 신규·오늘 마감·정답 확인·무로그인·고보상은 위 숫자판이 맡고, 상세필터 안에도 모두 있다.
+        빠른 필터 — 자주 고르는 조건 한 줄 (QUICK). 넓은 화면에서는 검색창과 같은 줄에 둔다. 참여하는 곳은 상세필터에서 고른다.
         휴대폰은 「오늘 마감 · 쉬운 것 · 전체」 세 칸만 두고(처음에는 오늘 마감이 켜져 있다) 나머지 조건은 상세필터에서 고른다. 「상세필터」는 목록 도구줄로, 「완료 숨김」은 상세필터의 상태 줄로 옮긴다.
       -->
-      <div class="mt-2.5 flex items-start gap-1.5 max-sm:mt-0 max-sm:gap-0 sm:mt-3">
+      <div class="mt-2.5 flex items-start gap-1.5 max-sm:mt-0 max-sm:gap-0 xl:mt-0 xl:min-w-0 xl:shrink-0">
         <div class="relative min-w-0 flex-1">
           <div id="quick-chips" class="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5" role="group" aria-label="빠른 필터">
-            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
-            {PHONE_QUICK.map((t) => (
-              <button type="button" class:list={[QUICK_CHIP, 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0}>
+            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class={COUNT}>{ACTIVE_ITEMS.length}</span></button>
+            {QUICK.map((t) => (
+              <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={t.help}>
                 {t.label}<span class:list={[COUNT, t.color]} data-count data-first={t.first} style={cw(t.count)}>{t.count}</span>
-              </button>
-            ))}
-            {QUICK_PLATFORMS.map((o) => (
-              <button type="button" class:list={[QUICK_CHIP, 'max-sm:hidden']} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" disabled={o.count === 0} title={o.help}>
-                {o.short && o.label.startsWith(o.short) ? <span>{o.short}<span class="max-sm:hidden">{o.label.slice(o.short.length)}</span></span> : o.label}<span class={COUNT} data-count style={cw(o.count)}>{o.count}</span>
               </button>
             ))}
             <span class="mx-0.5 h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
@@ -307,6 +230,7 @@ const STAT =
           <span id="filters-toggle-count" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
           <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
+      </div>
       </div>
 
       <div id="detail-filters" data-open={LIST.filtersOpen === 'open' ? 'true' : LIST.filtersOpen === 'closed' ? 'false' : 'auto'} class="mt-2 flex flex-col gap-1.5 data-[open=false]:hidden max-sm:rounded-xl max-sm:border max-sm:border-slate-200 max-sm:bg-white max-sm:px-3 max-sm:py-2 max-sm:data-[open=auto]:hidden">
@@ -352,8 +276,8 @@ const STAT =
               {o.label}<span class={COUNT} data-count style={cw(STATS.platforms[o.key])}>{STATS.platforms[o.key]}</span>
             </button>
           ))}
-          {QUICK_PLATFORMS.filter((o) => o.count > 0 && !platforms.some((x) => x.key === o.key)).map((o) => (
-            <button type="button" class:list={[FACET_CHIP, 'sm:hidden']} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
+          {PLATFORM_EXTRA.map((o) => (
+            <button type="button" class={FACET_CHIP} data-facet="pf" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false" title={o.help}>
               {o.label}<span class={COUNT} data-count style={cw(o.count)}>{o.count}</span>
             </button>
           ))}
@@ -408,7 +332,7 @@ const STAT =
   </section>
 
   <!-- 목록 -->
-  <section class="event-results mx-auto mt-2.5 max-w-site px-4 sm:mt-5 sm:px-6" aria-label="이벤트 목록">
+  <section class="event-results mx-auto mt-2.5 max-w-site px-4 sm:mt-3 sm:px-6" aria-label="이벤트 목록">
     <div id="result-bar" class="flex flex-wrap max-sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
       <p class="text-[13px] text-slate-600 max-sm:min-w-0 max-sm:truncate sm:text-sm" aria-live="polite">
         <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown">전체 {ACTIVE_ITEMS.length}개</span><span id="result-total" hidden class="max-sm:hidden"> (전체 {ACTIVE_ITEMS.length}개 중)</span></span>
@@ -647,9 +571,9 @@ const STAT =
     let cards = Array.from(grid.querySelectorAll<HTMLElement>('.event-card'));
     const total = Number(grid.dataset.total || cards.length);
     const todayTotal = Number(grid.dataset.today || 0);
-    /** 조건을 거는 단추 전부 (칩 + 상단 숫자판) */
+    /** 조건을 거는 단추 전부 */
     const facetEls = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-facet]'));
-    const chipEls = facetEls.filter((b) => !('tile' in b.dataset));
+    const chipEls = facetEls;
     const clearAllBtn = document.querySelector<HTMLButtonElement>('[data-clear-all]');
     const activeBox = document.getElementById('active-filters');
     const activeChips = document.getElementById('active-chips');
@@ -676,7 +600,6 @@ const STAT =
     const detailCountM = document.getElementById('filters-toggle-count-m');
     const syncDetailProxy = () => detailProxy?.setAttribute('aria-expanded', String(detailBox?.dataset.open === 'true'));
     const quickRow = document.getElementById('quick-chips');
-    const tilesRow = document.getElementById('tiles');
     const fadeL = document.getElementById('quick-fade-l');
     const fadeR = document.getElementById('quick-fade-r');
     /** 빠른 줄에 있는 조건 칩 */
@@ -841,8 +764,7 @@ const STAT =
     function syncChips() {
       for (const b of facetEls) {
         const f = b.dataset.facet as Facet;
-        // 숫자판은 그 조건 하나만 걸려 있을 때 켜진 것으로 본다
-        const on = sel[f] === b.dataset.value && (!('tile' in b.dataset) || FACETS.every((x) => x === f || !sel[x]));
+        const on = sel[f] === b.dataset.value;
         b.dataset.active = String(on);
         b.setAttribute('aria-pressed', String(on));
       }
@@ -862,8 +784,8 @@ const STAT =
         const chipsOf = (f: Facet) => chipEls.filter((b) => b.dataset.facet === f && b.dataset.value === sel[f]);
         const labelOf = (f: Facet) => (chipsOf(f).find((b) => detailBox?.contains(b)) || chipsOf(f)[0])?.dataset.label || sel[f] || '';
         const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : [])];
-        // 휴대폰: 빠른 칸만 켰을 때는 칸 자체가 켜져 보이므로 이 줄을 띄우지 않는다 (목록이 밀려 내려가지 않게)
-        const onlyQuick = PHONE && items.every((it) => quickChips.some((b) => b.dataset.facet === it.key && b.dataset.value === sel[it.key as Facet]));
+        // 빠른 단추만 켰을 때는 칸 자체가 켜져 보이므로 이 줄을 띄우지 않는다 (목록이 밀려 내려가지 않게)
+        const onlyQuick = items.every((it) => quickChips.some((b) => b.dataset.facet === it.key && b.dataset.value === sel[it.key as Facet]));
         activeBox.hidden = items.length === 0 || onlyQuick;
         activeChips.textContent = '';
         for (const it of items) {
@@ -910,7 +832,7 @@ const STAT =
       revealActive();
     }
 
-    /** 옆으로 넘기는 줄(빠른 칩·숫자판)에서 켜진 단추가 가려져 있으면 보이는 자리로 넘긴다. 세로 위치는 건드리지 않는다 */
+    /** 옆으로 넘기는 줄(빠른 칩)에서 켜진 단추가 가려져 있으면 보이는 자리로 넘긴다. 세로 위치는 건드리지 않는다 */
     function revealIn(row: HTMLElement | null) {
       if (!row || row.scrollWidth <= row.clientWidth + 1) return;
       const on = row.querySelector<HTMLElement>('[data-active="true"]');
@@ -923,7 +845,6 @@ const STAT =
     }
     function revealActive() {
       revealIn(quickRow);
-      revealIn(tilesRow);
       syncFade();
     }
     /** 빠른 칩 줄 양끝의 옅은 가림 — 그쪽으로 넘길 칩이 남아 있을 때만 보인다 */
@@ -1082,22 +1003,6 @@ const STAT =
       b.addEventListener('click', () => {
         const f = b.dataset.facet as Facet;
         const v = b.dataset.value || '';
-        if ('tile' in b.dataset) {
-          // 상단 숫자판: 다른 조건을 지우고 이 조건 하나만 건 뒤 목록으로 내려간다.
-          // 켜진 칸을 다시 누르면 조건만 푼다 — 화면은 그 자리에 그대로 둔다.
-          const wasOn = b.dataset.active === 'true';
-          for (const x of FACETS) delete sel[x];
-          query = '';
-          if (searchInput) searchInput.value = '';
-          if (wasOn) {
-            update();
-            return;
-          }
-          sel[f] = v;
-          update();
-          document.getElementById('filters')?.scrollIntoView({ block: 'start' });
-          return;
-        }
         // 켜져 있는 칩을 다시 누르면 해제한다
         if (sel[f] === v) delete sel[f];
         else sel[f] = v;

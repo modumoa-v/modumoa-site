@@ -461,19 +461,6 @@ details[open] .faq-chevron {
   border-color: #e2e8f0;
 }
 
-/* 사이드바가 있는 PC 화면에서는 홈 상단 배경이 본문 칸에서 잘려 보이므로 둥근 패널로 띄운다 */
-@media (width >= theme(--breakpoint-side)) {
-  .has-side .hero-panel {
-    margin: 1.25rem 1.5rem 0;
-    border: 1px solid #e2e8f0;
-    border-radius: 1.5rem;
-  }
-  .has-side .hero-panel > div {
-    padding-left: 1.75rem;
-    padding-right: 1.75rem;
-  }
-}
-
 /* 긴 글은 본문 칸이 넓어도 한 줄이 너무 길어지지 않게 한다 (표·목록 카드는 전체 폭 사용) */
 .prose-mm > p,
 .prose-mm > ul,
