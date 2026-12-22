@@ -440,6 +440,9 @@ const perfSummary = (key, b) => {
   return out;
 };
 
+/** 이벤트 참여처로 나간 클릭 — 이벤트 번호가 붙은 원문 링크만. 파킹통장·카드·문의 같은 다른 외부 링크에는 번호가 없다 */
+const isJoin = (row) => row.n === 'outbound_click' && Number(row.d?.item_id) > 0;
+
 /**
  * 로그 줄 목록으로 집계를 만든다.
  * @param rows  { id, ts, n, p, r, dv, s, ip, d } 의 배열 (번호 오름차순)
@@ -458,7 +461,7 @@ export function computeStats(rows, opts = {}) {
   for (let i = 0; i < days; i += 1) dayList.push(addDays(from, i));
   const daily = new Map(dayList.map((d) => [d, { day: d, page_view: 0, visits: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
   const hours = Array.from({ length: 24 }, () => 0);
-  const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
+  const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, join_click: 0, other_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
   const names = ['setups', 'pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits'];
   const maps = Object.fromEntries(names.map((k) => [k, new Map()]));
   const channels = new Map(CHANNELS.map((k) => [k, 0]));
@@ -573,6 +576,7 @@ export function computeStats(rows, opts = {}) {
     const slot = daily.get(kstDay(row.ts));
     totals.events += 1;
     if (row.n in totals) totals[row.n] += 1;
+    if (row.n === 'outbound_click') totals[isJoin(row) ? 'join_click' : 'other_click'] += 1;
     if (slot && row.n !== 'visits' && row.n in slot) slot[row.n] += 1;
 
     // 방문 단위로 묶기
@@ -581,7 +585,6 @@ export function computeStats(rows, opts = {}) {
       if (!shown.has(visit.s)) {
         shown.add(visit.s);
         visit.seen = 0;
-        if (slot) slot.visits += 1;
       }
       if (row.n !== 'ad_view' && row.n !== 'perf') {
         const item = Number(d.item_id);
@@ -592,7 +595,8 @@ export function computeStats(rows, opts = {}) {
 
     if (visit) {
       if (row.n === 'page_view' && row.p.startsWith('/deal/')) visit.sawDeal = true;
-      else if (row.n === 'outbound_click' || row.n === 'affiliate_click') visit.wentOut = true;
+      else if (isJoin(row)) visit.joinedEvent = true;
+      else if (row.n === 'outbound_click' || row.n === 'affiliate_click') visit.wentElsewhere = true;
       else if ((row.n === 'done_toggle' || row.n === 'save_toggle') && d.state !== 'off' && d.state !== 'false') visit.marked = true;
     }
     switch (row.n) {
@@ -625,13 +629,8 @@ export function computeStats(rows, opts = {}) {
         bump(maps.referrers, d.referrer_host || (isEntry ? (/앱$/.test(String(d._br || '')) ? `${d._br} 안에서 엶` : channelOf(d, row)) : ''));
         if (isEntry) {
           const ch = channelOf(d, row);
-          channels.set(ch, (channels.get(ch) || 0) + 1);
-          bump(maps.landings, row.p);
-          bump(maps.visitors, d.visitor);
-          if (!visit) {
-            looseVisits += 1;
-            if (slot) slot.visits += 1;
-          } else {
+          if (!visit) looseVisits += 1;
+          else {
             visit.channel = ch;
             visit.ref = d.ref_path || d.referrer_host || '';
             visit.kw = d.search_kw || '';
@@ -641,7 +640,6 @@ export function computeStats(rows, opts = {}) {
           }
         }
         if (visit) visit.seen += 1;
-        if (Number(d.nth) > 0) bump(maps.depth, Number(d.nth) >= 5 ? '5번째 이상' : `${Number(d.nth)}번째 화면`);
         const x = deal(Number(d.item_id));
         if (x && row.p.startsWith('/deal/')) x.views += 1;
         break;
@@ -726,16 +724,14 @@ export function computeStats(rows, opts = {}) {
     }
   }
 
-  // 방문 요약 수치 (방문 번호가 있는 방문만)
+  // 화면을 하나라도 본 탭 (방문 번호가 있는 것만)
   const list = [...visits.values()].filter((v) => shown.has(v.s));
   const withPages = list.filter((v) => v.seen > 0);
-  const bounced = withPages.filter((v) => v.seen === 1).length;
-  const secs = withPages.map((v) => Math.round((v.end - v.start) / 1000)).filter((n) => n > 0).sort((a, b) => a - b);
-  for (const v of withPages) bump(maps.exits, v.exit);
   /**
    * 탭 여러 개로 나눠 본 것을 한 방문으로 잇는다 — PC 에서 이벤트를 새 탭으로 하나씩 열면 탭마다 다른 방문으로 남아
    * 「한 화면만 보고 나감」이 부풀기 때문이다. 같은 IP·기기·브라우저가 30분 안에 이어서 연 것을 한 방문으로 본다.
    * (한 회사·학교처럼 IP 를 함께 쓰는 곳에서는 다른 사람이 합쳐질 수 있다)
+   * 화면에 「방문」으로 적는 수는 모두 이 묶은 방문이다. 탭 기준 수치는 summary.tabs 에 따로 둔다.
    */
   const joined = [];
   const open = new Map();
@@ -743,16 +739,46 @@ export function computeStats(rows, opts = {}) {
     const key = v.ip ? [v.ip, v.dv, v.os, v.br].join('|') : '';
     const last = key ? open.get(key) : undefined;
     if (last && v.start - last.end <= JOIN_GAP_MS) {
+      if (v.end >= last.end) last.exit = v.exit;
       last.end = Math.max(last.end, v.end);
       last.seen += v.seen;
       last.tabs += 1;
-      for (const k of ['sawDeal', 'wentOut', 'marked']) last[k] = last[k] || v[k];
+      last.visitor = last.visitor || v.visitor;
+      for (const k of ['sawDeal', 'joinedEvent', 'wentElsewhere', 'marked']) last[k] = last[k] || v[k];
     } else {
       const one = { ...v, tabs: 1 };
       joined.push(one);
       if (key) open.set(key, one);
     }
   }
+  // 유입·첫 화면·재방문·날짜별 방문도 묶은 방문으로 센다 (들어온 경로는 처음 연 탭의 것)
+  for (const v of joined) {
+    channels.set(v.channel, (channels.get(v.channel) || 0) + 1);
+    bump(maps.landings, v.landing);
+    bump(maps.visitors, v.visitor);
+    bump(maps.exits, v.exit);
+    bump(maps.depth, v.seen >= 5 ? '5개 이상' : `${v.seen}개`);
+    const slot = daily.get(kstDay(v.start));
+    if (slot) slot.visits += 1;
+  }
+  /** 방문 묶음의 요약 — 맨 위 숫자와 아래 표가 같은 식을 쓴다 */
+  const measure = (a) => {
+    const pct = (f) => (a.length ? Math.round((a.filter(f).length / a.length) * 100) : null);
+    // 0초는 「바로 나감」이 아니라 뒤에 남은 기록이 없어 잴 수 없는 방문이다
+    const secs = a.map((v) => Math.round((v.end - v.start) / 1000)).filter((n) => n > 0).sort((x, y) => x - y);
+    return {
+      n: a.length,
+      pages: a.length ? Math.round((a.reduce((x, v) => x + v.seen, 0) / a.length) * 10) / 10 : null,
+      seconds: quantile(secs, 0.5),
+      timed: secs.length,
+      bounce: pct((v) => v.seen === 1),
+      deal: pct((v) => v.sawDeal),
+      join: pct((v) => v.joinedEvent),
+      joinN: a.filter((v) => v.joinedEvent).length,
+      other: pct((v) => v.wentElsewhere),
+      mark: pct((v) => v.marked),
+    };
+  };
   /** 방문을 한 기준으로 묶어 얼마나 제대로 봤는지 견준다 */
   const compare = (keyOf) => {
     const groups = new Map();
@@ -762,29 +788,17 @@ export function computeStats(rows, opts = {}) {
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key).push(v);
     }
-    const pct = (a, f) => Math.round((a.filter(f).length / a.length) * 100);
     return [...groups.entries()]
-      .map(([key, a]) => ({
-        key,
-        n: a.length,
-        share: Math.round((a.length / joined.length) * 100),
-        pages: Math.round((a.reduce((x, v) => x + v.seen, 0) / a.length) * 10) / 10,
-        seconds: quantile(a.map((v) => Math.round((v.end - v.start) / 1000)).filter((n) => n > 0).sort((x, y) => x - y), 0.5),
-        bounce: pct(a, (v) => v.seen === 1),
-        deal: pct(a, (v) => v.sawDeal),
-        out: pct(a, (v) => v.wentOut),
-        mark: pct(a, (v) => v.marked),
-      }))
+      .map(([key, a]) => ({ key, share: Math.round((a.length / joined.length) * 100), ...measure(a) }))
       .sort((x, y) => y.n - x.n);
   };
   const quality = { byDevice: compare((v) => v.dv), byChannel: compare((v) => v.channel) };
   const visitorTotal = [...maps.visitors.values()].reduce((a, n) => a + n, 0);
   const summary = {
-    sessions: withPages.length,
-    bounceRate: withPages.length ? Math.round((bounced / withPages.length) * 100) : null,
-    pagesPerVisit: withPages.length ? Math.round((withPages.reduce((a, v) => a + v.seen, 0) / withPages.length) * 10) / 10 : null,
-    medianSeconds: quantile(secs, 0.5),
-    returningRate: visitorTotal ? Math.round(((maps.visitors.get('재방문') || 0) / visitorTotal) * 100) : null,
+    ...measure(joined),
+    returningRate: visitorTotal ? Math.round(((maps.visitors.get('returning') || maps.visitors.get('재방문') || 0) / visitorTotal) * 100) : null,
+    tabs: measure(withPages),
+    loose: looseVisits, // 방문 번호가 붙기 전의 옛 기록 — 묶을 수 없어 방문 수에 넣지 않는다
     botVisits,
     botEvents,
   };
@@ -800,7 +814,7 @@ export function computeStats(rows, opts = {}) {
     totals,
     summary,
     quality,
-    visits: shown.size + looseVisits,
+    visits: joined.length,
     channels: CHANNELS.map((key) => ({ key, n: channels.get(key) || 0 })),
     visitList: list
       .sort((a, b) => b.start - a.start)

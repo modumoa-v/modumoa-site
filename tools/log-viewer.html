@@ -135,7 +135,7 @@
   <div id="root" hidden>
     <div class="tiles" id="tiles"></div>
 
-    <h3>모바일·PC <small>어떤 기기로 와서 얼마나 제대로 봤는지 — 같은 곳에서 30분 안에 연 여러 탭은 한 방문으로 묶음</small></h3>
+    <h3>모바일·PC <small>어떤 기기로 와서 얼마나 제대로 봤는지 — 이 화면의 「방문」은 모두 같은 곳에서 30분 안에 연 여러 탭을 하나로 묶은 것입니다</small></h3>
     <div class="grid">
       <section class="card wide"><h2>기기별 방문의 질</h2><div id="q-device" class="scroll"></div></section>
       <section class="card wide"><h2>유입 채널별 방문의 질 <small>「추정」은 브라우저가 들어온 곳을 알려 주지 않아 첫 화면 등으로 가려낸 것입니다</small></h2><div id="q-channel" class="scroll"></div></section>
@@ -153,11 +153,11 @@
       <section class="card wide"><h2>날짜별 <small>막대: 페이지 조회</small></h2><div id="daily"></div></section>
     </div>
 
-    <h3>방문 목록 <small>최근 150건 · 줄을 누르면 접속 환경과, 그 방문에서 본 화면·누른 것이 순서대로 펼쳐집니다</small></h3>
+    <h3>방문 목록 <small>탭 하나가 한 줄 · 최근 150건 · 줄을 누르면 접속 환경과, 그 방문에서 본 화면·누른 것이 순서대로 펼쳐집니다</small></h3>
     <div class="grid">
       <section class="card wide"><div id="visits" class="scroll tall"></div></section>
       <section class="card wide">
-        <h2>IP 별 접속 <small>내 접속·자동 접속을 빼기 전 전체 · 방문 많은 순</small></h2>
+        <h2>IP 별 접속 <small>내 접속·자동 접속을 빼기 전 전체 · 탭 많은 순</small></h2>
         <div id="ips" class="scroll"></div>
         <div style="margin-top:12px">
           <div class="chips" id="myips"></div>
@@ -535,22 +535,26 @@
     var tiles = $('tiles'); clear(tiles);
     var label = s.range.days === 1 ? '오늘' : '최근 ' + s.range.days + '일';
     var m = s.summary || {};
-    tiles.appendChild(tile('방문', fmt(s.visits), '탭을 새로 열어 들어온 횟수 · ' + label));
-    tiles.appendChild(tile('페이지 조회', fmt(t.page_view), s.visits ? '방문당 ' + (t.page_view / s.visits).toFixed(1) + '쪽' : label));
-    tiles.appendChild(tile('이탈률', m.bounceRate === null || m.bounceRate === undefined ? '없음' : String(m.bounceRate), '한 화면만 보고 나간 방문', m.bounceRate === null || m.bounceRate === undefined ? '' : '%'));
-    tiles.appendChild(tile('방문당 머문 시간', m.medianSeconds ? duration(m.medianSeconds) : '없음', '중앙값 · 방문 ' + fmt(m.sessions || 0) + '건 기준'));
+    var tab = m.tabs || {};
+    var pctOr = function (n) { return n === null || n === undefined ? '없음' : String(n); };
+    var unit = function (n) { return n === null || n === undefined ? '' : '%'; };
+    tiles.appendChild(tile('방문', fmt(s.visits), label + ' · 탭으로 세면 ' + fmt(tab.n || 0) + (m.loose ? ' · 번호 없는 옛 기록 ' + fmt(m.loose) + '건 제외' : '')));
+    tiles.appendChild(tile('페이지 조회', fmt(t.page_view), m.pages ? '방문당 ' + m.pages + '쪽' : label));
+    tiles.appendChild(tile('이탈률', pctOr(m.bounce), '한 화면만 보고 나간 방문 · 탭으로 세면 ' + pctOr(tab.bounce) + unit(tab.bounce), unit(m.bounce)));
+    tiles.appendChild(tile('방문당 머문 시간', m.seconds ? duration(m.seconds) : '없음', '중앙값 · 잴 수 있는 ' + fmt(m.timed || 0) + '건 · 탭으로 세면 ' + (tab.seconds ? duration(tab.seconds) : '없음')));
     tiles.appendChild(tile('재방문 비율', m.returningRate === null || m.returningRate === undefined ? '없음' : String(m.returningRate), '전에 와 본 브라우저', m.returningRate === null || m.returningRate === undefined ? '' : '%'));
-    tiles.appendChild(tile('자동 접속 의심', fmt(m.botVisits || 0), s.noBots ? '집계에서 제외함 · 기록 ' + fmt(s.excludedBotEvents || 0) + '건' : '방문 수 · 집계에 포함됨'));
+    tiles.appendChild(tile('자동 접속 의심', fmt(m.botVisits || 0), s.noBots ? '탭 수 · 집계에서 제외함 · 기록 ' + fmt(s.excludedBotEvents || 0) + '건' : '탭 수 · 집계에 포함됨'));
     tiles.appendChild(tile('이벤트 클릭', fmt(t.deal_click), '목록에서 상세로'));
-    tiles.appendChild(tile('원문·외부 이동', fmt(t.outbound_click), '참여하러 나간 횟수'));
+    tiles.appendChild(tile('이벤트 참여처 이동', fmt(t.join_click), '「원문에서 참여하기」 · 방문 ' + fmt(m.joinN || 0) + '건(' + pctOr(m.join) + unit(m.join) + ')'));
+    tiles.appendChild(tile('그 밖의 외부 이동', fmt(t.other_click), '파킹통장·카드 공식 페이지, 문의 등'));
     tiles.appendChild(tile('제휴 클릭', fmt(t.affiliate_click), '「제휴」 링크'));
     tiles.appendChild(tile('광고·제휴 노출', fmt(t.ad_view), '화면에 절반 이상 보인 횟수'));
     tiles.appendChild(tile('검색', fmt(t.search), '사이트 안 검색'));
     tiles.appendChild(tile('완료·찜', fmt(t.done_toggle + t.save_toggle), '완료 ' + fmt(t.done_toggle) + ' · 찜 ' + fmt(t.save_toggle)));
 
     var quality = function (id, rows, head, nameOf) {
-      simpleTable($(id), [{ text: head }, { text: '방문', num: true }, { text: '비율', num: true }, { text: '방문당 화면', num: true }, { text: '머문 시간(중앙값)', num: true }, { text: '한 화면만 보고 나감', num: true }, { text: '이벤트 상세를 봄', num: true }, { text: '참여하러 나감', num: true }, { text: '완료·찜을 누름', num: true }],
-        (rows || []).map(function (x) { return [(nameOf ? nameOf(x.key) : x.key) + (x.n < 20 ? ' (적음)' : ''), fmt(x.n), x.share + '%', String(x.pages), x.seconds ? duration(x.seconds) : '', x.bounce + '%', x.deal + '%', x.out + '%', x.mark + '%']; }));
+      simpleTable($(id), [{ text: head }, { text: '방문', num: true }, { text: '비율', num: true }, { text: '방문당 화면', num: true }, { text: '머문 시간(중앙값)', num: true }, { text: '한 화면만 보고 나감', num: true }, { text: '이벤트 상세를 봄', num: true }, { text: '이벤트 참여처로 나감', num: true }, { text: '그 밖의 외부 이동', num: true }, { text: '완료·찜을 누름', num: true }],
+        (rows || []).map(function (x) { return [(nameOf ? nameOf(x.key) : x.key) + (x.n < 20 ? ' (적음)' : ''), fmt(x.n), x.share + '%', String(x.pages), x.seconds ? duration(x.seconds) : '', x.bounce + '%', x.deal + '%', x.join + '%', x.other + '%', x.mark + '%']; }));
     };
     var q = s.quality || {};
     quality('q-device', q.byDevice, '기기', function (k) { return DEVICES[k] || k; });
@@ -565,7 +569,7 @@
     bars($('daily'), s.daily.map(function (d) { return { value: d.page_view, label: d.day.slice(5).replace('-', '.'), full: d.day + ' (방문 ' + fmt(d.visits) + ')' }; }), { unit: '쪽', labelLast: true });
 
     renderVisits(s.visitList || []);
-    simpleTable($('ips'), [{ text: 'IP', cls: 'nowrap' }, { text: '판정', cls: 'nowrap' }, { text: '지역', cls: 'nowrap' }, { text: '통신사·망' }, { text: '방문', num: true }, { text: '페이지 조회', num: true }, { text: '기록', num: true }, { text: '마지막 접속', cls: 'nowrap' }],
+    simpleTable($('ips'), [{ text: 'IP', cls: 'nowrap' }, { text: '판정', cls: 'nowrap' }, { text: '지역', cls: 'nowrap' }, { text: '통신사·망' }, { text: '탭', num: true }, { text: '페이지 조회', num: true }, { text: '기록', num: true }, { text: '마지막 접속', cls: 'nowrap' }],
       (s.ips || []).map(function (x) { return [ipCell(x.ip), x.bot ? el('span', 'tag warn', '자동 접속') : '', place(x.area), x.org || '', fmt(x.visits), fmt(x.pages), fmt(x.events), kst(x.last)]; }));
     renderMyIps();
 
@@ -604,7 +608,7 @@
     rank('protos', s.protos, '버전', null, null, NEW_FIELD);
     rank('devices', s.devices, '기기', function (k) { return DEVICES[k] || k; });
     rank('visitors', s.visitors, '구분', function (k) { return VISITORS[k] || k; });
-    rank('depth', s.depth, '몇 번째 화면');
+    rank('depth', s.depth, '본 화면 수', null, '방문');
     bars($('hours'), s.hours.map(function (n, h) { return { value: n, label: String(h), full: h + '시' }; }), { unit: '쪽', small: true });
     $('stay-sub').textContent = s.stay.samples ? '기록 ' + fmt(s.stay.samples) + '건 · 평균 ' + s.stay.avgScroll + '%까지 봄' : '';
     bars($('stays'), s.stay.buckets.map(function (b) { return { value: b.n, label: b.key.replace(' 미만', '↓').replace(' 이상', '↑'), full: b.key }; }), { unit: '건', small: true });
