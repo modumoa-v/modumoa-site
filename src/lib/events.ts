@@ -46,8 +46,13 @@ export const BUILD_DATE = kstDateString();
 /** 데이터 갱신 시각 (ISO) */
 export const UPDATED_AT = data.updated_at;
 
-/** 원본 전체 항목 (최근 마감 참고분 포함) */
-export const ALL_ITEMS: EventItem[] = Array.isArray(data.items) ? data.items : [];
+/**
+ * 원본 전체 항목 (최근 마감 참고분 포함).
+ * 발표일 칸에 날짜가 아닌 글자("개별 안내" 등)가 오면 비워 둔다 — 발표 D-day·달력 계산이 깨지지 않게.
+ */
+export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) =>
+  it.announce && !/^\d{4}-\d{2}-\d{2}$/.test(it.announce) ? { ...it, announce: '' } : it,
+);
 
 /** YYYY-MM-DD 에 n일 더하기 */
 export function addDaysISO(iso: string, n: number): string {

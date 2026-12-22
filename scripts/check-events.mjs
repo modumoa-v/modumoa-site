@@ -1,0 +1,169 @@
+#!/usr/bin/env node
+/**
+ * src/data/events.json 점검 — 푸시하기 전에 돌린다.
+ *
+ *   node scripts/check-events.mjs            # 형식·분류 점검 (네트워크 안 씀)
+ *   node scripts/check-events.mjs --links    # + 진행 중 이벤트의 원문 주소가 열리는지 (인스타·유튜브 제외)
+ *   node scripts/check-events.mjs path.json  # 다른 파일 점검 (내보내기 직후, 복사하기 전)
+ *
+ * 「오류」가 하나라도 있으면 종료 코드 1 — 고친 뒤 푸시한다.
+ * 「확인」은 막지 않는다. 원문을 열어 보고 채울 수 있으면 채운다.
+ * 규칙 설명은 DATA.md 의 「푸시 전 점검」.
+ */
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const args = process.argv.slice(2);
+const withLinks = args.includes('--links');
+const file = resolve(process.cwd(), args.find((a) => !a.startsWith('--')) || resolve(root, 'src/data/events.json'));
+
+const LEVELS = ['무로그인', '간단', '보통', '복잡'];
+/** 남의 이벤트를 모아 둔 사이트 — 원문이 아니므로 주소로 쓰지 않는다 */
+const AGGREGATORS = ['ddalkak.work', 'yuvent.co.kr', 'hanpun.xyz'];
+/** 만료된 도메인이 넘어가는 곳 (도메인 판매·주차 페이지) */
+const PARKED = /hugedomains\.com|sedo\.com|dan\.com|afternic\.com|godaddy\.com|parkingcrew|bodis\.com|domainmarket|gabia\.com\/(parking|expire)/;
+/** 줄인 주소 — 다른 사이트로 넘어가는 것이 정상 */
+const SHORTENERS = ['naver.me', 'forms.gle', 'bit.ly', 'me2.do', 'url.kr', 'han.gl', 'vo.la', 'buly.kr', 'lrl.kr', 'zrr.kr', 'tinyurl.com', 'goo.gl', 'kko.to', 'abit.ly'];
+const ISO = /^\d{4}-\d{2}-\d{2}$/;
+const VAGUE_REWARD = /^\s*$|공고 참조|확인 필요|공지 확인|공지에 없음|이벤트별 경품|미표기/;
+const GENERIC_HINT = /^(참여 방법·조건은 원문 공지에서 확인하세요|(설문|투표|퀴즈|이벤트) 참여)$/;
+
+const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
+const data = JSON.parse(readFileSync(file, 'utf8'));
+const items = Array.isArray(data.items) ? data.items : [];
+const active = items.filter((it) => typeof it.deadline === 'string' && it.deadline >= today);
+
+const errors = [];
+const notes = [];
+const err = (rule, it, detail = '') => errors.push({ rule, id: it?.id, detail });
+const note = (rule, it, detail = '') => notes.push({ rule, id: it?.id, detail });
+
+/** 같은 게시물을 가리키는 주소끼리 같은 값이 나오게 줄인다 (/reel/ 과 /p/, 추적 꼬리표 등) */
+function sourceKey(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^(www|m)\./, '');
+    const insta = host === 'instagram.com' && u.pathname.match(/^\/(?:p|reel|reels|tv)\/([^/]+)/);
+    if (insta) return `insta:${insta[1]}`;
+    if (host === 'youtu.be') return `yt:${u.pathname.slice(1)}`;
+    if (host === 'youtube.com') {
+      const id = u.searchParams.get('v') || (u.pathname.match(/^\/(?:shorts|live)\/([^/]+)/) || [])[1];
+      if (id) return `yt:${id}`;
+    }
+    for (const k of [...u.searchParams.keys()]) if (/^(utm_|fbclid|igsh|si$)/.test(k)) u.searchParams.delete(k);
+    return `${host}${u.pathname.replace(/\/+$/, '')}?${u.searchParams.toString()}`;
+  } catch {
+    return url;
+  }
+}
+
+if (data.total !== items.length) errors.push({ rule: 'total 이 실제 건수와 다름', detail: `${data.total} ≠ ${items.length}` });
+
+const seenId = new Set();
+for (const it of items) {
+  if (!Number.isInteger(it.id)) err('id 가 정수가 아님', it);
+  if (seenId.has(it.id)) err('id 중복', it);
+  seenId.add(it.id);
+
+  let host = '';
+  try {
+    const u = new URL(it.url);
+    host = u.hostname.replace(/^www\./, '');
+    if (u.protocol !== 'https:') err('주소가 https 가 아님', it, it.url);
+  } catch {
+    err('주소 형식이 틀림', it, String(it.url).slice(0, 80));
+  }
+  if (/[\s가-힣()<>"']/.test(String(it.url))) err('주소 칸에 공백·한글·괄호가 섞임', it, String(it.url).slice(0, 110));
+  if (AGGREGATORS.some((h) => host === h || host.endsWith(`.${h}`))) err('모음 사이트 주소 (공식 원문으로 바꿀 것)', it, host);
+
+  if (!ISO.test(it.deadline || '')) err('마감일 형식 (YYYY-MM-DD)', it, String(it.deadline));
+  if (it.announce && !ISO.test(it.announce)) err('발표일 칸에 날짜가 아닌 글자 (비우고 hint 에 적을 것)', it, it.announce);
+  if (it.added && !ISO.test(it.added)) err('등록일 형식 (YYYY-MM-DD)', it, it.added);
+  if (ISO.test(it.announce || '') && ISO.test(it.deadline || '') && it.announce < it.deadline) err('발표일이 마감일보다 앞', it, `${it.announce} < ${it.deadline}`);
+
+  const title = String(it.title || '');
+  if (!title.trim()) err('제목 없음', it);
+  if (title.startsWith('「')) err('제목이 「 로 시작 (기관명 빠짐)', it, title.slice(0, 40));
+  if (/�|&(amp|lt|gt|nbsp|quot);|<\/?[a-z]/i.test(title + (it.hint || '') + (it.reward || ''))) err('글자 깨짐·HTML 찌꺼기', it);
+}
+
+const bySource = new Map();
+for (const it of active) {
+  const tags = Array.isArray(it.tags) ? it.tags : [];
+  const levels = LEVELS.filter((l) => tags.includes(l));
+  if (levels.length !== 1) err('난이도 태그가 하나가 아님', it, levels.join(',') || '없음');
+  if (tags.includes('10초컷') && (tags.includes('보통') || tags.includes('복잡'))) err('10초컷 + 보통/복잡', it);
+  if (tags.includes('무로그인') && tags.includes('로그인필요')) err('무로그인 + 로그인필요', it);
+
+  const key = sourceKey(it.url);
+  if (bySource.has(key)) err('같은 원문을 가리키는 이벤트가 둘', it, `#${bySource.get(key)} 과 같음`);
+  else bySource.set(key, it.id);
+
+  if (VAGUE_REWARD.test(String(it.reward ?? ''))) note('경품이 비었거나 모호', it, String(it.reward || '(빈칸)'));
+  const hint = String(it.hint || '').replace(/ · (네이버 )?로그인 필요$/, '').trim();
+  if ((tags.includes('무로그인') || tags.includes('10초컷')) && GENERIC_HINT.test(hint)) note('무로그인·10초컷인데 참여 방법이 한 줄 (원문을 열어 확인했는지)', it, hint);
+  try {
+    const u = new URL(it.url);
+    if ((u.pathname === '/' || u.pathname === '') && !u.search) note('주소가 사이트 첫 화면 (이벤트 페이지 주소로)', it, u.hostname);
+  } catch {
+    /* 위에서 이미 오류로 잡음 */
+  }
+  if (/」\s*(—|–|-)\s*\S/.test(String(it.title))) note('제목 끝에 설명이 붙음 (hint·reward 로 옮길 것)', it, String(it.title).slice(-40));
+}
+
+if (withLinks) {
+  const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+  const site = (h) => h.replace(/^www\./, '').split('.').slice(-2).join('.');
+  const targets = active.filter((it) => !/instagram\.com|youtube\.com|youtu\.be/.test(it.url));
+  let cursor = 0;
+  async function worker() {
+    while (cursor < targets.length) {
+      const it = targets[cursor++];
+      let url = it.url;
+      let last = 0;
+      try {
+        let done = false;
+        for (let hop = 0; hop < 8 && !done; hop += 1) {
+          const res = await fetch(url, { redirect: 'manual', headers: { 'User-Agent': UA, 'Accept-Language': 'ko' }, signal: AbortSignal.timeout(15000) });
+          last = res.status;
+          const loc = res.headers.get('location');
+          res.body?.cancel().catch(() => {});
+          if (res.status >= 300 && res.status < 400 && loc) url = new URL(loc, url).href;
+          else done = true;
+        }
+        if (!done) err('원문 주소가 끝없이 넘어감 (리다이렉트 반복)', it, it.url.slice(0, 80));
+        else if (last === 404 || last === 410 || last >= 500) err(`원문이 열리지 않음 (${last})`, it, it.url.slice(0, 80));
+        else if (PARKED.test(url)) err('원문 도메인이 만료됨 (도메인 판매 페이지로 넘어감)', it, `${new URL(it.url).hostname} → ${new URL(url).hostname}`);
+        else if (
+          site(new URL(url).hostname) !== site(new URL(it.url).hostname) &&
+          !SHORTENERS.includes(new URL(it.url).hostname.replace(/^www\./, '')) &&
+          !/nid\.naver\.com|accounts\.google\.com/.test(url)
+        ) {
+          note('원문이 다른 사이트로 넘어감 — 맞는 곳인지 직접 확인', it, `${new URL(it.url).hostname} → ${new URL(url).hostname}`);
+        } else if (last === 401 || last === 403) note(`원문이 자동 접속을 막음 (${last}) — 직접 열어 확인`, it, new URL(it.url).hostname);
+      } catch (e) {
+        note('원문 응답 없음 (시간 초과 등) — 직접 열어 확인', it, `${new URL(it.url).hostname} ${e.cause?.code || e.name}`);
+      }
+    }
+  }
+  await Promise.all(Array.from({ length: 6 }, worker));
+  console.log(`원문 주소 ${targets.length}건 확인 (인스타·유튜브 ${active.length - targets.length}건은 자동 접속이 막혀 제외)`);
+}
+
+function print(label, list) {
+  const groups = new Map();
+  for (const x of list) groups.set(x.rule, [...(groups.get(x.rule) || []), x]);
+  for (const [rule, rows] of groups) {
+    console.log(`[${label}] ${rule} — ${rows.length}건`);
+    for (const r of rows.slice(0, 30)) console.log(`   ${r.id === undefined ? '' : `#${r.id} `}${r.detail}`);
+    if (rows.length > 30) console.log(`   … 외 ${rows.length - 30}건`);
+  }
+}
+
+console.log(`events.json 점검 — 전체 ${items.length}건 · 진행 중 ${active.length}건 (기준일 ${today})`);
+print('오류', errors);
+print('확인', notes);
+console.log(errors.length ? `오류 ${errors.length}건 — 고친 뒤 푸시하세요.` : `오류 없음${notes.length ? ` · 확인 ${notes.length}건` : ''}`);
+process.exit(errors.length ? 1 : 0);
