@@ -31,6 +31,7 @@ import { DurableObject } from 'cloudflare:workers';
 // ── 기준값 ─────────────────────────────────────────────────────────────────
 const LOG_KEEP_DAYS = 35; // 로그 보관 기간
 const DAILY_CAP = 40000; // 하루에 저장하는 최대 건수 (무료 요금제 쓰기 한도 보호)
+const IP_DAILY_CAP = 4000; // 한 접속 IP 가 하루에 남길 수 있는 최대 건수 — 한 곳에서 하루 한도를 다 써 버리지 못하게 (휴대폰은 여러 사람이 IP 를 같이 쓰므로 넉넉히 둔다)
 const MAX_BODY = 16 * 1024; // 한 번에 받는 본문 크기
 const MAX_BATCH = 40; // 한 번에 받는 로그 건수
 const PULL_MAX = 5000; // 한 번에 내려 주는 최대 행 수
@@ -178,6 +179,7 @@ async function handleLog(request, env, url) {
     const device = deviceOf(ua);
     if (device === 'bot') return done;
 
+    if (Number(request.headers.get('content-length')) > MAX_BODY) return done;
     const text = await request.text();
     if (!text || text.length > MAX_BODY) return done;
     const body = JSON.parse(text);
@@ -365,6 +367,7 @@ export class LogStore extends DurableObject {
     }
     this.today = '';
     this.todayCount = 0;
+    this.ipCount = new Map(); // 오늘 IP 별로 저장한 건수 (메모리에만 둔다)
     this.popularAt = 0;
     this.popularIds = [];
   }
@@ -384,18 +387,21 @@ export class LogStore extends DurableObject {
       this.sql.exec('DELETE FROM day WHERE d < ?', cutoff);
     }
     this.today = day;
+    this.ipCount.clear();
   }
 
   ingest(events, device, ip) {
     const now = Date.now();
     this.rollDay(kstDay(now));
     let saved = 0;
+    const mine = this.ipCount.get(ip) ?? 0;
     for (const e of events) {
-      if (this.todayCount >= DAILY_CAP) break;
+      if (this.todayCount >= DAILY_CAP || mine + saved >= IP_DAILY_CAP) break;
       this.sql.exec('INSERT INTO ev (ts, n, p, r, dv, d, s, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', now - (e.a || 0), e.n, e.p, e.r, device, JSON.stringify(e.d), e.s || '', ip || '');
       this.todayCount += 1;
       saved += 1;
     }
+    this.ipCount.set(ip, mine + saved);
     return saved;
   }
 

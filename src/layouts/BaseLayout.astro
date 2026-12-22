@@ -122,7 +122,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
 
     <!-- 글꼴(Pretendard)은 src/styles/global.css 에서 불러와 이 사이트 주소(/_astro/)로 함께 내려 준다 -->
 
-    {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld)} />)}
+    {ldList.map((ld) => <script type="application/ld+json" set:html={JSON.stringify(ld).replace(/</g, '\\u003c')} />)}
 
     {
       adsenseClient && (
