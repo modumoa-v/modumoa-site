@@ -1,0 +1,65 @@
+---
+import { BUILD_DATE, ddayLabel, formatDateShort, parseHint, type EventItem } from '../lib/events';
+import { orgAndTitle, realAnswer } from '../lib/picks';
+
+/**
+ * 짧은 목록. 휴대폰은 한 건에 두 줄(경품 · 이벤트 이름)이고 누르면 상세로 간다.
+ * 넓은 화면은 할 일 · 정답 · 발표일을 나란히 비교하고, 상세를 열지 않고 그 자리에서 참여하고 완료 표시까지 한다.
+ */
+interface Props {
+  id: string;
+  heading: string;
+  items: EventItem[];
+  moreHref: string;
+  moreLabel: string;
+  answers?: boolean;
+}
+const { id, heading, items, moreHref, moreLabel, answers = false } = Astro.props;
+const COLS = '@4xl:grid @4xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,0.9fr)_3.5rem_13.5rem] @4xl:items-center @4xl:gap-x-5';
+const BTN = 'relative z-10 inline-flex min-h-9 items-center justify-center whitespace-nowrap rounded-lg px-3 text-[13px] font-bold outline-none transition focus-visible:ring-2 focus-visible:ring-emerald-500';
+---
+
+{
+  items.length > 0 && (
+    <section aria-labelledby={`${id}-heading`} data-track-section={`daily-${id}`}>
+      <div class="flex items-baseline justify-between gap-3 border-b-2 border-slate-900 pb-2">
+        <h2 id={`${id}-heading`} class="text-base font-extrabold tracking-tight text-slate-900 sm:text-lg">{heading}</h2>
+        <a href={moreHref} class="inline-flex min-h-8 shrink-0 items-center whitespace-nowrap text-[13px] font-semibold text-emerald-700 hover:underline">{moreLabel} →</a>
+      </div>
+      <ol class="divide-y divide-slate-200">
+        {items.map((it) => {
+          const answer = realAnswer(it);
+          return (
+            <li class:list={['group relative py-3 transition-opacity has-[[aria-pressed=true]]:opacity-55 @4xl:py-2.5 @4xl:hover:bg-white', COLS]} data-deadline={it.deadline}>
+              <div class="min-w-0">
+                <p class="flex items-baseline justify-between gap-3">
+                  <span class="min-w-0 truncate text-[15px] font-bold text-slate-900">
+                    {answers && <span class="text-sky-800 @4xl:hidden">정답 {answer}</span>}
+                    <span class:list={[answers && 'hidden @4xl:inline']}>{it.reward}</span>
+                  </span>
+                  <span class:list={['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums @4xl:hidden', it.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(it.deadline, BUILD_DATE)}</span>
+                </p>
+                <h3 class="mt-0.5 truncate text-[13px] text-slate-600">
+                  <a href={`/deal/${it.id}/`} class="outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
+                    {orgAndTitle(it)}
+                  </a>
+                </h3>
+              </div>
+              <p class="line-clamp-2 text-[13px] leading-snug text-slate-700 max-sm:hidden @max-4xl:hidden">{parseHint(it).method || '원문에서 확인'}</p>
+              <p class="line-clamp-2 text-[13px] leading-snug max-sm:hidden @max-4xl:hidden">
+                {answer ? <strong class="font-bold text-sky-800">정답 {answer}</strong> : <span class="text-slate-500">{it.announce ? `발표 ${formatDateShort(it.announce)}` : ''}</span>}
+              </p>
+              <span class:list={['justify-self-start rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums max-sm:hidden @max-4xl:hidden', it.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(it.deadline, BUILD_DATE)}</span>
+              <div class="flex justify-end gap-2 max-sm:hidden @max-4xl:hidden">
+                <a href={it.url} target="_blank" rel="noopener noreferrer nofollow" class:list={[BTN, 'bg-emerald-600 text-white hover:bg-emerald-700']} aria-label={`${it.title} 원문에서 참여하기`} data-label="참여하기">참여하기 ↗</a>
+                <button type="button" data-done-for={it.id} aria-pressed="false" class:list={[BTN, 'w-[5.25rem] border border-slate-200 bg-white text-slate-600 hover:border-emerald-300 aria-pressed:border-emerald-500 aria-pressed:text-emerald-700']}>
+                  <span data-label>완료 표시</span>
+                </button>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  )
+}
