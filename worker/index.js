@@ -4,6 +4,7 @@
  *   POST /api/log    방문 로그 수신 (src/scripts/track.ts 가 보낸다)
  *   GET  /api/pull   쌓인 로그 내려받기 (운영자 전용 — tools/logs.mjs 가 쓴다)
  *   POST /api/completions  운영자의 완료 행사 번호 합치기
+ *   GET  /api/popular  많이 본 이벤트 번호만 순서대로 (사람 수·접속 정보는 내보내지 않는다 — 사이트를 만들 때 src/lib/popular.ts 가 읽는다)
  *   그 외            정적 파일 그대로 (없는 주소는 404 페이지)
  *
  * 웹에는 관리자 화면이 없다. 로그는 여기(Cloudflare)에 쌓기만 하고,
@@ -37,6 +38,10 @@ const AUTH_IP_LOCK_MS = 60 * 60 * 1000; // 키를 한 번 틀린 IP 를 잠그�
 const AUTH_MAX_FAILS = 10; // 전체에서 이만큼 틀리면
 const AUTH_WINDOW_MS = 10 * 60 * 1000; // 이 시간 동안 모두 잠근다
 const MIN_PASSWORD = 12;
+const POPULAR_DAYS = 7; // 많이 본 이벤트를 고르는 기간
+const POPULAR_MIN = 3; // 서로 다른 접속이 이만큼은 있어야 「많이 본 것」으로 친다
+const POPULAR_LIMIT = 60;
+const POPULAR_CACHE_S = 60 * 60; // 같은 답을 돌려주는 시간 — 누가 자주 불러도 기록을 다시 세지 않게
 const MAX_FIELDS = 24; // 로그 한 건에 받는 항목 수
 
 const EVENT_NAMES = new Set([
@@ -291,6 +296,7 @@ export default {
       if (request.method !== 'POST') return new Response('허용하지 않는 요청입니다.', { status: 405, headers: { Allow: 'POST', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       return handleLog(request, env, url);
     }
+    if (url.pathname === '/api/popular' && request.method === 'GET') return handlePopular(env, url);
     if (url.pathname === '/api/pull' || url.pathname === '/api/completions') {
       const res = await handleAdmin(request, env, url).catch(() => null);
       if (res) return res;
@@ -301,7 +307,30 @@ export default {
   },
 };
 
+// ── 많이 본 이벤트 ───────────────────────────────────────────────────────
+async function handlePopular(env, url) {
+  const key = new Request(`${url.origin}/api/popular`);
+  const hit = await caches.default.match(key);
+  if (hit) return hit;
+  let ids = [];
+  try {
+    ids = await store(env).popular();
+  } catch {
+    return new Response('{"ids":[]}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
+  const res = new Response(JSON.stringify({ ids }), {
+    headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${POPULAR_CACHE_S}`, 'X-Robots-Tag': 'noindex' },
+  });
+  await caches.default.put(key, res.clone()).catch(() => {});
+  return res;
+}
+
 // ── 저장소 (Durable Object + SQLite) ───────────────────────────────────────
+const POPULAR_SQL = `SELECT p, COUNT(DISTINCT ip) AS people FROM ev
+  WHERE id >= ? AND n = 'page_view' AND p GLOB '/deal/[0-9]*/' AND ip <> ''
+    AND json_extract(d, '$._area') LIKE 'KR%' AND json_extract(d, '$.lang') LIKE 'ko%'
+  GROUP BY p HAVING people >= ? ORDER BY people DESC, COUNT(*) DESC, p LIMIT ?`;
+
 export class LogStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
@@ -336,6 +365,8 @@ export class LogStore extends DurableObject {
     }
     this.today = '';
     this.todayCount = 0;
+    this.popularAt = 0;
+    this.popularIds = [];
   }
 
   /** 날짜가 바뀌면 그날의 시작 번호를 적고, 보관 기간이 지난 로그를 지운다 */
@@ -394,6 +425,20 @@ export class LogStore extends DurableObject {
       'INSERT OR IGNORE INTO completed(id) SELECT value FROM json_each(?)',
       JSON.stringify(ids));
     return { added: result.rowsWritten, ids };
+  }
+
+  /**
+   * 최근 며칠 동안 많이 본 이벤트 번호 (많은 순). 조회 수가 아니라 서로 다른 접속 수로 세어, 한 사람이 여러 번 열어도 한 번이다.
+   * 자동 접속은 대부분 해외·영어 설정이라 한국에서 한국어로 연 것만 센다.
+   */
+  popular() {
+    const now = Date.now();
+    if (this.popularAt > now - POPULAR_CACHE_S * 1000) return this.popularIds;
+    const from = this.sql.exec('SELECT MIN(first_id) AS id FROM day WHERE d > ?', addDays(kstDay(now), -POPULAR_DAYS)).one().id ?? 0;
+    const rows = this.sql.exec(POPULAR_SQL, from, POPULAR_MIN, POPULAR_LIMIT).toArray();
+    this.popularIds = rows.map((r) => Number(r.p.split('/')[2])).filter((id) => Number.isSafeInteger(id) && id > 0);
+    this.popularAt = now;
+    return this.popularIds;
   }
 
   /** after 번 다음 로그부터 limit 건 (번호 오름차순) */

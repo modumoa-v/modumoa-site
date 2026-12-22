@@ -67,20 +67,23 @@ export function pickThree(items: EventItem[]): Pick[] {
 }
 
 /**
- * 홈 목록 위의 추천 세 줄. 목록이 이미 「쉽고 마감이 가까운 것」부터 나오므로, 목록 앞쪽(skip)에 없는 것 가운데
- * 고를 이유가 다른 것 — 많이 뽑는 것 · 경품이 큰 것 · 정답을 아는 퀴즈 — 을 하나씩 뽑는다.
+ * 홈의 추천 세 줄 — 오늘 끝나는 쉬운 것 · 많이 뽑는 것 · 사람들이 많이 본 것.
+ * 세 줄끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다. 1순위가 이미 나와 있으면 그다음 순위를 쓴다.
+ * @param popular 많이 본 이벤트 번호, 많은 순 (src/lib/popular.ts)
  */
-export function pickHome(items: EventItem[], skip: EventItem[]): Pick[] {
+export function pickHome(items: EventItem[], skip: EventItem[], popular: number[]): Pick[] {
   const hidden = new Set(skip.map((it) => it.id));
   const pool = items.filter((it) => !hidden.has(it.id) && !isClosed(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
   const out: Pick[] = [];
   const rest = () => pool.filter((it) => !out.some((p) => p.item.id === it.id || p.item.org === it.org));
-  const top = (score: (it: EventItem) => number) => rest().filter((it) => score(it) > 0).sort((a, b) => score(b) - score(a))[0];
   const take = (label: string, it: EventItem | undefined) => {
     if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
   };
-  take('많이 뽑아요', top((it) => (onlyWinners(it) >= 30 ? onlyWinners(it) : 0)));
-  take('경품이 커요', top((it) => rewardValue(it.reward)));
-  take('정답 있어요', rest().find((it) => realAnswer(it) !== ''));
+  // 가장 빨리 끝나는 날(보통 오늘)의 것 가운데 추천순 맨 앞 = 가장 쉬운 것
+  const soonest = rest().reduce((d, it) => (it.deadline < d ? it.deadline : d), '9999');
+  take('바로 하세요', rest().find((it) => it.deadline === soonest));
+  take('많이 뽑아요', rest().filter((it) => onlyWinners(it) >= 30).sort((a, b) => onlyWinners(b) - onlyWinners(a))[0]);
+  const seen = new Map(popular.map((id, i) => [id, i]));
+  take('많이들 봤어요', rest().filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)[0]);
   return out;
 }
