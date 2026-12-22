@@ -1,4 +1,4 @@
-import { isEasy, missingInfo } from './participation.mjs';
+import { missingInfo } from './participation.mjs';
 import { ACTIVE_ITEMS, BUILD_DATE, addDaysISO, hasAnswer, rewardValue, type EventItem } from './events';
 
 /** 검색 유입용 모아보기(허브) 페이지 정의 — /events/<slug>/ */
@@ -73,15 +73,15 @@ export const HUBS: Hub[] = [
   },
   {
     slug: '10sec',
-    home: 'lv=easy',
+    home: 'lv=간단',
     // 주소(/events/10sec/)는 이미 알려진 것이라 그대로 두고 이름과 기준만 바꿨다
     label: '간단 참여',
     heading: '한 가지만 하면 되는 이벤트',
     keyword: '간단 참여 이벤트',
     intro: '댓글만, 설문만, 퀴즈만처럼 할 일이 한 가지뿐인 이벤트입니다. 무엇을 해야 하는지는 카드에 적어 두었습니다.',
-    filter: isEasy,
+    filter: (it) => it.tags.includes('간단'),
     faq: [
-      { q: '어떤 기준으로 골랐나요?', a: '댓글·설문·퀴즈·투표·구독처럼 할 일이 한 가지뿐인 이벤트입니다. 캡처 첨부, 서술형, 8문항 이상, 회원가입이나 본인인증이 필요하다고 확인된 것은 뺐습니다. 걸리는 시간은 사람과 문제에 따라 다르며, 원문에 추가 조건이 있을 수 있으니 응모 전에 확인해 주세요.' },
+      { q: '어떤 기준으로 골랐나요?', a: '로그인한 뒤 댓글·설문·퀴즈·투표·구독 가운데 한 가지만 하면 되는 이벤트입니다. 로그인도 필요 없는 것은 무로그인 모음에 있습니다. 캡처 첨부, 서술형, 8문항 이상, 회원가입이나 본인인증이 필요하다고 확인된 것은 뺐습니다. 걸리는 시간은 사람과 문제에 따라 다르며, 원문에 추가 조건이 있을 수 있으니 응모 전에 확인해 주세요.' },
       COMMON_FAQ,
     ],
   },

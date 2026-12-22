@@ -45,16 +45,24 @@ const DEMANDING = /서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설�
 /** @param {string} hint */
 const manyQuestions = (hint) => [...methodOf(hint).matchAll(/(\d+)\s*문항/g)].some((m) => Number(m[1]) >= 8);
 /**
- * 「쉬운 것」 — 할 일이 한 가지뿐이고(댓글만, 설문만 …) 난이도가 무로그인·간단인 것.
- * 캡처·서술형·8문항 이상·가입·인증이 있거나 무엇을 하는지 모르면 넣지 않는다.
+ * 할 일이 한 가지뿐인 것 (댓글만, 설문만 …). 캡처·서술형·8문항 이상·가입·인증이 있거나 무엇을 하는지 모르면 넣지 않는다.
  * @param {Item} it
  */
-export const isEasy = (it) =>
-  (it.tags.includes('무로그인') || it.tags.includes('간단')) &&
-  steps(it).length === 1 &&
-  !it.tags.includes('캡처') &&
-  !DEMANDING.test(methodOf(it.hint)) &&
-  !manyQuestions(it.hint);
+const oneThing = (it) =>
+  steps(it).length === 1 && !it.tags.includes('캡처') && !DEMANDING.test(methodOf(it.hint)) && !manyQuestions(it.hint);
+/** 무로그인·간단이면서 할 일이 한 가지뿐인 것 (정렬 가산점) @param {Item} it */
+export const isEasy = (it) => (it.tags.includes('무로그인') || it.tags.includes('간단')) && oneThing(it);
+
+/**
+ * 화면에서 쓰는 태그. 난이도는 서로 겹치지 않는다.
+ *   무로그인  로그인 없이 참여
+ *   간단      로그인은 하지만 할 일이 한 가지뿐
+ *   보통      할 일이 두 가지 이상이거나 캡처·인증·가입이 필요 (무엇을 하는지 모르는 것도 여기)
+ *   복잡      후기·공모·창작
+ * 원본의 「간단」은 할 일이 여러 가지인 것에도 붙어 있어, 한 가지가 아니면 「보통」으로 바꿔 읽는다.
+ * @param {Item} it @returns {string[]}
+ */
+export const tagsOf = (it) => it.tags.filter((t) => !RETIRED_TAGS.includes(t)).map((t) => (t === '간단' && !oneThing(it) ? '보통' : t));
 
 /** 정답 칸에 있지만 정답이 아닌 글자 — 문제 형식(OX 3문항) · 빈칸이 남은 문제와 보기 · 초성 힌트 · 문장에서 잘못 잘린 조각 */
 const NOT_ANSWER = /^(OX|객관식|주관식|퀴즈)?\s*(총\s*)?\d+\s*문항$|□|[ㄱ-ㅎ]{2,}|^(만 기입|부|단어)$/i;

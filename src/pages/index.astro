@@ -19,17 +19,18 @@ const rewards = REWARDS.filter((o) => STATS.rewards[o.key] > 0);
 const PLATFORM_EXTRA = PLATFORM_GROUPS.map((o) => ({ ...o, count: STATS.platformGroups[o.key] ?? 0 })).filter((o) => o.count > 0);
 
 /**
- * 검색창 옆의 빠른 단추. 누르면 아래 목록에 그 조건을 건다. 참여하는 곳(폼·유튜브 …)은 상세필터에 있다.
- * 휴대폰은 phone 이 붙은 「오늘 끝나는 것」과 「금방 되는 것」만 앞에 둔다. first 는 휴대폰 첫 화면(오늘 마감이 켜진 상태)의 숫자.
+ * 검색창 옆의 빠른 단추 — 가장 많이 누르는 것만 둔다. 나머지는 상세필터에 있다.
+ * 상세필터를 펼치면 「전체」만 남고, 여기 있던 조건은 상세필터의 제 줄(상태·난이도)에서 고른다.
+ * 휴대폰은 phone 이 붙은 두 개만 보여 준다. first 는 휴대폰 첫 화면(오늘 마감이 켜진 상태)의 숫자.
  */
 const QUICK = [
   { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, phone: true, first: STATS.today, color: 'text-rose-600' },
   { label: '오늘 신규', facet: 'st', value: 'new', count: STATS.newToday, color: 'text-blue-600' },
-  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.easy, phone: true, first: STATS.easyToday, color: 'text-emerald-700' },
   { label: '무로그인', facet: 'lv', value: '무로그인', count: STATS.noLogin, color: 'text-sky-700' },
-  { label: '퀴즈 정답', facet: 'st', value: 'answer', count: STATS.answers, color: 'text-sky-700' },
-  { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward, color: 'text-amber-700', help: '경품 표기 금액 5만 원 이상' },
+  { label: '간단', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, first: STATS.simpleToday, color: 'text-emerald-700' },
 ];
+/** 상세필터의 난이도 칩. 「복잡」은 골라 찾는 사람이 거의 없어 두지 않는다 (카드의 표시는 남는다) */
+const LEVEL_CHIPS = LEVELS.filter((l) => l !== '복잡');
 // 목록은 기본 정렬(LIST.defaultSort — 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
 const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.label ?? '';
@@ -51,7 +52,7 @@ const FAQ = [
   },
   {
     q: "'무로그인'과 난이도 4단계는 어떻게 나뉘나요?",
-    a: '무로그인은 로그인 없이 웹퀴즈·설문·단순 투표로 바로 참여하는 이벤트입니다. 간단은 인스타·유튜브·네이버·구글 등 기존 계정 로그인 후 댓글·좋아요·구독·짧은 폼만 하면 되는 이벤트, 보통은 본인인증이나 캡처 인증·짧은 서술형·신규 회원가입, 또는 인스타+폼처럼 플랫폼 2개가 겹치거나 친구 태그 1명이 필요한 이벤트, 복잡은 블로그 후기·공모전·창작, 스토리 공유·리그램·글쓰기, 친구 태그 2명 이상에 추가 미션이 필요한 이벤트입니다.',
+    a: '무로그인은 로그인 없이 웹퀴즈·설문·단순 투표로 바로 참여하는 이벤트입니다. 간단은 로그인은 하지만 댓글만, 설문만처럼 할 일이 한 가지뿐인 이벤트, 보통은 팔로우·좋아요·댓글처럼 할 일이 두 가지 이상이거나 캡처·본인인증·회원가입이 필요한 이벤트, 복잡은 블로그 후기·공모전·창작, 스토리 공유·리그램·글쓰기, 친구 태그 2명 이상에 추가 미션이 필요한 이벤트입니다.',
   },
   {
     q: '퀴즈 정답은 믿어도 되나요?',
@@ -94,12 +95,11 @@ const ROW_LABEL = 'w-10 shrink-0 whitespace-nowrap text-xs font-semibold text-sl
 const COUNT = 'inline-block text-center text-[11px] font-bold tabular-nums opacity-70';
 /** 칩 숫자 칸의 폭을 전체 기준 자릿수로 고정한다 — 조건을 눌러 숫자가 줄어도 칩 폭이 변하지 않아 줄이 흔들리지 않는다 */
 const cw = (n: number | undefined) => `min-width:${String(n ?? 0).length}ch`;
-const LEVEL_DOT: Record<string, string> = { 무로그인: 'bg-sky-500', 간단: 'bg-emerald-500', 보통: 'bg-amber-500', 복잡: 'bg-rose-500' };
+const LEVEL_DOT: Record<string, string> = { 무로그인: 'bg-sky-500', 간단: 'bg-emerald-500', 보통: 'bg-amber-500' };
 const LEVEL_HELP: Record<string, string> = {
   무로그인: '로그인 없이 바로 참여',
-  간단: '기존 계정으로 댓글·좋아요·구독·짧은 폼',
-  보통: '캡처·본인인증·회원가입·플랫폼 2개',
-  복잡: '블로그 후기·공모·창작·공유·글쓰기',
+  간단: '로그인하고 댓글만, 설문만처럼 한 가지만 하면 되는 것',
+  보통: '할 일이 두 가지 이상이거나 캡처·인증·가입이 필요한 것',
 };
 ---
 
@@ -158,8 +158,8 @@ const LEVEL_HELP: Record<string, string> = {
   <!-- 휴대폰의 위 여백은 --anchor-top 에 더한 12px과 맞춘다. -->
   <section id="filters" class="mx-auto mt-3 max-w-site px-4 max-sm:mt-0 max-sm:bg-white max-sm:pb-2 sm:mt-3 sm:px-6" aria-label="검색 및 필터">
     <div class="rounded-2xl border border-slate-200 bg-white p-2.5 shadow-sm max-sm:border-0 max-sm:p-0 max-sm:shadow-none sm:p-3">
-      <div class="xl:flex xl:items-center xl:gap-3">
-      <form id="search-form" data-open="false" role="search" class="relative max-sm:mb-2 max-sm:pr-12 max-sm:data-[open=false]:hidden xl:min-w-0 xl:flex-1" autocomplete="off">
+      <div class="lg:flex lg:items-center lg:gap-3">
+      <form id="search-form" data-open="false" role="search" class="relative max-sm:mb-2 max-sm:pr-12 max-sm:data-[open=false]:hidden lg:min-w-0 lg:flex-1" autocomplete="off">
         <label for="search-input" class="sr-only">이벤트 검색</label>
         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
@@ -170,7 +170,7 @@ const LEVEL_HELP: Record<string, string> = {
           inputmode="search"
           enterkeyhint="search"
           placeholder="이벤트명·주최사·경품"
-          class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-10 text-[15px] xl:py-2 xl:text-sm max-sm:py-2 max-sm:text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200"
+          class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-10 text-[15px] lg:py-2 max-sm:py-2 max-sm:text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200"
         />
         <button id="search-clear" type="button" hidden class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 max-sm:right-13 max-sm:p-2.5" aria-label="검색어 지우기">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
@@ -186,35 +186,18 @@ const LEVEL_HELP: Record<string, string> = {
       -->
       <!--
         빠른 필터 — 자주 고르는 조건 한 줄 (QUICK). 넓은 화면에서는 검색창과 같은 줄에 둔다. 참여하는 곳은 상세필터에서 고른다.
-        휴대폰은 「오늘 마감 · 쉬운 것 · 전체」 세 칸만 두고(처음에는 오늘 마감이 켜져 있다) 나머지 조건은 상세필터에서 고른다. 「상세필터」는 목록 도구줄로, 「완료 숨김」은 상세필터의 상태 줄로 옮긴다.
+        휴대폰은 「오늘 마감 · 간단 · 전체」 세 칸만 두고(처음에는 오늘 마감이 켜져 있다) 「상세필터」는 목록 도구줄로 옮긴다.
       -->
-      <div class="mt-2.5 flex items-start gap-1.5 max-sm:mt-0 max-sm:gap-0 xl:mt-0 xl:min-w-0 xl:shrink-0">
+      <div class="mt-2.5 flex items-start gap-1.5 max-sm:mt-0 max-sm:gap-0 lg:mt-0 lg:shrink-0">
         <div class="relative min-w-0 flex-1">
-          <div id="quick-chips" class="no-scrollbar -mx-1 flex items-center gap-1.5 overflow-x-auto px-1 py-0.5" role="group" aria-label="빠른 필터">
+          <div id="quick-chips" class="flex flex-wrap items-center gap-1.5 py-0.5" role="group" aria-label="빠른 필터">
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class={COUNT}>{ACTIVE_ITEMS.length}</span></button>
             {QUICK.map((t) => (
-              <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={t.help}>
+              <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value]}>
                 {t.label}<span class:list={[COUNT, t.color]} data-count data-first={t.first} style={cw(t.count)}>{t.count}</span>
               </button>
             ))}
-            <span class="mx-0.5 h-5 w-px shrink-0 bg-slate-200" aria-hidden="true"></span>
-            <button
-              id="hide-done-toggle"
-              type="button"
-              data-hide-done
-              class:list={[FACET_CHIP, 'max-sm:hidden']}
-              data-label="완료 숨김"
-              data-active="false"
-              aria-pressed="false"
-              title="'완료' 표시한 이벤트를 목록에서 숨깁니다 (이 브라우저에만 저장)"
-            >
-              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-              완료 숨김
-            </button>
           </div>
-          <!-- 넘길 칩이 남은 쪽에만 보이는 옅은 가림 (스크립트가 켜고 끈다) -->
-          <span id="quick-fade-l" hidden class="pointer-events-none absolute inset-y-0 -left-1 w-6 bg-gradient-to-r from-white to-transparent" aria-hidden="true"></span>
-          <span id="quick-fade-r" hidden class="pointer-events-none absolute inset-y-0 -right-1 w-8 bg-gradient-to-l from-white to-transparent" aria-hidden="true"></span>
         </div>
         <!-- 상세 필터(상태·난이도·플랫폼·경품·분야) 접기·펼치기. 기본 상태는 src/lib/ui.ts 의 LIST.filtersOpen -->
         <button
@@ -252,17 +235,17 @@ const LEVEL_HELP: Record<string, string> = {
           <button type="button" class={FACET_CHIP} data-facet="st" data-value="today" data-label="오늘 마감" data-active="false" aria-pressed="false" disabled={STATS.today === 0}>
             오늘 마감<span class={COUNT} data-count style={cw(STATS.today)}>{STATS.today}</span>
           </button>
-          <button type="button" class={FACET_CHIP} data-facet="st" data-value="answer" data-label="정답 확인" data-active="false" aria-pressed="false" disabled={STATS.answers === 0} title="퀴즈 정답이 확인된 이벤트">
-            정답 확인<span class={COUNT} data-count style={cw(STATS.answers)}>{STATS.answers}</span>
+          <button type="button" class={FACET_CHIP} data-facet="st" data-value="answer" data-label="퀴즈 정답" data-active="false" aria-pressed="false" disabled={STATS.answers === 0} title="퀴즈 정답이 확인된 이벤트">
+            퀴즈 정답<span class={COUNT} data-count style={cw(STATS.answers)}>{STATS.answers}</span>
           </button>
-          <button type="button" class:list={[FACET_CHIP, 'sm:hidden']} data-hide-done data-label="완료 숨김" data-active="false" aria-pressed="false" title="'완료' 표시한 이벤트를 목록에서 숨깁니다 (이 브라우저에만 저장)">
+          <button type="button" class={FACET_CHIP} data-hide-done data-label="완료 숨김" data-active="false" aria-pressed="false" title="'완료' 표시한 이벤트를 목록에서 숨깁니다 (이 브라우저에만 저장)">
             <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
             완료 숨김
           </button>
         </div>
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
-          {LEVELS.map((lv) => (
+          {LEVEL_CHIPS.map((lv) => (
             <button type="button" class={FACET_CHIP} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
               <span class:list={['h-2 w-2 rounded-full', LEVEL_DOT[lv]]} aria-hidden="true" />
               {lv}<span class={COUNT} data-count style={cw(STATS.levels[lv])}>{STATS.levels[lv]}</span>
@@ -471,6 +454,10 @@ const LEVEL_HELP: Record<string, string> = {
 </BaseLayout>
 
 <style is:global>
+  /* 상세필터를 펼치면 빠른 단추는 제 줄(상태·난이도)로 돌아간다 — 같은 조건이 두 번 보이지 않게 */
+  @media (width >= 640px) {
+    #filters:has(#detail-filters[data-open='true']) #quick-chips [data-facet] { display: none; }
+  }
   @media (width < 640px) {
     #filters-toggle-count-m:not([hidden]) + svg { display: none; }
     #search-toggle[data-active='true']::after {
@@ -488,7 +475,7 @@ const LEVEL_HELP: Record<string, string> = {
     @media (scripting: enabled) {
       html:not([data-ready]) :is(#quick-chips, #result-count) { visibility: hidden; }
     }
-    /* 세 칸을 똑같이 나눈다. 오늘 마감·쉬운 것은 함께 켤 수 있고, 다시 누르면 풀린다 */
+    /* 세 칸을 똑같이 나눈다. 오늘 마감·간단은 함께 켤 수 있고, 다시 누르면 풀린다 */
     #quick-chips {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -497,7 +484,6 @@ const LEVEL_HELP: Record<string, string> = {
       padding-inline: 0;
       overflow: visible;
     }
-    #quick-chips > span { display: none; }
     #filter-all { order: 1; }
     #quick-chips button {
       justify-content: center;
@@ -600,10 +586,9 @@ const LEVEL_HELP: Record<string, string> = {
     const detailCountM = document.getElementById('filters-toggle-count-m');
     const syncDetailProxy = () => detailProxy?.setAttribute('aria-expanded', String(detailBox?.dataset.open === 'true'));
     const quickRow = document.getElementById('quick-chips');
-    const fadeL = document.getElementById('quick-fade-l');
-    const fadeR = document.getElementById('quick-fade-r');
-    /** 빠른 줄에 있는 조건 칩 */
-    const quickChips = chipEls.filter((b) => quickRow?.contains(b) && b.getClientRects().length > 0);
+    /** 빠른 줄에 있는 조건 칩 (휴대폰은 보이는 두 개만) */
+    const PHONE = window.matchMedia('(max-width: 639.98px)').matches;
+    const quickChips = chipEls.filter((b) => quickRow?.contains(b) && !(PHONE && b.classList.contains('max-sm:hidden')));
     const searchForm = document.getElementById('search-form') as HTMLFormElement | null;
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
     const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
@@ -626,9 +611,11 @@ const LEVEL_HELP: Record<string, string> = {
     }
     // 예전 주소(?f=high)는 경품 칩으로 옮긴다
     if (params.get('f') === 'high' && usable('rw', 'high')) sel.rw = 'high';
+    // 「쉬운 것」(?lv=easy)은 「간단」으로 합쳤다
+    if (params.get('lv') === 'easy' && usable('lv', '간단')) sel.lv = '간단';
     // 휴대폰: 조건 없이 들어오면 「오늘 마감」부터 보여 준다 (마감 임박순의 앞부분이라 처음 그린 카드가 그대로 남는다).
     // 방문자가 「전체」를 고르면 주소에 f=all 을 남겨, 상세를 보고 돌아와도 전체가 유지되게 한다
-    const autoToday = window.matchMedia('(max-width: 639.98px)').matches && !FACETS.some((f) => sel[f]) && !params.has('f') && !params.has('q') && usable('st', 'today');
+    const autoToday = PHONE && !FACETS.some((f) => sel[f]) && !params.has('f') && !params.has('q') && usable('st', 'today');
     if (autoToday) sel.st = 'today';
     let query = params.get('q') ?? searchInput?.value ?? '';
     let hideDone = readFlag(HIDE_DONE_KEY);
@@ -640,8 +627,7 @@ const LEVEL_HELP: Record<string, string> = {
     const DEFAULT_SIZE = Number(grid.dataset.pageSize) || PAGE_SIZES[0];
     const AD_AFTER = Number(grid.dataset.adAfter) || 12;
     const storedSize = readNumber(PAGE_SIZE_KEY);
-    /** 휴대폰 폭: 개수는 가장 적은 값으로, 보기 방식은 격자로 고정한다 (고르는 단추도 없다) */
-    const PHONE = window.matchMedia('(max-width: 639.98px)').matches;
+    // 휴대폰 폭: 개수는 가장 적은 값으로, 보기 방식은 격자로 고정한다 (고르는 단추도 없다)
     let pageSize = PHONE ? Math.min(...PAGE_SIZES) : storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
     const storedView = readNumber(LIST_VIEW_KEY);
     let listView = PHONE ? false : storedView == null ? grid.dataset.defaultView === 'list' : storedView === 1;
@@ -805,17 +791,15 @@ const LEVEL_HELP: Record<string, string> = {
       }
       // 상세 필터 안에서만 보이는 조건(빠른 줄에 칩이 없는 것)을 고른 수
       if (detailCount) {
-        const n = picked.filter((f) => !quickChips.some((b) => b.dataset.facet === f && b.dataset.value === sel[f])).length;
-        detailCount.hidden = n === 0;
-        detailCount.textContent = n ? String(n) : '';
-        detailCount.title = n ? `상세 필터 ${n}개 선택됨` : '';
-        // 휴대폰에서는 「완료 숨김」도 상세필터 안에 있으므로 함께 센다
-        const m = n + (hideDone ? 1 : 0);
-        if (detailCountM) {
-          detailCountM.hidden = m === 0;
-          detailCountM.textContent = m ? String(m) : '';
+        // 「완료 숨김」도 상세필터 안에 있으므로 함께 센다
+        const n = picked.filter((f) => !quickChips.some((b) => b.dataset.facet === f && b.dataset.value === sel[f])).length + (hideDone ? 1 : 0);
+        for (const el of [detailCount, detailCountM]) {
+          if (!el) continue;
+          el.hidden = n === 0;
+          el.textContent = n ? String(n) : '';
         }
-        if (detailProxy) detailProxy.dataset.active = String(m > 0);
+        detailCount.title = n ? `상세 필터 ${n}개 선택됨` : '';
+        if (detailProxy) detailProxy.dataset.active = String(n > 0);
       }
       for (const b of viewBtns) {
         const on = (b.dataset.viewBtn === 'list') === listView;
@@ -829,30 +813,6 @@ const LEVEL_HELP: Record<string, string> = {
         b.setAttribute('aria-pressed', String(hideDone));
       }
       if (searchClear && searchInput) searchClear.hidden = searchInput.value.length === 0;
-      revealActive();
-    }
-
-    /** 옆으로 넘기는 줄(빠른 칩)에서 켜진 단추가 가려져 있으면 보이는 자리로 넘긴다. 세로 위치는 건드리지 않는다 */
-    function revealIn(row: HTMLElement | null) {
-      if (!row || row.scrollWidth <= row.clientWidth + 1) return;
-      const on = row.querySelector<HTMLElement>('[data-active="true"]');
-      if (!on) return;
-      const r = row.getBoundingClientRect();
-      const c = on.getBoundingClientRect();
-      const pad = 16;
-      if (c.left < r.left + pad) row.scrollLeft += c.left - r.left - pad;
-      else if (c.right > r.right - pad) row.scrollLeft += c.right - r.right + pad;
-    }
-    function revealActive() {
-      revealIn(quickRow);
-      syncFade();
-    }
-    /** 빠른 칩 줄 양끝의 옅은 가림 — 그쪽으로 넘길 칩이 남아 있을 때만 보인다 */
-    function syncFade() {
-      if (!quickRow) return;
-      const max = quickRow.scrollWidth - quickRow.clientWidth;
-      if (fadeL) fadeL.hidden = quickRow.scrollLeft <= 2;
-      if (fadeR) fadeR.hidden = max - quickRow.scrollLeft <= 2;
     }
 
     /** 카드가 그 칩의 조건에 맞는지. 날짜에 따라 달라지는 것(오늘 신규·오늘 마감)은 접속한 날짜로 판단한다 */
@@ -1128,9 +1088,6 @@ const LEVEL_HELP: Record<string, string> = {
         apply();
       }
     });
-
-    quickRow?.addEventListener('scroll', syncFade, { passive: true });
-    window.addEventListener('resize', syncFade);
 
     // 초기화: 첫 화면은 서버가 그린 그대로 두고, 나머지 카드는 한가할 때 미리 불러온다
     syncChips();

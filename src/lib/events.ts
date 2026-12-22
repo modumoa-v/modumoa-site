@@ -1,6 +1,6 @@
 import raw from '../data/events.json';
 import { CARD, LIST, RECOMMEND } from './ui';
-import { RETIRED_TAGS, answerOf, isEasy, methodOf, missingInfo, steps } from './participation.mjs';
+import { answerOf, isEasy, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
 
 export interface EventItem {
   id: number;
@@ -50,12 +50,12 @@ export const UPDATED_AT = data.updated_at;
 /**
  * 원본 전체 항목 (최근 마감 참고분 포함).
  * 발표일 칸에 날짜가 아닌 글자("개별 안내" 등)가 오면 비워 둔다 — 발표 D-day·달력 계산이 깨지지 않게.
- * 더는 쓰지 않는 태그(10초컷)는 여기서 버린다 — 원본은 이 저장소 밖에서 만들어져 다시 들어올 수 있다.
+ * 더는 쓰지 않는 태그(10초컷)를 버리고 난이도를 다시 정한다(participation.mjs 의 tagsOf) — 원본은 이 저장소 밖에서 만들어져 다시 들어올 수 있다.
  */
 export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) => ({
   ...it,
   announce: /^\d{4}-\d{2}-\d{2}$/.test(it.announce || '') ? it.announce : '',
-  tags: it.tags.filter((t) => !RETIRED_TAGS.includes(t)),
+  tags: tagsOf(it),
 }));
 
 /** YYYY-MM-DD 에 n일 더하기 */
@@ -374,11 +374,10 @@ export const platformGroupKeys = (it: EventItem): string[] => {
 };
 export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
 
-/** 카드에 심는 분류 표시 — "lv:간단 lv:easy pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다). lv:easy 는 할 일이 한 가지뿐인 것 */
+/** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
 export function facetTokens(it: EventItem): string {
   return [
     ...LEVELS.filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
-    ...(isEasy(it) ? ['lv:easy'] : []),
     ...platformKeys(it).map((k) => `pf:${k}`),
     ...platformGroupKeys(it).map((k) => `pf:${k}`),
     ...rewardKeys(it).map((k) => `rw:${k}`),
@@ -464,8 +463,7 @@ export const STATS = {
   platformGroups: countBy(PLATFORM_GROUPS, platformGroupKeys),
   rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
-  easy: ACTIVE_ITEMS.filter(isEasy).length,
-  easyToday: ACTIVE_ITEMS.filter((it) => isEasy(it) && it.deadline === BUILD_DATE).length,
+  simpleToday: ACTIVE_ITEMS.filter((it) => it.tags.includes('간단') && it.deadline === BUILD_DATE).length,
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
   highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,
   today: ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE).length,
