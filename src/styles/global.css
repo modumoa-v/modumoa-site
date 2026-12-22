@@ -771,13 +771,14 @@ html[data-view='list'] #event-grid .ec-foot {
   /* 주최사 · 할 일 · 날짜는 상세에서 본다 — 카드에는 고르는 데 필요한 것만 */
   .event-card .ec-head > span:first-child,
   .event-card .ec-meta,
+  .event-card .ec-answer,
   .event-card .ec-extra { display: none; }
   .event-card .ec-head > span:last-child { flex-direction: row-reverse; }
   /* 자리가 모자라면(아주 좁은 폰) 마지막 칩이 아랫줄로 밀려 안 보인다 — 찜 단추와 겹치지 않게 */
   .event-card .ec-tags { grid-area: tags; height: 1.375rem; overflow: hidden; gap: 0.25rem; }
   .event-card .ec-level { order: -1; }
   /* 칩은 모두 같은 모양으로 한 줄에 */
-  .event-card .ec-head > span:last-child > span:not(.hidden),
+  .event-card .ec-head > span:last-child > span:not(.hidden, .ec-answer),
   .event-card .ec-tags > span:not(.ec-extra) {
     display: inline-flex;
     align-items: center;
