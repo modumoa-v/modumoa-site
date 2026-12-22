@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-21T12:00:00+09:00",
+  "updated_at": "2026-12-22T13:00:00+09:00",
   "items": [
     {
       "id": "kakao-safebox",
@@ -17,7 +17,7 @@
       "protected": true,
       "url": "https://www.kakaobank.com/products/safeboxes",
       "affiliate_url": "",
-      "note": "2026.12.10 개편으로 보관 한도 폐지 — 1억 원 이하 연 1.80%, 1억 원 초과분 연 2.70%(세전). 매월 넷째 주 금요일 다음 날 또는 요청 시 이자 지급"
+      "note": "2026.12.22 기준 — 보관 한도 폐지(2026.12.10 개편), 1억 원 이하 연 1.80%, 1억 원 초과분 연 2.70%(세전). 매월 넷째 주 금요일 다음 날 또는 요청 시 이자 지급"
     },
     {
       "id": "kbank-plusbox",
@@ -35,7 +35,7 @@
       "protected": true,
       "url": "https://www.kbanknow.com/web/product/deposit/plusbox",
       "affiliate_url": "",
-      "note": "2026.12.17 공시 기준 — 5,000만 원 이하 연 1.81%, 5,000만 원 초과분 연 2.50%(세전). 매월 넷째 주 토요일 결산, ‘바로 이자받기’ 가능"
+      "note": "2026.12.22 확인 — 5,000만 원 이하 연 1.81%, 5,000만 원 초과분 연 2.50%(세전). 매월 넷째 주 토요일 결산, ‘바로 이자받기’ 가능"
     },
     {
       "id": "tossbank-account",
@@ -50,7 +50,7 @@
       "protected": true,
       "url": "https://www.tossbank.com/product-service/savings/account",
       "affiliate_url": "",
-      "note": "2026.12.02 기준 세전 연 1.00%, 금액 구간 없이 동일. 매월 1일 또는 앱에서 요청 시 이자 지급, 이체·자동이체 수수료 무료"
+      "note": "2026.12.22 확인 — 세전 연 1.00%, 금액 구간 없이 동일. 매월 1일 또는 앱에서 요청 시 이자 지급, 이체·자동이체 수수료 무료"
     },
     {
       "id": "sc-smartbox",
@@ -72,7 +72,31 @@
       "protected": true,
       "url": "https://www.standardchartered.co.kr/np/kr/pl/se/SavingDetail.jsp?id=6340",
       "affiliate_url": "",
-      "note": "매일 최종 잔액을 50%씩 스마트박스(기본 3.00%+우대, 최고 5.00%)와 기본박스(0.30%)로 나눠 계산. 조건을 모두 채운 경우의 통장 전체 실효금리는 2억 원 미만 연 2.40%, 2억 원 이상 연 2.65%. 조건이 없으면 실효 연 1.65%"
+      "note": "2026.12.22 기준 — 매일 최종 잔액을 50%씩 스마트박스(기본 3.00%+우대, 최고 5.00%)와 기본박스(0.30%)로 나눠 계산. 조건을 모두 채운 경우의 통장 전체 실효금리는 2억 원 미만 연 2.40%, 2억 원 이상 연 2.65%. 조건이 없으면 실효 연 1.65%"
+    },
+    {
+      "id": "kyobosbi-life-parking",
+      "bank": "교보SBI저축은행",
+      "product": "생활파킹통장",
+      "sector": "savings",
+      "base_rate": 2.7,
+      "max_rate": 7.7,
+      "tiers": [
+        { "up_to": 2000000, "rate": 7.7 },
+        { "up_to": 100000000, "rate": 1.7 },
+        { "up_to": null, "rate": 0.2 }
+      ],
+      "conditions": [
+        "신규 고객 +4.0%p (가입일부터 1년)",
+        "만 17~39세 청년 +0.5%p",
+        "토스·카카오페이·페이코·네이버페이·배민페이 결제계좌 등록 +0.5%p",
+        "우대금리는 200만 원 이하 구간에만 적용, 연 20,000좌 한도"
+      ],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://pay.naver.com/savings/detail/92681940efc0919e41abb345d244a7a7",
+      "affiliate_url": "",
+      "note": "2026.12.22 확인 — 200만 원 이하 연 7.70%, 200만 원 초과~1억 원 연 1.70%, 1억 원 초과 연 0.20%(세전). 기본금리 2.70%에 우대 최대 5.00%p, 매월 1일 이자 지급. 사이다뱅크 앱 전용"
     },
     {
       "id": "ok-savings-jjanteck2",
@@ -88,6 +112,7 @@
         { "up_to": null, "rate": 1.0 }
       ],
       "conditions": [
+        "OK저축은행 보통예금을 보유하지 않은 개인만 가입 가능(1인 1계좌)",
         "4대페이(네이버페이·카카오페이·페이코·토스) 또는 카드 결제계좌 등록 +1.8%p",
         "마케팅 동의(SMS·전화) +0.2%p",
         "우대금리는 5,000만 원 이하분에만 적용"
@@ -96,25 +121,7 @@
       "protected": true,
       "url": "https://www.oksavingsbank.com/product/withdraw/free.jsp",
       "affiliate_url": "",
-      "note": "최고 연 7.00%는 50만 원 이하 구간에만 적용. 우대 조건을 모두 채우면 구간별 연 7.00%·2.80%·2.10%·1.00%, 조건이 없으면 연 5.00%·0.80%·0.10%·1.00%(세전). 매월 셋째 주 토요일 다음 날 지급"
-    },
-    {
-      "id": "kyobosbi-cider-account",
-      "bank": "교보SBI저축은행",
-      "product": "사이다입출금통장",
-      "sector": "savings",
-      "base_rate": 2.7,
-      "max_rate": 2.7,
-      "tiers": [
-        { "up_to": 100000000, "rate": 2.7 },
-        { "up_to": null, "rate": 0.2 }
-      ],
-      "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
-      "interest_cycle": "monthly",
-      "protected": true,
-      "url": "https://m.sbisb.co.kr/gds0010201.act?PROD_CD=130010&PROD_BANK_CD=028&PROD_APL_DVCD=1&",
-      "affiliate_url": "",
-      "note": "1억 원 이하 연 2.70%, 1억 원 초과분 연 0.20%(세전). 매월 말일 결산 후 다음 달 1일 이자 지급. 사이다뱅크 앱 전용"
+      "note": "2026.12.22 확인 — 최고 연 7.00%는 50만 원 이하 구간에만 적용. 우대 조건을 모두 채우면 구간별 연 7.00%·2.80%·2.10%·1.00%, 조건이 없으면 연 5.00%·0.80%·0.10%·1.00%(세전). 매월 셋째 주 토요일 다음 날 지급"
     },
     {
       "id": "daol-fi-ssamjitdon3",
@@ -131,9 +138,54 @@
       "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
       "interest_cycle": "monthly",
       "protected": true,
-      "url": "https://www.daolsb.com/deposit/goods.do?gds_cd=DC215",
+      "url": "https://pay.naver.com/savings/detail/2b76c220c75b8c4793283462dc58e9cc",
       "affiliate_url": "",
-      "note": "100만 원 이하 연 5.00%, 5,000만 원까지 연 3.50%, 5,000만 원 초과분 연 2.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급"
+      "note": "2026.12.22 확인 — 100만 원 이하 연 5.00%, 5,000만 원까지 연 3.50%, 5,000만 원 초과분 연 2.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급"
+    },
+    {
+      "id": "kb-savings-pangpang-mini",
+      "bank": "KB저축은행",
+      "product": "KB팡팡mini통장",
+      "sector": "savings",
+      "base_rate": 6.0,
+      "max_rate": 8.0,
+      "tiers": [
+        { "up_to": 300000, "rate": 8.0 },
+        { "up_to": 3000000, "rate": 2.6 },
+        { "up_to": 30000000, "rate": 2.3 },
+        { "up_to": null, "rate": 1.0 }
+      ],
+      "conditions": [
+        "신규 고객만 가입(직전 연도 말일 기준 여수신 해지·당해연도 거래 이력 없음, 1인 1계좌)",
+        "kiwi멤버십 가입 또는 마케팅 수신 동의(문자+앱푸시) +0.5%p",
+        "팡팡KB체크카드 월 3회 이상 사용 +0.8%p",
+        "간편결제(토스·카카오페이·페이코·네이버페이) 등록 또는 자동이체 2건 이상 +0.7%p",
+        "우대금리는 3,000만 원 이하 구간에만 적용, 신규가입 첫 달은 무실적 시 우대 미적용"
+      ],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://pay.naver.com/savings/detail/bc13e8f1ea23bf647cb9781b56b70114",
+      "affiliate_url": "",
+      "note": "2026.12.22 확인 — 30만 원 이하 연 8.00%, 300만 원까지 연 2.60%, 3,000만 원까지 연 2.30%, 3,000만 원 초과분 연 1.00%(세전). 기본금리는 30만 원 이하 연 6.00%. 매월 말일 결산해 이자 지급"
+    },
+    {
+      "id": "jt-savings-jumpup2",
+      "bank": "JT저축은행",
+      "product": "JT점프업Ⅱ 저축예금",
+      "sector": "savings",
+      "base_rate": 3.5,
+      "max_rate": 3.5,
+      "tiers": [
+        { "up_to": 50000000, "rate": 3.5 },
+        { "up_to": 100000000, "rate": 2.75 },
+        { "up_to": null, "rate": 0.5 }
+      ],
+      "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://pay.naver.com/savings/detail/cdfaccadac8b032b15236adecb81f945",
+      "affiliate_url": "",
+      "note": "2026.12.22 확인(금리 2026.11.5 기준) — 5,000만 원 이하 연 3.50%, 5,000만 원 초과~1억 원 연 2.75%, 1억 원 초과분 연 0.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급, 비대면 가입 가능"
     }
   ]
 }
