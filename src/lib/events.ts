@@ -269,16 +269,18 @@ export function dealNotes(it: EventItem): string[] {
 }
 
 /** 같은 카테고리의 마감 임박 이벤트 (상세 하단 추천) */
-export function relatedItems(item: EventItem, limit = 3): EventItem[] {
-  const same = ACTIVE_ITEMS.filter((it) => it.id !== item.id && it.category === item.category);
-  same.sort((a, b) => {
-    const info = missingInfo(a) - missingInfo(b);
+export function relatedItems(item: EventItem, limit = 4, skipId?: number): EventItem[] {
+  // 같은 분야를 먼저, 모자라면 다른 분야로 채운다
+  const other = (it: EventItem) => (it.category === item.category ? 0 : 1);
+  const pool = ACTIVE_ITEMS.filter((it) => it.id !== item.id && it.id !== skipId);
+  pool.sort((a, b) => {
+    const info = other(a) - other(b) || missingInfo(a) - missingInfo(b);
     if (info) return info;
     const ha = a.tags.includes('고보상') ? 0 : 1;
     const hb = b.tags.includes('고보상') ? 0 : 1;
     return ha - hb || a.deadline.localeCompare(b.deadline);
   });
-  return same.slice(0, limit);
+  return pool.slice(0, limit);
 }
 
 const PAGE_INDEX = new Map(PAGE_ITEMS.map((it) => [it.id, it]));
