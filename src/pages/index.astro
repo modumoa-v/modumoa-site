@@ -114,7 +114,7 @@ const LEVEL_HELP: Record<string, string> = {
     <div class="mx-auto flex max-w-site items-center px-4 max-sm:gap-1 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-7">
       <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:text-[32px]">
         <span class="whitespace-nowrap max-sm:sr-only">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
-        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden">오늘 {STATS.total}건</span>
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden">오늘 <span data-live-total>{STATS.total}</span>건</span>
       </h1>
       <!-- 오른쪽 끝: 새 이벤트 알림 · 갱신 시각 · 오늘의 정리. 휴대폰은 오늘의 정리와 검색 단추만 -->
       <p class="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-slate-500 max-sm:hidden">
@@ -171,7 +171,7 @@ const LEVEL_HELP: Record<string, string> = {
       -->
       <div class="sm:contents">
           <div id="quick-chips" class="py-0.5" role="group" aria-label="빠른 필터">
-            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
+            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
             {QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value] ?? (t.value === 'high' ? '경품 표기 금액 5만 원 이상' : undefined)}>
                 {t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
@@ -189,7 +189,7 @@ const LEVEL_HELP: Record<string, string> = {
           class="group inline-flex shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-slate-600 hover:text-slate-900 max-sm:hidden"
         >
           <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m20 20-4.5-4.5" /></svg>
-          <span><span data-wide>검색·상세</span>필터</span>
+          <span>검색·<span data-wide>상세</span>필터</span>
           <span id="filters-toggle-count" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
           <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
@@ -284,6 +284,7 @@ const LEVEL_HELP: Record<string, string> = {
           var wide = window.matchMedia('(min-width: 640px)').matches;
           var open = !wide ? false : v === '1' ? true : v === '0' ? false : filtersOpen === 'open' ? true : filtersOpen === 'closed' ? false : true;
           box.dataset.open = String(open);
+          document.documentElement.toggleAttribute('data-filters-open', open);
           btn.setAttribute('aria-expanded', String(open));
           var t = btn.querySelector('[data-toggle-text]');
           if (t) t.textContent = open ? '접기' : '펼치기';
@@ -373,7 +374,7 @@ const LEVEL_HELP: Record<string, string> = {
         }
       } catch (e) {}
     </script>
-    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-soon-days={LIST.soonDays} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       {firstItems.map((item) => <EventCard item={item} />)}
       <div id="infeed-ad" class="sm:col-span-2 @5xl:col-span-3 @site:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
     </div>
@@ -469,8 +470,13 @@ const LEVEL_HELP: Record<string, string> = {
     }
     /* 펼치면 탭의 조건은 제 줄로 돌아가고 그 자리에 검색창이 나온다 */
     #search-form { display: none; }
+    /* 창이 아주 좁으면 고보상 탭은 상세필터에서 고른다 (켜져 있으면 보인다) */
+    @media (width < 740px) {
+      #filter-line { --tab-gap: 0.75rem; }
+      #quick-chips [data-value='high']:not([data-active='true']) { display: none; }
+    }
     /* 검색창 폭(36rem)은 탭 줄의 길이와 비슷하게 — 펼쳐도 단추가 제자리에 있다 */
-    #top-panel:has(#detail-filters[data-open='true']) {
+    html[data-filters-open] #top-panel {
       h1 { font-size: 1.25rem; }
       > section:first-of-type > div { padding-top: 1rem; }
       #top-intro { display: none; }
@@ -554,7 +560,7 @@ const LEVEL_HELP: Record<string, string> = {
 
 <script>
   import { syncAll, warmCards } from '../scripts/cards';
-  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, SORT_KEY, kstToday, readFlag, readNumber, readSet, readText, writeFlag, writeNumber, writeText } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, SORT_KEY, addDays, kstToday, readFlag, readNumber, readSet, readText, writeFlag, writeNumber, writeText } from '../scripts/store';
 
   /** 필터 줄(st 상태 · lv 난이도 · pf 플랫폼 · rw 경품 · cat 분야)과 주소에 남길 때 쓰는 이름 */
   const FACETS = ['st', 'lv', 'pf', 'rw', 'cat'] as const;
@@ -575,9 +581,12 @@ const LEVEL_HELP: Record<string, string> = {
     const y = info(b).deadline;
     return x < y ? -1 : x > y ? 1 : 0;
   };
+  /** 빌드한 날이 지나도 추천순이 맞게 — 그사이 D-5 안으로 들어온 것은 「마감이 가까운」 묶음(200 작은 값)으로 읽는다. 기준일은 apply() 가 정한다 */
+  let soonLimit = '';
+  const bestOf = (i: Info) => (i.best >= 200 && i.best < 400 && i.deadline <= soonLimit ? i.best - 200 : i.best);
   const SORTERS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
     deadline: (a, b) => byDate(a, b) || info(a).ease - info(b).ease || info(b).bonus - info(a).bonus || info(b).id - info(a).id,
-    best: (a, b) => info(a).best - info(b).best || byDate(a, b) || Math.floor(info(a).ease / 1000) - Math.floor(info(b).ease / 1000) || info(b).id - info(a).id,
+    best: (a, b) => bestOf(info(a)) - bestOf(info(b)) || byDate(a, b) || Math.floor(info(a).ease / 1000) - Math.floor(info(b).ease / 1000) || info(b).id - info(a).id,
   };
 
   const grid = document.getElementById('event-grid');
@@ -615,7 +624,8 @@ const LEVEL_HELP: Record<string, string> = {
     const syncDetailProxy = () => detailProxy?.setAttribute('aria-expanded', String(detailBox?.dataset.open === 'true'));
     const quickRow = document.getElementById('quick-chips');
     /** 빠른 줄에 있는 조건 칩 (휴대폰은 보이는 두 개만) */
-    const PHONE = window.matchMedia('(max-width: 639.98px)').matches;
+    const narrow = window.matchMedia('(max-width: 639.98px)');
+    const PHONE = narrow.matches;
     const quickChips = chipEls.filter((b) => quickRow?.contains(b) && !(PHONE && b.classList.contains('max-sm:hidden')));
     const searchForm = document.getElementById('search-form') as HTMLFormElement | null;
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
@@ -641,6 +651,8 @@ const LEVEL_HELP: Record<string, string> = {
     if (params.get('f') === 'high' && usable('rw', 'high')) sel.rw = 'high';
     // 「쉬운 것」(?lv=easy)은 「간단」으로 합쳤다
     if (params.get('lv') === 'easy' && usable('lv', '간단')) sel.lv = '간단';
+    // 「복잡」은 고르는 칩이 없지만 예전 주소로 들어오면 그대로 보여 준다
+    if (params.get('lv') === '복잡') sel.lv = '복잡';
     let query = params.get('q') ?? searchInput?.value ?? '';
     let hideDone = readFlag(HIDE_DONE_KEY);
     // 한 번에 볼 개수와 보기 방식은 이 브라우저에 기억한다
@@ -701,6 +713,7 @@ const LEVEL_HELP: Record<string, string> = {
     allBtn?.addEventListener('click', () => setMore(!detailBox?.hasAttribute('data-more')));
     document.getElementById('filters-done')?.addEventListener('click', () => {
       if (detailBox?.dataset.open === 'true') detailToggle?.click();
+      detailProxy?.focus({ preventScroll: true });
       document.getElementById('result-bar')?.scrollIntoView({ block: 'start' });
     });
 
@@ -799,7 +812,7 @@ const LEVEL_HELP: Record<string, string> = {
         // 이름은 상세필터 칩의 것을 먼저 쓴다 (휴대폰 빠른 칩은 「신규」처럼 줄여 적는다)
         const chipsOf = (f: Facet) => chipEls.filter((b) => b.dataset.facet === f && b.dataset.value === sel[f]);
         const labelOf = (f: Facet) => (chipsOf(f).find((b) => detailBox?.contains(b)) || chipsOf(f)[0])?.dataset.label || sel[f] || '';
-        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : [])];
+        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : []), ...(hideDone ? [{ key: 'done', text: '완료 숨김' }] : [])];
         // 빠른 단추만 켰을 때는 칸 자체가 켜져 보이므로 이 줄을 띄우지 않는다 (목록이 밀려 내려가지 않게)
         const onlyQuick = items.every((it) => quickChips.some((b) => b.dataset.facet === it.key && b.dataset.value === sel[it.key as Facet]));
         activeBox.hidden = items.length === 0 || onlyQuick;
@@ -858,6 +871,7 @@ const LEVEL_HELP: Record<string, string> = {
 
     function apply() {
       const { iso: today } = kstToday();
+      soonLimit = addDays(today, Number(grid!.dataset.soonDays || 5));
       const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const loaded = cards.length >= total || !grid!.dataset.restUrl;
       const picked = FACETS.filter((f) => sel[f]);
@@ -894,7 +908,11 @@ const LEVEL_HELP: Record<string, string> = {
       // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
       document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
       if (loaded) {
+        const live = String(cards.filter((c) => info(c).deadline >= today).length);
+        for (const el of document.querySelectorAll('[data-live-total]')) el.textContent = live;
         for (const b of chipEls) {
+          // 새로 만든 날이 지났으면 「오늘 신규」라고 부르지 않는다
+          if (b.dataset.value === 'new' && today !== newDate && b.firstChild) b.firstChild.textContent = b.dataset.label = '최근 신규';
           const n = counts.get(b) ?? 0;
           const el = b.querySelector('[data-count]');
           if (el) el.textContent = String(n);
@@ -949,11 +967,12 @@ const LEVEL_HELP: Record<string, string> = {
       // 「오늘 마감」 하나만 켠 화면은 빌드한 날이 그대로면 서버가 센 수가 맞다 (다 불러오기 전에 적은 수가 잠깐 보이지 않게)
       const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hideDone && today === newDate;
       const knownTotal = loaded ? matched.length : onlyToday ? todayTotal : filtering ? matched.length : total;
+      const loading = filtering && !loaded && !restFailed && !onlyToday;
       // 조건이 없을 때의 전체 건수는 제목(휴대폰은 「전체」 칸)에 있으므로 여기서는 비워 둔다
-      if (countEl) countEl.textContent = !filtering ? '' : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
+      if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? '' : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
       if (doneCount) doneCount.textContent = String(knownTotal);
       if (totalEl) totalEl.hidden = !filtering;
-      if (emptyEl) emptyEl.hidden = matched.length !== 0;
+      if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading;
       if (moreWrap && moreCount) {
         const remaining = knownTotal - shown;
         moreWrap.hidden = remaining <= 0;
@@ -1004,6 +1023,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (!detailBox) return;
       const open = detailBox.dataset.open !== 'true';
       detailBox.dataset.open = String(open);
+      document.documentElement.toggleAttribute('data-filters-open', open);
       if (!open) setMore(false); // 다시 열면 많이 쓰는 조건부터
       detailToggle.setAttribute('aria-expanded', String(open));
       const t = detailToggle.querySelector('[data-toggle-text]');
@@ -1012,8 +1032,14 @@ const LEVEL_HELP: Record<string, string> = {
         localStorage.setItem(FILTERS_OPEN_KEY, open ? '1' : '0');
       } catch {}
       syncDetailProxy();
+      // PC: 펼친 자리에 나오는 검색창으로 바로 간다 (손가락으로 쓰는 화면은 키보드가 튀어나오지 않게 그대로 둔다)
+      if (open && !narrow.matches && window.matchMedia('(pointer: fine)').matches) searchInput?.focus({ preventScroll: true });
     });
     syncDetailProxy();
+    // 휴대폰을 돌리거나 창 폭을 바꾸면 펼침 상자를 그 화면의 자리로 옮긴다 (처음 자리는 위의 인라인 스크립트가 정한다)
+    narrow.addEventListener('change', () => {
+      if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
+    });
     for (const b of viewBtns) {
       b.addEventListener('click', () => {
         listView = b.dataset.viewBtn === 'list';
@@ -1045,14 +1071,16 @@ const LEVEL_HELP: Record<string, string> = {
       if (searchInput) searchInput.value = '';
       update();
     };
-    resetBtn?.addEventListener('click', () => {
-      if (hideDone) {
-        hideDone = false;
-        writeFlag(HIDE_DONE_KEY, false);
-      }
-      resetAll();
-    });
-    clearBtn?.addEventListener('click', resetAll);
+    // 「모두 지우기」는 조건 줄에 보이는 것을 다 푼다. 「전체」 탭은 완료 숨김 설정을 남긴다 (줄에 계속 보인다)
+    for (const b of [resetBtn, clearBtn]) {
+      b?.addEventListener('click', () => {
+        if (hideDone) {
+          hideDone = false;
+          writeFlag(HIDE_DONE_KEY, false);
+        }
+        resetAll();
+      });
+    }
     // 적용된 조건 칩을 누르면 그 조건만 푼다
     activeChips?.addEventListener('click', (e) => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-remove-filter]');
@@ -1061,6 +1089,9 @@ const LEVEL_HELP: Record<string, string> = {
       if (key === 'q') {
         query = '';
         if (searchInput) searchInput.value = '';
+      } else if (key === 'done') {
+        hideDone = false;
+        writeFlag(HIDE_DONE_KEY, false);
       } else delete sel[key as Facet];
       update();
     });
@@ -1128,7 +1159,7 @@ const LEVEL_HELP: Record<string, string> = {
       apply();
       markNew();
     });
-    if (FACETS.some((f) => sel[f]) || query || hideDone || pageSize > cards.length || sortKey !== SERVER_SORT) warm();
+    if (FACETS.some((f) => sel[f]) || query || hideDone || pageSize > cards.length || sortKey !== SERVER_SORT || kstToday().iso !== newDate) warm();
     else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 2500 });
     else setTimeout(warm, 1200);
   }

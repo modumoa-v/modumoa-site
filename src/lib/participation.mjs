@@ -12,6 +12,8 @@ export const RETIRED_TAGS = ['10초컷'];
 
 /** 해야 하는 일로 세는 태그 (앞에 있는 것부터 보여 준다) */
 const STEP_TAGS = ['팔로우', '구독', '이웃추가', '좋아요', '댓글', '퀴즈', '설문', '투표', '출석', '공모', '이메일', '캡처'];
+/** SNS 에서 하는 일 */
+const SNS_TAGS = ['팔로우', '구독', '이웃추가', '좋아요', '댓글', '캡처'];
 /** @type {Record<string, string>} */
 const STEP_LABEL = { 출석: '출석 체크', 공모: '공모 접수', 이메일: '이메일 제출', 캡처: '캡처 첨부', 폼제출: '폼 작성' };
 
@@ -21,8 +23,8 @@ export const methodOf = (hint) => String(hint || '').replace(/\s*·?\s*정답:.*
 /** 해야 하는 일의 목록. 태그로 알 수 없으면 빈 배열 @param {Item} it @returns {string[]} */
 export function steps(it) {
   const found = STEP_TAGS.filter((t) => it.tags.includes(t));
-  // 「폼제출」은 설문·퀴즈처럼 무엇을 하는지 아는 때에는 따로 세지 않는다
-  if (!found.length && it.tags.includes('폼제출')) found.push('폼제출');
+  // 「폼제출」은 설문·퀴즈처럼 폼에서 하는 일이 적혀 있으면 따로 세지 않는다. 댓글·구독 같은 SNS 행동만 있으면 폼 작성은 별도의 일이다
+  if (it.tags.includes('폼제출') && found.every((t) => SNS_TAGS.includes(t))) found.push('폼제출');
   return found.map((t) => STEP_LABEL[t] ?? t);
 }
 
