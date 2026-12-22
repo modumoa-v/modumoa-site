@@ -387,7 +387,8 @@ const STAT =
           try {
             v = localStorage.getItem('modumoa:filtersOpen:v2');
           } catch (e) {}
-          var open = v === '1' ? true : v === '0' ? false : filtersOpen === 'open' ? true : filtersOpen === 'closed' ? false : window.matchMedia('(min-width: 640px)').matches;
+          var wide = window.matchMedia('(min-width: 640px)').matches;
+          var open = !wide ? false : v === '1' ? true : v === '0' ? false : filtersOpen === 'open' ? true : filtersOpen === 'closed' ? false : true;
           box.dataset.open = String(open);
           btn.setAttribute('aria-expanded', String(open));
           var t = btn.querySelector('[data-toggle-text]');
@@ -640,11 +641,18 @@ const STAT =
    * deadline 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것(data-ease 작은 것) → 가산점(data-bonus) 큰 것 → 새로 올라온 것
    * easy     쉬운 것부터: 점수(data-score) 높은 것 → 마감 가까운 것 → 새로 올라온 것
    */
-  const num = (el: HTMLElement, key: string) => Number(el.dataset[key] || 0);
-  const byDate = (a: HTMLElement, b: HTMLElement) => (a.dataset.deadline || '').localeCompare(b.dataset.deadline || '');
+  /** 카드에서 한 번만 읽어 두는 값 — 정렬·필터·검색 때마다 data-* 를 다시 읽지 않는다 */
+  type Info = { id: number; deadline: string; ease: number; bonus: number; score: number; added: string; answer: boolean; hay: string; facets: Set<string> };
+  const INFO = new WeakMap<HTMLElement, Info>();
+  const info = (el: HTMLElement) => INFO.get(el)!;
+  const byDate = (a: HTMLElement, b: HTMLElement) => {
+    const x = info(a).deadline;
+    const y = info(b).deadline;
+    return x < y ? -1 : x > y ? 1 : 0;
+  };
   const SORTERS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
-    deadline: (a, b) => byDate(a, b) || num(a, 'ease') - num(b, 'ease') || num(b, 'bonus') - num(a, 'bonus') || num(b, 'id') - num(a, 'id'),
-    easy: (a, b) => num(b, 'score') - num(a, 'score') || byDate(a, b) || num(b, 'id') - num(a, 'id'),
+    deadline: (a, b) => byDate(a, b) || info(a).ease - info(b).ease || info(b).bonus - info(a).bonus || info(b).id - info(a).id,
+    easy: (a, b) => info(b).score - info(a).score || byDate(a, b) || info(b).id - info(a).id,
   };
 
   const grid = document.getElementById('event-grid');
@@ -772,14 +780,29 @@ const STAT =
 
     const seen = readNumber(SEEN_KEY);
 
-    /** 카드마다 붙어 있는 분류 표시(data-facets)를 한 번만 풀어 둔다 */
-    const tokens = new WeakMap<HTMLElement, Set<string>>();
+    const textOf = (card: HTMLElement, q: string) => card.querySelector(q)?.textContent || '';
     function prepare(list: HTMLElement[]) {
       for (const card of list) {
-        tokens.set(card, new Set((card.dataset.facets || '').split(' ')));
-        // 검색용 텍스트(카드 내용 + 전체 태그)를 한 번만 계산해 둔다
-        card.dataset.hay = ((card.textContent || '') + ' ' + (card.dataset.tags || '')).toLowerCase().replace(/\s+/g, ' ').trim();
-        if (seen != null && Number(card.dataset.id) > seen) card.classList.add('is-new');
+        const d = card.dataset;
+        const answer = d.answer === '1';
+        // 검색 대상은 자료(주최사·제목·분야·경품·태그)만 — 「완료」「상세 보기」「NEW」 같은 화면 글자는 넣지 않는다
+        const hay = [textOf(card, '.ec-head > span'), textOf(card, '.event-title'), d.category || '', textOf(card, '.ec-reward'), d.tags || '', answer ? '정답' : '']
+          .join(' ')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+        INFO.set(card, {
+          id: Number(d.id || 0),
+          deadline: d.deadline || '',
+          ease: Number(d.ease || 0),
+          bonus: Number(d.bonus || 0),
+          score: Number(d.score || 0),
+          added: d.added || '',
+          answer,
+          hay,
+          facets: new Set((d.facets || '').split(' ')),
+        });
+        if (seen != null && Number(d.id) > seen) card.classList.add('is-new');
       }
     }
     prepare(cards);
@@ -796,11 +819,9 @@ const STAT =
             const tpl = document.createElement('template');
             tpl.innerHTML = html;
             const fresh = Array.from(tpl.content.querySelectorAll<HTMLElement>('.event-card'));
-            for (const c of fresh) c.hidden = true;
-            grid!.append(...fresh);
+            // 문서에는 붙이지 않는다 — 보여 줄 차례가 된 카드만 apply() 가 붙인다
             prepare(fresh);
             cards = cards.concat(fresh);
-            syncAll(grid!);
           })
           .catch(() => {
             // 불러오지 못하면 첫 화면 카드만으로 동작하고, 다음 조작 때 다시 시도한다
@@ -928,12 +949,13 @@ const STAT =
 
     /** 카드가 그 칩의 조건에 맞는지. 날짜에 따라 달라지는 것(오늘 신규·오늘 마감)은 접속한 날짜로 판단한다 */
     function has(card: HTMLElement, f: string, v: string, today: string): boolean {
+      const i = info(card);
       if (f === 'st') {
-        if (v === 'new') return card.dataset.added === newDate;
-        if (v === 'today') return card.dataset.deadline === today;
-        return v === 'answer' && card.dataset.answer === '1';
+        if (v === 'new') return i.added === newDate;
+        if (v === 'today') return i.deadline === today;
+        return v === 'answer' && i.answer;
       }
-      return tokens.get(card)?.has(`${f}:${v}`) ?? false;
+      return i.facets.has(`${f}:${v}`);
     }
 
     function apply() {
@@ -946,13 +968,10 @@ const STAT =
 
       const matched: HTMLElement[] = [];
       for (const card of cards) {
-        const dl = card.dataset.deadline || '';
-        if (dl < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
-        if (hideDone && done.has(Number(card.dataset.id))) continue;
-        if (terms.length) {
-          const hay = card.dataset.hay || '';
-          if (!terms.every((t) => hay.includes(t))) continue;
-        }
+        const i = info(card);
+        if (i.deadline < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
+        if (hideDone && done.has(i.id)) continue;
+        if (terms.length && !terms.every((t) => i.hay.includes(t))) continue;
         // 고른 조건 중 이 카드가 못 맞춘 줄
         let missed: Facet | '' = '';
         let misses = 0;
@@ -990,31 +1009,30 @@ const STAT =
         sortReady();
       }
 
-      const matchedSet = new Set(matched);
-      for (const card of cards) if (!matchedSet.has(card)) card.hidden = true;
-
-      matched.forEach((card, i) => {
-        card.hidden = i >= limit;
-      });
-      // 카드는 서버가 기본 정렬로 내려 주므로 보통은 이미 순서대로 놓여 있다.
-      // 그때는 옮기지 않는다 — 다시 붙이면 보이는 카드를 전부 새로 배치하고 그리게 된다.
-      const pos = new Map<Element, number>(Array.from(grid!.children, (el, i) => [el, i]));
-      let last = -1;
-      const inOrder = matched.every((card) => {
-        const p = pos.get(card) ?? -1;
-        const ok = p > last;
-        last = p;
-        return ok;
-      });
-      if (!inOrder) {
-        const frag = document.createDocumentFragment();
-        for (const card of matched) frag.appendChild(card);
-        grid!.appendChild(frag);
+      // 문서에는 지금 보여 주는 카드만 둔다. 나머지 수백 장을 숨긴 채 문서에 두면
+      // 조작할 때마다 브라우저가 그 전부를 다시 따져 보게 되어 느려진다.
+      const shownCards = matched.slice(0, limit);
+      const shownSet = new Set(shownCards);
+      for (const el of Array.from(grid!.children) as HTMLElement[]) {
+        if (el.classList.contains('event-card') && !shownSet.has(el)) el.remove();
       }
+      let attached = false;
+      let ref = grid!.firstElementChild;
+      for (const card of shownCards) {
+        while (ref && !ref.classList.contains('event-card')) ref = ref.nextElementSibling; // 광고 자리는 건너뛴다
+        if (ref === card) {
+          ref = ref.nextElementSibling;
+          continue;
+        }
+        if (!card.isConnected) attached = true;
+        if (card.hidden) card.hidden = false;
+        grid!.insertBefore(card, ref); // 이미 붙어 있던 카드는 제자리로 옮겨진다
+      }
+      // 새로 붙은 카드에 완료 표시·D-day 를 맞춘다 (떼어 둔 동안의 변화 반영)
+      if (attached) syncAll(grid!);
 
       // 인피드 광고는 정해 둔 개수(AD_AFTER)만큼 카드가 나온 뒤에 둔다 (결과가 적으면 목록 끝)
       if (adEl) {
-        const shownCards = matched.slice(0, limit);
         const before = shownCards.length > AD_AFTER ? shownCards[AD_AFTER] : null;
         // 이미 그 자리에 있으면 그대로 둔다
         if (before ? adEl.nextElementSibling !== before : grid!.lastElementChild !== adEl) grid!.insertBefore(adEl, before);
@@ -1051,7 +1069,7 @@ const STAT =
     function markNew() {
       const maxId = Number(grid!.dataset.maxId || 0);
       if (seen != null) {
-        const n = cards.filter((c) => Number(c.dataset.id) > seen).length;
+        const n = cards.filter((c) => info(c).id > seen).length;
         const note = document.getElementById('new-note');
         const cnt = document.getElementById('new-count');
         if (n > 0 && note && cnt) {
@@ -1128,7 +1146,13 @@ const STAT =
       if (searchInput) searchInput.value = '';
       update();
     };
-    resetBtn?.addEventListener('click', resetAll);
+    resetBtn?.addEventListener('click', () => {
+      if (hideDone) {
+        hideDone = false;
+        writeFlag(HIDE_DONE_KEY, false);
+      }
+      resetAll();
+    });
     clearBtn?.addEventListener('click', resetAll);
     // 적용된 조건 칩을 누르면 그 조건만 푼다
     activeChips?.addEventListener('click', (e) => {
