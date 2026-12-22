@@ -22,6 +22,16 @@ export function orgAndTitle(it: EventItem): string {
   const known = it.org.split(/[()]/).map((s) => s.trim()).some((s) => s.length >= 2 && it.title.includes(s));
   return known || !it.org ? it.title : `${it.org} · ${it.title}`;
 }
+/**
+ * 좁은 칸에 쓰는 경품 이름. 경품이 여러 가지로 길면 「○명」으로 끝나는 앞쪽 경품까지만 쓰고 「외」를 붙인다.
+ * 경품 하나가 끝나는 자리를 알 수 없으면 줄이지 않는다 (「신세계백화점·이마트 상품권」을 가운데서 끊지 않게).
+ */
+export function shortReward(reward: string, max = 24): string {
+  if (reward.length <= max) return reward;
+  const ends = [...reward.matchAll(/명\)?(?=\s*[·,+/]\s*\S)/g)].map((m) => m.index + m[0].length).filter((n) => !/\([^)]*$/.test(reward.slice(0, n)));
+  const cut = ends.filter((n) => n <= max).at(-1) ?? ends[0];
+  return cut ? `${reward.slice(0, cut)} 외` : reward;
+}
 const has = (it: EventItem, ...tags: string[]) => tags.some((t) => it.tags.includes(t));
 
 function whyOf(it: EventItem): string {

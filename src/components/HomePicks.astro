@@ -1,5 +1,5 @@
 ---
-import { orgAndTitle, type Pick } from '../lib/picks';
+import { orgAndTitle, shortReward, type Pick } from '../lib/picks';
 import { BUILD_DATE, ddayLabel } from '../lib/events';
 
 /**
@@ -16,21 +16,21 @@ const { picks } = Astro.props;
 {
   picks.length > 0 && (
     <section id="home-picks" aria-labelledby="home-picks-heading" data-track-section="home-picks" class="mx-auto mt-4 w-full min-w-0 max-w-site px-4 max-sm:my-1.5 max-sm:px-[13px] sm:px-6">
-      <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900">오늘의 추천</h2>
+      <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900 sm:pl-[17px]">오늘의 추천</h2>
       <ol class="max-sm:divide-y max-sm:divide-slate-100 max-sm:border-b max-sm:border-slate-200 sm:mt-2 sm:grid sm:auto-cols-fr sm:grid-flow-col sm:divide-x sm:divide-slate-200">
         {picks.map(({ item, label }) => (
-          <li class="group relative min-w-0 max-sm:flex max-sm:min-h-10 max-sm:items-center max-sm:gap-2 sm:px-5 sm:first:pl-0 sm:last:pr-0" data-deadline={item.deadline} data-pick={item.id}>
-            <p class="flex items-center gap-2 max-sm:w-[4.25rem] max-sm:shrink-0">
+          <li class="group relative min-w-0 max-sm:flex max-sm:min-h-10 max-sm:items-center max-sm:gap-2 sm:px-5 sm:first:pl-[17px] sm:last:pr-[17px]" data-deadline={item.deadline} data-pick={item.id}>
+            <p class="flex items-center justify-between gap-2 max-sm:w-[4.25rem] max-sm:shrink-0">
               <span class="whitespace-nowrap text-[13px] font-extrabold text-emerald-800 sm:text-sm">{label}</span>
-              <span class:list={['rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums max-sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
+              <span class:list={['rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums max-sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-200/70 text-slate-700']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
             </p>
             <h3 class="min-w-0 max-sm:flex-1">
               <a href={`/deal/${item.id}/`} class="block outline-none after:absolute after:inset-0 focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
-                <span class="block truncate text-sm font-bold text-slate-900 group-hover:text-emerald-700 sm:mt-1 sm:text-base">{item.reward}</span>
-                <span class="block truncate text-[13px] font-medium text-slate-700 max-sm:sr-only">{orgAndTitle(item)}</span>
+                <span class="line-clamp-2 break-keep text-balance text-sm font-bold text-slate-900 group-hover:text-emerald-700 max-sm:py-1.5 max-sm:leading-snug sm:mt-1 sm:text-base">{shortReward(item.reward)}</span>
+                <span class="line-clamp-2 break-keep text-balance text-[13px] font-medium text-slate-700 max-sm:sr-only">{orgAndTitle(item)}</span>
               </a>
             </h3>
-            <span class:list={['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
+            <span class:list={['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-200/70 text-slate-700']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
           </li>
         ))}
       </ol>
