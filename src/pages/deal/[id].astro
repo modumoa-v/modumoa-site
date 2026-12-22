@@ -49,7 +49,6 @@ const related = relatedItems(item, 3).filter((it) => it.id !== next?.id);
 
 const loginNeeded = item.tags.includes('로그인필요');
 const noLogin = item.tags.includes('무로그인');
-const loginLabel = loginNeeded ? '로그인 필요' : noLogin ? '무로그인 참여' : '원문 공지 확인';
 
 const CATEGORY_LABEL: Record<string, string> = {
   SNS이벤트: 'SNS 이벤트',
@@ -61,17 +60,6 @@ const CATEGORY_LABEL: Record<string, string> = {
   기타: '이벤트',
 };
 const categoryLabel = CATEGORY_LABEL[item.category] ?? item.category;
-
-const summaryParts: string[] = [`${item.org || '주최사'}에서 진행하는 ${categoryLabel}입니다.`];
-if (item.reward) summaryParts.push(`보상은 ${item.reward}입니다.`);
-summaryParts.push(
-  closed
-    ? `${formatDateLong(item.deadline)}에 마감되었습니다.`
-    : `${formatDateLong(item.deadline)} 마감 예정이며, ` +
-        (loginNeeded ? '참여 시 로그인이 필요합니다.' : noLogin ? '별도 로그인 없이 참여할 수 있는 유형입니다.' : '참여 조건은 원문 공지에서 확인하세요.'),
-);
-if (item.announce) summaryParts.push(`당첨 발표는 ${formatDateLong(item.announce)}로 안내되어 있습니다.`);
-const summary = summaryParts.join(' ');
 
 // 검색용 제목·설명 — 규칙은 src/lib/deal-seo.ts
 const pageTitle = dealTitle(item);
@@ -192,7 +180,7 @@ const TOGGLE =
               </p>
             )
           }
-          <p class:list={['text-[15px] font-semibold leading-relaxed text-sky-950', answer ? 'mt-2' : 'mt-1']}>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</p>
+          <p class:list={['text-lg font-extrabold leading-snug text-sky-950 sm:text-xl', answer ? 'mt-2' : 'mt-1']}>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</p>
           {!answer && item.tags.includes('퀴즈') && <p class="mt-2 text-xs text-sky-800">정답은 아직 확인되지 않았습니다.</p>}
           {answer && <p class="mt-2 text-xs text-sky-800/70">정답·힌트는 참고용입니다. 문제가 바뀌었을 수 있으니 응모 전에 원문을 확인하세요.</p>}
         </div>
@@ -237,31 +225,6 @@ const TOGGLE =
           </a>
         )
       }
-
-      <!-- 요약 + 핵심 정보 -->
-      <section class="page-card mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="summary-heading">
-        <h2 id="summary-heading" class="text-lg font-extrabold tracking-tight text-slate-900">한눈에 보기</h2>
-        <p class="mt-2 text-[15px] leading-relaxed text-slate-700">{summary}</p>
-
-        <dl class="mt-5 grid gap-3 sm:grid-cols-2">
-          <div class="rounded-2xl bg-slate-50 p-4">
-            <dt class="text-xs font-semibold text-slate-500">마감일</dt>
-            <dd class="mt-1 text-[15px] font-bold text-slate-900">{formatDateLong(item.deadline)}</dd>
-          </div>
-          <div class="rounded-2xl bg-slate-50 p-4">
-            <dt class="text-xs font-semibold text-slate-500">당첨 발표</dt>
-            <dd class="mt-1 text-[15px] font-bold text-slate-900">{item.announce ? formatDateLong(item.announce) : '원문 공지 참고'}</dd>
-          </div>
-          <div class="rounded-2xl bg-slate-50 p-4">
-            <dt class="text-xs font-semibold text-slate-500">참여 방법</dt>
-            <dd class="mt-1 text-[15px] font-bold text-slate-900">{method || '원문 공지 참고'}</dd>
-          </div>
-          <div class="rounded-2xl bg-slate-50 p-4">
-            <dt class="text-xs font-semibold text-slate-500">로그인</dt>
-            <dd class="mt-1 text-[15px] font-bold text-slate-900">{loginLabel}</dd>
-          </div>
-        </dl>
-      </section>
 
       <AdSlot placement="article" class="mt-6" />
 

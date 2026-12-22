@@ -285,6 +285,8 @@ export function participationFacts(item: EventItem): ConditionRow[] {
     rows.push({ label: '로그인', text: '로그인(회원가입·본인인증 등)이 필요한 이벤트입니다.' });
   } else if (t.includes('무로그인')) {
     rows.push({ label: '로그인', text: '별도 로그인 없이 참여할 수 있는 유형입니다.' });
+  } else {
+    rows.push({ label: '로그인', text: '원문 공지에서 확인하세요.' });
   }
 
   if (t.includes('공모')) rows.push({ label: '접수 방식', text: '공모전 — 원문 공지에서 주제·규격·접수 양식을 확인하세요.' });
