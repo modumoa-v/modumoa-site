@@ -9,7 +9,7 @@ export const LIST_VIEW_KEY = 'modumoa:listView:v1';
 export const FILTERS_OPEN_KEY = 'modumoa:filtersOpen:v2';
 /** 한 번에 보여 줄 이벤트 수 */
 export const PAGE_SIZE_KEY = 'modumoa:pageSize:v1';
-/** 이벤트 목록 정렬 ('deadline' 마감 임박순 · 'easy' 쉬운 것부터) */
+/** 이벤트 목록 정렬 ('best' 추천순 · 'deadline' 마감 임박순) */
 export const SORT_KEY = 'modumoa:sort:v2';
 /** 기록 연동(운영자용) 문구와 마지막으로 보낸 시각 — src/scripts/sync.ts */
 export const OWNER_KEY = 'modumoa:owner:v1';

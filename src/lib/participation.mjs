@@ -73,3 +73,6 @@ export function answerOf(hint) {
   const answer = rawAnswer(hint);
   return NOT_ANSWER.test(answer) ? '' : answer;
 }
+
+/** 주최사가 AI·자동화 참여를 금지한 것 — 참여 방법 문구에 적혀 있다 @param {Item} it */
+export const bansAutomation = (it) => /(AI|자동화|매크로|자동 ?프로그램)[^·]{0,12}금지/i.test(String(it.hint || ''));

@@ -50,7 +50,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'this-week',
-    home: 'f=all',
+    home: 'sort=deadline',
     label: '이번 주 마감',
     heading: '이번 주 마감 이벤트',
     keyword: '이번 주 마감 이벤트',

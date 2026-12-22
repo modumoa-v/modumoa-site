@@ -27,21 +27,21 @@ export const LIST = {
   adAfter: 12,
   /** 정렬 선택지 (key 는 src/lib/events.ts 의 SORTERS 와 홈 스크립트의 정렬 함수 이름) */
   /**
+   * best      추천순 — 마감이 가깝고 쉬운 것부터. 자세한 순서는 src/lib/events.ts 의 bestRank
    * deadline  마감 임박순 — 마감 날짜가 가까운 것부터, 같은 날 안에서는 정보가 빠진 것을 뒤로, 쉬운 것(난이도 → 할 일 수) 먼저
-   * easy      간단한 것부터 — 점수(난이도·할 일 한 가지·고보상·당첨 인원)가 높은 것부터, 점수가 같으면 마감이 가까운 것 먼저
    */
   sorts: [
+    { key: 'best', label: '추천순' },
     { key: 'deadline', label: '마감 임박순' },
-    { key: 'easy', label: '간단한 것부터' },
   ],
   /** 방문자가 고르기 전의 기본 정렬 — 첫 화면 HTML 도 이 순서로 만든다 */
-  defaultSort: 'deadline' as 'deadline' | 'easy',
+  defaultSort: 'best' as 'best' | 'deadline',
+  /** 추천순에서 「마감이 가까운 것」으로 보는 날수 (D-5 까지) */
+  soonDays: 5,
 } as const;
 
 /**
- * 정렬에 쓰는 점수. 이벤트 내용만으로 정해지고 날짜와 무관하다 (빌드한 날과 보는 날이 달라도 순서가 같다).
- *   「간단한 것부터」: 난이도 + 할 일 한 가지 + 고보상 + 당첨 인원 점수를 모두 더해 높은 것부터 (경품·방법이 불명확하면 맨 뒤)
- *   「마감 임박순」: 같은 날 마감끼리 정보가 다 있는 것 → 난이도(무로그인 → 간단 → 보통 → 복잡) → 할 일 수 → 참여 창구(channels 순서) → 가산점(고보상 + 당첨 인원) 순
+ * 정렬에 쓰는 기준값 (순서를 정하는 함수는 src/lib/events.ts 의 bestRank · easeRank).
  */
 export const RECOMMEND = {
   /**
@@ -51,12 +51,6 @@ export const RECOMMEND = {
    * 순서를 바꾸려면 이 배열만 고친다 (분류 기준은 src/lib/events.ts 의 channelOf).
    */
   channels: ['nform', 'gform', 'youtube', 'insta', 'site', 'other'] as const,
-  /** 난이도별 기본 점수 */
-  level: { 무로그인: 40, 간단: 30, 보통: 12, 복잡: 0 } as Record<string, number>,
-  /** 무로그인·간단 가운데 할 일이 한 가지뿐인 것의 가산점 */
-  oneStep: 8,
-  /** 경품·참여 방법 가운데 불명확한 것 하나마다 빼는 점수 — 다른 점수를 다 합쳐도 앞서지 못하게 크게 둔다 */
-  missingInfo: 100,
   /** 「고보상」(5만 원 이상) 태그 가산점 */
   highReward: 10,
   /** 당첨 인원 가산점 — [이 인원 이상, 가산점], 큰 인원부터 적는다 */
