@@ -11,11 +11,11 @@
 export const RETIRED_TAGS = ['10초컷'];
 
 /** 해야 하는 일로 세는 태그 (앞에 있는 것부터 보여 준다) */
-const STEP_TAGS = ['팔로우', '구독', '이웃추가', '좋아요', '댓글', '퀴즈', '설문', '투표', '출석', '공모', '이메일', '캡처'];
+const STEP_TAGS = ['팔로우', '구독', '이웃추가', '좋아요', '댓글', '퀴즈', '설문', '투표', '출석', '공모', '이메일', '캡처', '응모'];
 /** SNS 에서 하는 일 */
 const SNS_TAGS = ['팔로우', '구독', '이웃추가', '좋아요', '댓글', '캡처'];
 /** @type {Record<string, string>} */
-const STEP_LABEL = { 출석: '출석 체크', 공모: '공모 접수', 이메일: '이메일 제출', 캡처: '캡처 첨부', 폼제출: '폼 작성' };
+const STEP_LABEL = { 출석: '출석 체크', 공모: '공모 접수', 이메일: '이메일 제출', 캡처: '캡처 첨부', 응모: '응모 신청', 폼제출: '폼 작성' };
 
 /** 정답 앞까지의 참여 방법 @param {string} hint */
 export const methodOf = (hint) => String(hint || '').replace(/\s*·?\s*정답:.*$/, '').trim();
@@ -42,16 +42,18 @@ export const methodUnclear = (it) => !steps(it).length && /^$|원문 공지에�
  */
 export const missingInfo = (it) => Number(rewardUnclear(it)) + Number(methodUnclear(it));
 
+/** 댓글로 답을 쓰는 퀴즈 — 태그는 둘이지만 하는 일은 댓글 하나다 @param {Item} it */
+const commentQuiz = (it) => steps(it).join() === '댓글,퀴즈';
 /** 태그에는 없지만 참여 방법에 적힌 손이 가는 조건 */
 const DEMANDING = /서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|후기/;
 /** @param {string} hint */
 const manyQuestions = (hint) => [...methodOf(hint).matchAll(/(\d+)\s*문항/g)].some((m) => Number(m[1]) >= 8);
 /**
- * 할 일이 한 가지뿐인 것 (댓글만, 설문만 …). 캡처·서술형·8문항 이상·가입·인증이 있거나 무엇을 하는지 모르면 넣지 않는다.
+ * 할 일이 한 가지뿐인 것 (댓글만, 설문만, 댓글로 답하는 퀴즈 …). 캡처·서술형·8문항 이상·가입·인증이 있거나 무엇을 하는지 모르면 넣지 않는다.
  * @param {Item} it
  */
 const oneThing = (it) =>
-  steps(it).length === 1 && !it.tags.includes('캡처') && !DEMANDING.test(methodOf(it.hint)) && !manyQuestions(it.hint);
+  (steps(it).length === 1 || commentQuiz(it)) && !it.tags.includes('캡처') && !DEMANDING.test(methodOf(it.hint)) && !manyQuestions(it.hint);
 /** 무로그인·간단이면서 할 일이 한 가지뿐인 것 (정렬 가산점) @param {Item} it */
 export const isEasy = (it) => (it.tags.includes('무로그인') || it.tags.includes('간단')) && oneThing(it);
 
