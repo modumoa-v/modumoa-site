@@ -1,6 +1,7 @@
 ---
 import DocLayout from '../layouts/DocLayout.astro';
 import { SITE, INTEGRATIONS } from '../lib/site';
+import { STATS } from '../lib/events';
 ---
 
 <DocLayout
@@ -42,4 +43,6 @@ import { SITE, INTEGRATIONS } from '../lib/site';
     <li>금융상품 광고는 광고주가 제공한 심의필 소재만 싣습니다.</li>
     <li>대출 중개, 도박, 다단계, 개인정보를 과도하게 요구하는 서비스의 광고는 받지 않습니다.</li>
   </ul>
+
+  <p><a href="/">진행 중인 이벤트 {STATS.total}건 보기 →</a></p>
 </DocLayout>

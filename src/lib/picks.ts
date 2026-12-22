@@ -69,3 +69,22 @@ export function pickThree(items: EventItem[]): Pick[] {
   }
   return out;
 }
+
+/**
+ * 홈 목록 위의 추천 세 줄. 목록이 이미 「쉽고 마감이 가까운 것」부터 나오므로, 목록 앞쪽(skip)에 없는 것 가운데
+ * 고를 이유가 다른 것 — 많이 뽑는 것 · 경품이 큰 것 · 정답을 아는 퀴즈 — 을 하나씩 뽑는다.
+ */
+export function pickHome(items: EventItem[], skip: EventItem[]): Pick[] {
+  const hidden = new Set(skip.map((it) => it.id));
+  const pool = items.filter((it) => !hidden.has(it.id) && !isClosed(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
+  const out: Pick[] = [];
+  const rest = () => pool.filter((it) => !out.some((p) => p.item.id === it.id || p.item.org === it.org));
+  const top = (score: (it: EventItem) => number) => rest().filter((it) => score(it) > 0).sort((a, b) => score(b) - score(a))[0];
+  const take = (label: string, it: EventItem | undefined) => {
+    if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
+  };
+  take('많이 뽑아요', top((it) => (onlyWinners(it) >= 30 ? onlyWinners(it) : 0)));
+  take('경품이 커요', top((it) => rewardValue(it.reward)));
+  take('정답 있어요', rest().find((it) => realAnswer(it) !== ''));
+  return out;
+}

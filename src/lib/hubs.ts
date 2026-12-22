@@ -172,7 +172,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'contest',
-    home: 'q=공모',
+    home: 'cat=공모전',
     label: '공모전',
     heading: '진행 중인 공모전',
     keyword: '공모전',
@@ -220,7 +220,7 @@ export const TAG_TO_HUB: Record<string, string> = {
   투표: 'vote',
 };
 
-/** 이벤트 하나의 대표 허브 (브레드크럼 · 「다음 이벤트」 기준) */
+/** 이벤트 하나의 대표 허브 (브레드크럼 기준) */
 const PRIMARY_ORDER = ['quiz', '10sec', 'survey', 'contest', 'vote', 'naverpay', 'no-login', 'instagram', 'youtube', 'gifticon'];
 export function primaryHub(item: EventItem): Hub | undefined {
   for (const slug of PRIMARY_ORDER) {
@@ -228,15 +228,4 @@ export function primaryHub(item: EventItem): Hub | undefined {
     if (hub && hub.filter(item)) return hub;
   }
   return undefined;
-}
-
-/** 같은 허브에서 이 이벤트 다음 차례(마감 임박순, 끝이면 처음으로) */
-export function nextInHub(item: EventItem, hub: Hub | undefined, count = 1): EventItem[] {
-  const list = (hub ? hubItems(hub) : [...ACTIVE_ITEMS].sort(defaultSort)).filter((it) => it.id !== item.id);
-  if (!list.length) return [];
-  const after = list.findIndex((it) => defaultSort(it, item) > 0);
-  const start = after === -1 ? 0 : after;
-  const out: EventItem[] = [];
-  for (let i = 0; i < Math.min(count, list.length); i++) out.push(list[(start + i) % list.length]);
-  return out;
 }

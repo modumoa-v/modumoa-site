@@ -1,25 +1,25 @@
 ---
-/** 휴대폰: 메뉴 한 묶음(금융·혜택) 안의 화면끼리 오가는 줄. 묶음은 src/lib/site.ts 의 PHONE_MENU 에서 정한다 */
-import { PHONE_MENU, TABS, type TabKey } from '../lib/site';
+/** 메뉴 한 묶음(금융·혜택) 안의 화면끼리 오가는 줄. 묶음은 src/lib/site.ts 의 MENU 에서 정한다 */
+import { MENU, TABS, type TabKey } from '../lib/site';
 
 interface Props {
   tab?: TabKey;
 }
 const { tab } = Astro.props;
-const group = PHONE_MENU.find((m) => tab && m.sub?.includes(tab));
+const group = MENU.find((m) => tab && m.sub?.includes(tab));
 const items = (group?.sub ?? []).map((k) => TABS.find((t) => t.key === k)!);
 ---
 
 {
   group && (
-    <nav class="flex gap-1 px-3.5 pt-2.5 sm:hidden" aria-label={group.label}>
+    <nav class="mx-auto flex max-w-site gap-1 px-3.5 pt-2.5 sm:gap-1.5 sm:px-6 sm:pt-5" aria-label={group.label}>
       {items.map((t) => (
         <a
           href={t.href}
           aria-current={t.key === tab ? 'page' : undefined}
           class:list={[
-            'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px]',
-            t.key === tab ? 'bg-emerald-50 font-bold text-emerald-800' : 'bg-slate-100 font-semibold text-slate-600',
+            'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] sm:flex-none sm:px-4 sm:text-sm',
+            t.key === tab ? 'bg-emerald-50 font-bold text-emerald-800' : 'bg-slate-100 font-semibold text-slate-600 sm:hover:text-slate-900',
           ]}
         >
           {t.label}

@@ -4,14 +4,16 @@ import { HUBS, HUB_COUNTS, hubHref } from '../lib/hubs';
 /** 모아보기(허브) 링크 줄 — 실제 주소로 가는 링크라 검색엔진이 따라갈 수 있다 */
 interface Props {
   current?: string;
+  /** 뺄 허브 slug (그 허브 화면에서 「다른 모음」으로 보여 줄 때) */
+  except?: string;
   /** 보여 줄 허브 slug (생략하면 건수가 있는 허브 전부) */
   only?: string[];
 }
-const { current, only } = Astro.props;
-const hubs = HUBS.filter((h) => (only ? only.includes(h.slug) : true)).filter((h) => HUB_COUNTS[h.slug] > 0 || h.slug === current);
+const { current, except, only } = Astro.props;
+const hubs = HUBS.filter((h) => (only ? only.includes(h.slug) : true)).filter((h) => HUB_COUNTS[h.slug] > 0 || h.slug === current).filter((h) => h.slug !== except);
 ---
 
-<nav class="no-scrollbar -mx-1 flex items-center gap-1.5 px-1 pb-0.5 max-sm:flex-wrap sm:overflow-x-auto" aria-label="모아보기">
+<nav class="no-scrollbar -mx-1 flex items-center gap-1.5 px-1 pb-0.5 flex-wrap" aria-label="모아보기">
   {
     hubs.map((h) => (
       <a

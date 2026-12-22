@@ -268,19 +268,35 @@ export function dealNotes(it: EventItem): string[] {
   ];
 }
 
-/** 같은 카테고리의 마감 임박 이벤트 (상세 하단 추천) */
-export function relatedItems(item: EventItem, limit = 4, skipId?: number): EventItem[] {
-  // 같은 분야를 먼저, 모자라면 다른 분야로 채운다
-  const other = (it: EventItem) => (it.category === item.category ? 0 : 1);
-  const pool = ACTIVE_ITEMS.filter((it) => it.id !== item.id && it.id !== skipId);
-  pool.sort((a, b) => {
-    const info = other(a) - other(b) || missingInfo(a) - missingInfo(b);
-    if (info) return info;
-    const ha = a.tags.includes('고보상') ? 0 : 1;
-    const hb = b.tags.includes('고보상') ? 0 : 1;
-    return ha - hb || a.deadline.localeCompare(b.deadline);
-  });
-  return pool.slice(0, limit);
+/**
+ * 비슷한 이벤트 — 받는 것(경품 종류)과 하는 곳(플랫폼)이 같은 것을 먼저, 그다음 분야와 난이도가 같은 것.
+ * 오늘 끝나는 것은 조금 뒤로 둔다 — 밤에 검색으로 들어온 사람에게도 참여할 시간이 남은 것을 보여 준다.
+ * 점수가 같으면 추천순(쉽고 마감이 가까운 것)이다. 경품·방법이 불명확하거나 복잡한 것은 뒤로 보내고, 한 주최사는 한 번만 넣는다.
+ */
+export function similarItems(item: EventItem, limit = 4): EventItem[] {
+  const rewards = rewardKeys(item).filter((k) => k !== 'high');
+  const places = [...platformKeys(item), ...platformGroupKeys(item)];
+  const quiz = item.tags.includes('퀴즈');
+  const score = (it: EventItem) =>
+    (rewardKeys(it).some((k) => rewards.includes(k)) ? 3 : 0) +
+    ([...platformKeys(it), ...platformGroupKeys(it)].some((k) => places.includes(k)) ? 2 : 0) +
+    (quiz && hasAnswer(it) ? 2 : 0) +
+    (it.category === item.category ? 1 : 0) +
+    (LEVELS.some((l) => it.tags.includes(l) && item.tags.includes(l)) ? 1 : 0) -
+    (missingInfo(it) || bansAutomation(it) || (it.tags.includes('복잡') && !item.tags.includes('복잡')) ? 5 : 0) -
+    (it.deadline === BUILD_DATE ? 2 : 0);
+  const ranked = ACTIVE_ITEMS.filter((it) => it.id !== item.id)
+    .map((it) => ({ it, n: score(it) }))
+    .sort((a, b) => b.n - a.n || SORTERS.best(a.it, b.it));
+  const orgs = new Set<string>();
+  const out: EventItem[] = [];
+  for (const { it } of ranked) {
+    if (it.org && orgs.has(it.org)) continue;
+    orgs.add(it.org);
+    out.push(it);
+    if (out.length === limit) break;
+  }
+  return out;
 }
 
 const PAGE_INDEX = new Map(PAGE_ITEMS.map((it) => [it.id, it]));

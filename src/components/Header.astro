@@ -1,5 +1,5 @@
 ---
-import { TABS, PHONE_MENU, UTILITY_TABS, type TabKey } from '../lib/site';
+import { MENU, PHONE_MENU, type TabKey } from '../lib/site';
 import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 
 interface Props {
@@ -10,11 +10,9 @@ const isMy = Astro.url.pathname.replace(/\/+$/, '') === '/my';
 const tab: TabKey | null = isMy ? null : (Astro.props.tab ?? 'deals');
 const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
 const OFF = 'bg-slate-100 font-medium text-slate-600';
-// 가운데 메뉴 줄에 놓는 탭과, 오른쪽 「내 기록」 옆에 단추로 놓는 탭
-const MENU = TABS.filter((t) => !UTILITY_TABS.includes(t.key));
-const UTILITY = TABS.filter((t) => UTILITY_TABS.includes(t.key));
 const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition max-sm:size-9 max-sm:justify-center max-sm:border-0 max-sm:p-0';
-const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (key === 'cards' && CARDS_IS_SAMPLE);
+const isOn = (tabs: TabKey[]) => tab !== null && tabs.includes(tab);
+const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAMPLE) || (tabs.includes('cards') && CARDS_IS_SAMPLE);
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
@@ -39,14 +37,14 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
           MENU.map((t) => (
             <a
               href={t.href}
-              aria-current={tab === t.key ? 'page' : undefined}
+              aria-current={isOn(t.tabs) ? 'page' : undefined}
               class:list={[
                 'inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors',
-                tab === t.key ? 'bg-white font-semibold text-emerald-700 shadow-sm' : 'font-medium text-slate-600 hover:text-slate-900',
+                isOn(t.tabs) ? 'bg-white font-semibold text-emerald-700 shadow-sm' : 'font-medium text-slate-600 hover:text-slate-900',
               ]}
             >
               {t.label}
-              {isSample(t.key) && <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-700">샘플</span>}
+              {isSample(t.tabs) && <span class="rounded-full bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-amber-700">샘플</span>}
             </a>
           ))
         }
@@ -56,7 +54,7 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
       <nav class="no-scrollbar flex h-full min-w-0 flex-1 items-stretch justify-between overflow-x-auto px-1 sm:hidden" aria-label="주요 메뉴">
         {
           PHONE_MENU.map((m) => {
-            const on = tab !== null && m.tabs.includes(tab);
+            const on = isOn(m.tabs);
             return (
               <a
                 href={m.href}
@@ -74,18 +72,6 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
       </nav>
 
       <div class="flex shrink-0 items-center gap-1.5">
-        {
-          UTILITY.map((t) => (
-            <a
-              href={t.href}
-              aria-current={tab === t.key ? 'page' : undefined}
-              class:list={[PILL, 'max-sm:hidden', tab === t.key ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
-            >
-              <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /><path d="M19 19v2H6" /></svg>
-              {t.label}
-            </a>
-          ))
-        }
       <a
         href="/my/"
         aria-current={isMy ? 'page' : undefined}
@@ -103,12 +89,12 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
         MENU.map((t) => (
           <a
             href={t.href}
-            aria-current={tab === t.key ? 'page' : undefined}
-            class:list={['inline-flex min-h-9 flex-none items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors', tab === t.key ? ON : OFF]}
+            aria-current={isOn(t.tabs) ? 'page' : undefined}
+            class:list={['inline-flex min-h-9 flex-none items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors', isOn(t.tabs) ? ON : OFF]}
           >
-            {t.short}
-            {isSample(t.key) && (
-              <span class:list={['rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none', tab === t.key ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700']}>샘플</span>
+            {t.label}
+            {isSample(t.tabs) && (
+              <span class:list={['rounded-full px-1.5 py-0.5 text-[10px] font-semibold leading-none', isOn(t.tabs) ? 'bg-white/20 text-white' : 'bg-amber-100 text-amber-700']}>샘플</span>
             )}
           </a>
         ))

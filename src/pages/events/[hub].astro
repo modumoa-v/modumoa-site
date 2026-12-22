@@ -8,7 +8,7 @@ import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
 import Faq from '../../components/Faq.astro';
 import ListSearch from '../../components/ListSearch.astro';
-import { BUILD_DATE, UPDATED_AT, formatMonthDay, formatUpdatedAt, hasAnswer } from '../../lib/events';
+import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, formatUpdatedAt, hasAnswer } from '../../lib/events';
 import { HUBS, hubItems, type Hub } from '../../lib/hubs';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/seo';
 
@@ -45,9 +45,24 @@ const title = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel} ${hub.keyword}`;
 const stats = [
   asRows ? `${dateLabel} 기준 퀴즈 ${count}건` : `${dateLabel} 기준 ${count}건`,
   hub.slug !== 'today' && closingToday > 0 ? `오늘 마감 ${closingToday}건` : '',
-  hub.slug !== 'no-login' && hub.slug !== '10sec' && noLogin > 0 ? `무로그인 ${noLogin}건` : '',
+  hub.slug !== 'no-login' && noLogin > 0 ? `무로그인 ${noLogin}건` : '',
   asRows ? `정답 확인 ${answers}건` : '',
 ].filter(Boolean);
+/**
+ * 이 모음 안에서 더 좁혀 보는 단추 — 홈으로 가되 지금 모음의 조건을 그대로 지킨다 (기프티콘 + 오늘 마감).
+ * 같은 종류의 조건(f · lv · rw)은 한 번에 하나만 걸 수 있으므로, 모음 자신의 조건과 겹치는 것은 빼고 보여 준다.
+ * 「이번 주 마감」은 홈에 같은 조건이 없어 오늘 마감만 둔다.
+ */
+const own = new URLSearchParams(hub.home);
+const narrow = [
+  { key: 'f', value: 'today', label: '오늘 마감', n: closingToday },
+  { key: 'lv', value: '간단', label: '간단', n: items.filter((it) => it.tags.includes('간단')).length },
+  { key: 'lv', value: '무로그인', label: '무로그인', n: noLogin },
+  { key: 'rw', value: 'high', label: '고보상', n: items.filter((it) => it.tags.includes('고보상')).length },
+]
+  .filter((x) => !asRows && x.n > 0 && x.n < count && !own.has(x.key) && (!own.has('sort') || x.key === 'f'))
+  .map((x) => ({ ...x, href: `/?${new URLSearchParams([...(own.has('sort') ? [] : own), [x.key, x.value]])}#filters` }));
+const CHIP = 'inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold max-sm:px-2.5';
 const description = `${hub.intro} ${stats.join(', ')}.`.slice(0, 158);
 
 const trail = [
@@ -67,25 +82,25 @@ const jsonLd = [
   <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 
-    <header class="mt-4">
+    <header class="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 max-sm:mt-3">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-        {hub.heading} <span class="text-emerald-600">{headCount}건</span>
+        {hub.heading} <span class="whitespace-nowrap text-emerald-600">{headCount}건</span>
       </h1>
-      <p class="mt-2 text-pretty text-[15px] leading-relaxed text-slate-600">{hub.intro}</p>
-      <p class="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-medium text-slate-500">
-        {stats.map((s) => <span>{s}</span>)}
-        <time datetime={UPDATED_AT}>{formatUpdatedAt()} 갱신</time>
-      </p>
+      <time datetime={UPDATED_AT} class="text-[13px] text-slate-500 max-sm:hidden">{formatUpdatedAt()} 갱신</time>
     </header>
 
-    <div class="mt-4"><HubChips current={hub.slug} /></div>
-    {hub.slug === 'quiz' && (
-      <p class="mt-3 text-[13px] text-slate-600">
-        토스·캐시워크 같은 앱테크 퀴즈 정답은 따로 모아 둡니다.{' '}
-        <a href="/quiz/" class="whitespace-nowrap font-bold text-sky-800 underline" data-label="오늘의 퀴즈 정답(앱테크)으로">오늘의 퀴즈 정답 →</a>
-      </p>
-    )}
-    {asRows && shown.length > 8 && <ListSearch target="hub-list" class="mt-4" placeholder="퀴즈 제목·주최사·정답 검색" />}
+    {
+      (asRows || narrow.length > 0) && (
+        <nav class="mt-3 flex flex-wrap gap-1.5 max-sm:gap-1 max-sm:[&>:nth-child(5)]:hidden" aria-label="이 모음에서 좁혀 보기">
+          <span class:list={[CHIP, 'border-emerald-600 bg-emerald-600 text-white']} aria-current="true">{asRows ? '정답 확인' : '전체'} <span class="tabular-nums">{headCount}</span></span>
+          {narrow.map((x) => (
+            <a href={x.href} class:list={[CHIP, 'border-slate-200 bg-white text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700']} data-label={`${hub.label} + ${x.label}`}>{x.label} <span class="tabular-nums opacity-70">{x.n}</span></a>
+          ))}
+          {asRows && <a href="/quiz/" class:list={[CHIP, 'border-slate-200 bg-white text-sky-800 transition hover:border-sky-300']} data-label="오늘의 퀴즈 정답(앱테크)으로">토스·캐시워크 앱테크 정답 →</a>}
+        </nav>
+      )
+    }
+    {asRows && shown.length > 8 && <ListSearch target="hub-list" class="mt-3" placeholder="퀴즈 제목·주최사·정답 검색" />}
 
     {
       count === 0 && (
@@ -98,7 +113,7 @@ const jsonLd = [
 
     {
       asRows ? (
-        <ol id="hub-list" class="row-grid mt-5 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <ol id="hub-list" class="row-grid mt-4 overflow-hidden max-sm:mt-3 rounded-2xl border border-slate-200 bg-white shadow-sm">
           {shown.map((it, i) => (
             <>
               <DealRow item={it} rank={i + 1} />
@@ -109,7 +124,7 @@ const jsonLd = [
           ))}
         </ol>
       ) : (
-        <div id="hub-list" data-today-list={hub.slug === 'today' ? '' : undefined} class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
+        <div id="hub-list" data-today-list={hub.slug === 'today' ? '' : undefined} class="mt-4 grid gap-4 max-sm:mt-3 max-sm:gap-1.5 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
           {shown.map((it) => <EventCard item={it} />)}
         </div>
       )
@@ -125,6 +140,14 @@ const jsonLd = [
       )
     }
     <AdSlot placement="infeed" class="mt-6" />
+
+    <!-- 다 본 사람이 다음에 갈 곳: 다른 모음과 전체 -->
+    <section class="mt-10" aria-labelledby="other-hubs-heading" data-track-section="other-hubs">
+      <h2 id="other-hubs-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">다른 모음도 보세요</h2>
+      <div class="mt-3"><HubChips except={hub.slug} /></div>
+      <p class="mt-4"><a href="/" class="inline-flex min-h-10 items-center text-[15px] font-bold text-emerald-700 hover:underline" data-label="전체 이벤트 보기">전체 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
+      <p class="mt-4 text-pretty text-sm leading-relaxed text-slate-600"><strong class="font-bold text-slate-800">이 모음의 기준</strong> {hub.intro} <span class="whitespace-nowrap text-slate-500">{formatUpdatedAt()} 갱신</span></p>
+    </section>
 
     <div class="mt-12"><Faq items={hub.faq} /></div>
     <div class="mt-12"><MoneyLinks placement="event" /></div>

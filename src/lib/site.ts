@@ -46,16 +46,20 @@ export const TABS = [
 
 export type TabKey = (typeof TABS)[number]['key'];
 
-/**
- * 휴대폰(640px 미만) 메뉴 — 탭을 네 묶음으로 줄여 로고와 같은 줄에 둔다.
- * tabs: 이 묶음을 켜진 것으로 보여 줄 화면 · sub: 그 화면들 맨 위에 놓을 묶음 안 이동 줄
- */
-export const PHONE_MENU: { href: string; label: string; tabs: TabKey[]; sub?: TabKey[] }[] = [
-  { href: '/', label: '이벤트', tabs: ['deals', 'daily'] },
+export interface MenuGroup {
+  href: string;
+  label: string;
+  /** 이 묶음을 켜진 것으로 보여 줄 화면 */
+  tabs: TabKey[];
+  /** 그 화면들 맨 위에 놓을 묶음 안 이동 줄 */
+  sub?: TabKey[];
+}
+/** 머리글 메뉴 — 탭을 묶어 이름과 순서를 휴대폰과 PC 에서 같게 둔다. 휴대폰은 「오늘의 정리」를 「이벤트」에 넣는다 (홈 위쪽에 링크가 있다) */
+export const MENU: MenuGroup[] = [
+  { href: '/', label: '이벤트', tabs: ['deals'] },
+  { href: '/daily/', label: '오늘의 정리', tabs: ['daily'] },
   { href: '/quiz/', label: '퀴즈', tabs: ['quiz'] },
   { href: '/parking/', label: '금융·혜택', tabs: ['parking', 'cards', 'guides'], sub: ['parking', 'cards', 'guides'] },
   { href: '/calc/', label: '계산기', tabs: ['calc'] },
 ];
-
-/** 가운데 메뉴 줄이 아니라 머리글 오른쪽(「내 기록」 왼쪽)에 단추로 두는 탭 */
-export const UTILITY_TABS: TabKey[] = ['guides'];
+export const PHONE_MENU: MenuGroup[] = MENU.filter((m) => m.href !== '/daily/').map((m) => (m.href === '/' ? { ...m, tabs: [...m.tabs, 'daily'] } : m));
