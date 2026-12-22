@@ -33,15 +33,13 @@ export function syncMarks(root: ParentNode = document): void {
     const btn = card.querySelector<HTMLButtonElement>('[data-done-toggle]');
     if (!btn) return;
     btn.setAttribute('aria-pressed', String(isDone));
-    const label = btn.querySelector<HTMLElement>('[data-done-label]');
-    if (label) label.textContent = isDone ? '완료됨' : '완료';
   });
 
   root.querySelectorAll<HTMLElement>('[data-done-for]').forEach((btn) => {
     const on = done.has(Number(btn.dataset.doneFor));
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
-    if (label) label.textContent = btn.hasAttribute('data-short') ? (on ? '완료됨' : '완료') : on ? '참여 완료' : '완료 표시';
+    if (label) label.textContent = btn.hasAttribute('data-short') ? '완료' : on ? '참여 완료' : '완료 표시';
   });
   root.querySelectorAll<HTMLElement>('[data-save-for]').forEach((btn) => {
     const on = saved.has(Number(btn.dataset.saveFor));

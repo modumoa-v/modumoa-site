@@ -95,7 +95,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             b.dataset[`${kind}For`] = String(id);
             b.dataset.short = '';
             b.setAttribute('aria-pressed', String(on));
-            b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${kind === 'save' ? 'bookmark' : 'check'}"></use></svg><span data-label>${kind === 'save' ? '찜' : on ? '완료됨' : '완료'}</span>`;
+            b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${kind === 'save' ? 'bookmark' : 'check'}"></use></svg><span data-label>${kind === 'save' ? '찜' : '완료'}</span>`;
             return b;
           };
           const row = (it, isSaved, isDone) => {
@@ -112,7 +112,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             a.href = `/deal/${it.id}/`;
             const marks = el('span', 'mark-set col-start-2 max-sm:mt-1.5 sm:row-span-3 sm:row-start-1');
             marks.append(mark(it.id, 'save', isSaved), mark(it.id, 'done', isDone));
-            li.append(meta, a, el('p', 'col-start-1 mt-0.5 text-[13px] text-emerald-800', it.reward || ''), marks);
+            li.append(meta, a, el('p', 'col-start-1 mt-0.5 text-[13px] text-emerald-800 max-sm:mt-1.5', it.reward || ''), marks);
             return li;
           };
           const fill = (id, rows, empty) => document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'px-4 py-8 text-center text-sm text-slate-500', empty)]));
