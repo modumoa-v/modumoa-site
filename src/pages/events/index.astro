@@ -6,7 +6,7 @@ import { HUBS, HUB_COUNTS, hubHref } from '../../lib/hubs';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 const path = '/events/';
-const title = `이벤트 모아보기 — 유형별·보상별 ${HUBS.length}가지`;
+const title = '이벤트 모아보기';
 const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${ACTIVE_ITEMS.length}건을 오늘 마감, 퀴즈 정답, 무로그인, 네이버페이, 기프티콘 등 ${HUBS.length}가지 기준으로 나눠 볼 수 있습니다.`;
 const trail = [
   { name: '홈', path: '/' },
@@ -19,7 +19,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
   <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">이벤트 모아보기</h1>

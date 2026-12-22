@@ -11,7 +11,7 @@ import { guidePosts } from '../../lib/content';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
 
 const path = '/calc/childbirth/';
-const title = `출산·육아 지원금 계산기 (${BENEFITS.base_year}) — 앞으로 받을 금액`;
+const title = `${BENEFITS.base_year}년 출산·육아 지원금 계산기`;
 const description = `출생 순위와 아이 개월 수를 넣으면 ${BENEFITS.items.map((b) => b.name).join('·')}으로 앞으로 받을 금액을 항목별로 계산합니다.`;
 
 const FAQ = [
@@ -35,7 +35,7 @@ const onceNames = BENEFITS.items
 const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">출산·육아 지원금 계산기</h1>

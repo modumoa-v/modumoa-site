@@ -35,7 +35,7 @@ const answers = items.filter(hasAnswer).length;
 
 // 퀴즈 모아보기는 「정답이 확인된 건수」를 앞세운다 (정답 없는 퀴즈까지 정답 건수로 세지 않는다)
 const headCount = asRows ? answers : count;
-const title = `${hub.keyword} ${headCount}건 (${dateLabel})${hub.sort ? '' : ' — 마감 임박순'}`;
+const title = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel} ${hub.keyword}`;
 const stats = [
   asRows ? `${dateLabel} 기준 퀴즈 ${count}건` : `${dateLabel} 기준 ${count}건`,
   hub.slug !== 'today' && closingToday > 0 ? `오늘 마감 ${closingToday}건` : '',
@@ -57,7 +57,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="deals" ogImage={`/og/hub/${hub.slug}.png`} noindex={count === 0} jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="deals" ogImage={`/og/hub/${hub.slug}.png`} noindex={count === 0} jsonLd={jsonLd}>
   <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 

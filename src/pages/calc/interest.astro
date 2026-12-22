@@ -10,7 +10,7 @@ import { depositInterest, parkingInterest, won, wonExact } from '../../lib/calc'
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
 
 const path = '/calc/interest/';
-const title = '이자 계산기 — 예금·적금·파킹통장 세후 이자';
+const title = '예금·적금 세후 이자 계산기';
 const description = '예금·적금·파킹통장 이자를 이자소득세 15.4%를 뺀 세후 금액으로 계산합니다. 금액·금리·기간만 넣으면 세전 이자, 세금, 실수령액을 바로 보여 줍니다.';
 
 const FAQ = [
@@ -47,7 +47,7 @@ const UNIT = 'group-data-[empty=true]:hidden';
 const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition data-[active=true]:bg-white data-[active=true]:text-emerald-700 data-[active=true]:shadow-sm';
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">세후 이자 계산기</h1>

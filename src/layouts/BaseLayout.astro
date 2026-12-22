@@ -10,6 +10,8 @@ import { SITE, INTEGRATIONS, type TabKey } from '../lib/site';
 
 export interface Props {
   title: string;
+  /** 메뉴 화면: 「모두모아 | 화면 이름」 꼴로 사이트 이름을 앞에 둔다. 상세·글은 여러 탭을 열었을 때 구분되게 내용을 앞에 둔다 */
+  brandFirst?: boolean;
   description: string;
   /** 사이트 내 경로 (예: "/", "/deal/123/") — canonical·og:url 계산용 */
   path: string;
@@ -32,6 +34,7 @@ export interface Props {
 
 const {
   title,
+  brandFirst = false,
   description,
   path,
   tab = 'deals',
@@ -45,8 +48,8 @@ const {
 } = Astro.props;
 
 const canonical = new URL(path, Astro.site).toString();
-// 사이트 이름을 뒤에 붙인다. 이미 들어 있거나(홈) 너무 긴 제목은 그대로 둔다
-const fullTitle = title.includes(`| ${SITE.name}`) || title.startsWith(`${SITE.name} |`) || title.length > 64 ? title : `${title} | ${SITE.name}`;
+// 메뉴 화면은 사이트 이름을 앞에, 그 밖에는 뒤에 붙인다. 너무 긴 제목은 그대로 둔다
+const fullTitle = brandFirst ? `${SITE.name} | ${title}` : title.length > 64 ? title : `${title} | ${SITE.name}`;
 const ogImageUrl = new URL(ogImage, Astro.site).toString();
 // PC 사이드바: 한쪽에 후원·요청 카드, 반대쪽에 광고 1개. 둘 다 없으면 사이드바 자체를 만들지 않는다
 const hasSupport = Boolean(INTEGRATIONS.donateUrl || INTEGRATIONS.requestUrl);

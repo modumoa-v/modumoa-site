@@ -55,7 +55,7 @@ const dateLabel = formatMonthDay(BUILD_DATE);
 
 const [buildYear, buildMonth] = BUILD_DATE.split('-').map(Number);
 // 홈은 탭·검색 결과에서 사이트 이름이 먼저 보이게 이름을 앞에 둔다
-const title = `${SITE.name} | ${buildYear}년 무료 경품 이벤트 모음 · 오늘의 퀴즈 정답 · 파킹통장 금리 비교`;
+const title = `${buildYear}년 ${buildMonth}월 무료 경품 이벤트`;
 const description = `${buildYear}년 ${dateLabel} 기준 무료 경품 이벤트 모음 ${STATS.total}건. 기프티콘 이벤트·공모전 모음과 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건을 난이도·플랫폼·경품별로 골라 보세요.`;
 
 const FAQ = [
@@ -119,7 +119,7 @@ const STAT =
   'group flex flex-col rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-sm max-tab:min-w-fit max-tab:snap-start max-tab:rounded-xl max-tab:px-2.5 max-tab:py-1.5 max-sm:shrink-0 max-sm:basis-[calc((100%-1.125rem)/4.3)] sm:flex-1 transition hover:border-emerald-300 hover:shadow-md disabled:pointer-events-none disabled:opacity-60 data-[active=true]:border-emerald-500 data-[active=true]:ring-2 data-[active=true]:ring-emerald-200';
 ---
 
-<BaseLayout title={title} description={description} path="/" tab="deals" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path="/" tab="deals" jsonLd={jsonLd}>
   <!-- 현황판 -->
   <section class="hero-panel relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-white max-sm:border-0 max-sm:bg-none max-sm:bg-white">
     <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl max-sm:hidden" aria-hidden="true"></div>

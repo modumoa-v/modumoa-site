@@ -19,7 +19,7 @@ const top = rows[0];
 const updatedDate = PARKING.updated_at.slice(0, 10);
 
 const [updYear, updMonth] = updatedDate.split('-').map(Number);
-const title = `${updYear}년 ${updMonth}월 파킹통장 금리 비교 — 내 금액 기준 실효 금리 순위`;
+const title = `${updYear}년 ${updMonth}월 파킹통장 금리 비교`;
 const description = PARKING_IS_SAMPLE
   ? '파킹통장 금리를 금액 구간과 한도까지 반영한 실효 금리순으로 비교합니다. 금액을 넣으면 하루·한 달 세후 이자를 바로 계산합니다.'
   : `${formatMonthDay(updatedDate)} 기준 파킹통장 ${rows.length}개 비교. 1,000만 원을 맡기면 ${top.bank} ${top.product}가 하루 세후 ${won(top.perDay)}원으로 가장 많습니다. 금액을 바꿔 순위를 다시 보세요.`;
@@ -43,7 +43,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
 

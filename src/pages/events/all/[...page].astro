@@ -13,7 +13,7 @@ export const getStaticPaths = (({ paginate }) => paginate(ACTIVE_ITEMS, { pageSi
 const { page } = Astro.props as { page: Page<EventItem> };
 const n = page.currentPage;
 const path = n === 1 ? '/events/all/' : `/events/all/${n}/`;
-const title = `전체 이벤트 ${page.total}건 — 마감 임박순 ${n}/${page.lastPage}쪽`;
+const title = `전체 이벤트 ${n}/${page.lastPage}쪽`;
 const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${page.total}건을 마감이 가까운 순서로 정리한 목록입니다. ${page.start + 1}~${page.end + 1}번째 이벤트.`;
 const trail = [
   { name: '홈', path: '/' },
@@ -29,7 +29,7 @@ const pageHref = (i: number) => (i === 1 ? '/events/all/' : `/events/all/${i}/`)
 const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
   <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total}건</span></h1>

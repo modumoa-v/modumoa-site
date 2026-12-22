@@ -8,7 +8,7 @@ import { LEAVE_YEAR } from '../../lib/parental-leave';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 const path = '/calc/';
-const title = '계산기 모음 — 연봉 실수령액·세후 이자·육아휴직 급여';
+const title = '연봉·이자·육아휴직 계산기';
 const description = '연봉 실수령액, 예금·적금·파킹통장 세후 이자, 육아휴직 급여, 출산·육아 지원금 계산기. 금액과 기간만 넣으면 실제로 받는 돈을 바로 계산합니다.';
 const TOOLS = [
   { href: '/calc/salary/', name: `${SALARY_YEAR} 연봉 실수령액 계산기`, desc: '연봉에서 4대보험과 소득세를 떼고 실제로 받는 월급을 계산합니다.', tone: 'amber' },
@@ -35,7 +35,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd}>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">계산기</h1>

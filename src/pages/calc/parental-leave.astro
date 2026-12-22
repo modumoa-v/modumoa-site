@@ -24,7 +24,7 @@ const capList = caps.map((c) => c / 10000).join('·');
 const topCap = caps[caps.length - 1];
 
 const name = `${LEAVE_YEAR} 육아휴직 급여 계산기`;
-const title = `${name} — 월별 수령액·6+6 부모함께`;
+const title = `${LEAVE_YEAR}년 육아휴직 급여 계산기`;
 const description = `통상임금과 휴직 개월 수만 넣으면 ${LEAVE_YEAR}년 기준 육아휴직 급여를 달마다 계산합니다. 1~3개월 최대 ${wonShort(b1.cap)}, 4~6개월 ${wonShort(b2.cap)}, 7개월부터 ${wonShort(b3.cap)}, 부모가 함께 쓰면 첫 6개월 최대 ${wonShort(topCap)}.`;
 
 /** 통상임금별 총액 비교 (12개월) */
@@ -72,7 +72,7 @@ const CHIP = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-full bo
 const checked = D.checked.replace(/-/g, '. ') + '.';
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>

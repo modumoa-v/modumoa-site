@@ -16,7 +16,7 @@ const path = '/calc/salary/';
 const DEFAULT_MAN = 4000;
 const base = monthlyNet({ annual: DEFAULT_MAN * 10000 });
 const name = `${SALARY_YEAR} 연봉 실수령액 계산기`;
-const title = `${name} — 4대보험·소득세 떼고 받는 월급`;
+const title = name;
 const description = `연봉만 넣으면 ${SALARY_YEAR}년 4대보험 요율과 근로소득 간이세액표로 월 실수령액과 공제 내역을 계산합니다. 연봉 ${manLabel(DEFAULT_MAN)}이면 월 ${won(base.net)}원 (식대 ${wonShort(MEAL_NONTAX)} 비과세·부양가족 1명 기준).`;
 
 const FAQ = [
@@ -50,7 +50,7 @@ const trail = [
 const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name, description, path }), faqPage(FAQ)];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>
