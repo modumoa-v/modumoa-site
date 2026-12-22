@@ -299,10 +299,9 @@ const bump = (map, key, by = 1) => {
 
 const GUESS_HOME = '즐겨찾기·주소 입력 (추정)';
 const GUESS_LINK = '공유·저장한 링크 (추정)';
-const GUESS_HIDDEN = '출처를 숨긴 링크 (추정)';
 const INNER = '사이트 안에서 새 탭';
 const APP = '홈 화면에 추가한 앱';
-export const CHANNELS = ['검색', 'SNS·메신저', '다른 사이트', '캠페인 링크', APP, GUESS_HOME, GUESS_LINK, GUESS_HIDDEN, INNER];
+export const CHANNELS = ['검색', 'SNS·메신저', '다른 사이트', '캠페인 링크', APP, GUESS_HOME, GUESS_LINK, INNER];
 const CLICK_SOCIAL = new Set(['facebook', 'instagram', 'tiktok', 'x']);
 /** 우리 사이트 주소 — 들어온 곳이 여기면 사이트 안에서 새 탭으로 연 것이다 */
 const OWN_HOST = /^(www\.)?modumoai\.com$/;
@@ -329,8 +328,6 @@ export function channelOf(d = {}, row = {}) {
   if (d.click_src) return CLICK_SOCIAL.has(d.click_src) ? 'SNS·메신저' : '캠페인 링크';
   if (d.inner === 'y' || OWN_HOST.test(String(row.r || ''))) return INNER;
   if (d.display_mode === 'standalone') return APP;
-  // 앞서 본 화면이 있는 탭에서 왔는데 출처가 없으면, 출처를 넘기지 않는 곳의 링크를 누른 것이다 (새로고침·뒤로 가기는 빼고)
-  if (d.hist === 'y' && d.nav === 'navigate') return GUESS_HIDDEN;
   return !row.p || row.p === '/' ? GUESS_HOME : GUESS_LINK;
 }
 
