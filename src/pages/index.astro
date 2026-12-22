@@ -6,7 +6,6 @@ import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
 import { ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz } from '../lib/events';
-import { SITE } from '../lib/site';
 import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts } from '../lib/content';
 import { pickHome } from '../lib/picks';
@@ -99,7 +98,7 @@ const FACET_CHIP = `${CHIP_BASE} border-slate-200 text-slate-600 hover:border-sl
 const VIEW_BTN =
   'inline-flex h-8 items-center gap-1 whitespace-nowrap rounded-[10px] px-2.5 max-sm:px-2 text-[13px] font-semibold text-slate-500 transition hover:text-slate-900 data-[active=true]:bg-slate-900 data-[active=true]:text-white';
 // 상세필터의 줄: 넓은 화면에서는 한 줄(넘치면 옆으로 밀기), 휴대폰에서는 잘리지 않게 줄바꿈
-const CHIP_ROW = 'no-scrollbar -mx-1 flex items-center gap-1.5 px-1 py-0.5 max-sm:flex-wrap sm:overflow-x-auto';
+const CHIP_ROW = '-mx-1 flex flex-wrap items-center gap-1.5 px-1 py-0.5';
 const ROW_LABEL = 'w-10 shrink-0 whitespace-nowrap text-xs font-semibold text-slate-400 max-sm:w-full max-sm:pt-1';
 const COUNT = 'inline-block text-center text-[11px] font-bold tabular-nums opacity-70';
 /** 칩 숫자 칸의 폭을 전체 기준 자릿수로 고정한다 — 조건을 눌러 숫자가 줄어도 칩 폭이 변하지 않아 줄이 흔들리지 않는다 */
@@ -362,7 +361,7 @@ const LEVEL_HELP: Record<string, string> = {
     </div>
 
     <!-- 저장해 둔 보기 방식을 첫 화면부터 적용한다 (깜빡임 방지) -->
-    <script is:inline define:vars={{ defaultView: LIST.defaultView, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
+    <script is:inline define:vars={{ firstPaint: firstItems.length, defaultView: LIST.defaultView, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
       var phone = window.matchMedia('(max-width: 639.98px)').matches;
       try {
         var v = localStorage.getItem('modumoa:listView:v1');
@@ -390,8 +389,10 @@ const LEVEL_HELP: Record<string, string> = {
       // 조건이 붙은 주소(모아보기에서 넘어온 경우 등): 조건에 맞는 카드가 갖춰질 때까지 목록을 비워 둔다 — 상관없는 카드가 잠깐 보였다 바뀌지 않게.
       // 통신이 느리면 1.5초 뒤 있는 것부터 보여 준다
       try {
+        var nav = performance.getEntriesByType('navigation')[0];
+        var spot = nav && nav.type === 'back_forward' && history.state && history.state.spot; // 펼쳐 둔 목록으로 돌아온 경우
         var asked = new URLSearchParams(location.search);
-        if (['f', 'lv', 'pf', 'rw', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (history.state && history.state.spot && history.state.spot.n > document.querySelectorAll('#event-grid > .event-card').length)) {
+        if (['f', 'lv', 'pf', 'rw', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (spot && spot.n > firstPaint)) {
           document.documentElement.dataset.filterWait = '1';
           setTimeout(function () {
             delete document.documentElement.dataset.filterWait;
@@ -415,8 +416,8 @@ const LEVEL_HELP: Record<string, string> = {
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
       <p class="text-2xl" aria-hidden="true">🔍</p>
-      <p class="mt-2 text-base font-bold text-slate-800">조건에 맞는 이벤트가 없습니다</p>
-      <p class="mt-1 text-sm text-slate-500">필터를 바꾸거나 검색어를 지워 보세요.</p>
+      <p id="empty-title" class="mt-2 text-base font-bold text-slate-800">조건에 맞는 이벤트가 없습니다</p>
+      <p id="empty-hint" class="mt-1 text-sm text-slate-500">필터를 바꾸거나 검색어를 지워 보세요.</p>
       <button id="keep-query" type="button" hidden class="mr-1 mt-4 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">조건 없이 다시 찾기</button>
       <button id="reset-filters" type="button" class="mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">필터 초기화</button>
     </div>
@@ -672,6 +673,8 @@ const LEVEL_HELP: Record<string, string> = {
     const picksEl = document.getElementById('home-picks');
     const resetBtn = document.getElementById('reset-filters') as HTMLButtonElement | null;
     const keepBtn = document.getElementById('keep-query');
+    const emptyTitle = document.getElementById('empty-title');
+    const emptyHint = document.getElementById('empty-hint');
     const moreWrap = document.getElementById('more-wrap');
     const moreBtn = document.getElementById('more-btn') as HTMLButtonElement | null;
     const moreCount = document.getElementById('more-count');
@@ -722,6 +725,12 @@ const LEVEL_HELP: Record<string, string> = {
     // 브라우저가 이전 화면을 통째로 보관하면 필요 없지만, 앱 속 브라우저처럼 새로 여는 곳에서는 처음으로 돌아가 버린다
     const cameBack = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward';
     const spot = cameBack ? (history.state?.spot as { n: number; id: string; top: number } | undefined) : undefined;
+    // 한 번 쓴 위치는 지운다 — 남아 있으면 나중에 다른 데를 보다 돌아왔을 때 옛 자리로 간다
+    if (history.state?.spot) {
+      try {
+        history.replaceState({ ...history.state, spot: undefined }, '');
+      } catch {}
+    }
     let limit = Math.max(pageSize, spot?.n ?? 0);
     let done = readSet(DONE_KEY);
     if (searchInput && query) searchInput.value = query;
@@ -1028,7 +1037,7 @@ const LEVEL_HELP: Record<string, string> = {
       // 나머지 카드를 아직 못 불러온 상태에서는 서버가 알려 준 전체 건수를 그대로 쓴다
       // 「오늘 마감」 하나만 켠 화면은 빌드한 날이 그대로면 서버가 센 수가 맞다 (다 불러오기 전에 적은 수가 잠깐 보이지 않게)
       const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hideDone && today === newDate;
-      const knownTotal = loaded ? matched.length : onlyToday ? todayTotal : filtering ? matched.length : total;
+      const knownTotal = loaded ? matched.length : onlyToday && !restFailed ? todayTotal : filtering ? matched.length : total;
       const loading = filtering && !loaded && !restFailed && !onlyToday;
       // 조건이 없을 때의 전체 건수는 제목(휴대폰은 「전체」 칸)에 있으므로 여기서는 비워 둔다
       if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? '' : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
@@ -1036,8 +1045,12 @@ const LEVEL_HELP: Record<string, string> = {
       if (totalEl) totalEl.hidden = !filtering;
       if (!loading && (loaded || restFailed || limit <= cards.length)) delete document.documentElement.dataset.filterWait;
       if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading;
+      // 다 받지 못했으면 「없다」고 하지 않는다
+      const partial = restFailed && !loaded;
+      if (emptyTitle) emptyTitle.textContent = partial ? '이벤트를 다 불러오지 못했습니다' : '조건에 맞는 이벤트가 없습니다';
+      if (emptyHint) emptyHint.textContent = partial ? '통신 상태를 확인하고 새로 고쳐 주세요.' : '필터를 바꾸거나 검색어를 지워 보세요.';
       if (keepBtn) {
-        keepBtn.hidden = !terms.length || !picked.length;
+        keepBtn.hidden = !terms.length || !(picked.length || hideDone);
         keepBtn.textContent = `전체에서 「${query.trim()}」 찾기`;
       }
       if (moreWrap && moreCount) {
@@ -1167,6 +1180,10 @@ const LEVEL_HELP: Record<string, string> = {
     clearAllBtn?.addEventListener('click', resetAll);
     // 결과가 없을 때: 검색어는 그대로 두고 고른 조건만 푼다
     keepBtn?.addEventListener('click', () => {
+      if (hideDone) {
+        hideDone = false;
+        writeFlag(HIDE_DONE_KEY, false);
+      }
       for (const f of FACETS) delete sel[f];
       update();
     });
@@ -1214,6 +1231,12 @@ const LEVEL_HELP: Record<string, string> = {
     document.addEventListener(CHANGE_EVENT, () => {
       done = readSet(DONE_KEY);
       if (hideDone) apply();
+    });
+    // 브라우저가 통째로 보관해 둔 화면으로 돌아왔을 때: 그 사이 완료한 것과 바뀐 날짜를 반영한다
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      done = readSet(DONE_KEY);
+      apply();
     });
     window.addEventListener('storage', (e) => {
       if (e.key === DONE_KEY) {

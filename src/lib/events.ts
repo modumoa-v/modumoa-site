@@ -1,6 +1,6 @@
 import raw from '../data/events.json';
 import { CARD, LIST, RECOMMEND } from './ui';
-import { answerOf, bansAutomation, isEasy, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
+import { answerOf, bansAutomation, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
 
 export interface EventItem {
   id: number;
