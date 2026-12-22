@@ -397,9 +397,12 @@ export const platformGroupKeys = (it: EventItem): string[] => {
 export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
 
 /** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
+/** 「쉬운 것」 — 폰으로 그 자리에서 끝나는 것 (10초컷 또는 무로그인). 휴대폰 홈의 빠른 칸에 쓴다 */
+const isQuick = (it: EventItem): boolean => it.tags.includes('10초컷') || it.tags.includes('무로그인');
 export function facetTokens(it: EventItem): string {
   return [
     ...LEVELS.filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
+    ...(isQuick(it) ? ['lv:easy'] : []),
     ...platformKeys(it).map((k) => `pf:${k}`),
     ...platformGroupKeys(it).map((k) => `pf:${k}`),
     ...rewardKeys(it).map((k) => `rw:${k}`),
@@ -481,6 +484,7 @@ export const STATS = {
   platformGroups: countBy(PLATFORM_GROUPS, platformGroupKeys),
   rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
+  quick: ACTIVE_ITEMS.filter(isQuick).length,
   tenSecond: ACTIVE_ITEMS.filter((it) => it.tags.includes('10초컷')).length,
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
   highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,
