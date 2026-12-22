@@ -58,6 +58,26 @@ export function syncAll(root: ParentNode = document): void {
   syncMarks(root);
 }
 
+/**
+ * 화면 밖 카드를 한가할 때 조금씩 미리 그려 둔다.
+ * .cv-auto 는 카드가 화면에 들어오는 순간 그리므로, 휠을 빨리 내리면 그 순간 일이 몰려 스크롤이 끊긴다.
+ * 처음부터 다 그리면 첫 화면과 필터 반응이 느려지므로, 먼저 화면을 보여 주고 남는 시간에 이어 그린다.
+ */
+const WARM_BATCH = 6;
+let warming = false;
+export function warmCards(): void {
+  if (warming || typeof window.requestIdleCallback !== 'function') return;
+  warming = true;
+  const step = (): void => {
+    const next = Array.from(document.querySelectorAll<HTMLElement>('.cv-auto:not(.cv-ready):not([hidden])')).slice(0, WARM_BATCH);
+    for (const el of next) el.classList.add('cv-ready');
+    if (next.length === WARM_BATCH) window.requestIdleCallback(step);
+    else warming = false;
+  };
+  window.requestIdleCallback(step);
+}
+warmCards();
+
 document.addEventListener('click', (e) => {
   const t = e.target as HTMLElement | null;
   if (!t) return;

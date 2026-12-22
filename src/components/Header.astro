@@ -1,5 +1,5 @@
 ---
-import { TABS, NARROW_HIDDEN_TABS, UTILITY_TABS, type TabKey } from '../lib/site';
+import { TABS, PHONE_MENU, UTILITY_TABS, type TabKey } from '../lib/site';
 import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 
 interface Props {
@@ -8,21 +8,18 @@ interface Props {
 // 「내 기록」은 탭이 아니라 오른쪽 단추다 — 그 화면에서는 탭 줄 강조를 끄고 단추를 켠다
 const isMy = Astro.url.pathname.replace(/\/+$/, '') === '/my';
 const tab: TabKey | null = isMy ? null : (Astro.props.tab ?? 'deals');
-// 휴대폰 메뉴 줄에 없는 탭의 화면에서는 그 윗단계 탭을 휴대폰 폭에서만 강조한다
-const narrowParent = tab ? NARROW_HIDDEN_TABS[tab] : undefined;
 const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
 const OFF = 'bg-slate-100 font-medium text-slate-600';
-const ON_NARROW = 'max-sm:bg-emerald-600 max-sm:font-semibold max-sm:text-white max-sm:shadow-sm sm:bg-slate-100 sm:font-medium sm:text-slate-600';
 // 가운데 메뉴 줄에 놓는 탭과, 오른쪽 「내 기록」 옆에 단추로 놓는 탭
 const MENU = TABS.filter((t) => !UTILITY_TABS.includes(t.key));
 const UTILITY = TABS.filter((t) => UTILITY_TABS.includes(t.key));
-const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition max-sm:min-h-9 max-sm:border-0 max-sm:px-1.5';
+const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1.5 text-[13px] font-semibold transition max-sm:size-9 max-sm:justify-center max-sm:border-0 max-sm:p-0';
 const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (key === 'cards' && CARDS_IS_SAMPLE);
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
   <div class="mx-auto max-w-site px-4 sm:px-6">
-    <div class="flex h-14 items-center justify-between gap-3 max-sm:h-12">
+    <div class="flex h-14 items-center justify-between gap-3 max-sm:h-12 max-sm:gap-1.5">
       <a href="/" class="group flex shrink-0 items-center gap-2 max-sm:min-h-9" aria-label="모두모아 홈">
         <span
           class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 text-white shadow-sm transition group-hover:scale-105"
@@ -33,7 +30,7 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
             <path d="M4 19h16" />
           </svg>
         </span>
-        <span class="text-lg font-extrabold tracking-tight text-slate-900">모두모아</span>
+        <span class="text-lg font-extrabold tracking-tight text-slate-900 max-sm:sr-only">모두모아</span>
       </a>
 
       <!-- 데스크톱 탭 -->
@@ -55,16 +52,37 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
         }
       </nav>
 
+      <!-- 휴대폰 메뉴: 네 묶음을 로고와 같은 줄에 -->
+      <nav class="no-scrollbar flex h-full min-w-0 flex-1 items-stretch justify-between overflow-x-auto px-1 sm:hidden" aria-label="주요 메뉴">
+        {
+          PHONE_MENU.map((m) => {
+            const on = tab !== null && m.tabs.includes(tab);
+            return (
+              <a
+                href={m.href}
+                aria-current={on ? 'page' : undefined}
+                class:list={[
+                  'inline-flex shrink-0 items-center whitespace-nowrap border-b-2 px-2 pt-0.5 text-[15px] tracking-tight',
+                  on ? 'border-emerald-600 font-extrabold text-emerald-700' : 'border-transparent font-semibold text-slate-600',
+                ]}
+              >
+                {m.label}
+              </a>
+            );
+          })
+        }
+      </nav>
+
       <div class="flex shrink-0 items-center gap-1.5">
         {
           UTILITY.map((t) => (
             <a
               href={t.href}
               aria-current={tab === t.key ? 'page' : undefined}
-              class:list={[PILL, tab === t.key ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
+              class:list={[PILL, 'max-sm:hidden', tab === t.key ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
             >
               <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /><path d="M19 19v2H6" /></svg>
-              <span class="max-sm:hidden">{t.label}</span><span class="sm:hidden">{t.short}</span>
+              {t.label}
             </a>
           ))
         }
@@ -73,25 +91,20 @@ const isSample = (key: TabKey) => (key === 'parking' && PARKING_IS_SAMPLE) || (k
         aria-current={isMy ? 'page' : undefined}
         class:list={[PILL, isMy ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
       >
-        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
-        내 기록
+        <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 max-sm:size-[18px]" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
+        <span class="max-sm:sr-only">내 기록</span>
       </a>
       </div>
     </div>
 
-    <!-- 모바일·태블릿 탭 -->
-    <nav class="no-scrollbar flex justify-between gap-1 pb-2.5 max-sm:-mx-2 max-sm:gap-0 max-sm:overflow-x-auto max-sm:pb-0 lg:hidden" aria-label="주요 메뉴">
+    <!-- 태블릿 탭 -->
+    <nav class="no-scrollbar flex justify-between gap-1 pb-2.5 max-sm:hidden lg:hidden" aria-label="주요 메뉴">
       {
         MENU.map((t) => (
           <a
             href={t.href}
             aria-current={tab === t.key ? 'page' : undefined}
-            class:list={[
-              'min-h-9 flex-auto items-center justify-center gap-1 rounded-full px-1 text-[13px] whitespace-nowrap transition-colors max-sm:min-w-9 max-sm:shrink-0 max-sm:rounded-none max-sm:border-b-2 max-sm:bg-transparent max-sm:shadow-none sm:flex-none sm:px-3.5',
-              tab === t.key || narrowParent === t.key ? 'max-sm:border-emerald-600 max-sm:font-bold max-sm:text-emerald-700' : 'max-sm:border-transparent',
-              t.key in NARROW_HIDDEN_TABS ? 'hidden sm:inline-flex' : 'inline-flex',
-              tab === t.key ? ON : narrowParent === t.key ? ON_NARROW : OFF,
-            ]}
+            class:list={['inline-flex min-h-9 flex-none items-center justify-center gap-1 whitespace-nowrap rounded-full px-3.5 text-[13px] transition-colors', tab === t.key ? ON : OFF]}
           >
             {t.short}
             {isSample(t.key) && (

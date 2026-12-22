@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Header from '../components/Header.astro';
+import PhoneSubNav from '../components/PhoneSubNav.astro';
 import Footer from '../components/Footer.astro';
 import SupportCards from '../components/SupportCards.astro';
 import AdSlot from '../components/AdSlot.astro';
@@ -165,6 +166,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         )
       }
       <main id="main" class="@container min-w-0">
+        <PhoneSubNav tab={tab} />
         <slot />
         {
           hasSupport && supportBelow && (

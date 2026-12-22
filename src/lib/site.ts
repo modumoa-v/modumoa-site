@@ -47,10 +47,15 @@ export const TABS = [
 export type TabKey = (typeof TABS)[number]['key'];
 
 /**
- * 휴대폰(640px 미만) 메뉴 줄에는 자리가 없어 넣지 않는 탭 → 그 화면에서 대신 강조할 탭.
- * 지금은 없다 (가이드를 오른쪽 단추로 옮겨 자리가 났다). 메뉴가 늘어 줄이 넘치면 여기에 적는다.
+ * 휴대폰(640px 미만) 메뉴 — 탭을 네 묶음으로 줄여 로고와 같은 줄에 둔다.
+ * tabs: 이 묶음을 켜진 것으로 보여 줄 화면 · sub: 그 화면들 맨 위에 놓을 묶음 안 이동 줄
  */
-export const NARROW_HIDDEN_TABS: Partial<Record<TabKey, TabKey>> = {};
+export const PHONE_MENU: { href: string; label: string; tabs: TabKey[]; sub?: TabKey[] }[] = [
+  { href: '/', label: '이벤트', tabs: ['deals', 'daily'] },
+  { href: '/quiz/', label: '퀴즈', tabs: ['quiz'] },
+  { href: '/parking/', label: '금융·혜택', tabs: ['parking', 'cards', 'guides'], sub: ['parking', 'cards', 'guides'] },
+  { href: '/calc/', label: '계산기', tabs: ['calc'] },
+];
 
 /** 가운데 메뉴 줄이 아니라 머리글 오른쪽(「내 기록」 왼쪽)에 단추로 두는 탭 */
 export const UTILITY_TABS: TabKey[] = ['guides'];

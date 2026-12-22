@@ -149,7 +149,7 @@
 }
 @media (width < 640px) {
   :root {
-    --anchor-top: 97px; /* 마우스 등으로 보는 휴대폰 폭: 머리글 48 + 36 + 테두리 1 + 여백 12 */
+    --anchor-top: 61px; /* 마우스 등으로 보는 휴대폰 폭: 머리글 48 + 테두리 1 + 여백 12 */
   }
 }
 @media (min-width: 1024px) {
@@ -231,6 +231,10 @@ body {
 .cv-auto {
   content-visibility: auto;
   contain-intrinsic-size: auto 190px;
+}
+/* 미리 그려 둔 카드 (src/scripts/cards.ts 의 warmCards 가 한가할 때 붙인다) */
+.cv-auto.cv-ready {
+  content-visibility: visible;
 }
 
 /* 카드 완료(숨김) 표시 */
@@ -555,36 +559,51 @@ html[data-view='list'] #event-grid .ec-foot {
   }
 }
 
-/* 휴대폰 카드: 태그와 동작은 한 줄에 놓고, 긴 제목·경품은 격자와 목록 모두 끝까지 보여 준다. */
+/* 휴대폰 카드: [D-day 주최사 … 태그] / 제목 / 경품 / 날짜 네 줄로 촘촘하게. 완료 단추는 오른쪽 아래.
+   카드 전체가 상세로 가는 링크라 「상세 보기」 글자는 두지 않는다. 제목은 끝까지, 경품은 두 줄까지 보여 준다. */
 @media (width < 640px) {
+  .cv-auto { contain-intrinsic-size: auto 106px; }
   .event-card {
-    padding: 0.75rem 0.875rem 0.625rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: 0.875rem;
     box-shadow: none;
     translate: none;
   }
   .event-card:not([hidden]) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'head tags tags' 'title title title' 'reward reward foot' 'meta meta foot';
     column-gap: 0.5rem;
+    row-gap: 0.1875rem;
     align-items: center;
   }
-  .event-card :is(.ec-head, .event-title, .ec-meta, .ec-reward) {
-    grid-column: 1 / -1;
+  .event-card > * { margin: 0; padding: 0; }
+  .event-card .ec-head {
+    grid-area: head;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    gap: 0.375rem;
   }
-  .event-card .event-title { font-size: 1rem; }
-  html[data-view='list'] #event-grid .event-card {
-    padding: 0.625rem 0.75rem;
-    column-gap: 0.5rem;
-    border-radius: 0.75rem;
+  .event-card .ec-head > span:last-child { flex-direction: row-reverse; }
+  .event-card .ec-tags { grid-area: tags; justify-self: end; flex-wrap: nowrap; gap: 0.25rem; }
+  .event-card .event-title { grid-area: title; font-size: 1rem; line-height: 1.35; }
+  .event-card .ec-reward {
+    grid-area: reward;
+    align-self: start;
+    gap: 0.25rem;
+    background: none;
   }
-  html[data-view='list'] #event-grid .event-title {
-    grid-column: 1 / -1;
-    font-size: 0.9375rem;
+  .event-card .ec-reward svg { width: 0.9375rem; height: 0.9375rem; margin-top: 0.0625rem; }
+  .event-card .ec-reward > span {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
   }
-  html[data-view='list'] #event-grid .ec-foot {
-    grid-row: 3 / span 2;
-    margin: 0;
-  }
+  .event-card .ec-meta { grid-area: meta; }
+  .event-card .ec-foot { grid-area: foot; align-self: end; justify-self: end; }
+  .event-card .ec-more { display: none; }
 }
 
 /* ── 한 줄 목록(DealRow 등): 넓은 화면에서는 2단으로 놓아 오른쪽이 비지 않게 한다 ──
