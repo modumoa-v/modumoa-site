@@ -3,16 +3,14 @@ import { SITE, INTEGRATIONS } from '../lib/site';
 import { BUILD_DATE, formatUpdatedAt } from '../lib/events';
 
 const year = BUILD_DATE.slice(0, 4);
+// 세 열: 이벤트 · 금융·혜택 · 안내. 구독·기록 주소는 맨 아래 한 줄로 둔다
 const COLS = [
   {
     title: '이벤트',
     links: [
       { href: '/', label: '전체 이벤트' },
       { href: '/events/today/', label: '오늘 마감' },
-      { href: '/events/quiz/', label: '이벤트 퀴즈 정답' },
       { href: '/quiz/', label: '앱테크 퀴즈 정답' },
-      { href: '/events/no-login/', label: '무로그인' },
-      { href: '/events/', label: '모아보기 전체' },
       { href: '/daily/', label: '오늘의 정리' },
     ],
   },
@@ -26,16 +24,6 @@ const COLS = [
     ],
   },
   {
-    title: '구독·기록',
-    links: [
-      { href: '/my/', label: '내 기록' },
-      { href: '/calendar.ics', label: '마감 달력 구독 (.ics)' },
-      { href: '/rss.xml', label: 'RSS' },
-      ...(INTEGRATIONS.telegramUrl ? [{ href: INTEGRATIONS.telegramUrl, label: '텔레그램 채널' }] : []),
-      ...(INTEGRATIONS.openChatUrl ? [{ href: INTEGRATIONS.openChatUrl, label: '카카오 오픈채팅' }] : []),
-    ],
-  },
-  {
     title: '안내',
     links: [
       { href: '/about/', label: '사이트 소개' },
@@ -44,6 +32,14 @@ const COLS = [
       { href: '/privacy/', label: '개인정보처리방침' },
     ],
   },
+];
+/** 맨 아래 작은 글씨 한 줄 — 기록·구독 주소 (채널 주소는 설정했을 때만) */
+const SMALL = [
+  { href: '/my/', label: '내 기록' },
+  { href: '/calendar.ics', label: '마감 달력 구독 (.ics)' },
+  { href: '/rss.xml', label: 'RSS' },
+  ...(INTEGRATIONS.telegramUrl ? [{ href: INTEGRATIONS.telegramUrl, label: '텔레그램 채널' }] : []),
+  ...(INTEGRATIONS.openChatUrl ? [{ href: INTEGRATIONS.openChatUrl, label: '카카오 오픈채팅' }] : []),
 ];
 ---
 
@@ -67,15 +63,15 @@ const COLS = [
         <p class="mt-2 text-xs text-slate-500">이벤트 데이터 갱신 {formatUpdatedAt()} (KST)</p>
       </div>
 
-      <nav class="grid grid-cols-2 gap-6 text-sm sm:grid-cols-4" aria-label="바닥글 메뉴">
+      <nav class="grid grid-cols-[auto_auto_auto] justify-between gap-x-3 text-[13px] sm:grid-cols-3 sm:justify-normal sm:gap-6 sm:text-sm" aria-label="바닥글 메뉴">
         {
           COLS.map((col) => (
             <div>
               <p class="text-xs font-semibold tracking-wider text-slate-400">{col.title}</p>
-              <ul class="mt-2 space-y-1.5">
+              <ul class="mt-1 sm:mt-2 sm:space-y-1.5">
                 {col.links.map((l) => (
                   <li>
-                    <a class="text-slate-600 hover:text-emerald-700" href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
+                    <a class="block whitespace-nowrap py-2 text-slate-600 hover:text-emerald-700 sm:inline sm:py-0" href={l.href}>
                       {l.label}
                     </a>
                   </li>
@@ -86,7 +82,18 @@ const COLS = [
         }
       </nav>
     </div>
-    <div class="mt-8 border-t border-slate-100 pt-5 text-xs leading-relaxed text-slate-400">
+    <div class="mt-8 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-400 max-sm:mt-5">
+      <ul class="-ml-1 mb-2 flex flex-wrap items-center gap-x-1 text-slate-500" aria-label="기록·구독">
+        {
+          SMALL.map((l) => (
+            <li>
+              <a class="inline-flex min-h-9 items-center px-1 underline-offset-2 hover:text-emerald-700 hover:underline" href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
       © {year} {SITE.name}. 정보 제공 목적의 페이지이며 특정 금융상품·서비스의 가입을 권유하지 않습니다. 금리·캐시백·지원금은 변동될 수 있으니 신청 전 해당
       기관의 공식 안내를 확인하세요.
     </div>

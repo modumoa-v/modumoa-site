@@ -9,8 +9,8 @@ export const SITE = {
   locale: 'ko_KR',
   /** 글 작성 주체 — 개인 이름을 쓰지 않는다 */
   author: '모두모아 편집팀',
-  /** 문의 메일 (도메인 메일 연결 후 PUBLIC_CONTACT_EMAIL 로 설정). 비어 있으면 화면에 노출하지 않는다 */
-  contactEmail: (env.PUBLIC_CONTACT_EMAIL as string | undefined) || '',
+  /** 문의 메일 — 사이트 공개 문의 주소(도메인 메일). PUBLIC_CONTACT_EMAIL 로 바꿀 수 있고, 비워 두면 이 기본값을 쓴다 */
+  contactEmail: (env.PUBLIC_CONTACT_EMAIL as string | undefined) || 'help@modumoai.com',
 } as const;
 
 /** 외부 서비스 식별자 — 전부 선택값. 비어 있으면 관련 태그 자체가 출력되지 않는다 */
