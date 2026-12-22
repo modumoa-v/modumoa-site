@@ -29,7 +29,7 @@ const PLATFORM_EXTRA = PLATFORM_GROUPS.map((o) => ({ ...o, count: STATS.platform
 const QUICK = [
   { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, phone: true, color: 'text-rose-600' },
   { label: '오늘 신규', facet: 'st', value: 'new', count: STATS.newToday },
-  { label: '간단', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
+  { label: '간단', phoneLabel: '간단 참여', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
   { label: '무로그인', facet: 'lv', value: '무로그인', count: STATS.noLogin },
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
@@ -178,7 +178,7 @@ const LEVEL_HELP: Record<string, string> = {
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
             {QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden', t.phoneOnly && 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value] ?? (t.value === 'high' ? '경품 표기 금액 5만 원 이상' : undefined)}>
-                {t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
+                {t.phoneLabel ? <><i class="not-italic max-sm:hidden">{t.label}</i><i class="not-italic sm:hidden">{t.phoneLabel}</i></> : t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
               </button>
             ))}
             <a href="/my/" id="tab-mine" class:list={[QUICK_CHIP, 'max-sm:hidden']} hidden data-label="찜 목록"><svg viewBox="0 0 24 24" class="size-3.5 self-center fill-amber-500 text-amber-500" aria-hidden="true"><use href="#i-bookmark" /></svg>찜<span class={COUNT}>0</span></a>

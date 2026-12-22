@@ -89,8 +89,8 @@ export function warmCards(): void {
 warmCards();
 
 /**
- * 찜·완료를 누른 뒤 화면 아래에 잠깐 뜨는 알림. 켜면 「찜·완료」로 가는 길을, 끄면 되돌리기를 준다.
- * 「완료 숨김」을 켜 두면 카드가 바로 사라지므로 완료는 켤 때도 되돌리기를 준다.
+ * 찜·완료를 누른 뒤 화면 아래에 잠깐 뜨는 알림. 언제나 되돌릴 수 있고, 켰을 때는 모아 둔 곳으로 가는 길도 준다.
+ * (「찜·완료」 화면 안에서는 이미 그곳이므로 길은 뺀다)
  */
 let toast: HTMLElement | null = null;
 let toastTimer = 0;
@@ -108,22 +108,20 @@ function notify(key: string, id: number, on: boolean): void {
   }
   const text = document.createElement('span');
   const saved = key === SAVED_KEY;
-  text.textContent = saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? '완료로 표시했어요' : '완료 표시를 풀었어요';
+  text.textContent = saved ? (on ? '찜했어요' : '찜을 취소했어요') : on ? '완료로 표시했어요' : '완료를 취소했어요';
   toast.replaceChildren(text);
-  if (!(saved && on)) {
-    const undo = document.createElement('button');
-    undo.type = 'button';
-    undo.textContent = '되돌리기';
-    undo.addEventListener('click', () => {
-      if (readSet(key).has(id) === on) toggleIn(key, id);
-      hideToast();
-    });
-    toast.append(undo);
-  }
-  if (on) {
+  const undo = document.createElement('button');
+  undo.type = 'button';
+  undo.textContent = '되돌리기';
+  undo.addEventListener('click', () => {
+    if (readSet(key).has(id) === on) toggleIn(key, id);
+    hideToast();
+  });
+  toast.append(undo);
+  if (on && location.pathname !== '/my/') {
     const link = document.createElement('a');
     link.href = saved ? '/my/' : '/my/#done';
-    link.textContent = '찜·완료 보기';
+    link.textContent = saved ? '찜 보기' : '완료 보기';
     toast.append(link);
   }
   window.clearTimeout(toastTimer);
