@@ -48,6 +48,12 @@ export function syncMarks(root: ParentNode = document): void {
     if (label) label.textContent = btn.hasAttribute('data-short') ? '찜' : on ? '찜함' : '찜하기'; // 카드에서는 색만 바뀐다
   });
 
+  // 홈 탭 줄의 「찜」 — 찜한 것이 있을 때만 보인다
+  const tab = document.getElementById('tab-mine');
+  if (tab) {
+    tab.hidden = !saved.size;
+    if (tab.lastElementChild) tab.lastElementChild.textContent = saved.size > 99 ? '99+' : String(saved.size);
+  }
   const count = document.querySelector<HTMLElement>('[data-my-count]');
   if (count) {
     const n = saved.size;

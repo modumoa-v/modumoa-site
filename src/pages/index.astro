@@ -183,6 +183,15 @@ const LEVEL_HELP: Record<string, string> = {
                 {t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
               </button>
             ))}
+            <a href="/my/" id="tab-mine" class={QUICK_CHIP} hidden data-label="찜 목록"><svg viewBox="0 0 24 24" class="size-3.5 self-center fill-amber-500 text-amber-500" aria-hidden="true"><use href="#i-bookmark" /></svg>찜<span class={COUNT}>0</span></a>
+            <script is:inline>
+              // 찜한 것이 있을 때만 보인다. 화면이 그려지기 전에 정해서 탭 줄이 흔들리지 않게 한다 (그 뒤는 src/scripts/cards.ts)
+              try {
+                const n = JSON.parse(localStorage.getItem('modumoa:saved:v1') || '[]').length;
+                const t = document.getElementById('tab-mine');
+                if (n) (t.hidden = false), (t.lastElementChild.textContent = n > 99 ? '99+' : n);
+              } catch {}
+            </script>
           </div>
         <!-- 상세 필터(상태·난이도·플랫폼·경품·분야) 접기·펼치기. 기본 상태는 src/lib/ui.ts 의 LIST.filtersOpen -->
         <button
@@ -481,7 +490,7 @@ const LEVEL_HELP: Record<string, string> = {
     #quick-chips { order: 1; display: flex; column-gap: var(--tab-gap); padding: 0; }
     /* 왼쪽은 고르는 탭, 오른쪽 끝은 찾는 도구 — 위의 「오늘의 정리」 단추와 오른쪽 끝을 맞춘다 */
     #filters-toggle { order: 3; margin-left: auto; }
-    #quick-chips button {
+    #quick-chips :is(button, a) {
       position: relative;
       align-items: baseline;
       gap: 0.375rem;
@@ -495,17 +504,17 @@ const LEVEL_HELP: Record<string, string> = {
       font-size: 0.9375rem;
       scale: none;
     }
-    #quick-chips button > span { color: var(--color-slate-900); font-size: 1.375rem; font-weight: 800; font-variant-numeric: proportional-nums; text-align: left; opacity: 1; }
+    #quick-chips :is(button, a) > span { color: var(--color-slate-900); font-size: 1.375rem; font-weight: 800; font-variant-numeric: proportional-nums; text-align: left; opacity: 1; }
     /* 「전체」에는 숫자가 없어도 옆 탭과 글자 높이를 맞춘다 */
     #filter-all::before { content: '\200b'; width: 0; margin-right: -0.375rem; font-size: 1.375rem; font-weight: 800; }
     #quick-chips [data-value='today'] > span { color: var(--color-rose-600); }
-    #quick-chips button:hover, #quick-chips [data-active='true'] { color: var(--color-slate-900); }
-    #quick-chips button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; }
-    #quick-chips button:hover::after { background: var(--color-slate-300); }
+    #quick-chips :is(button, a):hover, #quick-chips [data-active='true'] { color: var(--color-slate-900); }
+    #quick-chips :is(button, a)::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; }
+    #quick-chips :is(button, a):hover::after { background: var(--color-slate-300); }
     #quick-chips [data-active='true']::after, #quick-chips [data-active='true']:hover::after { background: var(--color-emerald-600); }
     @media (width < 880px) {
-      #quick-chips button { font-size: 0.8125rem; }
-      #quick-chips button > span, #filter-all::before { font-size: 1.0625rem; }
+      #quick-chips :is(button, a) { font-size: 0.8125rem; }
+      #quick-chips :is(button, a) > span, #filter-all::before { font-size: 1.0625rem; }
       #top-panel h1 { font-size: 1.375rem; }
       #filters-toggle [data-wide] { display: none; }
     }
@@ -524,7 +533,7 @@ const LEVEL_HELP: Record<string, string> = {
       #filters { margin-top: 0.25rem; }
       #filter-line { border-color: var(--color-slate-200); }
       #filter-all { align-items: center; }
-      #quick-chips [data-facet] { display: none; }
+      #quick-chips :is([data-facet], #tab-mine) { display: none; }
       #search-form { display: block; order: 2; flex: 0 1 51rem; margin-left: calc(2.875rem - 1.625rem - var(--tab-gap)); align-self: center; padding-bottom: 0.375rem; }
     }
     #detail-filters { margin-top: 0; padding-block: 0.75rem; }
@@ -552,14 +561,20 @@ const LEVEL_HELP: Record<string, string> = {
       padding-inline: 0;
       overflow: visible;
     }
-    #quick-chips button {
+    /* 「찜」까지 네 칸이면 글자 길이에 맞춰 나눈다 */
+    #quick-chips:has(#tab-mine:not([hidden])) {
+      grid-template-columns: 1.1fr 1.35fr 1.1fr 0.85fr;
+      gap: 0.3125rem;
+      :is(button, a) { gap: 0.25rem; letter-spacing: -0.02em; }
+    }
+    #quick-chips :is(button, a) {
       justify-content: center;
       min-height: 2.5rem;
       padding: 0;
       border-radius: 0.75rem;
       font-size: 0.875rem;
     }
-    #quick-chips button > span { min-width: 0 !important; font-size: 0.9375rem; opacity: 1; }
+    #quick-chips :is(button, a) > span { min-width: 0 !important; font-size: 0.9375rem; opacity: 1; }
     #quick-chips button[data-active='true'] > span { color: inherit; }
     /* 상세필터 1단계: 많이 쓰는 조건만 이어서 놓는다. 위 칸에 있는 오늘 마감·간단은 되풀이하지 않는다 */
     #detail-filters:not([data-more]) {

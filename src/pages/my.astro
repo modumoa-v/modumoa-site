@@ -13,6 +13,7 @@ const trail = [
 /** 기록이 없을 때 보여 줄 이벤트 */
 const picks = pickThree([...ACTIVE_ITEMS].sort(SORTERS.best)).map((p) => p.item);
 const TAB = 'min-h-10 flex-1 rounded-full px-6 text-[15px] font-bold text-slate-600 transition aria-selected:bg-white aria-selected:text-emerald-700 aria-selected:shadow-sm sm:min-w-32';
+const HEAD = 'mb-3 text-xl font-extrabold tracking-tight text-slate-900 max-lg:hidden';
 const LIST = 'divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white';
 const BTN = 'inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700';
 ---
@@ -37,16 +38,21 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
       </section>
 
       <div class="group-data-empty/my:hidden">
-      <div class="mt-5 flex rounded-full bg-slate-100 p-1 sm:inline-flex" role="tablist" aria-label="찜·완료">
+      <div class="mt-5 flex rounded-full bg-slate-100 p-1 sm:inline-flex lg:hidden" role="tablist" aria-label="찜·완료">
         <button type="button" role="tab" id="tab-saved" aria-controls="panel-saved" aria-selected="true" class={TAB}>찜 <span id="n-saved" class="tabular-nums">0</span></button>
         <button type="button" role="tab" id="tab-done" aria-controls="panel-done" aria-selected="false" tabindex="-1" class={TAB}>완료 <span id="n-done" class="tabular-nums">0</span></button>
       </div>
 
-      <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" class="mt-4" data-track-section="my-saved">
+      <!-- 넓은 화면은 찜과 완료를 나란히, 좁은 화면은 탭으로 고른 것만 (data-off) -->
+      <div class="lg:mt-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" class="mt-4 max-lg:data-off:hidden" data-track-section="my-saved">
+        <h2 class={HEAD}>찜 <span data-n="n-saved" class="tabular-nums text-amber-700">0</span></h2>
+        <h3 class="mb-2 text-base font-extrabold text-slate-900 max-lg:hidden">마감 빠른 순 <span class="text-sm font-medium text-slate-500">완료한 것은 뒤로</span></h3>
         <ul id="list-saved" class={LIST}></ul>
       </section>
 
-      <section id="panel-done" role="tabpanel" aria-labelledby="tab-done" class="mt-4" data-track-section="my-done" hidden>
+      <section id="panel-done" role="tabpanel" aria-labelledby="tab-done" class="mt-4 max-lg:data-off:hidden" data-track-section="my-done" data-off>
+        <h2 class={HEAD}>완료 <span data-n="n-done" class="tabular-nums text-emerald-700">0</span></h2>
         <div id="box-wait">
           <h2 class="mb-2 text-base font-extrabold text-slate-900">발표 대기 <span id="n-wait" class="tabular-nums text-sky-700">0</span></h2>
           <ul id="list-wait" class={LIST}></ul>
@@ -56,6 +62,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
           <ul id="list-past" class={LIST}></ul>
         </div>
       </section>
+      </div>
 
       </div>
 
@@ -86,7 +93,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             if (text != null) e.textContent = text;
             return e;
           };
-          const put = (id, n) => (document.getElementById(id).textContent = String(n));
+          const put = (id, n) => document.querySelectorAll(`#${id}, [data-n="${id}"]`).forEach((e) => (e.textContent = String(n)));
 
           /** 카드와 같은 단추. 누르는 일은 src/scripts/cards.ts 가 맡는다 */
           const mark = (id, kind, on) => {
@@ -125,7 +132,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
               const on = t.id === `tab-${k}`;
               t.setAttribute('aria-selected', String(on));
               t.tabIndex = on ? 0 : -1;
-              document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+              document.getElementById(t.getAttribute('aria-controls')).toggleAttribute('data-off', !on);
             }
           };
           tabs.forEach((t, i) => {
