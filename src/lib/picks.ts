@@ -84,6 +84,6 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
   take('바로 하세요', rest().find((it) => it.deadline === soonest));
   take('많이 뽑아요', rest().filter((it) => onlyWinners(it) >= 30).sort((a, b) => onlyWinners(b) - onlyWinners(a))[0]);
   const seen = new Map(popular.map((id, i) => [id, i]));
-  take('많이들 봤어요', rest().filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)[0]);
+  take('자주 봤어요', rest().filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)[0]);
   return out;
 }
