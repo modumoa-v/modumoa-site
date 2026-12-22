@@ -98,7 +98,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${kind === 'save' ? 'bookmark' : 'check'}"></use></svg><span data-label>${kind === 'save' ? '찜' : on ? '완료됨' : '완료'}</span>`;
             return b;
           };
-          const row = (it, isDone) => {
+          const row = (it, isSaved, isDone) => {
             const d = days(it.deadline);
             const li = el('li', `group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-slate-50${!isDone && d < 0 ? ' opacity-60' : ''}`);
             const meta = el('p', 'col-span-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 sm:col-span-1');
@@ -111,8 +111,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             const a = el('a', 'col-span-2 mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500 sm:col-span-1', it.title);
             a.href = `/deal/${it.id}/`;
             const marks = el('span', 'mark-set col-start-2 max-sm:mt-1.5 sm:row-span-3 sm:row-start-1');
-            if (!isDone) marks.append(mark(it.id, 'save', true));
-            marks.append(mark(it.id, 'done', isDone));
+            marks.append(mark(it.id, 'save', isSaved), mark(it.id, 'done', isDone));
             li.append(meta, a, el('p', 'col-start-1 mt-0.5 text-[13px] text-emerald-800', it.reward || ''), marks);
             return li;
           };
@@ -143,8 +142,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
           /** list 가 없으면 개수만 적고 목록 자리에 안내(text)를 둔다 */
           const draw = (list, text) => {
             const done = ids('modumoa:done:v1');
-            // 찜했더라도 참여를 마쳤으면 「완료」에만 둔다
-            const saved = new Set([...ids('modumoa:saved:v1')].filter((id) => !done.has(id)));
+            const saved = ids('modumoa:saved:v1');
             root.toggleAttribute('data-empty', !saved.size && !done.size);
             put('n-saved', saved.size);
             put('n-done', done.size);
@@ -153,16 +151,16 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
             const pick = (set) => (list || []).filter((it) => set.has(it.id));
             const wait = pick(done).filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
             const past = pick(done).filter((it) => !it.announce || it.announce < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
-            // 아직 참여할 수 있는 것을 마감 빠른 순으로, 끝난 것은 그 아래에
-            const mine = pick(saved);
-            const live = mine.filter((it) => it.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline));
-            const over = mine.filter((it) => it.deadline < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
+            // 찜: 아직 참여할 것(마감 빠른 순) → 참여를 마친 것 → 참여하지 못하고 끝난 것
+            const rank = (it) => (done.has(it.id) ? 1 : it.deadline < today ? 2 : 0);
+            const mine = pick(saved).sort((a, b) => rank(a) - rank(b) || a.deadline.localeCompare(b.deadline));
+            const rows = (items) => items.map((it) => row(it, saved.has(it.id), done.has(it.id)));
             put('n-wait', wait.length);
             document.getElementById('box-wait').hidden = !wait.length;
             document.getElementById('box-past').hidden = wait.length > 0 && !past.length;
-            fill('list-saved', [...live, ...over].map((it) => row(it, false)), text || '찜한 이벤트가 없습니다. 이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
-            fill('list-wait', wait.map((it) => row(it, true)), '');
-            fill('list-past', past.map((it) => row(it, true)), text || '완료한 이벤트가 없습니다. 참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
+            fill('list-saved', rows(mine), text || '찜한 이벤트가 없습니다. 이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
+            fill('list-wait', rows(wait), '');
+            fill('list-past', rows(past), text || '완료한 이벤트가 없습니다. 참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
             root.removeAttribute('data-wait');
           };
           window.myRecords = { draw, first: null };

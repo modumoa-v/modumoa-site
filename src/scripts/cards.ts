@@ -52,7 +52,7 @@ export function syncMarks(root: ParentNode = document): void {
 
   const count = document.querySelector<HTMLElement>('[data-my-count]');
   if (count) {
-    const n = [...saved].filter((id) => !done.has(id)).length;
+    const n = saved.size;
     count.hidden = !n;
     count.textContent = n > 99 ? '99+' : String(n);
     count.setAttribute('aria-label', `찜 ${n}건`);

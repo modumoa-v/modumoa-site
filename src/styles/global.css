@@ -238,8 +238,12 @@ body {
 }
 
 /* 카드 완료(숨김) 표시 */
-.event-card.is-done {
+/* 찜·완료 단추는 흐리게 하지 않는다. 흐려진 칸은 카드 전체 링크 위로 올라오므로 누름을 받지 않게 한다 */
+.event-card.is-done > :not(.ec-foot) {
   opacity: 0.55;
+}
+.event-card.is-done > :not(.ec-foot, .event-title) {
+  pointer-events: none;
 }
 
 .event-card.is-done .event-title {
@@ -558,7 +562,7 @@ html[data-sort-wait] #event-grid {
   .event-card .mark-btn svg { display: none; }
 }
 
-/* 머리글 「내 기록」 옆 숫자 — 찜하고 아직 참여하지 않은 건수 */
+/* 머리글 「내 기록」 옆 숫자 — 찜한 건수 */
 .my-count {
   position: absolute;
   top: -0.375rem;
