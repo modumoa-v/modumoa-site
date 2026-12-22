@@ -42,7 +42,7 @@ const TILES = [
 /** 휴대폰 빠른 칸 — 폰은 「오늘 끝나는 것」과 「금방 되는 것」만 앞에 둔다. 나머지 조건은 상세필터에 있다 */
 const PHONE_QUICK = [
   { label: '오늘 마감', facet: 'st', value: 'today', count: STATS.today, first: STATS.today, color: 'text-rose-600' },
-  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.quick, first: STATS.quickToday, color: 'text-emerald-700' },
+  { label: '쉬운 것', facet: 'lv', value: 'easy', count: STATS.easy, first: STATS.easyToday, color: 'text-emerald-700' },
 ];
 // 목록은 기본 정렬(LIST.defaultSort — 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
@@ -466,6 +466,7 @@ const STAT =
       if (phone && !/[?&](f|lv|pf|rw|cat|q)=/.test(location.search)) {
         var first = document.querySelector('#quick-chips [data-value="today"]:not(:disabled)');
         if (first) {
+          document.documentElement.setAttribute('data-today-only', '');
           first.dataset.active = 'true';
           document.getElementById('filter-all').dataset.active = 'false';
           document.getElementById('result-shown').textContent = first.querySelector('[data-count]').textContent + '개';
@@ -624,7 +625,7 @@ const STAT =
 
   /**
    * 정렬 함수 — src/lib/events.ts 의 SORTERS 와 같은 순서를 내야 한다 (서버가 그린 첫 화면과 어긋나지 않게).
-   * deadline 마감 임박순: 마감 날짜 → 같은 날 안에서 쉬운 것(data-ease 작은 것) → 가산점(data-bonus) 큰 것 → 새로 올라온 것
+   * deadline 마감 임박순: 마감 날짜 → 같은 날 안에서 정보가 다 있고 쉬운 것(data-ease 작은 것) → 가산점(data-bonus) 큰 것 → 새로 올라온 것
    * easy     쉬운 것부터: 점수(data-score) 높은 것 → 마감 가까운 것 → 새로 올라온 것
    */
   /** 카드에서 한 번만 읽어 두는 값 — 정렬·필터·검색 때마다 data-* 를 다시 읽지 않는다 */
@@ -770,8 +771,9 @@ const STAT =
       for (const card of list) {
         const d = card.dataset;
         const answer = d.answer === '1';
+        // 「설문·퀴즈」 분야 이름은 뺀다 — 넣으면 「설문」으로 찾을 때 퀴즈만 있는 이벤트까지 나온다
         // 검색 대상은 자료(주최사·제목(화면에 줄여 보인 것 + 원래 제목)·분야·경품·태그)만 — 「완료」「상세 보기」「NEW」 같은 화면 글자는 넣지 않는다
-        const hay = [textOf(card, '.ec-head > span'), textOf(card, '.event-title'), card.querySelector('.event-title a')?.getAttribute('aria-label') || '', d.category || '', textOf(card, '.ec-reward'), d.tags || '', answer ? '정답' : '']
+        const hay = [textOf(card, '.ec-head > span'), textOf(card, '.event-title'), card.querySelector('.event-title a')?.getAttribute('aria-label') || '', d.category === '설문·퀴즈' ? '' : d.category || '', textOf(card, '.ec-reward'), d.tags || '', answer ? '정답' : '']
           .join(' ')
           .toLowerCase()
           .replace(/\s+/g, ' ')
@@ -978,6 +980,8 @@ const STAT =
         }
       }
       // 나머지 카드를 다 불러온 뒤에만 숫자를 바꾼다 (그 전에는 서버가 센 전체 기준 숫자)
+      // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
+      document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
       if (loaded) {
         for (const b of chipEls) {
           const n = counts.get(b) ?? 0;

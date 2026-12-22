@@ -263,13 +263,16 @@ function initSinks(): void {
 }
 
 /** 자체 로그 대기열 — 4초마다, 20건이 차면, 화면을 떠날 때 한 번에 보낸다 */
-const queue: { n: string; p: string; r: string; s?: string; d: Params }[] = [];
+const queue: { n: string; p: string; r: string; s?: string; d: Params; at: number }[] = [];
 let flushTimer: number | undefined;
 function flush(): void {
   window.clearTimeout(flushTimer);
   flushTimer = undefined;
   if (!queue.length) return;
-  const body = JSON.stringify({ b: queue.splice(0, queue.length) });
+  // 모았다가 보내므로 받은 시각만으로는 여러 기록이 같은 때에 일어난 것처럼 된다. 각 기록이 몇 ms 전 일인지(a)를 함께 보낸다.
+  // 서버는 받은 시각을 바로잡는 데만 쓰고 따로 저장하지 않는다. 방문자 기기의 시계는 보내지 않는다
+  const now = Date.now();
+  const body = JSON.stringify({ b: queue.splice(0, queue.length).map(({ at, ...e }) => ({ ...e, a: Math.max(0, now - at) })) });
   try {
     // text/plain 으로 보내 사전 요청(preflight) 없이 전송한다
     navigator.sendBeacon(ENDPOINT, new Blob([body], { type: 'text/plain' }));
@@ -316,7 +319,7 @@ export function track(name: string, params: Params = {}, opts: OwnOptions = {}):
     if (GA_ID && !opts.ownOnly) gtag('event', name, clean);
     // 자체 로그는 몇 건씩 묶어 보낸다 (요청 수를 줄이기 위해). 스크롤 단계는 떠날 때의 최대 위치로 충분해 보내지 않는다
     if (ENDPOINT && typeof navigator.sendBeacon === 'function' && name !== 'scroll_depth') {
-      queue.push({ n: name, p: location.pathname, r: refHost(), s: sessionId() || undefined, d: own });
+      queue.push({ n: name, p: location.pathname, r: refHost(), s: sessionId() || undefined, d: own, at: Date.now() });
       // 화면을 떠나는 기록은 기다리지 않고 바로 보낸다 (탭이 닫히면 타이머가 돌지 않는다)
       if (queue.length >= 20 || name === 'page_leave') flush();
       else if (flushTimer === undefined) flushTimer = window.setTimeout(flush, 4000);

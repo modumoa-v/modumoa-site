@@ -23,11 +23,17 @@ const count = items.length;
 const path = `/events/${hub.slug}/`;
 const dateLabel = formatMonthDay(BUILD_DATE);
 
-/** 카드형 목록은 화면에 90건까지만. 나머지는 홈 검색으로 넘긴다 */
-const CARD_LIMIT = 90;
+/**
+ * 카드는 24인치 화면(1920×1080)에 들어오는 만큼만 보여 주고, 나머지는 같은 조건이 켜진 홈에서 이어 보게 한다.
+ * 카드를 수십 장 깔면 스크롤이 끊기고, 홈에 있는 정렬·필터도 쓸 수 없다.
+ * 퀴즈는 정답을 찾으러 오는 곳이라 확인된 정답을 모두 싣고, 정답이 없는 것은 싣지 않는다.
+ */
+const CARD_LIMIT = 8;
+/** 이만큼까지는 나누지 않고 모두 보여 준다 */
+const CARD_ALL = 12;
 const asRows = hub.slug === 'quiz';
-const shown = asRows ? items : items.slice(0, CARD_LIMIT);
-const more = count - shown.length;
+const shown = asRows ? items.filter(hasAnswer) : count <= CARD_ALL ? items : items.slice(0, CARD_LIMIT);
+const homeHref = `/?${new URLSearchParams(hub.home)}#filters`;
 
 const noLogin = items.filter((it) => it.tags.includes('무로그인')).length;
 const closingToday = items.filter((it) => it.deadline === BUILD_DATE).length;
@@ -52,7 +58,7 @@ const trail = [
 const jsonLd = [
   breadcrumb(Astro.site, trail),
   webPage(Astro.site, { type: 'CollectionPage', name: hub.heading, description, path, dateModified: UPDATED_AT }),
-  itemList(Astro.site, hub.heading, items.slice(0, 30).map((it) => ({ name: it.title, path: `/deal/${it.id}/` })), count),
+  itemList(Astro.site, hub.heading, shown.slice(0, 30).map((it) => ({ name: it.title, path: `/deal/${it.id}/` })), count),
   faqPage(hub.faq),
 ];
 ---
@@ -79,7 +85,7 @@ const jsonLd = [
         <a href="/quiz/" class="whitespace-nowrap font-bold text-sky-800 underline" data-label="오늘의 퀴즈 정답(앱테크)으로">오늘의 퀴즈 정답 →</a>
       </p>
     )}
-    {count > 8 && <ListSearch target="hub-list" class="mt-4" placeholder={asRows ? '퀴즈 제목·주최사·정답 검색' : undefined} />}
+    {asRows && shown.length > 8 && <ListSearch target="hub-list" class="mt-4" placeholder="퀴즈 제목·주최사·정답 검색" />}
 
     {
       count === 0 && (
@@ -103,28 +109,22 @@ const jsonLd = [
           ))}
         </ol>
       ) : (
-        <div id="hub-list" class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
-          {shown.map((it, i) => (
-            <>
-              <EventCard item={it} />
-              {i === 11 && shown.length > 15 && (
-                <div class="sm:col-span-2 @5xl:col-span-3 @site:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
-              )}
-            </>
-          ))}
+        <div id="hub-list" data-today-list={hub.slug === 'today' ? '' : undefined} class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
+          {shown.map((it) => <EventCard item={it} />)}
         </div>
       )
     }
 
     {
-      more > 0 && (
+      !asRows && count > shown.length && (
         <p class="mt-6 text-center">
-          <a href={`/?q=${encodeURIComponent(hub.label)}`} class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
-            나머지 {more}건은 홈 검색에서 보기 <span aria-hidden="true">→</span>
+          <a href={homeHref} class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-6 py-3 text-[15px] font-bold text-white shadow-sm transition hover:bg-emerald-700">
+            {hub.slug === 'this-week' ? '홈에서 마감 임박순으로 이어 보기' : `${count}건 모두 보기`} <span aria-hidden="true">→</span>
           </a>
         </p>
       )
     }
+    <AdSlot placement="infeed" class="mt-6" />
 
     <div class="mt-12"><Faq items={hub.faq} /></div>
     <div class="mt-12"><MoneyLinks placement="event" /></div>

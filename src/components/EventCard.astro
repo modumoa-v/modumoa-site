@@ -1,6 +1,6 @@
 ---
 import type { EventItem } from '../lib/events';
-import { addedDate, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, recommendScore, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
+import { addedDate, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, recommendScore, rewardValue, stepText, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
 import { displayTitle } from '../lib/display';
 
 interface Props {
@@ -13,9 +13,11 @@ const { item, hidden = false } = Astro.props;
 const dday = ddayLabel(item.deadline, BUILD_DATE);
 const diff = daysBetween(BUILD_DATE, item.deadline);
 const value = rewardValue(item.reward);
-// 카드에는 플랫폼 + 난이도(10초컷)만 — 나머지 태그는 상세 화면에서 보여 준다 (필터·검색은 data-tags · data-facets 로 한다)
+// 카드에는 플랫폼 + 난이도만 — 나머지 태그는 상세 화면에서 보여 준다 (필터·검색은 data-tags · data-facets 로 한다)
 const badges = cardBadges(item.tags);
 const answer = hasAnswer(item);
+// 날짜 줄 앞에는 실제로 할 일(팔로우·댓글 …)을 적는다. 데이터에 없으면 분야 이름
+const todo = stepText(item) || item.category;
 // 주최사 이름은 바로 위 줄에 따로 나온다 — 제목 머리의 같은 이름은 화면에서만 뗀다 (상세·검색 노출 제목은 원래대로)
 const shownTitle = displayTitle(item.title, item.org);
 
@@ -29,7 +31,6 @@ const ddayClass =
         : 'bg-slate-100 text-slate-600';
 
 const TAG_STYLE: Record<string, string> = {
-  '10초컷': 'bg-emerald-600 text-white',
   고보상: 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
   무로그인: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
   간단: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
@@ -76,7 +77,7 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   </h3>
 
   <p class="ec-meta mt-1.5 text-xs text-slate-500 max-sm:mt-1">
-    <span class="font-medium text-slate-600">{item.category}</span>
+    <span class="font-medium text-slate-600">{todo}</span>
     <span class="mx-1 text-slate-300">·</span>마감 {formatDateShort(item.deadline)}
     {item.announce && <><span class="mx-1 text-slate-300">·</span>발표 {formatDateShort(item.announce)}</>}
   </p>

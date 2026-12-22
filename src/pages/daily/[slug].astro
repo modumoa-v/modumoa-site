@@ -9,6 +9,7 @@ import ArticleAside from '../../components/ArticleAside.astro';
 import Faq from '../../components/Faq.astro';
 import { byId, formatDateLong, isClosed, parseHint, type EventItem } from '../../lib/events';
 import { dailyPosts, dailyOgPath, dailyLabel, dailyListTitle, type DailyPost } from '../../lib/content';
+import { missingInfo } from '../../lib/participation.mjs';
 import { SITE } from '../../lib/site';
 import { article, breadcrumb, faqPage, itemList, kstIso } from '../../lib/seo';
 
@@ -48,7 +49,11 @@ const path = `/daily/${post.id}/`;
 const ogImage = dailyOgPath(post);
 
 // 30일이 지나 상세 페이지가 내려간 이벤트는 목록에서 뺀다
-const events = event_ids.map((id) => byId(id)).filter((it): it is EventItem => Boolean(it));
+// 글에 적힌 순서를 지키되, 경품·참여 방법이 불명확한 것은 뒤로 보낸다
+const events = event_ids
+  .map((id) => byId(id))
+  .filter((it): it is EventItem => Boolean(it))
+  .sort((a, b) => missingInfo(a) - missingInfo(b));
 const closedCount = events.filter(isClosed).length;
 const openCount = events.length - closedCount;
 const listLabel = kind === 'quiz-answers' ? '정답 목록' : '이벤트 목록';
@@ -82,11 +87,10 @@ const jsonLd = [
 
 <BaseLayout title={seoTitle} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
-    <Breadcrumb trail={trail} />
-
-    <div class="mt-4 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
+    <div class="@5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
     <article class="min-w-0">
-      <header>
+      <Breadcrumb trail={trail} />
+      <header class="mt-4">
         <p class="flex max-sm:flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
           <span class="rounded bg-emerald-50 px-1.5 py-0.5">{dailyLabel(post)}</span>
           <time datetime={date} class="font-medium text-slate-500">{formatDateLong(date)}</time>

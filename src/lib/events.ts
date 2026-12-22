@@ -1,5 +1,6 @@
 import raw from '../data/events.json';
 import { CARD, LIST, RECOMMEND } from './ui';
+import { RETIRED_TAGS, answerOf, isEasy, methodOf, missingInfo, steps } from './participation.mjs';
 
 export interface EventItem {
   id: number;
@@ -49,10 +50,13 @@ export const UPDATED_AT = data.updated_at;
 /**
  * 원본 전체 항목 (최근 마감 참고분 포함).
  * 발표일 칸에 날짜가 아닌 글자("개별 안내" 등)가 오면 비워 둔다 — 발표 D-day·달력 계산이 깨지지 않게.
+ * 더는 쓰지 않는 태그(10초컷)는 여기서 버린다 — 원본은 이 저장소 밖에서 만들어져 다시 들어올 수 있다.
  */
-export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) =>
-  it.announce && !/^\d{4}-\d{2}-\d{2}$/.test(it.announce) ? { ...it, announce: '' } : it,
-);
+export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) => ({
+  ...it,
+  announce: /^\d{4}-\d{2}-\d{2}$/.test(it.announce || '') ? it.announce : '',
+  tags: it.tags.filter((t) => !RETIRED_TAGS.includes(t)),
+}));
 
 /** YYYY-MM-DD 에 n일 더하기 */
 export function addDaysISO(iso: string, n: number): string {
@@ -78,12 +82,9 @@ export const isIndexable = (it: EventItem): boolean => it.deadline >= addDaysISO
 
 /** hint 를 「참여 방법」과 「정답」으로 분리 */
 export function parseHint(item: EventItem): { method: string; answer: string } {
-  const m = item.hint.match(/정답:\s*(.+)$/);
-  const answer = m ? m[1].trim() : '';
-  const method = answer ? item.hint.replace(/\s*·?\s*정답:.*$/, '').trim() : item.hint.trim();
-  return { method, answer };
+  return { method: methodOf(item.hint), answer: answerOf(item.hint) };
 }
-export const hasAnswer = (it: EventItem): boolean => /정답:\s*\S/.test(it.hint);
+export const hasAnswer = (it: EventItem): boolean => answerOf(it.hint) !== '';
 
 /** 보상 유형 (OG 이미지 템플릿 · 제휴 카드 매칭용) */
 export type RewardType = 'naverpay' | 'gifticon' | 'giftcard' | 'cash' | 'goods' | 'etc';
@@ -168,7 +169,6 @@ export function categoryCounts(items: EventItem[]): { name: string; count: numbe
 
 /** 카드에 표시할 핵심 뱃지 (우선순위 순) */
 const BADGE_PRIORITY = [
-  '10초컷',
   '무로그인',
   '간단',
   '보통',
@@ -219,14 +219,14 @@ export function badgeTags(tags: string[], limit = 4): string[] {
 /** 카드에서 플랫폼으로 보여 주는 태그 (앞에 있는 것 하나만) */
 const CARD_PLATFORM_TAGS = ['인스타', '유튜브', '네이버블로그', '네이버폼', '구글폼', '카카오', '모두의광장', '국민생각함', '카페', '이메일'];
 /**
- * 목록 카드에 보여 줄 태그 — 플랫폼 하나 + 난이도(「10초컷」이면 그 자리에 10초컷), 최대 CARD.maxTags 개.
+ * 목록 카드에 보여 줄 태그 — 플랫폼 하나 + 난이도, 최대 CARD.maxTags 개. 실제로 할 일은 카드의 날짜 줄에 적는다(stepText).
  * 플랫폼 태그가 없으면 남는 자리를 우선순위가 높은 다른 태그로 채운다. 전체 태그는 상세 화면에서 보여 준다.
  */
 export function cardBadges(tags: string[], limit: number = CARD.maxTags): string[] {
   const out: string[] = [];
   const platform = CARD_PLATFORM_TAGS.find((t) => tags.includes(t));
   if (platform) out.push(platform);
-  const level = tags.includes('10초컷') ? '10초컷' : LEVELS.find((l) => tags.includes(l));
+  const level = LEVELS.find((l) => tags.includes(l));
   if (level) out.push(level);
   for (const t of badgeTags(tags, tags.length)) {
     if (out.length >= limit) break;
@@ -234,6 +234,9 @@ export function cardBadges(tags: string[], limit: number = CARD.maxTags): string
   }
   return out.slice(0, limit);
 }
+
+/** 카드에 적는 「실제로 할 일」 — 예: 「팔로우·좋아요·댓글」. 데이터에 없으면 '' */
+export const stepText = (it: EventItem): string => steps(it).join('·');
 
 export interface ConditionRow {
   label: string;
@@ -298,6 +301,8 @@ export function participationFacts(item: EventItem): ConditionRow[] {
 export function relatedItems(item: EventItem, limit = 3): EventItem[] {
   const same = ACTIVE_ITEMS.filter((it) => it.id !== item.id && it.category === item.category);
   same.sort((a, b) => {
+    const info = missingInfo(a) - missingInfo(b);
+    if (info) return info;
     const ha = a.tags.includes('고보상') ? 0 : 1;
     const hb = b.tags.includes('고보상') ? 0 : 1;
     return ha - hb || a.deadline.localeCompare(b.deadline);
@@ -396,13 +401,11 @@ export const platformGroupKeys = (it: EventItem): string[] => {
 };
 export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
 
-/** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
-/** 「쉬운 것」 — 폰으로 그 자리에서 끝나는 것 (10초컷 또는 무로그인). 휴대폰 홈의 빠른 칸에 쓴다 */
-const isQuick = (it: EventItem): boolean => it.tags.includes('10초컷') || it.tags.includes('무로그인');
+/** 카드에 심는 분류 표시 — "lv:간단 lv:easy pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다). lv:easy 는 할 일이 한 가지뿐인 것 */
 export function facetTokens(it: EventItem): string {
   return [
     ...LEVELS.filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
-    ...(isQuick(it) ? ['lv:easy'] : []),
+    ...(isEasy(it) ? ['lv:easy'] : []),
     ...platformKeys(it).map((k) => `pf:${k}`),
     ...platformGroupKeys(it).map((k) => `pf:${k}`),
     ...rewardKeys(it).map((k) => `rw:${k}`),
@@ -444,20 +447,24 @@ export function channelOf(it: EventItem): (typeof RECOMMEND.channels)[number] {
   return 'site';
 }
 /**
- * 쉬운 순서 — 작을수록 앞. 난이도가 먼저, 같은 난이도 안에서 참여 창구(네이버폼 → 구글폼 → 유튜브 → 인스타 → 공식홈 → 그 밖).
- * 난이도는 무로그인 → 간단 → 보통 → 복잡 네 단계다 (태그가 없으면 맨 뒤). 「10초컷」은 따로 단계를 두지 않고
- * 원래 난이도(대부분 간단)에 합치며, 난이도·창구가 모두 같을 때만 앞에 둔다.
+ * 같은 마감일 안의 순서 — 작을수록 앞.
+ *   1) 경품이나 참여 방법이 불명확한 것은 뒤로 (missingInfo)
+ *   2) 난이도 무로그인 → 간단 → 보통 → 복잡 (태그가 없으면 맨 뒤)
+ *   3) 할 일의 수가 적은 것 (댓글만 → 팔로우·댓글 → …)
+ *   4) 참여 창구 (네이버폼 → 구글폼 → 유튜브 → 인스타 → 공식홈 → 그 밖)
  */
 export function easeRank(it: EventItem): number {
   const level = LEVELS.findIndex((l) => it.tags.includes(l));
-  return (level === -1 ? LEVELS.length : level) * 100 + RECOMMEND.channels.indexOf(channelOf(it)) * 10 + (it.tags.includes('10초컷') ? 0 : 1);
+  // 할 일을 모르면 같은 난이도의 맨 뒤
+  const count = Math.min(steps(it).length || 9, 9);
+  return missingInfo(it) * 1000 + (level === -1 ? LEVELS.length : level) * 100 + count * 10 + RECOMMEND.channels.indexOf(channelOf(it));
 }
-/** 「쉬운 것부터」 점수 — 난이도 + 10초컷 + 가산점 */
+/** 「쉬운 것부터」 점수 — 난이도 + 할 일 한 가지 + 가산점. 경품·방법이 불명확한 것은 모두 뒤로 보낸다 */
 export function recommendScore(it: EventItem): number {
   let score = bonusScore(it);
   for (const l of LEVELS) if (it.tags.includes(l)) score += RECOMMEND.level[l] ?? 0;
-  if (it.tags.includes('10초컷')) score += RECOMMEND.tenSecond;
-  return score;
+  if (isEasy(it)) score += RECOMMEND.oneStep;
+  return score - missingInfo(it) * RECOMMEND.missingInfo;
 }
 
 export type SortKey = (typeof LIST.sorts)[number]['key'];
@@ -466,7 +473,7 @@ export type SortKey = (typeof LIST.sorts)[number]['key'];
  * 같은 순서를 낸다 — 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
  */
 export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
-  // 마감 날짜 → 같은 날 안에서 난이도 쉬운 것 → 참여 창구 단계 → 가산점 큰 것 → 새로 올라온 것
+  // 마감 날짜 → 같은 날 안에서 easeRank(정보가 빠진 것은 뒤로 → 난이도 → 할 일 수 → 참여 창구) → 가산점 큰 것 → 새로 올라온 것
   deadline: (a, b) => a.deadline.localeCompare(b.deadline) || easeRank(a) - easeRank(b) || bonusScore(b) - bonusScore(a) || b.id - a.id,
   // 점수 높은 것 → 마감 가까운 것 → 새로 올라온 것
   easy: (a, b) => recommendScore(b) - recommendScore(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id,
@@ -484,9 +491,8 @@ export const STATS = {
   platformGroups: countBy(PLATFORM_GROUPS, platformGroupKeys),
   rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
-  quick: ACTIVE_ITEMS.filter(isQuick).length,
-  quickToday: ACTIVE_ITEMS.filter((it) => isQuick(it) && it.deadline === BUILD_DATE).length,
-  tenSecond: ACTIVE_ITEMS.filter((it) => it.tags.includes('10초컷')).length,
+  easy: ACTIVE_ITEMS.filter(isEasy).length,
+  easyToday: ACTIVE_ITEMS.filter((it) => isEasy(it) && it.deadline === BUILD_DATE).length,
   noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
   highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,
   today: ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE).length,

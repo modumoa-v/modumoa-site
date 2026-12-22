@@ -64,11 +64,10 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
-    <Breadcrumb trail={trail} />
-
-    <div class="mt-4 @5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
+    <div class="@5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
     <article class="min-w-0">
-      <header>
+      <Breadcrumb trail={trail} />
+      <header class="mt-4">
         <p class="text-xs font-bold text-emerald-700">{category}</p>
         <h1 class="mt-1.5 text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{seoTitle}</h1>
         <p class="mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>

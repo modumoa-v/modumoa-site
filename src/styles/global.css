@@ -184,7 +184,7 @@ body {
   .page-content {
     padding: 0.25rem 0.875rem 0;
   }
-  .page-content > nav a,
+  .page-content nav[aria-label='현재 위치'] a,
   .page-content :is(h2 + a, li > a.rounded-full) {
     display: inline-flex;
     min-width: 2.25rem;
@@ -193,11 +193,11 @@ body {
     justify-content: center;
   }
   /* 위치 안내 줄의 첫 글자는 본문 왼쪽 선에 맞춘다 (누름 높이는 유지) */
-  .page-content > nav a {
+  .page-content nav[aria-label='현재 위치'] a {
     min-width: 0;
     justify-content: flex-start;
   }
-  .page-content > nav + * { margin-top: 0.25rem; }
+  .page-content nav[aria-label='현재 위치'] + * { margin-top: 0.25rem; }
   .page-content h1 {
     font-size: 1.25rem;
     line-height: 1.35;
@@ -559,6 +559,10 @@ html[data-view='list'] #event-grid .ec-foot {
   }
 }
 
+/* 오늘 마감만 모아 보는 목록에서는 모든 카드가 D-DAY 라 배지를 감춘다 (마감 날짜는 날짜 줄에 남는다) */
+html[data-today-only] #event-grid [data-dday],
+[data-today-list] [data-dday] { display: none; }
+
 /* 휴대폰 카드: [D-day 주최사 … 태그] / 제목 / 경품 / 날짜 네 줄로 촘촘하게. 완료 단추는 오른쪽 아래.
    카드 전체가 상세로 가는 링크라 「상세 보기」 글자는 두지 않는다. 제목은 끝까지, 경품은 두 줄까지 보여 준다. */
 @media (width < 640px) {
@@ -585,6 +589,9 @@ html[data-view='list'] #event-grid .ec-foot {
     gap: 0.375rem;
   }
   .event-card .ec-head > span:last-child { flex-direction: row-reverse; }
+  /* D-day 를 감춘 목록에서는 주최사를 맨 앞에 둔다 (빈 배지 자리만큼 들여쓰기 되지 않게) */
+  html[data-today-only] #event-grid .ec-head,
+  [data-today-list] .ec-head { flex-direction: row; justify-content: flex-start; }
   .event-card .ec-tags { grid-area: tags; justify-self: end; flex-wrap: nowrap; gap: 0.25rem; }
   .event-card .event-title { grid-area: title; font-size: 1rem; line-height: 1.35; }
   .event-card .ec-reward {

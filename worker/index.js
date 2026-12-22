@@ -125,6 +125,9 @@ function deviceOf(ua) {
   return 'desktop';
 }
 
+/** 기록이 브라우저에서 기다릴 수 있는 가장 긴 시간 — 보통 4초, 숨은 탭에서도 1분 안팎이다. 이보다 크게 적어 보내도 여기까지만 인정한다 */
+const MAX_WAIT_MS = 10 * 60 * 1000;
+
 /** 받은 로그 한 건을 저장할 모양으로 다듬는다. 형식이 맞지 않으면 null */
 function cleanEvent(raw) {
   if (!raw || typeof raw !== 'object') return null;
@@ -152,7 +155,9 @@ function cleanEvent(raw) {
       kept += 1;
     }
   }
-  return { n, p, r, s, d };
+  // 보내기 전에 브라우저에서 기다린 시간(ms). 받은 시각을 바로잡는 데만 쓰고 저장하지 않는다
+  const a = Number.isFinite(raw.a) && raw.a > 0 ? Math.min(Math.round(raw.a), MAX_WAIT_MS) : 0;
+  return { n, p, r, s, d, a };
 }
 
 // ── 로그 수신 ──────────────────────────────────────────────────────────────
@@ -356,7 +361,7 @@ export class LogStore extends DurableObject {
     let saved = 0;
     for (const e of events) {
       if (this.todayCount >= DAILY_CAP) break;
-      this.sql.exec('INSERT INTO ev (ts, n, p, r, dv, d, s, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', now, e.n, e.p, e.r, device, JSON.stringify(e.d), e.s || '', ip || '');
+      this.sql.exec('INSERT INTO ev (ts, n, p, r, dv, d, s, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', now - (e.a || 0), e.n, e.p, e.r, device, JSON.stringify(e.d), e.s || '', ip || '');
       this.todayCount += 1;
       saved += 1;
     }

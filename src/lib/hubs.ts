@@ -1,3 +1,4 @@
+import { isEasy, missingInfo } from './participation.mjs';
 import { ACTIVE_ITEMS, BUILD_DATE, addDaysISO, hasAnswer, rewardValue, type EventItem } from './events';
 
 /** 검색 유입용 모아보기(허브) 페이지 정의 — /events/<slug>/ */
@@ -12,6 +13,8 @@ export interface Hub {
   /** 소개 문장 */
   intro: string;
   filter: (it: EventItem) => boolean;
+  /** 전체를 이어서 볼 홈 주소의 조건 (예: 'rw=gift') — 홈의 필터 이름은 src/pages/index.astro 의 URL_KEY */
+  home: string;
   /** 기본은 마감 임박순 */
   sort?: (a: EventItem, b: EventItem) => number;
   faq: { q: string; a: string }[];
@@ -34,6 +37,7 @@ const COMMON_FAQ = {
 export const HUBS: Hub[] = [
   {
     slug: 'today',
+    home: 'f=today',
     label: '오늘 마감',
     heading: '오늘 마감 이벤트',
     keyword: '오늘 마감 이벤트',
@@ -46,6 +50,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'this-week',
+    home: 'f=all',
     label: '이번 주 마감',
     heading: '이번 주 마감 이벤트',
     keyword: '이번 주 마감 이벤트',
@@ -55,6 +60,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'no-login',
+    home: 'lv=무로그인',
     label: '무로그인',
     heading: '무로그인 이벤트 모음',
     keyword: '무로그인 이벤트',
@@ -67,18 +73,21 @@ export const HUBS: Hub[] = [
   },
   {
     slug: '10sec',
-    label: '10초컷',
-    heading: '10초컷 이벤트 모음',
-    keyword: '10초컷 이벤트',
-    intro: '무로그인 퀴즈·투표, 짧은 네이버폼·구글폼, 유튜브 좋아요·댓글·구독처럼 폰에서 금방 끝나는 이벤트입니다.',
-    filter: has('10초컷'),
+    home: 'lv=easy',
+    // 주소(/events/10sec/)는 이미 알려진 것이라 그대로 두고 이름과 기준만 바꿨다
+    label: '간단 참여',
+    heading: '한 가지만 하면 되는 이벤트',
+    keyword: '간단 참여 이벤트',
+    intro: '댓글만, 설문만, 퀴즈만처럼 할 일이 한 가지뿐인 이벤트입니다. 무엇을 해야 하는지는 카드에 적어 두었습니다.',
+    filter: isEasy,
     faq: [
-      { q: '10초컷은 어떤 기준인가요?', a: '무로그인 이벤트 전체, 캡처·서술형·창작·실물·본인인증이 없는 네이버폼·구글폼(퀴즈·투표·단순 응모·짧은 설문), 캡처·서술형이 없는 유튜브 좋아요·댓글·구독 이벤트에 붙입니다. 인스타그램·네이버 블로그·모두의 광장처럼 별도 번거로움이 있는 채널은 제외합니다.' },
+      { q: '어떤 기준으로 골랐나요?', a: '댓글·설문·퀴즈·투표·구독처럼 할 일이 한 가지뿐인 이벤트입니다. 캡처 첨부, 서술형, 8문항 이상, 회원가입이나 본인인증이 필요하다고 확인된 것은 뺐습니다. 걸리는 시간은 사람과 문제에 따라 다르며, 원문에 추가 조건이 있을 수 있으니 응모 전에 확인해 주세요.' },
       COMMON_FAQ,
     ],
   },
   {
     slug: 'quiz',
+    home: 'f=answer',
     label: '퀴즈 정답',
     heading: '퀴즈 이벤트 정답 모음',
     keyword: '퀴즈 이벤트 정답',
@@ -93,6 +102,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'survey',
+    home: 'q=설문',
     label: '설문조사',
     heading: '설문조사 이벤트 모음',
     keyword: '설문조사 이벤트',
@@ -105,6 +115,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'high-reward',
+    home: 'rw=high',
     label: '고보상',
     heading: '고보상 이벤트 모음',
     keyword: '고보상 이벤트',
@@ -118,6 +129,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'naverpay',
+    home: 'rw=npay',
     label: '네이버페이',
     heading: '네이버페이 포인트 이벤트',
     keyword: '네이버페이 이벤트',
@@ -127,6 +139,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'gifticon',
+    home: 'rw=gift',
     label: '기프티콘',
     heading: '기프티콘 이벤트 모음',
     keyword: '기프티콘 이벤트',
@@ -136,6 +149,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'instagram',
+    home: 'pf=insta',
     label: '인스타그램',
     heading: '인스타그램 이벤트 모음',
     keyword: '인스타그램 이벤트',
@@ -148,6 +162,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'youtube',
+    home: 'pf=youtube',
     label: '유튜브',
     heading: '유튜브 댓글 이벤트 모음',
     keyword: '유튜브 이벤트',
@@ -157,6 +172,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'contest',
+    home: 'q=공모',
     label: '공모전',
     heading: '진행 중인 공모전',
     keyword: '공모전',
@@ -166,6 +182,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'vote',
+    home: 'q=투표',
     label: '투표',
     heading: '투표 이벤트 모음',
     keyword: '투표 이벤트',
@@ -175,7 +192,8 @@ export const HUBS: Hub[] = [
   },
 ];
 
-const defaultSort = (a: EventItem, b: EventItem) => a.deadline.localeCompare(b.deadline) || b.id - a.id;
+/** 마감 임박순 — 같은 날 안에서는 경품·참여 방법이 불명확한 것을 뒤로 */
+const defaultSort = (a: EventItem, b: EventItem) => a.deadline.localeCompare(b.deadline) || missingInfo(a) - missingInfo(b) || b.id - a.id;
 
 export function hubItems(hub: Hub): EventItem[] {
   return ACTIVE_ITEMS.filter(hub.filter).sort(hub.sort ?? defaultSort);
@@ -191,7 +209,6 @@ export const hubHref = (slug: string) => `/events/${slug}/`;
 /** 태그 → 허브 (상세 페이지의 태그 칩을 내부 링크로 바꾼다) */
 export const TAG_TO_HUB: Record<string, string> = {
   무로그인: 'no-login',
-  '10초컷': '10sec',
   고보상: 'high-reward',
   퀴즈: 'quiz',
   설문: 'survey',

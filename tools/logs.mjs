@@ -502,6 +502,7 @@ export function computeStats(rows, opts = {}) {
       v = { s: row.s, start: row.ts, end: row.ts, ip, mine: myIps.has(ip), dv: row.dv, area: '', org: '', br: '', os: '', visitor: '', channel: '', ref: '', kw: '', utm: '', landing: '', exit: '', pages: 0, actions: 0, leaves: 0, steps: [], more: 0, ua: '', asn: 0, tz: '', proto: '', vp: '', dpr: 0, dark: '', conn: '', touch: '', lang: '' };
       visits.set(row.s, v);
     }
+    v.start = Math.min(v.start, row.ts);
     v.end = Math.max(v.end, row.ts);
     if (row.n === 'page_view') {
       v.pages += 1;
@@ -521,7 +522,13 @@ export function computeStats(rows, opts = {}) {
       if (d.conn) v.conn = String(d.conn);
       if (d.touch) v.touch = String(d.touch);
       if (d.lang) v.lang = String(d.lang);
-    } else if (row.n === 'page_leave') v.leaves += 1;
+    } else if (row.n === 'page_leave') {
+      v.leaves += 1;
+      if ((STAY_SECONDS[d.stay] || 0) > (v.staySec || 0)) {
+        v.staySec = STAY_SECONDS[d.stay];
+        v.stay = d.stay;
+      }
+    }
     else if (row.n !== 'ad_view' && row.n !== 'perf') v.actions += 1;
   }
   let botVisits = 0;
@@ -743,6 +750,7 @@ export function computeStats(rows, opts = {}) {
       last.end = Math.max(last.end, v.end);
       last.seen += v.seen;
       last.tabs += 1;
+      last.staySec = Math.max(last.staySec || 0, v.staySec || 0);
       last.visitor = last.visitor || v.visitor;
       for (const k of ['sawDeal', 'joinedEvent', 'wentElsewhere', 'marked']) last[k] = last[k] || v[k];
     } else {
@@ -764,13 +772,16 @@ export function computeStats(rows, opts = {}) {
   /** 방문 묶음의 요약 — 맨 위 숫자와 아래 표가 같은 식을 쓴다 */
   const measure = (a) => {
     const pct = (f) => (a.length ? Math.round((a.filter(f).length / a.length) * 100) : null);
-    // 0초는 「바로 나감」이 아니라 뒤에 남은 기록이 없어 잴 수 없는 방문이다
-    const secs = a.map((v) => Math.round((v.end - v.start) / 1000)).filter((n) => n > 0).sort((x, y) => x - y);
+    // 2026-12-22 까지의 기록은 4초씩 모아 보낸 것이 한 시각으로 남아, 짧은 방문이 0초로 나온다. 떠날 때 남긴 구간(「10초 미만」 등)이 있으면
+    // 그 대푯값으로 센다 — 빼 버리면 짧은 방문만 사라져 중앙값이 부풀려진다. 떠난 기록도 없으면 잴 수 없는 방문이다
+    const guessed = a.filter((v) => v.end - v.start < 1000 && v.staySec > 0).length;
+    const secs = a.map((v) => (v.end - v.start < 1000 ? v.staySec || 0 : Math.round((v.end - v.start) / 1000))).filter((n) => n > 0).sort((x, y) => x - y);
     return {
       n: a.length,
       pages: a.length ? Math.round((a.reduce((x, v) => x + v.seen, 0) / a.length) * 10) / 10 : null,
       seconds: quantile(secs, 0.5),
       timed: secs.length,
+      guessed,
       bounce: pct((v) => v.seen === 1),
       deal: pct((v) => v.sawDeal),
       join: pct((v) => v.joinedEvent),
@@ -819,7 +830,7 @@ export function computeStats(rows, opts = {}) {
     visitList: list
       .sort((a, b) => b.start - a.start)
       .slice(0, 150)
-      .map(({ seen, leaves, ...v }) => ({ ...v, pages: seen || 0, seconds: Math.round((v.end - v.start) / 1000) })),
+      .map(({ seen, leaves, staySec, ...v }) => ({ ...v, pages: seen || 0, seconds: Math.round((v.end - v.start) / 1000) })),
     ips: [...ips.values()]
       .map((x) => ({ ip: x.ip, visits: x.sids.size, pages: x.pages, events: x.events, area: x.area, org: x.org, last: x.last, mine: myIps.has(x.ip), bot: x.bot }))
       .sort((a, b) => b.visits - a.visits || b.events - a.events)

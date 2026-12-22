@@ -13,6 +13,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { RETIRED_TAGS, answerOf, methodUnclear, rawAnswer, rewardUnclear } from '../src/lib/participation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -89,21 +90,25 @@ for (const it of items) {
   if (/�|&(amp|lt|gt|nbsp|quot);|<\/?[a-z]/i.test(title + (it.hint || '') + (it.reward || ''))) err('글자 깨짐·HTML 찌꺼기', it);
 }
 
+const retired = active.filter((it) => RETIRED_TAGS.some((t) => it.tags?.includes(t))).length;
+if (retired) notes.push({ rule: `더는 쓰지 않는 태그(${RETIRED_TAGS.join(', ')})가 붙어 있음 — 화면에는 나오지 않음`, detail: `${retired}건, 내보내기에서 빼면 됨` });
+
 const bySource = new Map();
 for (const it of active) {
   const tags = Array.isArray(it.tags) ? it.tags : [];
   const levels = LEVELS.filter((l) => tags.includes(l));
   if (levels.length !== 1) err('난이도 태그가 하나가 아님', it, levels.join(',') || '없음');
-  if (tags.includes('10초컷') && (tags.includes('보통') || tags.includes('복잡'))) err('10초컷 + 보통/복잡', it);
   if (tags.includes('무로그인') && tags.includes('로그인필요')) err('무로그인 + 로그인필요', it);
 
   const key = sourceKey(it.url);
   if (bySource.has(key)) err('같은 원문을 가리키는 이벤트가 둘', it, `#${bySource.get(key)} 과 같음`);
   else bySource.set(key, it.id);
 
-  if (VAGUE_REWARD.test(String(it.reward ?? ''))) note('경품이 비었거나 모호', it, String(it.reward || '(빈칸)'));
+  if (methodUnclear(it) && rewardUnclear(it)) note('경품과 참여 방법이 모두 불명확 — 먼저 확인할 것', it);
+  if (rawAnswer(it.hint) && !answerOf(it.hint)) note('정답 칸에 정답이 아닌 글자 (화면에는 정답으로 나오지 않음)', it, rawAnswer(it.hint));
+  if (rewardUnclear(it) || VAGUE_REWARD.test(String(it.reward ?? ''))) note('경품이 비었거나 모호', it, String(it.reward || '(빈칸)'));
   const hint = String(it.hint || '').replace(/ · (네이버 )?로그인 필요$/, '').trim();
-  if ((tags.includes('무로그인') || tags.includes('10초컷')) && GENERIC_HINT.test(hint)) note('무로그인·10초컷인데 참여 방법이 한 줄 (원문을 열어 확인했는지)', it, hint);
+  if (tags.includes('무로그인') && GENERIC_HINT.test(hint)) note('무로그인인데 참여 방법이 한 줄 (원문을 열어 확인했는지)', it, hint);
   try {
     const u = new URL(it.url);
     if ((u.pathname === '/' || u.pathname === '') && !u.search) note('주소가 사이트 첫 화면 (이벤트 페이지 주소로)', it, u.hostname);

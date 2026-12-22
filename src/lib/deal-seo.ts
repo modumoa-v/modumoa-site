@@ -1,7 +1,8 @@
 /**
  * 이벤트 상세(/deal/<id>/)의 검색용 제목·설명.
  *
- *   퀴즈:   {주최사} 퀴즈 정답 및 참여 방법 ({마감일} 마감)
+ *   퀴즈:   {주최사} 퀴즈 정답 및 참여 방법 ({마감일} 마감)   ← 확인된 정답이 있을 때만
+ *           {주최사} 퀴즈 경품·참여 방법 ({마감일} 마감)       ← 정답이 없을 때
  *   그 외:  {주최사} {이벤트명} 경품·응모 방법 ({마감일} 마감)
  *   설명:   [정답 …] · {경품} 증정 · {플랫폼} 참여 · 마감 {마감일}. …
  *
@@ -67,7 +68,7 @@ const join = (org: string, name: string, tail: string): string =>
   [org && (name === org || name.startsWith(org) || org.includes(name)) ? '' : org, name, tail].filter(Boolean).join(' ');
 
 function quizTitle(it: EventItem, withName: boolean, keep: 'head' | 'tail' = 'head'): string {
-  const tail = `퀴즈 정답 및 참여 방법 (${monthDay(it.deadline)} 마감)`;
+  const tail = `퀴즈 ${hasAnswer(it) ? '정답 및 참여 방법' : '경품·참여 방법'} (${monthDay(it.deadline)} 마감)`;
   const org = it.org || '';
   if (!withName && org) return `${org} ${tail}`;
   const room = MAX_TITLE - org.length - tail.length - 2;

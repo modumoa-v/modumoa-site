@@ -446,7 +446,7 @@
       tr.appendChild(ell(where));
       tr.appendChild(ell(v.landing));
       tr.appendChild(el('td', 'num', fmt(v.pages)));
-      tr.appendChild(el('td', 'num', duration(v.seconds)));
+      tr.appendChild(el('td', 'num', v.seconds ? duration(v.seconds) : v.stay || '모름'));
       tr.appendChild(el('td', 'num', fmt(v.actions)));
 
       var detail = el('tr', 'steps'); var cell = el('td'); cell.colSpan = cols.length;
@@ -541,7 +541,7 @@
     tiles.appendChild(tile('방문', fmt(s.visits), label + ' · 탭으로 세면 ' + fmt(tab.n || 0) + (m.loose ? ' · 번호 없는 옛 기록 ' + fmt(m.loose) + '건 제외' : '')));
     tiles.appendChild(tile('페이지 조회', fmt(t.page_view), m.pages ? '방문당 ' + m.pages + '쪽' : label));
     tiles.appendChild(tile('이탈률', pctOr(m.bounce), '한 화면만 보고 나간 방문 · 탭으로 세면 ' + pctOr(tab.bounce) + unit(tab.bounce), unit(m.bounce)));
-    tiles.appendChild(tile('방문당 머문 시간', m.seconds ? duration(m.seconds) : '없음', '중앙값 · 잴 수 있는 ' + fmt(m.timed || 0) + '건 · 탭으로 세면 ' + (tab.seconds ? duration(tab.seconds) : '없음')));
+    tiles.appendChild(tile('방문당 머문 시간', m.seconds ? duration(m.seconds) : '없음', '중앙값 · 잴 수 있는 ' + fmt(m.timed || 0) + '건' + (m.guessed ? '(' + fmt(m.guessed) + '건은 떠날 때 남긴 구간으로 어림)' : '') + ' · 탭으로 세면 ' + (tab.seconds ? duration(tab.seconds) : '없음')));
     tiles.appendChild(tile('재방문 비율', m.returningRate === null || m.returningRate === undefined ? '없음' : String(m.returningRate), '전에 와 본 브라우저', m.returningRate === null || m.returningRate === undefined ? '' : '%'));
     tiles.appendChild(tile('자동 접속 의심', fmt(m.botVisits || 0), s.noBots ? '탭 수 · 집계에서 제외함 · 기록 ' + fmt(s.excludedBotEvents || 0) + '건' : '탭 수 · 집계에 포함됨'));
     tiles.appendChild(tile('이벤트 클릭', fmt(t.deal_click), '목록에서 상세로'));

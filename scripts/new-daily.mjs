@@ -16,6 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { answerOf, isEasy, missingInfo } from '../src/lib/participation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -39,7 +40,7 @@ function rewardValue(reward = '') {
 }
 /** 경품 문구에서 당첨 인원 (정렬용) */
 const winners = (reward = '') => Math.max(0, ...[...reward.matchAll(/(\d[\d,]*)\s*명/g)].map((m) => Number(m[1].replace(/,/g, ''))));
-const hasAnswer = (it) => /정답:\s*\S/.test(it.hint);
+const hasAnswer = (it) => answerOf(it.hint) !== '';
 
 function write(name, frontmatter, body) {
   const file = resolve(outDir, `${date}-${name}.md`);
@@ -59,14 +60,15 @@ const closing = items
   .filter((it) => it.deadline === date && it.tags.includes('무로그인'))
   .sort(
     (a, b) =>
-      Number(b.tags.includes('10초컷')) - Number(a.tags.includes('10초컷')) ||
+      missingInfo(a) - missingInfo(b) ||
+      Number(isEasy(b)) - Number(isEasy(a)) ||
       winners(b.reward) - winners(a.reward) ||
       rewardValue(b.reward) - rewardValue(a.reward) ||
       b.id - a.id,
   );
 const top = closing.slice(0, 10);
 if (top.length) {
-  const tenSec = closing.filter((it) => it.tags.includes('10초컷')).length;
+  const easy = closing.filter(isEasy).length;
   write(
     'closing-today',
     {
@@ -77,14 +79,14 @@ if (top.length) {
       event_ids: top.map((it) => it.id),
     },
     `
-오늘(${label}) 마감되는 이벤트 가운데 **로그인 없이 참여할 수 있는 것은 ${closing.length}건**입니다. 그중 댓글·좋아요처럼 짧게 끝나는 10초컷은 ${tenSec}건입니다.
+오늘(${label}) 마감되는 이벤트 가운데 **로그인 없이 참여할 수 있는 것은 ${closing.length}건**입니다. 그중 설문만, 퀴즈만처럼 할 일이 한 가지뿐인 것은 ${easy}건입니다.
 
-아래 ${top.length}건은 참여가 쉬운 순서, 당첨 인원이 많은 순서로 골랐습니다. 대부분 오늘 23:59에 닫히지만 더 일찍 마감하는 곳도 있으니, 위에서부터 차례로 처리하는 편이 안전합니다.
+아래 ${top.length}건은 할 일이 적은 순서, 당첨 인원이 많은 순서로 골랐습니다. 대부분 오늘 23:59에 닫히지만 더 일찍 마감하는 곳도 있으니, 위에서부터 차례로 처리하는 편이 안전합니다.
 
 ## 고른 기준
 
 1. 로그인·본인인증 없이 참여할 수 있을 것
-2. 댓글·좋아요·팔로우처럼 한두 번의 행동으로 끝날 것
+2. 할 일이 적고 경품·참여 방법이 분명할 것
 3. 당첨 인원이 많을 것
 `,
   );
