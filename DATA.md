@@ -266,7 +266,8 @@ node scripts/check-events.mjs ../events.json   # 내보낸 파일을 복사하�
 ---
 title: "미환급금 한 번에 조회하는 방법"    # 5~70자
 description: "…"                          # 20~170자
-category: "환급·조회"                     # 목록에서 묶는 분류
+category: "지원금·환급"                   # 이벤트 참여 | 당첨된 뒤 | 지원금·환급 | 돈 관리
+order: 9                                  # 목록에서의 순서 (화면 번호표는 이 순서대로 01부터 자동)
 published: 2026-12-21
 updated: 2026-12-21                       # 고칠 때마다 갱신 (검색엔진에 수정일로 전달)
 sample: true                              # 실제 글이면 지운다

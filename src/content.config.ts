@@ -55,8 +55,10 @@ const guides = defineCollection({
   schema: z.object({
     title: z.string().min(5).max(70),
     description: z.string().min(20).max(170),
-    /** 목록에서 묶어 보여 줄 분류 (예: 출산·육아, 환급·조회, 웰컴키트) */
-    category: z.string(),
+    /** 목록에서 묶어 보여 줄 분류 — 목록 화면은 이 순서대로 묶는다 */
+    category: z.enum(['이벤트 참여', '당첨된 뒤', '지원금·환급', '돈 관리']),
+    /** 목록에서의 순서. 화면의 번호표는 이 순서대로 1부터 다시 매긴다 */
+    order: z.number().int().positive().default(99),
     published: ymd,
     updated: ymd.optional(),
     /** 글 끝에 붙일 FAQ (FAQPage 구조화 데이터로도 출력) */

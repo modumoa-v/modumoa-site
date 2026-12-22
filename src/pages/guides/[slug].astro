@@ -8,15 +8,20 @@ import MoneyLinks from '../../components/MoneyLinks.astro';
 import Faq from '../../components/Faq.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import { ACTIVE_ITEMS, formatDateLong } from '../../lib/events';
-import { guidePosts, type GuidePost } from '../../lib/content';
+import { guidesInOrder, type GuidePost } from '../../lib/content';
 import { HUB_COUNTS, TAG_TO_HUB, hubBySlug, hubHref } from '../../lib/hubs';
 import ArticleAside from '../../components/ArticleAside.astro';
 import { SITE } from '../../lib/site';
 import { article, breadcrumb, faqPage, kstIso } from '../../lib/seo';
 
 export async function getStaticPaths() {
-  const guides = await guidePosts();
-  return guides.map((post) => ({ params: { slug: post.id }, props: { post, others: guides.filter((g) => g.id !== post.id).slice(0, 3), more: guides.filter((g) => g.id !== post.id).slice(0, 6) } }));
+  const guides = await guidesInOrder();
+  return guides.map((post, i) => {
+    // 같은 묶음을 먼저, 그다음은 읽는 순서대로 이어지는 글
+    const next = [...guides.slice(i + 1), ...guides.slice(0, i)];
+    const rest = [...next.filter((g) => g.data.category === post.data.category), ...next.filter((g) => g.data.category !== post.data.category)];
+    return { params: { slug: post.id }, props: { post, others: rest.slice(0, 3), more: rest.slice(0, 6) } };
+  });
 }
 
 interface Props {

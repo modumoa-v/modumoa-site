@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import { guidePosts } from '../../lib/content';
+import { GUIDE_CATEGORIES, guidesInOrder } from '../../lib/content';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 const path = '/guides/';
-const guides = await guidePosts();
+const guides = await guidesInOrder();
 const title = '생활 혜택 가이드';
-const description = '출산·육아 지원금, 미환급금 조회, 웰컴키트처럼 신청해야 받을 수 있는 생활 혜택을 받는 순서와 공식 신청 창구 중심으로 정리했습니다.';
+const description = '이벤트 응모와 당첨 세금, 기프티콘 기한, 지원금·환급금 신청, 파킹통장 고르기까지 바로 써먹을 수 있는 내용만 주제별로 정리했습니다.';
 const trail = [
   { name: '홈', path: '/' },
   { name: '혜택 가이드', path },
@@ -19,8 +19,9 @@ const jsonLd = [
   ...(real.length ? [itemList(Astro.site, '생활 혜택 가이드', real.map((g) => ({ name: g.data.title, path: `/guides/${g.id}/` })))] : []),
 ];
 
-const byCategory = new Map<string, typeof guides>();
-for (const g of guides) byCategory.set(g.data.category, [...(byCategory.get(g.data.category) ?? []), g]);
+// 번호표는 묶음이 바뀌어도 이어진다 (01, 02, …). 목록에는 「 — 」 앞의 짧은 제목만 쓴다
+const numbered = guides.map((g, i) => ({ g, no: String(i + 1).padStart(2, '0'), name: g.data.title.split(' — ')[0] }));
+const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x) => x.g.data.category === name) })).filter((x) => x.list.length);
 ---
 
 <!-- 실제 글이 한 편도 없으면(샘플만 있으면) 목록 페이지도 색인에서 뺀다 -->
@@ -28,29 +29,31 @@ for (const g of guides) byCategory.set(g.data.category, [...(byCategory.get(g.da
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">생활 혜택 가이드</h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">신청해야 받을 수 있는 지원금·환급금을 받는 순서와 공식 창구 중심으로 정리했습니다.</p>
+    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">응모부터 당첨, 지원금, 통장까지 필요한 것만 골라 읽으세요.</p>
 
     {guides.length === 0 && <p class="mt-6 text-sm text-slate-500">준비 중입니다.</p>}
-    {
-      [...byCategory.entries()].map(([category, list]) => (
-        <section class="mt-7" aria-label={category}>
-          <h2 class="text-sm font-bold text-emerald-700">{category}</h2>
-          <ul class="mt-2 grid gap-3 sm:grid-cols-2">
-            {list.map((g) => (
-              <li>
-                <a href={`/guides/${g.id}/`} class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
-                  <span class="text-[15px] font-bold leading-snug text-slate-900 group-hover:text-emerald-700">
-                    {g.data.title}
-                    {g.data.sample && <span class="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold text-amber-700">샘플</span>}
-                  </span>
-                  <span class="mt-1 text-sm leading-relaxed text-slate-500">{g.data.description}</span>
-                  <span class="mt-2 text-xs text-slate-400">{(g.data.updated ?? g.data.published).replace(/-/g, '.')} 수정</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))
-    }
+    <div class="mt-8 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+      {
+        groups.map(({ name, list }) => (
+          <section aria-label={name}>
+            <h2 class="border-b-2 border-slate-900 pb-2.5 text-base font-extrabold tracking-tight text-slate-900">{name}</h2>
+            <ol class="divide-y divide-slate-200">
+              {list.map(({ g, no, name: short }) => (
+                <li>
+                  <a href={`/guides/${g.id}/`} class="group flex min-h-16 items-center gap-4 py-3.5">
+                    <span class="w-9 shrink-0 text-2xl font-black tabular-nums leading-none tracking-tighter text-emerald-600" aria-hidden="true">{no}</span>
+                    <span class="min-w-0 flex-1 break-keep text-[16px] font-bold leading-snug text-slate-900 transition group-hover:text-emerald-700">
+                      {short}
+                      {g.data.sample && <span class="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold text-amber-700">샘플</span>}
+                    </span>
+                    <span class="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-emerald-600" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+    </div>
   </div>
 </BaseLayout>

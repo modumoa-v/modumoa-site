@@ -28,6 +28,14 @@ export async function guidePosts(): Promise<GuidePost[]> {
   return all.sort((a, b) => (b.data.updated ?? b.data.published).localeCompare(a.data.updated ?? a.data.published));
 }
 
+/** 가이드 목록의 묶음 순서 */
+export const GUIDE_CATEGORIES = ['이벤트 참여', '당첨된 뒤', '지원금·환급', '돈 관리'] as const;
+/** 가이드 — 읽는 순서 (묶음 → order). 목록 화면의 번호표가 이 순서다 */
+export async function guidesInOrder(): Promise<GuidePost[]> {
+  const at = (g: GuidePost) => GUIDE_CATEGORIES.indexOf(g.data.category);
+  return (await guidePosts()).sort((a, b) => at(a) - at(b) || a.data.order - b.data.order || a.id.localeCompare(b.id));
+}
+
 const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
   roundup: '이벤트 정리',
   'closing-today': '오늘 마감',
