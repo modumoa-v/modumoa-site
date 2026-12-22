@@ -1085,12 +1085,17 @@ const STAT =
         const f = b.dataset.facet as Facet;
         const v = b.dataset.value || '';
         if ('tile' in b.dataset) {
-          // 상단 숫자판: 다른 조건을 지우고 이 조건 하나만 건 뒤 목록으로 내려간다 (다시 누르면 해제)
+          // 상단 숫자판: 다른 조건을 지우고 이 조건 하나만 건 뒤 목록으로 내려간다.
+          // 켜진 칸을 다시 누르면 조건만 푼다 — 화면은 그 자리에 그대로 둔다 (내려가지도, 숫자판을 접지도 않는다).
           const wasOn = b.dataset.active === 'true';
           for (const x of FACETS) delete sel[x];
           query = '';
           if (searchInput) searchInput.value = '';
-          if (!wasOn) sel[f] = v;
+          if (wasOn) {
+            update();
+            return;
+          }
+          sel[f] = v;
           showTool('');
           update();
           document.getElementById('filters')?.scrollIntoView({ block: 'start' });
