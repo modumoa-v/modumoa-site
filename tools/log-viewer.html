@@ -125,7 +125,7 @@
         <button type="button" data-days="90" aria-pressed="false">90일</button>
       </div>
       <button type="button" class="btn" id="exclude" aria-pressed="false">내 접속 제외</button>
-      <button type="button" class="btn" id="nobots" aria-pressed="false" title="데이터센터 망·자동화 도구로 보이는 방문을 모든 집계에서 뺍니다">자동 접속 제외</button>
+      <button type="button" class="btn" id="nobots" aria-pressed="true" title="데이터센터 망·자동화 도구로 보이는 방문을 모든 집계에서 뺍니다">자동 접속 제외</button>
       <button type="button" class="btn" id="pull">지금 내려받기</button>
       <span class="meta" id="stamp"></span>
     </div>
@@ -134,6 +134,13 @@
   <p class="note warn" id="sync-note" hidden></p>
   <div id="root" hidden>
     <div class="tiles" id="tiles"></div>
+
+    <h3>모바일·PC <small>어떤 기기로 와서 얼마나 제대로 봤는지 — 같은 곳에서 30분 안에 연 여러 탭은 한 방문으로 묶음</small></h3>
+    <div class="grid">
+      <section class="card wide"><h2>기기별 방문의 질</h2><div id="q-device" class="scroll"></div></section>
+      <section class="card wide"><h2>유입 채널별 방문의 질 <small>「추정」은 브라우저가 들어온 곳을 알려 주지 않아 첫 화면 등으로 가려낸 것입니다</small></h2><div id="q-channel" class="scroll"></div></section>
+      <section class="card wide"><h2>기기 · 운영체제 · 브라우저 <small>페이지 조회 기준 · 「카카오톡 앱」처럼 앱 안에서 연 것도 구분</small></h2><div id="setups" class="scroll"></div></section>
+    </div>
 
     <h3>유입 <small>어디를 통해, 어떤 주소로 들어왔는지 — 방문의 첫 화면 기준</small></h3>
     <div class="grid">
@@ -257,7 +264,7 @@
   var NEW_FIELD = '아직 기록이 없습니다. 새 버전이 배포된 뒤의 방문부터 쌓입니다.';
   var days = 7;
   var exclude = false;
-  var noBots = false;
+  var noBots = true;
   var titles = null;
   var myIps = [];
   var openVisits = {};
@@ -541,6 +548,14 @@
     tiles.appendChild(tile('검색', fmt(t.search), '사이트 안 검색'));
     tiles.appendChild(tile('완료·찜', fmt(t.done_toggle + t.save_toggle), '완료 ' + fmt(t.done_toggle) + ' · 찜 ' + fmt(t.save_toggle)));
 
+    var quality = function (id, rows, head, nameOf) {
+      simpleTable($(id), [{ text: head }, { text: '방문', num: true }, { text: '비율', num: true }, { text: '방문당 화면', num: true }, { text: '머문 시간(중앙값)', num: true }, { text: '한 화면만 보고 나감', num: true }, { text: '이벤트 상세를 봄', num: true }, { text: '참여하러 나감', num: true }, { text: '완료·찜을 누름', num: true }],
+        (rows || []).map(function (x) { return [(nameOf ? nameOf(x.key) : x.key) + (x.n < 20 ? ' (적음)' : ''), fmt(x.n), x.share + '%', String(x.pages), x.seconds ? duration(x.seconds) : '', x.bounce + '%', x.deal + '%', x.out + '%', x.mark + '%']; }));
+    };
+    var q = s.quality || {};
+    quality('q-device', q.byDevice, '기기', function (k) { return DEVICES[k] || k; });
+    quality('q-channel', q.byChannel, '채널');
+    rank('setups', s.setups, '구성');
     rank('channels', s.channels, '채널', null, '방문');
     rank('referrers', s.referrers, '사이트');
     rank('refPaths', s.refPaths, '주소');

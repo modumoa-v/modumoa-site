@@ -22,6 +22,8 @@
  *   - 방문 단위 정보(첫 화면 여부·몇 번째 화면·재방문 여부)는 탭에만 남는 숫자와 기존 저장 기록의 유무로만 판단한다.
  *   - 보이는 화면 크기·배율·다크 모드·연결 종류 같은 표시 환경과 속도 숫자는 자체 로그에만 붙이고 GA 로는 보내지 않는다.
  *     기기를 가려내는 지문(canvas·폰트 목록 등)은 만들지 않는다.
+ *   - 들어온 곳을 알 수 없는 방문을 가려내려고 새로고침 여부·우리 사이트에서 새 탭으로 열었는지·앞서 본 화면이 있었는지만 남긴다.
+ *     광고·공유 링크의 추적 번호(fbclid·gclid 등)는 어느 서비스인지 이름만 남기고 번호는 버린다.
  *   - 추적 거부 신호(GPC·DNT)나 「방문 통계 끄기」가 켜져 있으면 아무것도 보내지 않는다.
  */
 
@@ -194,6 +196,35 @@ function refHost(): string {
   } catch {
     return '';
   }
+}
+
+/** 주소에 붙어 온 추적 번호의 종류 → 서비스 이름. 번호 자체는 읽지도 보내지도 않는다 */
+const CLICK_IDS: [string, string][] = [
+  ['fbclid', 'facebook'],
+  ['igsh', 'instagram'],
+  ['igshid', 'instagram'],
+  ['gclid', 'google_ads'],
+  ['NaPm', 'naver_ads'],
+  ['n_media', 'naver_ads'],
+  ['ttclid', 'tiktok'],
+  ['twclid', 'x'],
+];
+/** 들어온 곳(referrer)이 비어 있을 때 어떤 접속인지 가려낼 단서 (자체 로그 전용) */
+function entryHints(first: boolean): Params {
+  const out: Params = {};
+  try {
+    const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+    out.nav = nav?.type; // navigate · reload · back_forward
+    if (first) {
+      // 우리 사이트의 링크를 새 탭으로 연 것 — 새 방문이 아니라 이어서 보는 것이다
+      if (refHost() === location.host) out.inner = 'y';
+      // 이 탭에서 앞서 본 화면이 있었는지 (있으면 어딘가의 링크를 눌러 왔을 가능성이 크다)
+      out.hist = history.length > 1 ? 'y' : 'n';
+    }
+    const q = new URLSearchParams(location.search);
+    out.click_src = CLICK_IDS.find(([k]) => q.has(k))?.[1];
+  } catch {}
+  return out;
 }
 
 // ── 전송 ───────────────────────────────────────────────────────────────────
@@ -595,7 +626,7 @@ function init(): void {
       // 홈 화면에 추가해 연 경우
       display_mode: window.matchMedia?.('(display-mode: standalone)').matches ? 'standalone' : undefined,
     },
-    { own: displayInfo() },
+    { own: { ...displayInfo(), ...entryHints(nth === 1) } },
   );
 
   document.addEventListener('click', onClick, true);

@@ -297,12 +297,25 @@ const bump = (map, key, by = 1) => {
   map.set(k, (map.get(k) || 0) + by);
 };
 
-export const CHANNELS = ['검색', 'SNS·메신저', '다른 사이트', '캠페인 링크', '직접 입력·즐겨찾기'];
+const GUESS_HOME = '즐겨찾기·주소 입력 (추정)';
+const GUESS_LINK = '공유·저장한 링크 (추정)';
+const GUESS_HIDDEN = '출처를 숨긴 링크 (추정)';
+const INNER = '사이트 안에서 새 탭';
+const APP = '홈 화면에 추가한 앱';
+export const CHANNELS = ['검색', 'SNS·메신저', '다른 사이트', '캠페인 링크', APP, GUESS_HOME, GUESS_LINK, GUESS_HIDDEN, INNER];
+const CLICK_SOCIAL = new Set(['facebook', 'instagram', 'tiktok', 'x']);
+/** 우리 사이트 주소 — 들어온 곳이 여기면 사이트 안에서 새 탭으로 연 것이다 */
+const OWN_HOST = /^(www\.)?modumoai\.com$/;
 const SOCIAL =
   /(^|\.)(instagram\.com|facebook\.com|fb\.com|fb\.me|t\.co|x\.com|twitter\.com|kakao\.com|kakaocorp\.com|youtube\.com|youtu\.be|band\.us|threads\.net|threads\.com|tiktok\.com|t\.me|telegram\.org|line\.me|linkedin\.com|pinterest\.[a-z.]+|blog\.naver\.com|cafe\.naver\.com)$/;
 const SEARCH = /(^|\.)(naver|google|daum|bing|zum|nate|yahoo|duckduckgo)\.[a-z.]+$/;
-/** 방문의 첫 화면 기록으로 유입 채널을 정한다 */
-export function channelOf(d = {}) {
+/**
+ * 방문의 첫 화면 기록으로 유입 채널을 정한다.
+ * 브라우저가 들어온 곳을 알려 주지 않은 방문은 첫 화면과 남은 단서로 나누고 「추정」이라고 밝힌다.
+ * @param d   기록의 항목
+ * @param row 기록 한 줄 (첫 화면 주소 p · 들어온 곳 r)
+ */
+export function channelOf(d = {}, row = {}) {
   if (d.utm_source || d.utm_medium || d.utm_campaign) return '캠페인 링크';
   const host = String(d.referrer_host || '').toLowerCase();
   if (host) {
@@ -313,8 +326,16 @@ export function channelOf(d = {}) {
   }
   // 들어온 곳은 없지만 앱 안에서 열렸으면 그 앱에서 공유된 링크로 본다
   if (/앱$/.test(String(d._br || ''))) return 'SNS·메신저';
-  return '직접 입력·즐겨찾기';
+  if (d.click_src) return CLICK_SOCIAL.has(d.click_src) ? 'SNS·메신저' : '캠페인 링크';
+  if (d.inner === 'y' || OWN_HOST.test(String(row.r || ''))) return INNER;
+  if (d.display_mode === 'standalone') return APP;
+  // 앞서 본 화면이 있는 탭에서 왔는데 출처가 없으면, 출처를 넘기지 않는 곳의 링크를 누른 것이다 (새로고침·뒤로 가기는 빼고)
+  if (d.hist === 'y' && d.nav === 'navigate') return GUESS_HIDDEN;
+  return !row.p || row.p === '/' ? GUESS_HOME : GUESS_LINK;
 }
+
+/** 기기 — 아이패드는 자신을 맥으로 소개하므로 터치 여부로 바로잡는다 */
+export const deviceKind = (dv, d = {}) => (dv === 'desktop' && d._os === 'macOS' && d.touch === 'y' ? 'tablet' : dv);
 
 /** 지역 표시 — 시·도와 도시 이름이 같으면(서울 등) 한 번만 적는다 */
 const placeOf = (d) => {
@@ -371,13 +392,17 @@ export const DATACENTER_ORGS = [
   'linode', 'akamai', 'vultr', 'choopa', 'contabo', 'leaseweb', 'scaleway', 'cloudflare', 'fastly', 'm247', 'datacamp', 'cdn77',
   'hostinger', 'ionos', 'rackspace', 'softlayer', 'huawei cloud', 'baidu', 'upcloud', 'kamatera', 'colocrossing', 'psychz',
   'quadranet', 'zenlayer', 'gcore', 'g-core', 'clouvider', 'datapacket', 'worldstream', 'netcup', 'hosting', 'datacenter', 'data center',
-  'server', 'cloud', 'vps', 'colo',
+  'server', 'cloud', 'vps', 'colo', 'egihosting',
+  // 인터넷 전체를 훑는 보안 점검 업체
+  'palo alto networks', 'fortinet', 'censys', 'shodan',
 ];
 const DATACENTER = new RegExp(`(^|[^a-z])(${DATACENTER_ORGS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'i');
 /** 자동화 도구가 남기는 User-Agent 낱말 (서버가 이미 거르는 것 밖의 것까지) */
 const BOT_UA = /headless|bot\b|bot\/|crawl|spider|python|curl|wget|scrapy|phantom|selenium|puppeteer|playwright|lighthouse|pagespeed|gtmetrix|pingdom|uptime|http-?client|okhttp|go-http|java\/|axios|node-fetch|libwww|preview/i;
 /** 한 화면만 열고 떠난 기록이 없는 방문을 의심하기까지 기다리는 시간 (아직 보고 있는 방문을 의심하지 않기 위해) */
 const QUIET_MS = 30 * 60 * 1000;
+/** 같은 곳에서 연 탭들을 한 방문으로 잇는 간격 */
+const JOIN_GAP_MS = 30 * 60 * 1000;
 
 /**
  * 방문 한 건이 자동 접속인지 판정한다.
@@ -437,7 +462,7 @@ export function computeStats(rows, opts = {}) {
   const daily = new Map(dayList.map((d) => [d, { day: d, page_view: 0, visits: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
   const hours = Array.from({ length: 24 }, () => 0);
   const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
-  const names = ['pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits'];
+  const names = ['setups', 'pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits'];
   const maps = Object.fromEntries(names.map((k) => [k, new Map()]));
   const channels = new Map(CHANNELS.map((k) => [k, 0]));
   const offers = new Map();
@@ -481,6 +506,7 @@ export function computeStats(rows, opts = {}) {
     if (row.n === 'page_view') {
       v.pages += 1;
       v.exit = row.p;
+      v.dv = deviceKind(row.dv, d);
       if (d._area) v.area = placeOf(d);
       if (d._org) v.org = d._org;
       if (d._br) v.br = d._br;
@@ -567,11 +593,17 @@ export function computeStats(rows, opts = {}) {
       }
     }
 
+    if (visit) {
+      if (row.n === 'page_view' && row.p.startsWith('/deal/')) visit.sawDeal = true;
+      else if (row.n === 'outbound_click' || row.n === 'affiliate_click') visit.wentOut = true;
+      else if ((row.n === 'done_toggle' || row.n === 'save_toggle') && d.state !== 'off' && d.state !== 'false') visit.marked = true;
+    }
     switch (row.n) {
       case 'page_view': {
         bump(maps.pages, row.p);
         bump(maps.pageTypes, d.page_type);
-        bump(maps.devices, row.dv);
+        bump(maps.devices, deviceKind(row.dv, d));
+        bump(maps.setups, [{ mobile: '모바일', tablet: '태블릿', desktop: 'PC' }[deviceKind(row.dv, d)] || row.dv, d._os, d._br].filter(Boolean).join(' · '));
         hours[new Date(row.ts + 9 * 3600_000).getUTCHours()] += 1;
         bump(maps.refPaths, d.ref_path);
         bump(maps.keywords, d.search_kw);
@@ -592,10 +624,10 @@ export function computeStats(rows, opts = {}) {
         const utm = [d.utm_source, d.utm_medium, d.utm_campaign].filter(Boolean).join(' / ');
         if (utm) bump(maps.campaigns, utm);
         const isEntry = visit ? visit.seen === 0 : d.entry === 'y';
-        // 들어온 경로: 방문의 첫 화면은 들어온 곳이 없으면 「직접 방문」으로, 그 뒤 화면은 밖에서 돌아온 경우만 센다
-        bump(maps.referrers, d.referrer_host || (isEntry ? '직접 방문·알 수 없음' : ''));
+        // 들어온 경로: 방문의 첫 화면은 들어온 곳이 없으면 앱 이름이나 가려낸 종류로, 그 뒤 화면은 밖에서 돌아온 경우만 센다
+        bump(maps.referrers, d.referrer_host || (isEntry ? (/앱$/.test(String(d._br || '')) ? `${d._br} 안에서 엶` : channelOf(d, row)) : ''));
         if (isEntry) {
-          const ch = channelOf(d);
+          const ch = channelOf(d, row);
           channels.set(ch, (channels.get(ch) || 0) + 1);
           bump(maps.landings, row.p);
           bump(maps.visitors, d.visitor);
@@ -703,6 +735,52 @@ export function computeStats(rows, opts = {}) {
   const bounced = withPages.filter((v) => v.seen === 1).length;
   const secs = withPages.map((v) => Math.round((v.end - v.start) / 1000)).filter((n) => n > 0).sort((a, b) => a - b);
   for (const v of withPages) bump(maps.exits, v.exit);
+  /**
+   * 탭 여러 개로 나눠 본 것을 한 방문으로 잇는다 — PC 에서 이벤트를 새 탭으로 하나씩 열면 탭마다 다른 방문으로 남아
+   * 「한 화면만 보고 나감」이 부풀기 때문이다. 같은 IP·기기·브라우저가 30분 안에 이어서 연 것을 한 방문으로 본다.
+   * (한 회사·학교처럼 IP 를 함께 쓰는 곳에서는 다른 사람이 합쳐질 수 있다)
+   */
+  const joined = [];
+  const open = new Map();
+  for (const v of [...withPages].sort((a, b) => a.start - b.start)) {
+    const key = v.ip ? [v.ip, v.dv, v.os, v.br].join('|') : '';
+    const last = key ? open.get(key) : undefined;
+    if (last && v.start - last.end <= JOIN_GAP_MS) {
+      last.end = Math.max(last.end, v.end);
+      last.seen += v.seen;
+      last.tabs += 1;
+      for (const k of ['sawDeal', 'wentOut', 'marked']) last[k] = last[k] || v[k];
+    } else {
+      const one = { ...v, tabs: 1 };
+      joined.push(one);
+      if (key) open.set(key, one);
+    }
+  }
+  /** 방문을 한 기준으로 묶어 얼마나 제대로 봤는지 견준다 */
+  const compare = (keyOf) => {
+    const groups = new Map();
+    for (const v of joined) {
+      const key = keyOf(v);
+      if (!key) continue;
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(v);
+    }
+    const pct = (a, f) => Math.round((a.filter(f).length / a.length) * 100);
+    return [...groups.entries()]
+      .map(([key, a]) => ({
+        key,
+        n: a.length,
+        share: Math.round((a.length / joined.length) * 100),
+        pages: Math.round((a.reduce((x, v) => x + v.seen, 0) / a.length) * 10) / 10,
+        seconds: quantile(a.map((v) => Math.round((v.end - v.start) / 1000)).filter((n) => n > 0).sort((x, y) => x - y), 0.5),
+        bounce: pct(a, (v) => v.seen === 1),
+        deal: pct(a, (v) => v.sawDeal),
+        out: pct(a, (v) => v.wentOut),
+        mark: pct(a, (v) => v.marked),
+      }))
+      .sort((x, y) => y.n - x.n);
+  };
+  const quality = { byDevice: compare((v) => v.dv), byChannel: compare((v) => v.channel) };
   const visitorTotal = [...maps.visitors.values()].reduce((a, n) => a + n, 0);
   const summary = {
     sessions: withPages.length,
@@ -724,6 +802,7 @@ export function computeStats(rows, opts = {}) {
     withoutIp,
     totals,
     summary,
+    quality,
     visits: shown.size + looseVisits,
     channels: CHANNELS.map((key) => ({ key, n: channels.get(key) || 0 })),
     visitList: list
@@ -753,7 +832,7 @@ export function computeStats(rows, opts = {}) {
     },
     deals: [...deals.values()].sort((a, b) => b.views + b.clicks + b.outbound - (a.views + a.clicks + a.outbound)).slice(0, 40),
   };
-  const limits = { pages: 30, pageTypes: 14, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15, viewports: 15, dprs: 8, darks: 2, conns: 8, touches: 2, tzs: 12, protos: 5, exits: 20 };
+  const limits = { setups: 25, pages: 30, pageTypes: 14, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15, viewports: 15, dprs: 8, darks: 2, conns: 8, touches: 2, tzs: 12, protos: 5, exits: 20 };
   for (const k of names) out[k] = top(maps[k], limits[k]);
   return out;
 }
