@@ -402,18 +402,20 @@ const LEVEL_HELP: Record<string, string> = {
       } catch (e) {}
     </script>
     <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-soon-days={LIST.soonDays} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
-      {firstItems.map((item) => <EventCard item={item} />)}
+      {firstItems.slice(0, 4).map((item) => <EventCard item={item} />)}
+      <script is:inline>
+        // 휴대폰: 추천 세 줄을 네 번째 카드 뒤로. 다음 카드를 읽기 전에 옮겨서 그려진 카드가 밀리지 않게 한다
+        // (옮기기 전에는 global.css 가 추천을 감춰 둔다)
+        (function () {
+          var me = document.currentScript;
+          var p = document.getElementById('home-picks');
+          if (p && matchMedia('(max-width: 639.98px)').matches) me.before(p);
+          me.remove();
+        })();
+      </script>
+      {firstItems.slice(4).map((item) => <EventCard item={item} />)}
       <div id="infeed-ad" class="sm:col-span-2 @5xl:col-span-3 @site:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
     </div>
-
-    <script is:inline>
-      // 휴대폰: 추천 세 줄을 네 번째 카드 뒤로 (그리기 전에 옮긴다)
-      (function () {
-        var p = document.getElementById('home-picks');
-        var c = document.querySelectorAll('#event-grid > .event-card')[4];
-        if (p && c && matchMedia('(max-width: 639.98px)').matches) c.before(p);
-      })();
-    </script>
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
       <p class="text-2xl" aria-hidden="true">🔍</p>
@@ -477,7 +479,8 @@ const LEVEL_HELP: Record<string, string> = {
       border-bottom: 1px solid transparent;
     }
     #quick-chips { order: 1; display: flex; column-gap: var(--tab-gap); padding: 0; }
-    #filters-toggle { order: 3; }
+    /* 왼쪽은 고르는 탭, 오른쪽 끝은 찾는 도구 — 위의 「오늘의 정리」 단추와 오른쪽 끝을 맞춘다 */
+    #filters-toggle { order: 3; margin-left: auto; }
     #quick-chips button {
       position: relative;
       align-items: baseline;
@@ -513,7 +516,7 @@ const LEVEL_HELP: Record<string, string> = {
       #filter-line { --tab-gap: 0.75rem; }
       #quick-chips [data-value='high']:not([data-active='true']) { display: none; }
     }
-    /* 검색창 폭(36rem)은 탭 줄의 길이와 비슷하게 — 펼쳐도 단추가 제자리에 있다 */
+    /* 검색창은 아래 조건 단추들과 시작·끝을 맞춘다: 왼쪽은 줄 이름 칸 다음, 오른쪽은 가장 긴 「플랫폼」 줄의 끝쯤(51rem) */
     html[data-filters-open] #top-panel {
       h1 { font-size: 1.25rem; }
       > section:first-of-type > div { padding-top: 1rem; }
@@ -522,7 +525,7 @@ const LEVEL_HELP: Record<string, string> = {
       #filter-line { border-color: var(--color-slate-200); }
       #filter-all { align-items: center; }
       #quick-chips [data-facet] { display: none; }
-      #search-form { display: block; order: 2; flex: 0 1 36rem; align-self: center; padding-bottom: 0.375rem; }
+      #search-form { display: block; order: 2; flex: 0 1 51rem; margin-left: calc(2.875rem - 1.625rem - var(--tab-gap)); align-self: center; padding-bottom: 0.375rem; }
     }
     #detail-filters { margin-top: 0; padding-block: 0.75rem; }
     #active-filters { border-top: 0; }

@@ -559,6 +559,40 @@ html[data-view='list'] #event-grid .ec-foot {
   }
 }
 
+/* 휴대폰: 「오늘의 추천」은 카드 목록 안(네 번째 카드 뒤)으로 옮긴 뒤에만 보인다. 목록 위에 잠깐 그려졌다 옮겨지면 화면이 밀린다 */
+@media (width < 640px) and (scripting: enabled) {
+  :not(#event-grid) > #home-picks { display: none; }
+}
+
+/* PC: 상세필터를 펼친 동안에는 「오늘의 추천」을 닫는다 — 조건과 결과 사이에 끼지 않고, 조건을 고르는 순간 목록이 튀지 않게 */
+@media (width >= 640px) {
+  html[data-filters-open] #home-picks { display: none; }
+}
+
+/* PC 격자 카드: 옆 카드끼리 종류·마감, 경품, 태그, 완료 단추가 같은 줄에 오도록 제목과 경품 자리를 두 줄로 잡아 둔다 */
+@media (width >= 640px) {
+  html:not([data-view='list']) .event-card {
+    contain-intrinsic-size: auto 252px;
+  }
+  html:not([data-view='list']) .event-card .event-title {
+    min-height: 2lh;
+  }
+  html:not([data-view='list']) .event-card .ec-reward {
+    min-height: calc(2lh + 1rem);
+    align-items: center;
+    margin-top: 0.625rem;
+  }
+  html:not([data-view='list']) .event-card .ec-reward svg {
+    margin-top: 0;
+  }
+  html:not([data-view='list']) .event-card .ec-tags {
+    margin-top: 0.625rem;
+  }
+  html:not([data-view='list']) .event-card .ec-foot {
+    padding-top: 0.625rem;
+  }
+}
+
 /* 오늘 마감만 모아 보는 목록에서는 모든 카드가 D-DAY 라 PC 에서만 배지를 감춘다. 휴대폰은 그대로 보여 준다 */
 @media (width >= 640px) {
   html[data-today-only] #event-grid [data-dday],
@@ -731,4 +765,12 @@ html[data-view='list'] #event-grid .ec-foot {
   8% { --tbl-fade-l: 2rem; --tbl-fade-r: 2rem; }
   92% { --tbl-fade-l: 2rem; --tbl-fade-r: 2rem; }
   100% { --tbl-fade-l: 2rem; --tbl-fade-r: 0px; }
+}
+
+/* 금융·혜택 단추(PhoneSubNav)와 같은 줄에 놓이는 경로: 긴 글 제목이 단추 밑으로 들어가지 않게 끝을 줄인다 */
+@media (width >= 640px) {
+  [data-subnav] ~ * nav[aria-label='현재 위치'] { max-width: calc(100% - 21.5rem); }
+}
+@media (width >= 64rem) {
+  [data-subnav] ~ * nav[aria-label='현재 위치'] { max-width: calc(50% - 11rem); }
 }
