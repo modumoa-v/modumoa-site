@@ -36,9 +36,9 @@ const ROUNDUP_PREVIEW = 6;
 const roundupIsToday = roundup?.data.date === BUILD_DATE;
 // 대표 글 옆 칸: 오늘 숫자(현황판의 해당 조건으로 이동)와 같은 날 나온 다른 글
 const HEAD_STATS = [
-  { label: '오늘 신규', n: STATS.newToday, href: '/?f=new#filters', tone: 'text-blue-700' },
+  { label: '오늘 신규', n: STATS.newToday, href: '/?f=new#filters', tone: 'text-slate-900' },
   { label: '오늘 마감', n: STATS.today, href: '/?f=today#filters', tone: 'text-rose-600' },
-  { label: '이벤트 정답', n: STATS.answers, href: '/?f=answer#filters', tone: 'text-sky-700' },
+  { label: '이벤트 정답', n: STATS.answers, href: '/?f=answer#filters', tone: 'text-slate-900' },
 ];
 const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
 
@@ -150,11 +150,11 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
           </a>
           <div class="border-t border-emerald-100 p-5 max-sm:p-3 sm:p-6 @5xl:border-l @5xl:border-t-0">
             <p class="text-xs font-bold text-slate-500">오늘 한눈에</p>
-            <div class="mt-2 grid grid-cols-3 gap-2">
+            <div class="mt-2 grid grid-cols-3 divide-x divide-slate-200/70 @5xl:grid-cols-1 @5xl:divide-x-0 @5xl:divide-y">
               {HEAD_STATS.map((x) => (
-                <a href={x.href} class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-sm transition hover:border-emerald-300">
-                  <span class="block whitespace-nowrap text-[11px] font-semibold text-slate-500">{x.label}</span>
-                  <span class="whitespace-nowrap"><span class:list={['text-xl font-extrabold tabular-nums', x.tone]}>{x.n}</span><span class="ml-0.5 text-xs font-semibold text-slate-400">건</span></span>
+                <a href={x.href} class="group/s flex min-h-11 items-center justify-between gap-2 px-4 first:pl-0 last:pr-0 @5xl:px-0">
+                  <span class="whitespace-nowrap text-sm font-semibold text-slate-700 group-hover/s:text-emerald-700">{x.label}</span>
+                  <span class="whitespace-nowrap"><span class:list={['text-lg font-extrabold tabular-nums', x.tone]}>{x.n}</span><span class="ml-0.5 text-xs font-semibold text-slate-500">건</span><span class="ml-2 text-slate-300 group-hover/s:text-emerald-700" aria-hidden="true">›</span></span>
                 </a>
               ))}
             </div>
