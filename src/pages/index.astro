@@ -105,12 +105,14 @@ const LEVEL_HELP: Record<string, string> = {
 ---
 
 <BaseLayout brandFirst title={title} description={description} path="/" tab="deals" jsonLd={jsonLd}>
-  <!-- 제목 한 줄: 제목 · 갱신 시각 · 오늘의 정리 -->
-  <section class="max-sm:bg-white">
-    <div class="mx-auto flex max-w-site items-center px-4 max-sm:gap-1 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-5">
-      <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:text-2xl">
+  <!-- 현황판: 제목 · 숫자 탭. 상세필터를 펼치면 제목 한 줄만 남기고 그 자리에 검색창과 조건을 편다 (아래 style 의 #top-panel) -->
+  <div id="top-panel" class="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-emerald-50/80 via-white to-white max-sm:overflow-visible max-sm:border-0 max-sm:bg-none max-sm:bg-white">
+  <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl max-sm:hidden" aria-hidden="true"></div>
+  <section class="relative">
+    <div class="mx-auto flex max-w-site items-center px-4 max-sm:gap-1 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-7">
+      <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:text-[32px]">
         <span class="whitespace-nowrap max-sm:sr-only">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
-        <span class="whitespace-nowrap text-emerald-700 sm:hidden">{STATS.total}건</span>
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden">오늘 {STATS.total}건</span>
       </h1>
       <!-- 오른쪽 끝: 새 이벤트 알림 · 갱신 시각 · 오늘의 정리. 휴대폰은 오늘의 정리와 검색 단추만 -->
       <p class="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-slate-500 max-sm:hidden">
@@ -118,18 +120,22 @@ const LEVEL_HELP: Record<string, string> = {
         <time datetime={UPDATED_AT} class="whitespace-nowrap">{formatUpdatedAt()} 갱신</time>
       </p>
       {daily.length > 0 && (
-        <a href="/daily/" class="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap px-1 text-[13px] font-bold text-emerald-700 hover:underline sm:px-0">오늘의 정리 {daily.length} ›</a>
+        <a href="/daily/" class="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap px-1 text-[13px] font-bold text-emerald-700 transition sm:gap-2 sm:rounded-full sm:border sm:border-emerald-200 sm:bg-white sm:px-5 sm:text-sm sm:shadow-sm sm:hover:border-emerald-400 sm:hover:bg-emerald-50">
+          <span>오늘의 정리 {daily.length}<span class="max-sm:hidden">건</span></span><span aria-hidden="true"><span class="max-sm:hidden">→</span><span class="sm:hidden">&nbsp;›</span></span>
+        </a>
       )}
       <button type="button" id="search-toggle" aria-label="이벤트 검색" aria-expanded="false" aria-controls="search-form" data-label="검색 펼치기·접기" class="relative -mr-2 flex size-10 shrink-0 items-center justify-center rounded-xl text-slate-700 aria-expanded:bg-slate-100 sm:hidden">
         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m20 20-4.5-4.5" /></svg>
       </button>
-
     </div>
+    <p id="top-intro" class="mx-auto mt-1.5 max-w-site px-4 text-[15px] leading-relaxed text-slate-600 max-sm:sr-only sm:px-6">
+      공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 로그인 없이 끝나는 것부터 골라 보세요.
+    </p>
   </section>
 
   <!-- 검색 + 필터 -->
   <!-- 휴대폰의 위 여백은 --anchor-top 에 더한 12px과 맞춘다. -->
-  <section id="filters" class="mx-auto mt-3 max-w-site px-4 max-sm:mt-0 max-sm:bg-white max-sm:pb-2 sm:mt-3 sm:px-6" aria-label="검색 및 필터">
+  <section id="filters" class="relative mx-auto mt-3 max-w-site px-4 max-sm:mt-0 max-sm:bg-white max-sm:pb-2 sm:mt-3 sm:px-6" aria-label="검색 및 필터">
     <div>
       <div id="filter-line">
       <form id="search-form" data-open="false" role="search" class="relative max-sm:mb-2 max-sm:pr-12 max-sm:data-[open=false]:hidden" autocomplete="off">
@@ -163,7 +169,7 @@ const LEVEL_HELP: Record<string, string> = {
       -->
       <div class="sm:contents">
           <div id="quick-chips" class="py-0.5" role="group" aria-label="빠른 필터">
-            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class={COUNT}>{ACTIVE_ITEMS.length}</span></button>
+            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
             {QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value] ?? (t.value === 'high' ? '경품 표기 금액 5만 원 이상' : undefined)}>
                 {t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
@@ -286,11 +292,13 @@ const LEVEL_HELP: Record<string, string> = {
     </div>
   </section>
 
+  </div>
+
   <!-- 목록 -->
   <section class="event-results mx-auto mt-2.5 max-w-site px-4 sm:mt-3 sm:px-6" aria-label="이벤트 목록">
     <div id="result-bar" class="flex flex-wrap max-sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-x-3 sm:gap-y-2">
       <p class="text-[13px] text-slate-600 max-sm:min-w-0 max-sm:truncate sm:text-sm" aria-live="polite">
-        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown">전체 {ACTIVE_ITEMS.length}개</span><span id="result-total" hidden class="max-sm:hidden"> (전체 {ACTIVE_ITEMS.length}개 중)</span></span>
+        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"></span><span id="result-total" hidden class="max-sm:hidden"> (전체 {ACTIVE_ITEMS.length}개 중)</span></span>
         <span class="ml-1 text-xs text-slate-500 max-[359px]:hidden sm:hidden">{formatMonthDay(UPDATED_AT.slice(0, 10))} 갱신</span>
       </p>
       <div class="flex shrink-0 items-center gap-2 max-sm:gap-1">
@@ -412,14 +420,14 @@ const LEVEL_HELP: Record<string, string> = {
 </BaseLayout>
 
 <style is:global>
-  /* PC: 상자·그림자 없이 글자와 숫자만 한 줄로 놓고, 켜진 것에만 밑줄을 긋는다 */
+  /* PC 숫자 탭: 상자 없이 글자와 숫자만 한 줄로 놓고, 켜진 것에만 밑줄을 긋는다 */
   @media (width >= 640px) {
     #filter-line {
       display: flex;
       align-items: stretch;
       --tab-gap: clamp(0.75rem, 2.6vw, 2.25rem);
       column-gap: var(--tab-gap);
-      border-bottom: 1px solid var(--color-slate-300);
+      border-bottom: 1px solid transparent;
     }
     #quick-chips { order: 1; display: flex; column-gap: var(--tab-gap); margin-right: auto; padding: 0; }
     #filters-toggle { order: 3; }
@@ -438,6 +446,8 @@ const LEVEL_HELP: Record<string, string> = {
       scale: none;
     }
     #quick-chips button > span { color: var(--color-slate-900); font-size: 1.375rem; font-weight: 800; font-variant-numeric: proportional-nums; text-align: left; opacity: 1; }
+    /* 「전체」에는 숫자가 없어도 옆 탭과 글자 높이를 맞춘다 */
+    #filter-all::before { content: '\200b'; width: 0; margin-right: -0.375rem; font-size: 1.375rem; font-weight: 800; }
     #quick-chips [data-value='today'] > span { color: var(--color-rose-600); }
     #quick-chips button:hover, #quick-chips [data-active='true'] { color: var(--color-slate-900); }
     #quick-chips button::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; }
@@ -445,27 +455,25 @@ const LEVEL_HELP: Record<string, string> = {
     #quick-chips [data-active='true']::after, #quick-chips [data-active='true']:hover::after { background: var(--color-emerald-600); }
     @media (width < 880px) {
       #quick-chips button { font-size: 0.8125rem; }
-      #quick-chips button > span { font-size: 1.0625rem; }
+      #quick-chips button > span, #filter-all::before { font-size: 1.0625rem; }
+      #top-panel h1 { font-size: 1.375rem; }
       #filters-toggle [data-wide] { display: none; }
     }
     /* 펼치면 탭의 조건은 제 줄로 돌아가고 그 자리에 검색창이 나온다 */
     #search-form { display: none; }
-    #filters:has(#detail-filters[data-open='true']) {
+    #top-panel:has(#detail-filters[data-open='true']) {
+      h1 { font-size: 1.25rem; }
+      > section:first-of-type > div { padding-top: 1rem; }
+      #top-intro { display: none; }
+      #filters { margin-top: 0.25rem; }
+      #filter-line { border-color: var(--color-slate-200); }
       #quick-chips { margin-right: 0; }
+      #filter-all { align-items: center; }
       #quick-chips [data-facet] { display: none; }
-      #search-form { display: block; order: 2; flex: 1; align-self: center; }
+      #search-form { display: block; order: 2; flex: 1; align-self: center; padding-bottom: 0.375rem; }
     }
-    #search-input { border: 0; background: none; box-shadow: none; }
-    #filter-line:has(#search-input:focus) { border-color: var(--color-emerald-600); box-shadow: 0 1px 0 var(--color-emerald-600); }
-    #detail-filters { margin-top: 0; padding-block: 0.75rem; border-bottom: 1px solid var(--color-slate-200); }
-    #detail-filters button { min-height: 2rem; padding-inline: 0.625rem; border-color: transparent; border-radius: 0.375rem; box-shadow: none; }
-    #detail-filters button:not([data-active='true']) { background: none; }
-    #detail-filters button:not([data-active='true']):hover { background: var(--color-slate-200); }
+    #detail-filters { margin-top: 0; padding-block: 0.75rem; }
     #active-filters { border-top: 0; }
-    /* 정렬·보기·개수도 테두리 없는 글자로 */
-    .event-results select, .event-results [aria-label='보기 방식'] { border: 0; background-color: transparent; box-shadow: none; }
-    .event-results [data-view-btn][data-active='true'] { background: none; color: var(--color-slate-900); }
-    .event-results [data-view-btn][data-active='false'] { color: var(--color-slate-400); }
   }
   @media (width < 640px) {
     #filters-toggle-count-m:not([hidden]) + svg { display: none; }
@@ -918,7 +926,8 @@ const LEVEL_HELP: Record<string, string> = {
       // 「오늘 마감」 하나만 켠 화면은 빌드한 날이 그대로면 서버가 센 수가 맞다 (다 불러오기 전에 적은 수가 잠깐 보이지 않게)
       const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hideDone && today === newDate;
       const knownTotal = loaded ? matched.length : onlyToday ? todayTotal : filtering ? matched.length : total;
-      if (countEl) countEl.textContent = !filtering ? `전체 ${knownTotal}개` : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
+      // 조건이 없을 때의 전체 건수는 제목(휴대폰은 「전체」 칸)에 있으므로 여기서는 비워 둔다
+      if (countEl) countEl.textContent = !filtering ? '' : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
       if (doneCount) doneCount.textContent = String(knownTotal);
       if (totalEl) totalEl.hidden = !filtering;
       if (emptyEl) emptyEl.hidden = matched.length !== 0;

@@ -109,7 +109,7 @@ const jsonLd = [
           ))}
         </ol>
       ) : (
-        <div id="hub-list" data-today-list={hub.slug === 'today' ? '' : undefined} class="card-grid mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
+        <div id="hub-list" data-today-list={hub.slug === 'today' ? '' : undefined} class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
           {shown.map((it) => <EventCard item={it} />)}
         </div>
       )

@@ -461,6 +461,19 @@ details[open] .faq-chevron {
   border-color: #e2e8f0;
 }
 
+/* 사이드바가 있는 PC 화면에서는 홈 상단 배경이 본문 칸에서 잘려 보이므로 둥근 패널로 띄운다 */
+@media (width >= theme(--breakpoint-side)) {
+  .has-side .hero-panel {
+    margin: 1.25rem 1.5rem 0;
+    border: 1px solid #e2e8f0;
+    border-radius: 1.5rem;
+  }
+  .has-side .hero-panel > div {
+    padding-left: 1.75rem;
+    padding-right: 1.75rem;
+  }
+}
+
 /* 긴 글은 본문 칸이 넓어도 한 줄이 너무 길어지지 않게 한다 (표·목록 카드는 전체 폭 사용) */
 .prose-mm > p,
 .prose-mm > ul,
@@ -481,71 +494,69 @@ html[data-sort-wait] #event-grid {
 }
 
 /* ── 이벤트 목록 보기 (격자 ↔ 목록) ───────────────────────────── */
-/*
- * PC 카드 — 상자·그림자·알약 배지 없이 얇은 선 하나로만 나눈다. 경품을 가장 크게, 이벤트 이름은 그 아래.
- * 경품이 불명확한 것(.ec-vague)은 이벤트 이름을 크게 보여 준다. 휴대폰(640px 미만)은 아래의 따로 정한 모양을 쓴다.
- */
-@media (width >= 640px) {
-  .cv-auto { contain-intrinsic-size: auto 172px; }
-  .card-grid { column-gap: 2rem; row-gap: 0.5rem; }
-  .event-card {
-    padding: 0.75rem 0 1rem;
-    border: 0;
-    border-top: 1px solid var(--color-slate-300);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
-    translate: none;
-  }
-  .event-card:hover { border-color: var(--color-slate-900); box-shadow: none; }
-  .event-card:hover .event-title { text-decoration: underline; text-underline-offset: 3px; }
-  .event-card:not([hidden]) {
-    display: grid;
-    grid-template: 'head head' auto 'big big' auto 'small small' auto 'meta meta' 1fr 'tags foot' auto / minmax(0, 1fr) auto;
-  }
-  .event-card > * { margin: 0; padding: 0; }
-  .event-card .ec-head { grid-area: head; }
-  .event-card .ec-reward, .event-card.ec-vague .event-title { grid-area: big; margin-top: 0.375rem; font-size: 1.0625rem; font-weight: 800; line-height: 1.4; }
-  .event-card .event-title, .event-card.ec-vague .ec-reward { grid-area: small; margin-top: 0.1875rem; font-size: 0.875rem; font-weight: 500; line-height: 1.5; }
-  .event-card .ec-reward { background: none; color: var(--color-emerald-800); }
-  .event-card .ec-reward svg { display: none; }
-  .event-card .event-title { color: var(--color-slate-700); }
-  .event-card.ec-vague .event-title { color: var(--color-slate-900); }
-  .event-card.ec-vague .ec-reward { color: var(--color-slate-500); }
-  .event-card .ec-meta { grid-area: meta; margin-top: 0.375rem; }
-  .event-card .ec-tags { grid-area: tags; align-self: center; margin-top: 0.5rem; gap: 0.625rem; }
-  .event-card .ec-foot { grid-area: foot; margin-top: 0.5rem; }
-  .event-card .ec-more { display: none; }
-  /* 배지는 색 글자로만 */
-  .event-card .ec-tags > span, .event-card .ec-head > span > span { padding: 0; background: none; box-shadow: none; font-size: 0.75rem; }
-  .event-card .ec-head > span:last-child { gap: 0.5rem; }
-  .event-card .ec-head .text-white { color: var(--color-sky-700); }
-  .event-card .ec-head [data-new] { color: var(--color-blue-700); }
-  .event-card .ec-head [data-dday] { font-size: 0.8125rem; }
-  .event-card .ec-head [data-dday].text-white { color: var(--color-rose-600); }
-  .event-card .done-toggle { padding: 0; border: 0; background: none; font-size: 0.75rem; }
-
-  /* 목록 보기: 한 줄에 하나 */
-  html[data-view='list'] #event-grid { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-  html[data-view='list'] #event-grid .cv-auto { contain-intrinsic-size: auto 62px; }
-  html[data-view='list'] #event-grid .event-card { align-items: center; column-gap: 1rem; padding-block: 0.625rem; }
-  html[data-view='list'] #event-grid .event-card:not([hidden]) {
-    grid-template: 'big head foot' auto 'small meta foot' auto / minmax(0, 1fr) minmax(0, 15rem) auto;
-  }
-  html[data-view='list'] #event-grid .event-card > * { margin-top: 0; }
-  html[data-view='list'] #event-grid .event-card :is(.event-title, .ec-reward) { font-size: 0.875rem; }
-  html[data-view='list'] #event-grid .event-card:not(.ec-vague) .ec-reward,
-  html[data-view='list'] #event-grid .ec-vague .event-title { font-size: 0.9375rem; }
-  html[data-view='list'] #event-grid :is(.event-title, .ec-reward > span) { -webkit-line-clamp: 1; line-clamp: 1; }
-  html[data-view='list'] #event-grid .ec-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  html[data-view='list'] #event-grid .ec-tags { display: none; }
+html[data-view='list'] #event-grid {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
 }
-@media (width >= 1100px) {
-  html[data-view='list'] #event-grid .event-card:not([hidden]) {
-    grid-template: 'big small meta tags head foot' auto / minmax(0, 1.2fr) minmax(0, 1.35fr) minmax(0, 15rem) 6.5rem 10rem auto;
+html[data-view='list'] #event-grid .event-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+  row-gap: 0.25rem;
+  align-items: center;
+  padding: 0.7rem 1rem;
+}
+html[data-view='list'] #event-grid .event-card:hover {
+  transform: none;
+}
+html[data-view='list'] #event-grid .ec-head {
+  grid-column: 1 / -1;
+}
+html[data-view='list'] #event-grid .event-title {
+  grid-column: 1;
+  margin-top: 0;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+html[data-view='list'] #event-grid .ec-meta,
+html[data-view='list'] #event-grid .ec-more {
+  display: none;
+}
+html[data-view='list'] #event-grid .ec-reward {
+  grid-column: 1;
+  margin-top: 0;
+  padding: 0;
+  background: none;
+}
+html[data-view='list'] #event-grid .ec-reward > span {
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+}
+html[data-view='list'] #event-grid .ec-tags {
+  grid-column: 1;
+  margin-top: 0.125rem;
+}
+html[data-view='list'] #event-grid .ec-foot {
+  grid-column: 2;
+  grid-row: 2 / span 3;
+  align-self: center;
+  padding-top: 0;
+}
+@media (min-width: 64rem) {
+  /* 넓은 화면: 제목·태그 | 경품 | 완료 버튼 3칸 */
+  html[data-view='list'] #event-grid .event-card {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto;
+    column-gap: 1.25rem;
   }
-  html[data-view='list'] #event-grid .ec-tags { display: flex; flex-wrap: nowrap; overflow: hidden; }
-  html[data-view='list'] #event-grid .cv-auto { contain-intrinsic-size: auto 43px; }
+  html[data-view='list'] #event-grid .ec-reward {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    align-self: center;
+  }
+  html[data-view='list'] #event-grid .ec-foot {
+    grid-column: 3;
+    grid-row: 2 / span 2;
+  }
 }
 
 /* 오늘 마감만 모아 보는 목록에서는 모든 카드가 D-DAY 라 PC 에서만 배지를 감춘다. 휴대폰은 그대로 보여 준다 */
