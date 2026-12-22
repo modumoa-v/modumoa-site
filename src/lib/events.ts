@@ -238,65 +238,34 @@ export function cardBadges(tags: string[], limit: number = CARD.maxTags): string
 /** 카드에 적는 「실제로 할 일」 — 예: 「팔로우·좋아요·댓글」. 데이터에 없으면 '' */
 export const stepText = (it: EventItem): string => steps(it).join('·');
 
-export interface ConditionRow {
-  label: string;
-  text: string;
+/** 참여하는 곳 — 태그 이름과, 참여 방법 문구에 이미 적혀 있는지 볼 말 */
+const PLACES: [tag: string, label: string, written: RegExp][] = [
+  ['인스타', '인스타그램', /인스타/],
+  ['유튜브', '유튜브', /유튜브/],
+  ['네이버블로그', '네이버 블로그', /블로그/],
+  ['네이버폼', '네이버폼', /네이버폼/],
+  ['구글폼', '구글폼', /구글폼/],
+  ['모두의광장', '모두의 광장', /모두의 ?광장/],
+  ['국민생각함', '국민생각함', /국민생각함/],
+  ['카페', '네이버 카페', /카페/],
+  ['카카오', '카카오톡 채널', /카카오/],
+];
+/** 상세 화면: 참여 방법 문구에 빠져 있는 할 일과 참여하는 곳 (예: 캡처 첨부 · 네이버폼). 문구에 있는 것은 되풀이하지 않는다 */
+export function extraNeeds(it: EventItem): string[] {
+  const method = methodOf(it.hint);
+  return [
+    ...steps(it).filter((s) => !method.includes(s.split(' ')[0])),
+    ...PLACES.filter(([tag, , written]) => it.tags.includes(tag) && !written.test(method)).map(([, label]) => label),
+  ];
 }
-
-/** 상세 페이지 「참여 조건」 표 — 태그·힌트에서 사실만 조합 */
-export function participationFacts(item: EventItem): ConditionRow[] {
-  const rows: ConditionRow[] = [];
-  const t = item.tags;
-  const platLabels: Record<string, string> = {
-    인스타: '인스타그램',
-    유튜브: '유튜브',
-    네이버블로그: '네이버 블로그',
-    네이버폼: '네이버폼',
-    구글폼: '구글폼',
-    모두의광장: '모두의 광장',
-    국민생각함: '국민생각함',
-    카페: '네이버 카페',
-    카카오: '카카오톡 채널',
-    이메일: '이메일 접수',
-  };
-  const platforms = Object.keys(platLabels).filter((k) => t.includes(k)).map((k) => platLabels[k]);
-  if (platforms.length) rows.push({ label: '참여 채널', text: platforms.join(' · ') });
-
-  const actions: string[] = [];
-  for (const [tag, label] of [
-    ['팔로우', '팔로우'],
-    ['좋아요', '좋아요'],
-    ['구독', '구독'],
-    ['이웃추가', '이웃추가'],
-    ['댓글', '댓글'],
-    ['설문', '설문 응답'],
-    ['퀴즈', '퀴즈 풀이'],
-    ['투표', '투표'],
-    ['출석', '출석 체크'],
-    ['캡처', '화면 캡처 첨부'],
-    ['폼제출', '폼 제출'],
-    ['이메일', '이메일 제출'],
-  ] as const) {
-    if (t.includes(tag)) actions.push(label);
-  }
-  if (actions.length) rows.push({ label: '참여 방법', text: actions.join(' · ') });
-
-  if (t.includes('로그인필요')) {
-    rows.push({ label: '로그인', text: '로그인(회원가입·본인인증 등)이 필요한 이벤트입니다.' });
-  } else if (t.includes('무로그인')) {
-    rows.push({ label: '로그인', text: '별도 로그인 없이 참여할 수 있는 유형입니다.' });
-  } else {
-    rows.push({ label: '로그인', text: '원문 공지에서 확인하세요.' });
-  }
-
-  if (t.includes('공모')) rows.push({ label: '접수 방식', text: '공모전 — 원문 공지에서 주제·규격·접수 양식을 확인하세요.' });
-  rows.push({ label: '마감일', text: formatDateLong(item.deadline) });
-  if (item.announce) rows.push({ label: '발표일', text: formatDateLong(item.announce) });
-  if (t.includes('실물')) {
-    rows.push({ label: '경품 유형', text: '실물 경품 — 당첨 후 배송을 위한 개인정보(이름·연락처·주소) 제공이 요구될 수 있습니다.' });
-  }
-  if (t.includes('고보상')) rows.push({ label: '보상 규모', text: '원화 환산 5만 원 이상 경품이 포함된 고보상 이벤트입니다.' });
-  return rows;
+/** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
+export function dealNotes(it: EventItem): string[] {
+  const t = it.tags;
+  return [
+    ...(!t.includes('로그인필요') && !t.includes('무로그인') ? ['로그인이 필요한지는 원문 공지에서 확인하세요.'] : []),
+    ...(t.includes('실물') ? ['실물 경품이라 당첨되면 배송에 필요한 이름·연락처·주소를 요청받을 수 있습니다.'] : []),
+    ...(t.includes('고보상') ? ['5만 원을 넘는 경품은 제세공과금(22%)이 발생할 수 있습니다. 누가 부담하는지는 주최사 공지에 따릅니다.'] : []),
+  ];
 }
 
 /** 같은 카테고리의 마감 임박 이벤트 (상세 하단 추천) */

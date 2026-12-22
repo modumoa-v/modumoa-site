@@ -5,7 +5,6 @@ import EventCard from '../../components/EventCard.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
-import Faq from '../../components/Faq.astro';
 import {
   PAGE_ITEMS,
   BUILD_DATE,
@@ -16,14 +15,14 @@ import {
   isClosed,
   isIndexable,
   parseHint,
-  participationFacts,
+  dealNotes,
+  extraNeeds,
   relatedItems,
   rewardType,
   type EventItem,
 } from '../../lib/events';
 import { TAG_TO_HUB, hubHref, nextInHub, primaryHub } from '../../lib/hubs';
-import { dailyPosts, guidePosts } from '../../lib/content';
-import { breadcrumb, faqPage, webPage } from '../../lib/seo';
+import { breadcrumb, webPage } from '../../lib/seo';
 
 export function getStaticPaths() {
   // 진행 중 + 마감 후 30일 이내 (그 뒤에는 페이지를 내린다)
@@ -39,16 +38,14 @@ const path = `/deal/${item.id}/`;
 const closed = isClosed(item);
 const diff = daysBetween(BUILD_DATE, item.deadline);
 const dday = ddayLabel(item.deadline, BUILD_DATE);
-const facts = participationFacts(item);
+const extra = extraNeeds(item);
+const notes = dealNotes(item);
 const { method, answer } = parseHint(item);
 const hub = primaryHub(item);
 const next = nextInHub(item, hub, 1)[0];
 // 정답이 없는 퀴즈의 경로·안내에 「퀴즈 정답」이라고 적지 않는다
 const hubLabel = hub?.slug === 'quiz' && !answer ? '퀴즈' : (hub?.label ?? '');
 const related = relatedItems(item, 3).filter((it) => it.id !== next?.id);
-
-const loginNeeded = item.tags.includes('로그인필요');
-const noLogin = item.tags.includes('무로그인');
 
 const CATEGORY_LABEL: Record<string, string> = {
   SNS이벤트: 'SNS 이벤트',
@@ -68,32 +65,11 @@ const metaDescription = dealDescription(item, { answer, method, categoryLabel })
 const ddayClass =
   diff < 0 ? 'bg-slate-200 text-slate-500' : diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
 
-const CAUTIONS = [
-  '마감일·발표일은 주최사 사정에 따라 변경될 수 있습니다. 응모 전 원문 공지의 최신 일정을 확인하세요.',
-  '정답·참여 방법 힌트는 참고용이며, 최종 조건은 주최사 원문 공지가 기준입니다.',
-  '주민등록번호·계좌 비밀번호 등 과도한 개인정보를 요구하는 경우 응모를 피하세요.',
-  '당첨 경품이 5만 원을 초과하면 제세공과금이 발생할 수 있으며, 부담 주체는 주최사 공지에 따릅니다.',
-  '모두모아는 주최사와 무관한 정보 정리 사이트로, 응모·당첨·개인정보 처리에 관여하지 않습니다.',
-];
-
-// 화면에 보이는 FAQ 와 구조화 데이터가 같은 배열을 쓴다 (데이터에 있는 사실만)
-const faq: { q: string; a: string }[] = [];
-if (answer) faq.push({ q: `${item.title} 정답은 무엇인가요?`, a: `확인된 정답은 "${answer}"입니다. 회차나 문제가 바뀔 수 있으니 응모 전에 원문 문제와 대조해 주세요.` });
-if (method) faq.push({ q: '어떻게 참여하나요?', a: `${method}. 자세한 조건은 원문 공지를 따릅니다.` });
-faq.push({ q: '언제까지 참여할 수 있나요?', a: `${formatDateLong(item.deadline)}까지입니다. 마감 시각은 원문 공지에서 확인하세요.` });
-if (item.announce) faq.push({ q: '당첨자 발표는 언제인가요?', a: `${formatDateLong(item.announce)}로 안내되어 있습니다. 발표 방식은 주최사 공지를 확인하세요.` });
-if (loginNeeded || noLogin)
-  faq.push({ q: '로그인이나 회원가입이 필요한가요?', a: loginNeeded ? '참여하려면 로그인(회원가입·본인인증 등)이 필요합니다.' : '별도 로그인 없이 참여할 수 있는 유형입니다.' });
-
 const trail = [{ name: '홈', path: '/' }, ...(hub ? [{ name: hubLabel, path: hubHref(hub.slug) }] : [{ name: '전체 이벤트', path: '/events/all/' }]), { name: item.title, path }];
 const jsonLd = [
   breadcrumb(Astro.site, trail),
   webPage(Astro.site, { name: pageTitle, description: metaDescription, path, dateModified: UPDATED_AT }),
-  ...(faq.length ? [faqPage(faq)] : []),
 ];
-
-const latestDaily = (await dailyPosts()).slice(0, 2);
-const guides = (await guidePosts()).slice(0, 2);
 
 const TAG_STYLE: Record<string, string> = {
   고보상: 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
@@ -108,6 +84,10 @@ const TAG_STYLE: Record<string, string> = {
   현금: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
   실물: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
 };
+// 참여 방법 문구에 그대로 적힌 할 일(댓글·좋아요 …)은 태그로 되풀이하지 않는다. 모아보기로 이어지는 태그는 남긴다
+const shownTags = item.tags.filter((t) => TAG_TO_HUB[t] || !(['폼제출', '캡처'].includes(t) || method.replace(/\s/g, '').includes(t)));
+/** 원문이 있는 곳 (예: instagram.com) — 누르기 전에 어디로 가는지 알려 준다 */
+const host = new URL(item.url).hostname.replace(/^www\./, '');
 const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
 /** 제목 아래 「주최사 · 마감 · 발표」 줄의 한 항목 — 왼쪽 여백 안에 구분점을 그린다 */
 const META_ITEM = "relative pl-4 before:absolute before:left-[6px] before:font-normal before:text-slate-300 before:content-['·']";
@@ -144,7 +124,7 @@ const TOGGLE =
           <span class="rounded-full bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-white">{item.category}</span>
           <span class:list={['rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums', ddayClass]} data-dday>{dday}</span>
           {
-            item.tags.map((t) =>
+            shownTags.map((t) =>
               TAG_TO_HUB[t] ? (
                 <a href={hubHref(TAG_TO_HUB[t])} class:list={['relative rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight hover:underline max-sm:before:absolute max-sm:before:-inset-x-[3px] max-sm:before:-inset-y-2 max-sm:before:content-[\'\']', tagClass(t)]}>{t}</a>
               ) : (
@@ -181,6 +161,7 @@ const TOGGLE =
             )
           }
           <p class:list={['text-lg font-extrabold leading-snug text-sky-950 sm:text-xl', answer ? 'mt-2' : 'mt-1']}>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</p>
+          {extra.length > 0 && <p class="mt-1.5 text-[15px] font-bold text-sky-900">함께 필요한 것: {extra.join(' · ')}</p>}
           {!answer && item.tags.includes('퀴즈') && <p class="mt-2 text-xs text-sky-800">정답은 아직 확인되지 않았습니다.</p>}
           {answer && <p class="mt-2 text-xs text-sky-800/70">정답·힌트는 참고용입니다. 문제가 바뀌었을 수 있으니 응모 전에 원문을 확인하세요.</p>}
         </div>
@@ -209,7 +190,13 @@ const TOGGLE =
             </button>
           </div>
         </div>
-        <p class="mt-2 text-xs text-slate-400">완료·찜 표시는 이 브라우저에만 저장되며 <a href="/my/" class="underline">내 기록</a>에서 발표일과 함께 모아 볼 수 있습니다.</p>
+        <p class="mt-2 text-xs text-slate-500">
+          <span class="break-all">{host}</span>에서 진행합니다. 완료·찜 표시는 이 브라우저에만 저장되며 <a href="/my/" class="underline">내 기록</a>에서 모아 볼 수 있습니다.
+        </p>
+        <div class="mt-4 border-t border-slate-100 pt-4 text-[13px] leading-relaxed text-slate-600">
+          {notes.map((n) => <p class="mb-1 font-semibold text-slate-700">{n}</p>)}
+          <p>일정과 조건은 바뀔 수 있으니 원문 공지를 기준으로 하세요. 주민등록번호나 계좌 비밀번호를 요구하면 응모하지 마세요. 모두모아는 응모·당첨에 관여하지 않습니다.</p>
+        </div>
       </header>
 
       <!-- 다음 이벤트: 참여를 마친 사람이 바로 이어서 볼 것 -->
@@ -228,49 +215,6 @@ const TOGGLE =
 
       <AdSlot placement="article" class="mt-6" />
 
-      <!-- 참여 조건 및 주의사항 -->
-      <section class="page-card mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-labelledby="conditions-heading">
-        <h2 id="conditions-heading" class="text-lg font-extrabold tracking-tight text-slate-900">참여 조건 및 주의사항</h2>
-        <dl class="mt-4 divide-y divide-slate-100 rounded-2xl border border-slate-100">
-          {
-            facts.map((f) => (
-              <div class="grid gap-1 px-4 py-3 sm:grid-cols-[110px_1fr] sm:gap-3">
-                <dt class="text-xs font-bold text-slate-500 sm:pt-0.5">{f.label}</dt>
-                <dd class="text-sm font-medium leading-relaxed text-slate-800">{f.text}</dd>
-              </div>
-            ))
-          }
-        </dl>
-
-        <h3 class="mt-6 flex items-center gap-1.5 text-sm font-extrabold text-slate-900">
-          <svg viewBox="0 0 24 24" class="h-4 w-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" /></svg>
-          응모 전 꼭 확인하세요
-        </h3>
-        <ul class="mt-2 space-y-2">
-          {
-            CAUTIONS.map((c) => (
-              <li class="flex gap-2 text-sm leading-relaxed text-slate-600">
-                <span class="mt-2 h-1 w-1 shrink-0 rounded-full bg-slate-400" aria-hidden="true"></span>
-                <span>{c}</span>
-              </li>
-            ))
-          }
-        </ul>
-
-        <div class="mt-5 flex flex-col gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
-          <code class="block min-w-0 break-all text-xs text-slate-500">{item.url}</code>
-          <a
-            href={item.url}
-            target="_blank"
-            rel="noopener noreferrer nofollow"
-            class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
-          >
-            원문 열기
-            <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
-          </a>
-        </div>
-      </section>
-
       <!-- 비슷한 이벤트 -->
       {
         related.length > 0 && (
@@ -287,39 +231,8 @@ const TOGGLE =
       }
 
       <div class="mt-10">
-        <Faq items={faq} heading="이 이벤트, 자주 묻는 질문" />
-      </div>
-
-      <div class="mt-10">
         <MoneyLinks placement="event" tags={item.tags} />
       </div>
-
-      <!-- 오늘의 정리 · 가이드 -->
-      {
-        (latestDaily.length > 0 || guides.length > 0) && (
-          <section class="mt-10" aria-labelledby="more-heading">
-            <h2 id="more-heading" class="text-lg font-extrabold tracking-tight text-slate-900">함께 보면 좋은 글</h2>
-            <ul class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
-              {latestDaily.map((p) => (
-                <li>
-                  <a href={`/daily/${p.id}/`} class="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-slate-50">
-                    <span class="min-w-0"><span class="mr-2 text-xs font-bold text-emerald-700">오늘의 정리</span><span class="font-semibold text-slate-800">{p.data.title}</span></span>
-                    <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-              {guides.map((g) => (
-                <li>
-                  <a href={`/guides/${g.id}/`} class="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-slate-50">
-                    <span class="min-w-0"><span class="mr-2 text-xs font-bold text-sky-700">가이드</span><span class="font-semibold text-slate-800">{g.data.title}</span></span>
-                    <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )
-      }
 
       <AdSlot placement="bottom" class="mt-10" />
     </article>
