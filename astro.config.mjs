@@ -1,6 +1,7 @@
 // @ts-check
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { defineConfig } from 'astro/config';
+import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
 
@@ -91,6 +92,11 @@ export default defineConfig({
       },
     }),
   ],
+  markdown: {
+    // 따옴표·줄임표·대시를 자동으로 바꾸지 않는다 — 한글 바로 앞의 여는 따옴표가 닫는 모양(’방문체험권’)으로 바뀌는 문제가 있다.
+    // 글에 쓴 문장부호가 그대로 나온다.
+    processor: satteri({ features: { smartPunctuation: false } }),
+  },
   vite: {
     plugins: [tailwindcss()],
   },
