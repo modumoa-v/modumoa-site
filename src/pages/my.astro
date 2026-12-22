@@ -244,6 +244,18 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
           .then((all) => records.draw((list = all)))
           .catch(() => {});
     });
+    // 상세에서 찜·완료를 바꾸고 뒤로 왔을 때(브라우저가 보관해 둔 화면), 다른 탭에서 바꿨을 때도 목록을 맞춘다
+    const catchUp = () => {
+      const now = cachedMine();
+      if (now) records.draw((list = now));
+      else
+        refreshMine()
+          .then((all) => records.draw((list = all)))
+          .catch(() => {});
+    };
+    window.addEventListener('pageshow', (e) => e.persisted && catchUp());
+    window.addEventListener('storage', (e) => (e.key === DONE_KEY || e.key === SAVED_KEY) && catchUp());
+
     const text = document.getElementById('backup-text') as HTMLTextAreaElement;
     const msg = document.getElementById('backup-msg')!;
     document.getElementById('backup-make')?.addEventListener('click', () => {

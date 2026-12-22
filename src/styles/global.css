@@ -533,19 +533,22 @@ html[data-sort-wait] #event-grid {
   height: 0.75rem;
   fill: none;
 }
-.mark-btn:hover,
 .mark-btn[aria-pressed='true'] {
   border-color: #10b981;
   color: #047857;
 }
 .mark-btn[aria-pressed='true'] { background: #ecfdf5; }
-.save-toggle:hover,
 .save-toggle[aria-pressed='true'] {
   border-color: #fbbf24;
   color: #92400e;
 }
 .save-toggle[aria-pressed='true'] { background: #fffbeb; }
 .save-toggle[aria-pressed='true'] svg { fill: currentColor; }
+/* 마우스를 올렸을 때의 색은 마우스가 있는 기기에서만 — 휴대폰은 누른 자리에 이 색이 남아, 꺼도 켜진 것처럼 보인다 */
+@media (hover: hover) {
+  .mark-btn:hover { border-color: #10b981; color: #047857; }
+  .save-toggle:hover { border-color: #fbbf24; color: #92400e; }
+}
 @media (width < 640px) {
   .mark-set { gap: 0.375rem; }
   .mark-btn {
