@@ -25,7 +25,7 @@ for (const g of guides) byCategory.set(g.data.category, [...(byCategory.get(g.da
 
 <!-- 실제 글이 한 편도 없으면(샘플만 있으면) 목록 페이지도 색인에서 뺀다 -->
 <BaseLayout title={title} description={description} path={path} tab="guides" ogImage="/og/page/guides.png" noindex={real.length === 0} jsonLd={jsonLd}>
-  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">생활 혜택 가이드</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600">신청해야 받을 수 있는 지원금·환급금을 받는 순서와 공식 창구 중심으로 정리했습니다.</p>

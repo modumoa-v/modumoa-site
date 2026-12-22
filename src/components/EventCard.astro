@@ -1,6 +1,7 @@
 ---
 import type { EventItem } from '../lib/events';
 import { addedDate, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, recommendScore, rewardValue, daysBetween, hasAnswer, BUILD_DATE } from '../lib/events';
+import { displayTitle } from '../lib/display';
 
 interface Props {
   item: EventItem;
@@ -15,6 +16,8 @@ const value = rewardValue(item.reward);
 // 카드에는 플랫폼 + 난이도(10초컷)만 — 나머지 태그는 상세 화면에서 보여 준다 (필터·검색은 data-tags · data-facets 로 한다)
 const badges = cardBadges(item.tags);
 const answer = hasAnswer(item);
+// 주최사 이름은 바로 위 줄에 따로 나온다 — 제목 머리의 같은 이름은 화면에서만 뗀다 (상세·검색 노출 제목은 원래대로)
+const shownTitle = displayTitle(item.title, item.org);
 
 const ddayClass =
   diff < 0
@@ -67,8 +70,8 @@ const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
   </div>
 
   <h3 class="event-title mt-2 text-[15px] font-bold leading-snug text-slate-900 max-sm:mt-1 sm:line-clamp-2">
-    <a href={`/deal/${item.id}/`} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
-      {item.title}
+    <a href={`/deal/${item.id}/`} aria-label={shownTitle !== item.title ? item.title : undefined} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
+      {shownTitle}
     </a>
   </h3>
 

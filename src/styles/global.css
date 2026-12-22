@@ -420,9 +420,25 @@ details[open] .faq-chevron {
   .prose-mm td {
     padding: 0.55em 0.5em;
     white-space: normal;
+    /* 낱말 중간에서 끊지 않는다 — 칸이 모자라면 표가 옆으로 넘어가고(overflow-x), 넘길 수 있다는 그림자를 보인다 */
     word-break: keep-all;
-    overflow-wrap: anywhere;
+    overflow-wrap: normal;
     vertical-align: top;
+  }
+  /*
+   * 표가 화면보다 넓어 옆으로 넘겨야 할 때, 내용이 남은 쪽 끝을 흐리게 해 넘길 수 있음을 알린다.
+   * 스크롤 위치를 따라가는 CSS(animation-timeline)를 아는 브라우저에서만 동작하고, 넘칠 것이 없으면 아무것도 하지 않는다.
+   * (가림막은 바탕색과 무관한 mask 로 — 이 글 영역은 흰 카드 안에도, 회색 바탕 위에도 놓인다)
+   */
+  @supports (animation-timeline: scroll()) {
+    .prose-mm table {
+      mask-image: linear-gradient(to right, transparent, #000 var(--tbl-fade-l), #000 calc(100% - var(--tbl-fade-r)), transparent);
+      animation: tbl-fade linear both;
+    }
+    /* animation-timeline 은 따로 둔다 — 한 규칙에 같이 쓰면 빌드 때 animation 줄임꼴로 합쳐져 브라우저가 규칙을 버린다 */
+    .prose-mm table:is(table) {
+      animation-timeline: scroll(self inline);
+    }
   }
 }
 .prose-mm th {
@@ -672,4 +688,22 @@ html[data-view='list'] #event-grid .ec-foot {
     top: 0.875rem;
     right: 0.875rem;
   }
+}
+
+/* 넓은 표의 양끝 흐림 정도 — 위 .prose-mm table 의 mask 가 쓴다 */
+@property --tbl-fade-l {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@property --tbl-fade-r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tbl-fade {
+  0% { --tbl-fade-l: 0px; --tbl-fade-r: 2rem; }
+  8% { --tbl-fade-l: 2rem; --tbl-fade-r: 2rem; }
+  92% { --tbl-fade-l: 2rem; --tbl-fade-r: 2rem; }
+  100% { --tbl-fade-l: 2rem; --tbl-fade-r: 0px; }
 }

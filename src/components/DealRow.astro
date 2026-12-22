@@ -1,6 +1,7 @@
 ---
 import type { EventItem } from '../lib/events';
 import { BUILD_DATE, daysBetween, ddayLabel, formatDateShort, parseHint } from '../lib/events';
+import { displayTitle } from '../lib/display';
 
 /** 데일리 글·허브에서 쓰는 한 줄 목록 (순번 · 제목 · 경품 · 정답) */
 interface Props {
@@ -12,6 +13,8 @@ interface Props {
 const { item, rank, showAnswer = true } = Astro.props;
 const { method, answer } = parseHint(item);
 const diff = daysBetween(BUILD_DATE, item.deadline);
+// 주최사 이름은 바로 위 줄에 따로 나온다 — 제목 머리의 같은 이름은 화면에서만 뗀다
+const shownTitle = displayTitle(item.title, item.org);
 const ddayClass =
   diff < 0 ? 'bg-slate-200 text-slate-500' : diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
 ---
@@ -25,7 +28,7 @@ const ddayClass =
       <span>마감 {formatDateShort(item.deadline)}</span>
     </div>
     <h3 class="mt-1 text-[15px] font-bold leading-snug text-slate-900">
-      <a href={`/deal/${item.id}/`} class="outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500">{item.title}</a>
+      <a href={`/deal/${item.id}/`} class="outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500" aria-label={shownTitle !== item.title ? item.title : undefined}>{shownTitle}</a>
     </h3>
     {item.reward && <p class="mt-1 text-sm text-emerald-800">{item.reward}</p>}
     {method && <p class="mt-1 text-[13px] text-slate-500">{method}</p>}

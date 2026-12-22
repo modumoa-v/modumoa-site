@@ -31,7 +31,7 @@ const roundupIsToday = roundup?.data.date === BUILD_DATE;
 const HEAD_STATS = [
   { label: '오늘 신규', n: STATS.newToday, href: '/?f=new#filters', tone: 'text-blue-700' },
   { label: '오늘 마감', n: STATS.today, href: '/?f=today#filters', tone: 'text-rose-600' },
-  { label: '퀴즈 정답', n: STATS.answers, href: '/?f=answer#filters', tone: 'text-sky-700' },
+  { label: '이벤트 정답', n: STATS.answers, href: '/?f=answer#filters', tone: 'text-sky-700' },
 ];
 const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
 
@@ -74,7 +74,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
     <header class="mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{fullDate}<br class="sm:hidden" /> 오늘의 이벤트 정리</h1>
       <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
-        그날 새로 올라온 이벤트와 마감 임박 이벤트, 퀴즈 정답을 매일 정리합니다.
+        그날 새로 올라온 이벤트와 마감 임박 이벤트, 퀴즈 정답을 매일 정리합니다.{' '}
         <time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
       </p>
     </header>
@@ -88,9 +88,9 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
     >
       <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-base font-extrabold text-white" aria-hidden="true">Q</span>
       <span class="min-w-0 flex-1">
-        <span class="block text-[15px] font-extrabold text-slate-900 group-hover:text-sky-800">오늘의 퀴즈 정답</span>
+        <span class="block text-[15px] font-extrabold text-slate-900 group-hover:text-sky-800">앱테크 퀴즈 정답</span>
         <span class="block text-[13px] text-slate-600">
-          토스·캐시워크 등 앱테크 퀴즈{appQuizCount > 0 ? ` ${appQuizCount}개` : ' 정답'}
+          {appQuizCount > 0 ? `토스·캐시워크 등 ${appQuizCount}개` : '토스·캐시워크·신한 쏠·KB'}
         </span>
       </span>
       <span class="shrink-0 whitespace-nowrap rounded-xl bg-sky-600 px-3 py-2 text-[13px] font-bold text-white transition group-hover:bg-sky-700">바로 보기 <span aria-hidden="true">→</span></span>

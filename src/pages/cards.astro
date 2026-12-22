@@ -8,6 +8,7 @@ import Faq from '../components/Faq.astro';
 import { CARDS, CARDS_IS_SAMPLE, activeCards } from '../lib/finance';
 import { BUILD_DATE, daysBetween, ddayLabel, formatDateShort, formatUpdatedAt } from '../lib/events';
 import { won } from '../lib/calc';
+import { humanizeDates, issuerAndName } from '../lib/display';
 import { breadcrumb, faqPage, itemList, webPage } from '../lib/seo';
 
 const path = '/cards/';
@@ -19,7 +20,7 @@ const title = `${year}년 ${month}월 신용카드 신규 캐시백 비교 — �
 const description =
   CARDS_IS_SAMPLE || !top
     ? `${month}월 신용카드 신규 발급 캐시백 이벤트를 캐시백 금액, 이용 조건, 연회비, 마감일 기준으로 비교합니다.`
-    : `${year}년 ${month}월 신용카드 신규 발급 캐시백 ${cards.length}건 비교. 최대 ${won(top.cashback)}원(${top.issuer} ${top.name}, ${won(top.spend_required)}원 이용 조건). 대상과 마감일을 확인하세요.`;
+    : `${year}년 ${month}월 신용카드 신규 발급 캐시백 ${cards.length}건 비교. 최대 ${won(top.cashback)}원(${issuerAndName(top.issuer, top.name)}, ${won(top.spend_required)}원 이용 조건). 대상과 마감일을 확인하세요.`;
 
 const FAQ = [
   { q: '신규 캐시백은 누가 받을 수 있나요?', a: '대부분 해당 카드사 카드를 일정 기간(보통 6~12개월) 쓰지 않은 고객이 대상입니다. 카드마다 기준이 다르니 「대상」 항목을 확인하세요.' },
@@ -35,7 +36,7 @@ const trail = [
 const jsonLd = [
   breadcrumb(Astro.site, trail),
   webPage(Astro.site, { name: `${month}월 신용카드 신규 캐시백 비교`, description, path, dateModified: CARDS.updated_at }),
-  itemList(Astro.site, `${month}월 카드 캐시백`, cards.map((c) => ({ name: `${c.issuer} ${c.name}`, path })), cards.length),
+  itemList(Astro.site, `${month}월 카드 캐시백`, cards.map((c) => ({ name: issuerAndName(c.issuer, c.name), path })), cards.length),
   faqPage(FAQ),
 ];
 ---
@@ -47,7 +48,7 @@ const jsonLd = [
     <header class="mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{year}년 {month}월<br class="sm:hidden" /> 신용카드 신규 캐시백 비교</h1>
       <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
-        신규 발급 캐시백을 금액이 큰 순서로 정리했습니다. 이용 조건과 대상을 채울 수 있는지 먼저 확인하세요.
+        신규 발급 캐시백을 금액이 큰 순서로 정리했습니다. 이용 조건과 대상을 채울 수 있는지 먼저 확인하세요.{' '}
         <time datetime={CARDS.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt(CARDS.updated_at)} 갱신</time>
       </p>
     </header>
@@ -79,7 +80,7 @@ const jsonLd = [
                 </div>
 
                 <dl class="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 text-[15px] sm:grid-cols-4">
-                  <div><dt class="text-[13px] text-slate-500">이용 조건</dt><dd class="font-bold text-slate-900"><span class="whitespace-nowrap">{won(c.spend_required)}원</span><span class="max-sm:hidden"> · </span><span class="whitespace-nowrap max-sm:block max-sm:text-[13px] max-sm:font-medium max-sm:text-slate-500">{c.spend_by}</span></dd></div>
+                  <div><dt class="text-[13px] text-slate-500">이용 조건</dt><dd class="font-bold text-slate-900"><span class="whitespace-nowrap">{won(c.spend_required)}원</span><span class="max-sm:hidden"> · </span><span class="whitespace-nowrap max-sm:block max-sm:text-[13px] max-sm:font-medium max-sm:text-slate-500">{humanizeDates(c.spend_by, Number(BUILD_DATE.slice(0, 4)))}</span></dd></div>
                   <div><dt class="text-[13px] text-slate-500">연회비</dt><dd class="font-bold text-slate-900">{c.annual_fee ? `${won(c.annual_fee)}원` : '없음'}</dd></div>
                   <div><dt class="text-[13px] text-slate-500">실수령 (연회비 차감)</dt><dd class="font-bold tabular-nums text-slate-900">{won(c.cashback - c.annual_fee)}원</dd></div>
                   <div><dt class="text-[13px] text-slate-500">마감</dt><dd class="font-bold text-slate-900">{formatDateShort(c.deadline)}</dd></div>

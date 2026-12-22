@@ -120,6 +120,8 @@ const TAG_STYLE: Record<string, string> = {
   실물: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
 };
 const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
+/** 제목 아래 「주최사 · 마감 · 발표」 줄의 한 항목 — 왼쪽 여백 안에 구분점을 그린다 */
+const META_ITEM = "relative pl-4 before:absolute before:left-[6px] before:font-normal before:text-slate-300 before:content-['·']";
 const TOGGLE =
   'inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 aria-pressed:border-emerald-500 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-700';
 ---
@@ -155,7 +157,7 @@ const TOGGLE =
           {
             item.tags.map((t) =>
               TAG_TO_HUB[t] ? (
-                <a href={hubHref(TAG_TO_HUB[t])} class:list={['rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight hover:underline max-sm:inline-flex max-sm:min-h-9 max-sm:min-w-9 max-sm:items-center max-sm:justify-center', tagClass(t)]}>{t}</a>
+                <a href={hubHref(TAG_TO_HUB[t])} class:list={['relative rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight hover:underline max-sm:before:absolute max-sm:before:-inset-x-[3px] max-sm:before:-inset-y-2 max-sm:before:content-[\'\']', tagClass(t)]}>{t}</a>
               ) : (
                 <span class:list={['rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(t)]}>{t}</span>
               ),
@@ -164,16 +166,13 @@ const TOGGLE =
         </div>
 
         <h1 class="mt-3 text-[22px] font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[28px]">{item.title}</h1>
-        <p class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
-          <span class="font-semibold text-slate-700">{item.org || '주최사 미상'}</span>
-          <span class="text-slate-300" aria-hidden="true">·</span>
-          <span>마감 {formatDateLong(item.deadline)}</span>
-          {item.announce && (
-            <>
-              <span class="text-slate-300" aria-hidden="true">·</span>
-              <span>발표 {formatDateLong(item.announce)}</span>
-            </>
-          )}
+        <!-- 구분점은 각 항목의 왼쪽 여백에 그린다. 줄의 첫 항목은 그 여백이 바깥(-ml)으로 나가 잘리므로, 줄 끝이나 줄 머리에 점만 남지 않는다 -->
+        <p class="mt-2 overflow-hidden text-sm text-slate-500">
+          <span class="-ml-4 flex flex-wrap items-center gap-y-1">
+            <span class={`${META_ITEM} font-semibold text-slate-700`}>{item.org || '주최사 미상'}</span>
+            <span class={`${META_ITEM} whitespace-nowrap`}>마감 {formatDateLong(item.deadline)}</span>
+            {item.announce && <span class={`${META_ITEM} whitespace-nowrap`}>발표 {formatDateLong(item.announce)}</span>}
+          </span>
         </p>
 
         <div class="mt-5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-4 max-sm:mt-3 max-sm:rounded-xl max-sm:border-0 max-sm:p-3 sm:p-5">
@@ -193,7 +192,7 @@ const TOGGLE =
             )
           }
           <p class:list={['text-[15px] font-semibold leading-relaxed text-sky-950', answer ? 'mt-2' : 'mt-1']}>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</p>
-          <p class="mt-2 text-xs text-sky-800/70">정답·힌트는 참고용입니다. 문제가 바뀌었을 수 있으니 응모 전에 원문을 확인하세요.</p>
+          {answer && <p class="mt-2 text-xs text-sky-800/70">정답·힌트는 참고용입니다. 문제가 바뀌었을 수 있으니 응모 전에 원문을 확인하세요.</p>}
         </div>
 
         <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
