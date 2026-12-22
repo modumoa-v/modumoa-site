@@ -8,7 +8,7 @@
  *
  * 같은 주최사가 같은 날 마감하는 퀴즈를 여러 개 열면 제목이 겹치므로, 그때는 이벤트명을 함께 넣는다.
  */
-import { PAGE_ITEMS, PLATFORMS, hasAnswer, isClosed, platformKeys, type EventItem } from './events';
+import { PAGE_ITEMS, PLATFORMS, hasAnswer, isClosed, isQuiz, platformKeys, type EventItem } from './events';
 
 /** 제목 본문(뒤에 붙는 사이트 이름 제외)의 최대 길이 */
 const MAX_TITLE = 62;
@@ -18,7 +18,7 @@ const monthDay = (iso: string): string => {
   const [, m, d] = iso.split('-').map(Number);
   return `${m}월 ${d}일`;
 };
-export const isQuiz = (it: EventItem): boolean => it.tags.includes('퀴즈') || hasAnswer(it);
+export { isQuiz };
 
 /** 주최사 이름의 여러 표기 — 「KT&G(케인싸)」 → KT&G(케인싸) · KT&G · 케인싸 */
 function orgForms(org: string): string[] {

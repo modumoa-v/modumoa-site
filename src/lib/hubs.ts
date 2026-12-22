@@ -1,5 +1,5 @@
 import { missingInfo } from './participation.mjs';
-import { ACTIVE_ITEMS, BUILD_DATE, addDaysISO, hasAnswer, rewardValue, type EventItem } from './events';
+import { ACTIVE_ITEMS, BUILD_DATE, addDaysISO, hasAnswer, isQuiz, rewardValue, type EventItem } from './events';
 
 /** 검색 유입용 모아보기(허브) 페이지 정의 — /events/<slug>/ */
 export interface Hub {
@@ -50,7 +50,7 @@ export const HUBS: Hub[] = [
   },
   {
     slug: 'this-week',
-    home: 'sort=deadline',
+    home: 'f=week&sort=deadline',
     label: '이번 주 마감',
     heading: '이번 주 마감 이벤트',
     keyword: '이번 주 마감 이벤트',
@@ -92,7 +92,7 @@ export const HUBS: Hub[] = [
     heading: '퀴즈 이벤트 정답 모음',
     keyword: '퀴즈 이벤트 정답',
     intro: '진행 중인 퀴즈 이벤트와 확인된 정답을 함께 정리했습니다. 정답이 확인된 이벤트가 위에 옵니다.',
-    filter: (it) => it.tags.includes('퀴즈') || hasAnswer(it),
+    filter: isQuiz,
     sort: (a, b) => Number(hasAnswer(b)) - Number(hasAnswer(a)) || a.deadline.localeCompare(b.deadline) || b.id - a.id,
     faq: [
       { q: '퀴즈 정답은 어떻게 확인하나요?', a: '주최사가 공개한 문제와 안내 자료를 바탕으로 정리합니다. 문제가 바뀌거나 회차가 달라질 수 있으니 응모 전에 원문 문제와 대조해 주세요.' },

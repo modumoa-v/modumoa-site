@@ -85,6 +85,8 @@ export function parseHint(item: EventItem): { method: string; answer: string } {
   return { method: methodOf(item.hint), answer: answerOf(item.hint) };
 }
 export const hasAnswer = (it: EventItem): boolean => answerOf(it.hint) !== '';
+/** 퀴즈 이벤트 (정답을 아직 모르는 것도) */
+export const isQuiz = (it: EventItem): boolean => it.tags.includes('퀴즈') || hasAnswer(it);
 
 /** 보상 유형 (OG 이미지 템플릿 · 제휴 카드 매칭용) */
 export type RewardType = 'naverpay' | 'gifticon' | 'giftcard' | 'cash' | 'goods' | 'etc';
@@ -398,6 +400,7 @@ export function facetTokens(it: EventItem): string {
     ...platformGroupKeys(it).map((k) => `pf:${k}`),
     ...rewardKeys(it).map((k) => `rw:${k}`),
     `cat:${it.category.replace(/\s+/g, '')}`,
+    ...(isQuiz(it) ? ['st:quiz'] : []),
   ].join(' ');
 }
 /** 경품 문구에서 당첨 인원을 어림한다 — 「총 200명」이 있으면 그 값, 없으면 「○명」을 모두 더한다 */

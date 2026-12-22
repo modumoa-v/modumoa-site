@@ -16,11 +16,7 @@ const winners = (it: EventItem) => Math.max(0, ...[...it.reward.matchAll(/(\d[\d
 /** 당첨 인원이 한 번만 적힌 것만 「○명을 뽑습니다」라고 쓴다 (경품이 여러 가지면 합계를 잘못 말하게 된다) */
 const onlyWinners = (it: EventItem) => ((it.reward.match(/\d[\d,]*\s*명/g) ?? []).length === 1 ? winners(it) : 0);
 const isInvite = (it: EventItem) => /시사회|초대권|공연|관람/.test(it.title + it.reward);
-/** 정답 자리에 적힌 것이 실제 답인지 — 「정답 정보 확보」 같은 안내 문구는 답이 아니다 */
-export const realAnswer = (it: EventItem): string => {
-  const { answer } = parseHint(it);
-  return /정보\s*확보|확인\s*(?:중|필요)|추후|미정/.test(answer) ? '' : answer;
-};
+export const realAnswer = (it: EventItem): string => parseHint(it).answer;
 /** 「주최사 · 제목」. 제목에 주최사 이름이 이미 있으면 제목만 */
 export function orgAndTitle(it: EventItem): string {
   const known = it.org.split(/[()]/).map((s) => s.trim()).some((s) => s.length >= 2 && it.title.includes(s));

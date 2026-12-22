@@ -66,8 +66,8 @@ export const isEasy = (it) => (it.tags.includes('무로그인') || it.tags.inclu
  */
 export const tagsOf = (it) => it.tags.filter((t) => !RETIRED_TAGS.includes(t)).map((t) => (t === '간단' && !oneThing(it) ? '보통' : t));
 
-/** 정답 칸에 있지만 정답이 아닌 글자 — 문제 형식(OX 3문항) · 빈칸이 남은 문제와 보기 · 초성 힌트 · 문장에서 잘못 잘린 조각 */
-const NOT_ANSWER = /^(OX|객관식|주관식|퀴즈)?\s*(총\s*)?\d+\s*문항$|□|[ㄱ-ㅎ]{2,}|^(만 기입|부|단어)$/i;
+/** 정답 칸에 있지만 정답이 아닌 글자 — 문제 형식(OX 3문항) · 빈칸이 남은 문제와 보기 · 초성 힌트 · 문장에서 잘못 잘린 조각 · 「정보 확보」 같은 안내 문구 */
+const NOT_ANSWER = /^(OX|객관식|주관식|퀴즈)?\s*(총\s*)?\d+\s*문항$|□|[ㄱ-ㅎ]{2,}|^(만 기입|부|단어|공개 영상)$|정보\s*확보|확인\s*(중|필요)|추후|미정/i;
 /** hint 의 「정답:」 뒤 글자 그대로 @param {string} hint */
 export const rawAnswer = (hint) => String(hint || '').match(/정답:\s*(.+)$/)?.[1].trim() ?? '';
 /** 정답으로 보여 줘도 되는 것만. 아니면 '' @param {string} hint */
