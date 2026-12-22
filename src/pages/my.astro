@@ -11,6 +11,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
 ---
 
 <BaseLayout brandFirst title="내 기록" description="찜한 이벤트와 참여를 마친 이벤트를 발표일과 함께 모아 봅니다. 기록은 이 브라우저에만 저장됩니다." path={path} tab="deals" noindex>
+  <noscript><style is:inline>#my-root[data-wait] { visibility: visible; }</style></noscript>
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">내 기록</h1>
@@ -18,7 +19,8 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
       찜하거나 완료 표시한 이벤트를 모아 봅니다. <span id="store-note">기록은 <strong class="text-slate-800">이 브라우저에만</strong> 저장되고 서버로 보내지 않습니다.</span>
     </p>
 
-    <div id="my-root" data-src="/data/events-lite.json">
+    <!-- 숫자와 목록이 준비되면 data-wait 를 떼어 한꺼번에 보여 준다 -->
+    <div id="my-root" data-wait class="data-wait:invisible">
       <dl class="mt-5 grid grid-cols-3 gap-2.5 text-center">
         <div class="rounded-2xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">찜</dt><dd id="n-saved" class="text-xl font-extrabold tabular-nums text-slate-900">0</dd></div>
         <div class="rounded-2xl border border-slate-200 bg-white p-3"><dt class="text-xs text-slate-500">참여 완료</dt><dd id="n-done" class="text-xl font-extrabold tabular-nums text-emerald-700">0</dd></div>
@@ -39,6 +41,94 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
         <h2 id="past-heading" class="text-lg font-extrabold tracking-tight text-slate-900">지난 기록 <span class="text-sm font-medium text-slate-400">발표일이 지났거나 발표일 정보 없음</span></h2>
         <ul id="list-past" class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white"></ul>
       </section>
+
+      <!--
+        숫자와 목록을 그린다. 다른 스크립트를 받을 때까지 기다리지 않고 화면이 처음 나올 때 함께 나오도록 페이지 안에 직접 둔다.
+        저장해 둔 내용(src/scripts/mine.ts)이 있으면 바로 그리고, 없으면 목록 파일을 받아 한꺼번에 보여 준다.
+      -->
+      <script is:inline>
+        (() => {
+          const root = document.getElementById('my-root');
+          const parse = (key) => {
+            try {
+              return JSON.parse(localStorage.getItem(key) || 'null');
+            } catch {
+              return null;
+            }
+          };
+          const ids = (key) => {
+            const a = parse(key);
+            return new Set(Array.isArray(a) ? a.map(Number).filter(Number.isFinite) : []);
+          };
+          const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+          const days = (iso) => Math.round((Date.parse(iso) - Date.parse(today)) / 86400000);
+          const fmt = (iso) => `${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
+          const el = (tag, cls, text) => {
+            const e = document.createElement(tag);
+            e.className = cls;
+            if (text != null) e.textContent = text;
+            return e;
+          };
+          const put = (id, n) => (document.getElementById(id).textContent = String(n));
+
+          const row = (it, kind) => {
+            const li = el('li', 'group relative flex items-start gap-3 px-4 py-3 transition-colors hover:bg-slate-50');
+            const body = el('div', 'min-w-0 flex-1');
+            const meta = el('p', 'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500');
+            meta.append(el('span', 'font-semibold text-slate-600', it.org || '주최사 미상'));
+            const d = days(it.deadline);
+            meta.append(el('span', '', d < 0 ? `마감 ${fmt(it.deadline)} (종료)` : d === 0 ? '오늘 마감' : `마감 ${fmt(it.deadline)} (D-${d})`));
+            if (it.announce) {
+              const n = days(it.announce);
+              meta.append(el('span', 'font-semibold text-sky-700', n < 0 ? `발표 ${fmt(it.announce)} (지남)` : n === 0 ? '오늘 발표' : `발표 ${fmt(it.announce)} (D-${n})`));
+            }
+            const a = el('a', 'mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500', it.title);
+            a.href = `/deal/${it.id}/`;
+            body.append(meta, a);
+            if (it.reward) body.append(el('p', 'mt-0.5 text-xs text-emerald-800', it.reward));
+            const rm = el('button', 'relative z-10 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:border-rose-300 hover:text-rose-600', '삭제');
+            rm.type = 'button';
+            rm.dataset.remove = String(it.id);
+            rm.dataset.kind = kind;
+            li.append(body, rm);
+            return li;
+          };
+          const fill = (id, rows, empty) => document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'px-4 py-6 text-center text-sm text-slate-400', empty)]));
+
+          /** list 가 없으면 개수만 적고 목록 자리에 안내(text)를 둔다 */
+          const draw = (list, text) => {
+            const saved = ids('modumoa:saved:v1');
+            const done = ids('modumoa:done:v1');
+            put('n-saved', saved.size);
+            put('n-done', done.size);
+            const pick = (set) => (list || []).filter((it) => set.has(it.id));
+            const wait = pick(done).filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
+            const past = pick(done).filter((it) => !it.announce || it.announce < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
+            const open = pick(saved).filter((it) => it.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline));
+            put('n-wait', list ? wait.length : '–');
+            fill('list-saved', open.map((it) => row(it, 'saved')), text || '찜한 이벤트가 없습니다. 이벤트 상세의 「찜하기」를 눌러 보세요.');
+            fill('list-wait', wait.map((it) => row(it, 'done')), text || '발표를 기다리는 이벤트가 없습니다.');
+            fill('list-past', past.map((it) => row(it, 'done')), text || '지난 기록이 없습니다.');
+            root.removeAttribute('data-wait');
+          };
+          window.myRecords = { draw, first: null };
+
+          const mine = new Set([...ids('modumoa:saved:v1'), ...ids('modumoa:done:v1')]);
+          const cache = parse('modumoa:myCache:v1');
+          const known = new Set((cache && cache.ids) || []);
+          if (!mine.size) draw([]);
+          else if (cache && Array.isArray(cache.items) && [...mine].every((id) => known.has(id))) draw(cache.items);
+          else {
+            // 통신이 느리면 빈 화면으로 두지 않는다
+            const slow = setTimeout(() => draw(null, '기록을 불러오는 중입니다.'), 2500);
+            window.myRecords.first = fetch('/data/events-lite.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
+            window.myRecords.first
+              .then((list) => draw(list))
+              .catch(() => draw(null, '이벤트 정보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'))
+              .finally(() => clearTimeout(slow));
+          }
+        })();
+      </script>
 
       <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="backup-heading">
         <h2 id="backup-heading" class="text-base font-extrabold text-slate-900">다른 기기로 옮기기</h2>
@@ -78,89 +168,41 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
 </BaseLayout>
 
 <script>
-  import { CHANGE_EVENT, DONE_KEY, OWNER_KEY, OWNER_SENT_KEY, SAVED_KEY, daysBetween, kstToday, readSet, readText, writeSet, writeText } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, OWNER_KEY, OWNER_SENT_KEY, SAVED_KEY, readSet, readText, writeSet, writeText } from '../scripts/store';
+  import { cachedMine, refreshMine, type Lite } from '../scripts/mine';
   import { OWNER_RE, ownerMark, syncMine } from '../scripts/sync';
-
-  interface Lite {
-    id: number;
-    title: string;
-    org: string;
-    reward: string;
-    deadline: string;
-    announce: string;
-  }
 
   const root = document.getElementById('my-root');
   if (root) {
-    const today = kstToday().iso;
-    let index = new Map<number, Lite>();
-
-    const fmt = (iso: string) => (iso ? `${iso.slice(5, 7)}.${iso.slice(8, 10)}` : '');
-    const el = (tag: string, cls: string, text?: string) => {
-      const e = document.createElement(tag);
-      e.className = cls;
-      if (text != null) e.textContent = text;
-      return e;
-    };
-
-    function row(it: Lite, kind: 'saved' | 'done'): HTMLElement {
-      const li = el('li', 'group relative flex items-start gap-3 px-4 py-3 transition-colors hover:bg-slate-50');
-      const body = el('div', 'min-w-0 flex-1');
-      const meta = el('p', 'flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500');
-      meta.append(el('span', 'font-semibold text-slate-600', it.org || '주최사 미상'));
-      const dDead = daysBetween(today, it.deadline);
-      meta.append(el('span', '', dDead < 0 ? `마감 ${fmt(it.deadline)} (종료)` : dDead === 0 ? '오늘 마감' : `마감 ${fmt(it.deadline)} (D-${dDead})`));
-      if (it.announce) {
-        const dAnn = daysBetween(today, it.announce);
-        meta.append(el('span', 'font-semibold text-sky-700', dAnn < 0 ? `발표 ${fmt(it.announce)} (지남)` : dAnn === 0 ? '오늘 발표' : `발표 ${fmt(it.announce)} (D-${dAnn})`));
-      }
-      const a = el('a', 'mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500', it.title) as HTMLAnchorElement;
-      a.href = `/deal/${it.id}/`;
-      body.append(meta, a);
-      if (it.reward) body.append(el('p', 'mt-0.5 text-xs text-emerald-800', it.reward));
-      const rm = el('button', 'relative z-10 shrink-0 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-500 hover:border-rose-300 hover:text-rose-600', '삭제') as HTMLButtonElement;
-      rm.type = 'button';
-      rm.addEventListener('click', () => {
-        const key = kind === 'saved' ? SAVED_KEY : DONE_KEY;
-        const set = readSet(key);
-        set.delete(it.id);
-        writeSet(key, set);
-      });
-      li.append(body, rm);
-      return li;
-    }
-
-    function fill(id: string, rows: HTMLElement[], empty: string) {
-      const ul = document.getElementById(id)!;
-      ul.textContent = '';
-      if (!rows.length) ul.append(el('li', 'px-4 py-6 text-center text-sm text-slate-400', empty));
-      else ul.append(...rows);
-    }
-
-    function render() {
-      const saved = [...readSet(SAVED_KEY)].map((id) => index.get(id)).filter((x): x is Lite => Boolean(x));
-      const done = [...readSet(DONE_KEY)].map((id) => index.get(id)).filter((x): x is Lite => Boolean(x));
-      const savedOpen = saved.filter((it) => it.deadline >= today).sort((a, b) => a.deadline.localeCompare(b.deadline));
-      const wait = done.filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
-      const past = done.filter((it) => !it.announce || it.announce < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
-
-      document.getElementById('n-saved')!.textContent = String(readSet(SAVED_KEY).size);
-      document.getElementById('n-done')!.textContent = String(readSet(DONE_KEY).size);
-      document.getElementById('n-wait')!.textContent = String(wait.length);
-      fill('list-saved', savedOpen.map((it) => row(it, 'saved')), '찜한 이벤트가 없습니다. 이벤트 상세의 「찜하기」를 눌러 보세요.');
-      fill('list-wait', wait.map((it) => row(it, 'done')), '발표를 기다리는 이벤트가 없습니다.');
-      fill('list-past', past.map((it) => row(it, 'done')), '지난 기록이 없습니다.');
-    }
-
-    fetch(root.dataset.src || '')
-      .then((r) => r.json())
-      .then((list: Lite[]) => {
-        index = new Map(list.map((it) => [it.id, it]));
-        render();
+    // 그리는 일은 위의 페이지 안 스크립트(window.myRecords)가 한다. 여기서는 최신 내용으로 맞추고 삭제를 처리한다
+    const records = (window as unknown as { myRecords: { draw: (list: Lite[]) => void; first: Promise<Lite[]> | null } }).myRecords;
+    let list: Lite[] | null = cachedMine();
+    let drawn = JSON.stringify(list);
+    refreshMine(records.first)
+      .then(() => {
+        list = cachedMine() ?? [];
+        // 저장해 둔 것과 같으면 다시 그리지 않는다
+        if (JSON.stringify(list) === drawn) return;
+        drawn = JSON.stringify(list);
+        records.draw(list);
       })
-      .catch(() => fill('list-saved', [], '이벤트 정보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'));
-
-    document.addEventListener(CHANGE_EVENT, render);
+      .catch(() => {});
+    document.addEventListener(CHANGE_EVENT, () => {
+      if (list) records.draw(list);
+      // 백업 코드로 새 번호가 들어왔으면 그 내용도 받아 온다
+      if (!cachedMine())
+        refreshMine()
+          .then((all) => records.draw((list = all)))
+          .catch(() => {});
+    });
+    root.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-remove]');
+      if (!btn) return;
+      const key = btn.dataset.kind === 'saved' ? SAVED_KEY : DONE_KEY;
+      const set = readSet(key);
+      set.delete(Number(btn.dataset.remove));
+      writeSet(key, set);
+    });
 
     const text = document.getElementById('backup-text') as HTMLTextAreaElement;
     const msg = document.getElementById('backup-msg')!;

@@ -2,6 +2,7 @@
  * 모든 페이지 공통: 이벤트 카드·목록의 D-day 보정과 완료/찜 표시.
  * 페이지는 빌드 시점 날짜로 만들어지므로, 방문 시점의 한국 날짜로 D-day 를 다시 계산한다.
  */
+import './mine';
 import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, daysBetween, kstToday, readSet, toggleIn } from './store';
 
 const DDAY_COLORS = ['bg-rose-500', 'text-white', 'bg-amber-100', 'text-amber-800', 'bg-slate-100', 'text-slate-600', 'bg-slate-200', 'text-slate-500'];

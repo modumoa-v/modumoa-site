@@ -1,0 +1,82 @@
+/**
+ * 「내 기록」을 열자마자 그리기 위해, 완료·찜한 이벤트의 제목·경품·날짜를 이 브라우저에 함께 저장해 둔다.
+ * 서버로 보내는 것은 없다. 원본은 /data/events-lite.json 이고, 여기에는 내가 표시한 이벤트만 남긴다.
+ */
+import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, readSet, readText, writeText } from './store';
+
+export interface Lite {
+  id: number;
+  title: string;
+  org: string;
+  reward: string;
+  deadline: string;
+  announce: string;
+}
+interface Cache {
+  /** 저장할 때 찾아본 번호 — 목록에서 이미 내려간 이벤트도 「찾아봤음」으로 남긴다 */
+  ids: number[];
+  items: Lite[];
+}
+const CACHE_KEY = 'modumoa:myCache:v1';
+const LITE_URL = '/data/events-lite.json';
+const myIds = () => new Set([...readSet(SAVED_KEY), ...readSet(DONE_KEY)]);
+
+function readCache(): Cache | null {
+  try {
+    const c = JSON.parse(readText(CACHE_KEY) || 'null');
+    return c && Array.isArray(c.ids) && Array.isArray(c.items) ? c : null;
+  } catch {
+    return null;
+  }
+}
+/** 저장해 둔 내용. 지금 기록을 모두 담고 있을 때만 준다 (일부만 있으면 null) */
+export function cachedMine(): Lite[] | null {
+  const mine = myIds();
+  if (!mine.size) return [];
+  const c = readCache();
+  if (!c) return null;
+  const known = new Set(c.ids);
+  return [...mine].every((id) => known.has(id)) ? c.items : null;
+}
+
+let list: Promise<Lite[]> | null = null;
+/** 이벤트 목록을 받아 내 기록에 해당하는 것만 저장하고 돌려준다. 파일은 한 화면에서 한 번만 받는다 (이미 받고 있으면 started 로 넘긴다) */
+export async function refreshMine(started: Promise<Lite[]> | null = null): Promise<Lite[]> {
+  list ??= started ?? fetch(LITE_URL).then((r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  });
+  try {
+    const all = await list;
+    storeMine(all);
+    return all;
+  } catch (e) {
+    list = null;
+    throw e;
+  }
+}
+function storeMine(all: Lite[]): void {
+  const mine = myIds();
+  writeText(CACHE_KEY, JSON.stringify({ ids: [...mine], items: all.filter((it) => mine.has(it.id)) } satisfies Cache));
+}
+
+/** 완료·찜이 바뀌면 다음에 「내 기록」을 열 때 쓸 내용을 미리 저장한다 */
+let timer = 0;
+document.addEventListener(CHANGE_EVENT, (e) => {
+  const key = (e as CustomEvent<{ key?: string }>).detail?.key;
+  if (key !== DONE_KEY && key !== SAVED_KEY) return;
+  window.clearTimeout(timer);
+  timer = window.setTimeout(() => {
+    // 지우기만 했다면 이미 가진 내용으로 충분하다
+    const have = cachedMine();
+    if (have) storeMine(have);
+    else refreshMine().catch(() => {});
+  }, 150);
+});
+
+// 이 기능이 생기기 전부터 기록이 있던 브라우저: 한가할 때 한 번만 받아 둔다
+window.addEventListener('load', () => {
+  window.setTimeout(() => {
+    if (!cachedMine()) refreshMine().catch(() => {});
+  }, 1500);
+});
