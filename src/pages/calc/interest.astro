@@ -147,7 +147,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
 </BaseLayout>
 
 <script>
-  import { depositInterest, parkingInterest, savingInterest, won, wonShort, type TaxKind, type Tier } from '../../lib/calc';
+  import { bindAmountInput, depositInterest, parkingInterest, savingInterest, won, wonShort, zeroWhenEmpty, type TaxKind, type Tier } from '../../lib/calc';
 
   type Mode = 'deposit' | 'saving' | 'parking';
   const root = document.getElementById('calc');
@@ -229,13 +229,11 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       compute();
     }
 
-    amountEl.addEventListener('input', () => {
-      const n = Math.floor(num(amountEl.value));
-      amountEl.value = n ? won(n) : '';
-      compute();
-    });
+    bindAmountInput(amountEl, compute);
     rateEl.addEventListener('input', compute);
     periodEl.addEventListener('input', compute);
+    zeroWhenEmpty(rateEl, compute);
+    zeroWhenEmpty(periodEl, compute);
     root.querySelectorAll('input[name="tax"]').forEach((el) => el.addEventListener('change', compute));
     for (const b of modeBtns) b.addEventListener('click', () => setMode(b.dataset.mode as Mode));
 

@@ -67,6 +67,51 @@ export function savingInterest(monthly: number, ratePct: number, months: number,
 
 export const won = (n: number): string => Math.round(n).toLocaleString('ko-KR');
 
+/**
+ * 금액 입력 칸 (브라우저에서만 쓴다): 숫자만 받고 천 단위 쉼표를 붙인다.
+ * - 0 은 0 으로 보이고, 다 지우면 0 이 들어간다 — 칸이 비지 않는다.
+ * - 앞자리 0 은 뗀다 ("05" → "5"). 그래서 0 이 있는 칸에 그냥 이어 쳐도 된다.
+ * - 가운데를 고쳐도 커서가 끝으로 튀지 않고, 쉼표 앞뒤에서 지우면 쉼표가 아니라 숫자가 지워진다.
+ */
+export function bindAmountInput(el: HTMLInputElement, onChange: () => void): void {
+  const digits = (v: string) => v.replace(/\D/g, '');
+  let prev = digits(el.value);
+  el.addEventListener('beforeinput', () => {
+    prev = digits(el.value);
+  });
+  el.addEventListener('input', (e) => {
+    const caret = el.selectionStart ?? el.value.length;
+    let all = digits(el.value);
+    let before = digits(el.value.slice(0, caret)).length;
+    // 쉼표만 지워진 경우: 그 옆의 숫자를 지운 것으로 본다
+    const kind = (e as InputEvent).inputType;
+    if (all === prev && kind === 'deleteContentBackward' && before > 0) {
+      all = all.slice(0, before - 1) + all.slice(before);
+      before -= 1;
+    } else if (all === prev && kind === 'deleteContentForward' && before < all.length) {
+      all = all.slice(0, before) + all.slice(before + 1);
+    }
+    const trimmed = all.replace(/^0+(?=\d)/, '').slice(0, 15);
+    const keep = Math.max(0, before - (all.length - all.replace(/^0+(?=\d)/, '').length));
+    const text = trimmed ? Number(trimmed).toLocaleString('ko-KR') : '0';
+    el.value = text;
+    let pos = 0;
+    for (let seen = 0; pos < text.length && seen < keep; pos += 1) if (/\d/.test(text[pos])) seen += 1;
+    if (!trimmed || (text === '0' && keep === 0)) pos = text.length;
+    if (document.activeElement === el) el.setSelectionRange(pos, pos);
+    onChange();
+  });
+}
+
+/** 숫자 칸(금리·기간·나이): 비워 둔 채 나가면 0 을 넣는다 */
+export function zeroWhenEmpty(el: HTMLInputElement, onChange: () => void): void {
+  el.addEventListener('blur', () => {
+    if (el.value.trim() !== '') return;
+    el.value = '0';
+    onChange();
+  });
+}
+
 /** 5000000 → "500만 원", 100000000 → "1억 원" */
 export function wonShort(n: number): string {
   if (n >= 100000000) {

@@ -124,7 +124,7 @@ const DEDUCTIONS = [
 
 <script>
   import { monthlyNet } from '../lib/salary';
-  import { won } from '../lib/calc';
+  import { bindAmountInput, won } from '../lib/calc';
 
   const root = document.getElementById('salary-calc');
   if (root) {
@@ -161,13 +161,7 @@ const DEDUCTIONS = [
       }
     }
 
-    for (const el of [annualEl, nontaxEl]) {
-      el.addEventListener('input', () => {
-        const n = num(el.value);
-        el.value = n ? won(n) : '';
-        compute();
-      });
-    }
+    for (const el of [annualEl, nontaxEl]) bindAmountInput(el, compute);
     familyEl.addEventListener('change', compute);
     kidsEl.addEventListener('change', compute);
     for (const b of quick) {

@@ -259,7 +259,7 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
 
 <script>
   import { leavePay, type LeaveMode } from '../../lib/parental-leave';
-  import { won, wonShort } from '../../lib/calc';
+  import { bindAmountInput, won, wonShort } from '../../lib/calc';
 
   const root = document.getElementById('leave-calc');
   if (root) {
@@ -311,11 +311,7 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
       }
     }
 
-    wageEl.addEventListener('input', () => {
-      const n = num(wageEl.value);
-      wageEl.value = n ? won(n) : '';
-      compute();
-    });
+    bindAmountInput(wageEl, compute);
     monthsEl.addEventListener('change', compute);
     for (const b of quick) {
       b.addEventListener('click', () => {
