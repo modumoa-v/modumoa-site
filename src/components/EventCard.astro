@@ -129,7 +129,7 @@ const phoneTag = (t: string) =>
   }
 
   <div class="ec-how"><b>{how ?? todoRow}</b>{level && <em data-lv={level}>{level}</em>}<small>{where}</small></div>
-  <div class="ec-when"><b data-dday="long">{diff === 0 ? '오늘 마감' : dday}</b><small>{formatDateShort(item.deadline)}</small></div>
+  <div class="ec-when"><b class={ddayClass} data-dday="long">{diff === 0 ? '오늘 마감' : dday}</b><small>{formatDateShort(item.deadline)}</small></div>
   <div class="ec-tags mt-3 flex flex-wrap gap-1.5 max-sm:mt-1.5">
     {
       badges.map((b) => (

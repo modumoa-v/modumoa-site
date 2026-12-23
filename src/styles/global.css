@@ -628,9 +628,6 @@ html[data-sort-wait] #event-grid {
   font-weight: 700;
   cursor: pointer;
 }
-@media (prefers-reduced-motion: reduce) {
-  .mark-toast { transition: none; }
-}
 
 /* 휴대폰: 「오늘의 추천」은 카드 목록 안(네 번째 카드 뒤)으로 옮긴 뒤에만 보인다. 목록 위에 잠깐 그려졌다 옮겨지면 화면이 밀린다 */
 @media (width < 640px) and (scripting: enabled) {
@@ -923,7 +920,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 
 /* 추천 티켓의 찜: 펀치로 뚫는 자리인 오른쪽 위 구석 */
 @media (width >= 640px) {
-  .cp-save { position: absolute; z-index: 1; top: 11px; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #232320; }
+  .cp-save { position: absolute; z-index: 1; top: 7px; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #232320; }
   .cp-save svg { width: 24px; height: 24px; fill: none; }
   .cp-save:hover svg { fill: #23232022; }
   .cp-save[aria-pressed='true'] svg { fill: var(--paper); stroke: var(--paper); }
@@ -1034,4 +1031,12 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 @media (1024px <= width < 1200px) {
   #home-board { grid-template-columns: 190px minmax(0, 1fr); column-gap: 28px; }
   .event-card:not([hidden]) { column-gap: 13px; }
+}
+
+/* 「가이드 전체 →」 같은 글자 링크: 보이는 모양과 자리는 그대로 두고 눌리는 범위만 넓힌다 */
+@media (width >= 640px) {
+  :where(.hit, a.daily-more, .daily-apptech, .calc-next a, .deal-head > a, .deal-back > a, .deal-tags > a, .quiz-picks > a, .quiz-src, .index-other > p > a) { position: relative; }
+  :is(.hit, a.daily-more, .daily-apptech, .calc-next a, .deal-head > a, .deal-back > a, .quiz-picks > a, .quiz-src, .index-other > p > a)::after { content: ''; position: absolute; inset: -11px -12px; }
+  .deal-tags > a::after { content: ''; position: absolute; inset: -8px -2px; }
+  nav[aria-label='현재 위치'] a:not(#way-back) { padding-block: 12px; }
 }

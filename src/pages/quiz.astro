@@ -47,7 +47,7 @@ const eventQuiz = ACTIVE_ITEMS.filter(hasAnswer);
 const eventQuizToday = eventQuiz.filter((it) => it.deadline === BUILD_DATE).length;
 
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${formatMonthDay(BUILD_DATE)}`;
-const title = `${fullDate} 앱테크 퀴즈 정답`;
+const title = `토스·캐시워크·신한·KB 퀴즈 정답 모음 (${fullDate})`;
 const description =
   `${fullDate} 토스 행운퀴즈·캐시워크 돈버는퀴즈·신한 쏠·KB 등 앱테크 퀴즈 정답을 앱별로 정리했습니다.` +
   (answered.length ? ` 확인된 정답 ${answered.length}개(${appDateLabel} 기준).` : '') +

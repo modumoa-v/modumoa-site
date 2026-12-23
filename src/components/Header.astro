@@ -21,6 +21,18 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
   <div class="mx-auto max-w-site px-4 sm:px-6">
     <div class="flex h-14 items-center justify-between gap-3 max-sm:h-[52px] max-sm:gap-1.5 lg:h-[4.5rem] lg:justify-start lg:gap-10">
       <a href="/" class="group flex shrink-0 items-center gap-2 max-sm:min-h-9" aria-label="모두모아 홈">
+        {/* 사이트 아이콘(public/favicon.svg)과 같은 그림. 늦게 떠서 글자가 밀리지 않게 화면에 바로 그린다 */}
+        <svg viewBox="0 0 512 512" class="size-8 shrink-0 max-sm:hidden" aria-hidden="true">
+          <defs>
+            <mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff" /><circle cx="64" cy="256" r="32" /><circle cx="448" cy="256" r="32" /></mask>
+            <clipPath id="logo-r"><rect x="256" width="256" height="512" /></clipPath>
+          </defs>
+          <rect width="512" height="512" rx="116" fill="#e74724" />
+          <g mask="url(#logo-m)" stroke-width="24" stroke-linejoin="round">
+            <path d="M76 144 L164 144 L256 286 L348 144 L436 144 L436 368 L76 368 Z" fill="#fffefa" stroke="#fffefa" />
+            <path clip-path="url(#logo-r)" d="M76 144 L164 144 L256 286 L348 144 L436 144 L436 368 L76 368 Z" fill="#ffdb70" stroke="#ffdb70" />
+          </g>
+        </svg>
         <span class="text-[30px] font-black leading-none tracking-[-0.08em] text-(--brand) max-sm:text-[25px]">모두모아</span>
       </a>
 
@@ -64,6 +76,14 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
         <span class="max-sm:sr-only">찜·완료</span>
         <span class="my-count" data-my-count hidden></span>
       </a>
+      <script is:inline>
+        // 화면이 그려지기 전에 찜 건수를 넣는다. 탭을 옮길 때마다 숫자가 사라졌다 나타나지 않게 (그 뒤는 src/scripts/cards.ts)
+        try {
+          const n = new Set(JSON.parse(localStorage.getItem('modumoa:saved:v1') || '[]')).size;
+          const c = document.currentScript.previousElementSibling.querySelector('[data-my-count]');
+          if (n) (c.hidden = false), (c.textContent = n > 99 ? '99+' : n), c.setAttribute('aria-label', `찜 ${n}건`);
+        } catch {}
+      </script>
       </div>
     </div>
 
