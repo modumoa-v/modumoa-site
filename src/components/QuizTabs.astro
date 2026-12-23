@@ -1,6 +1,7 @@
 ---
 /**
  * 퀴즈 화면끼리 오가는 단추: 전체 · 앱별 화면 (src/pages/quiz.astro · quiz/[app].astro).
+ * 폰에서는 화면 폭을 나눠 채워 늘 한 줄로 둔다.
  * 평소에는 앱 색의 점만 보이고, 마우스를 올리거나 고르면 단추 전체가 그 앱의 색이 된다.
  */
 import { APPTECH_APPS } from '../lib/apptech';
@@ -14,14 +15,14 @@ const tabs = [
 ];
 ---
 
-<nav class="mt-4 flex flex-wrap gap-2 max-sm:mt-3 max-sm:gap-1.5" aria-label="앱별 퀴즈 정답">
+<nav class="mt-4 flex flex-wrap gap-2 max-sm:mt-3 max-sm:flex-nowrap max-sm:gap-1" aria-label="앱별 퀴즈 정답">
   {tabs.map((t) => (
     <a
       href={t.href}
       aria-current={t.key === current ? 'page' : undefined}
       style={`--c:${t.color};--ink:${t.ink}`}
-      class="group inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[15px] font-bold text-slate-800 transition-colors duration-150 hover:border-(--c) hover:bg-(--c) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c) aria-[current=page]:border-(--c) aria-[current=page]:bg-(--c) aria-[current=page]:text-(--ink) max-sm:gap-1.5 max-sm:px-2.5"
+      class="group inline-flex min-h-11 items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 text-[15px] font-bold text-slate-800 transition-colors duration-150 hover:border-(--c) hover:bg-(--c) hover:text-(--ink) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--c) aria-[current=page]:border-(--c) aria-[current=page]:bg-(--c) aria-[current=page]:text-(--ink) max-sm:flex-auto max-sm:justify-center max-sm:gap-1 max-sm:whitespace-nowrap max-sm:px-1.5 max-sm:text-sm"
       data-label={`퀴즈 ${t.label}`}
-    >{t.key && <span class="size-2 rounded-full bg-(--c) transition-colors group-hover:bg-(--ink) group-aria-[current=page]:bg-(--ink)" aria-hidden="true" />}{t.label}</a>
+    >{t.key && <span class="size-2 shrink-0 rounded-full bg-(--c) transition-colors group-hover:bg-(--ink) group-aria-[current=page]:bg-(--ink)" aria-hidden="true" />}{t.label}</a>
   ))}
 </nav>
