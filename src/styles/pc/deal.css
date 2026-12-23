@@ -217,9 +217,9 @@
     font-size: clamp(12px, 1.04vw, 14px);
     line-height: 1.45;
   }
-  .deal-money > a > .deal-go { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; width: var(--stub); margin: 0; padding-block: 0 6px; border-left: 1.5px dashed #23232055; color: #232320; }
-  .deal-money > a > .deal-go b { position: absolute; top: 50%; translate: 0 -50%; font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
-  .deal-money > a > .deal-go::after { content: ''; width: 72%; height: 28px; margin-top: auto; background: var(--bars); }
+  .deal-money > a > .deal-go { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: var(--stub); margin: 0; padding: 0; border-left: 1.5px dashed #23232055; color: #232320; }
+  .deal-money > a > .deal-go b { font-size: clamp(17px, 1.5vw, 21px); font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
+  .deal-money > a > .deal-go::after { content: ''; width: 72%; height: 32px; background: var(--bars); }
   .deal-money .deal-go > span {
     position: absolute;
     width: 1px;
