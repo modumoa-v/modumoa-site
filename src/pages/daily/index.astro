@@ -91,16 +91,15 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <header class="mt-4">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{fullDate}<br class="sm:hidden" /> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>
-      <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
-        <span class="sm:hidden">진행 중인 {STATS.total}건에서 먼저 볼 것만 골랐습니다.</span>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span class="max-sm:sr-only">{fullDate}</span> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>
+      <p class="mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:contents">
         <span class="max-sm:hidden">그날 새로 올라온 이벤트와 마감 임박 이벤트, 퀴즈 정답을 매일 정리합니다.</span>{' '}
-        <time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
+        <time data-bar-time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
       </p>
     </header>
 
     <!-- 휴대폰 화면 -->
-    <div class="mt-4 space-y-8 sm:hidden">
+    <div class="mt-3 space-y-8 sm:hidden">
       <PickCards picks={picks} heading="오늘의 추천" />
       <ShortList id="phone-closing" heading="오늘 끝나는 것" items={phoneClosing} moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
       <ShortList id="phone-fresh" heading="새로 올라온 것" items={phoneFresh} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />

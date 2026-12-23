@@ -60,15 +60,15 @@ const jsonLd = [
 
     <header class="mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">파킹통장 {label} 이자 순위</h1>
-      <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600">
-        {label}을 맡겼을 때 하루·한 달에 받는 세후 이자를 금액 구간과 한도까지 반영해 비교했습니다.
-        <time datetime={PARKING.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatMonthDay(updatedDate)} 기준</time>
+      <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600 max-sm:contents">
+        <span class="max-sm:hidden">{label}을 맡겼을 때 하루·한 달에 받는 세후 이자를 금액 구간과 한도까지 반영해 비교했습니다.</span>
+        <time data-bar-time datetime={PARKING.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatMonthDay(updatedDate)} 기준</time>
       </p>
     </header>
 
     {PARKING_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 표의 상품과 금리" /></div>}
 
-    <dl class="mt-5 grid gap-3 sm:grid-cols-3">
+    <dl class="mt-5 grid gap-3 max-sm:mt-3 sm:grid-cols-3">
       <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4">
         <dt class="text-xs font-semibold text-emerald-800">가장 많이 주는 곳</dt>
         <dd class="mt-1 text-[15px] font-extrabold text-slate-900">{top.bank} {top.product}</dd>

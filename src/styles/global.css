@@ -935,18 +935,26 @@ html[data-view='list'] #event-grid .ec-foot {
   100% { --tbl-fade-l: 2rem; --tbl-fade-r: 0px; }
 }
 
-/* 금융·혜택 단추(PhoneSubNav)와 같은 줄에 놓이는 경로: 긴 글 제목이 단추 밑으로 들어가지 않게 끝을 줄인다 */
-@media (width >= 640px) {
-  [data-subnav] ~ * nav[aria-label='현재 위치'] { max-width: calc(100% - 21.5rem); }
-}
-@media (width >= 64rem) {
-  [data-subnav] ~ * nav[aria-label='현재 위치'] { max-width: calc(50% - 11rem); }
-}
-
 /* 모든 안쪽 화면의 시작선: 경로 줄(44px) 바로 아래 같은 자리에서 제목이나 첫 상자가 시작한다 — 화면을 옮겨 다녀도 위아래로 튀지 않게 */
 main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 @media (width < 640px) {
   main nav[aria-label='현재 위치'] + * { margin-top: 0.25rem; }
+}
+
+/* 폰의 공통 틀: 메뉴(48) → 제목 한 줄(44) → 단추 한 줄(44) → 내용. 메뉴를 옮겨 다녀도 제목과 단추가 같은 자리에 있다 (홈의 윗줄과 같은 높이).
+   화살표(data-bar)는 제목과 같은 줄, 갱신 시각(data-bar-time)은 그 줄 오른쪽 끝에 놓는다 */
+@media (width < 640px) {
+  :has(> nav[data-bar]) { position: relative; }
+  main nav[data-bar] { position: absolute; left: 0.875rem; top: 0.25rem; }
+  main nav[data-bar='root'] { display: none; }
+  main nav[data-bar][aria-label] + * { margin-top: 0; }
+  main nav[data-bar] + h1,
+  main nav[data-bar] + header h1 { height: 2.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; line-height: 2.75rem; }
+  main nav[data-bar='sub'] + h1,
+  main nav[data-bar='sub'] + header h1 { padding-left: 1.5rem; }
+  main nav[data-bar] + header:has([data-bar-time]) h1 { padding-right: 6.5rem; }
+  main [data-bar-time] { position: absolute; right: 0.875rem; top: 0.25rem; margin: 0; font-size: 0.75rem; line-height: 2.75rem; color: var(--color-slate-500); }
+  main [data-subnav='top'] ~ * nav[data-bar] + :is(h1, header) { margin-bottom: 3.5rem; }
 }
 
 /* 퀴즈 정답표 — 전체 · 앱별 · 지난 정답이 같은 틀을 쓴다. 좁은 화면은 묶음마다 카드, PC 는 한 장의 표(왼쪽 묶음 이름, 오른쪽 줄) */

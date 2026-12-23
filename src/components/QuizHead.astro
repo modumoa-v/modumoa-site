@@ -19,13 +19,13 @@ interface Props {
 const { trail, date, name, basis = '', source, current } = Astro.props;
 ---
 
-<Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
+<Breadcrumb trail={trail} phone="root" />
 <header class="mt-2">
-  <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span data-quiz-date>{date}</span><br class="sm:hidden" /> <span data-quiz-name>{name}</span> 정답</h1>
-  <p class="mt-1.5 text-sm text-slate-600">
-    <span data-quiz-basis>{basis}</span>
-    <time data-quiz-time datetime={UPDATED_AT} class="whitespace-nowrap text-slate-500">{formatUpdatedAt()} 갱신</time>
-    {source && <a href={source} class="ml-2 whitespace-nowrap font-semibold text-emerald-700 hover:underline" data-label="앱테크 정답이 실린 글">정답이 실린 글 →</a>}
+  <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span data-quiz-date class="max-sm:sr-only">{date}</span> <span data-quiz-name>{name}</span> 정답</h1>
+  <p class="mt-1.5 text-sm text-slate-600 max-sm:contents">
+    <span data-quiz-basis class="max-sm:block max-sm:pb-2 max-sm:text-[13px] max-sm:empty:hidden">{basis}</span>
+    <time data-bar-time data-quiz-time datetime={UPDATED_AT} class="whitespace-nowrap text-slate-500">{formatUpdatedAt()} 갱신</time>
+    {source && <a href={source} class="ml-2 whitespace-nowrap font-semibold text-emerald-700 hover:underline max-sm:hidden" data-label="앱테크 정답이 실린 글">정답이 실린 글 →</a>}
   </p>
 </header>
 <QuizTabs current={current} />

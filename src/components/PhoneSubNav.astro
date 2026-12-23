@@ -1,7 +1,7 @@
 ---
 /**
  * 메뉴 한 묶음(금융·혜택) 안의 화면끼리 오가는 단추. 묶음은 src/lib/site.ts 의 MENU 에서 정한다.
- * 휴대폰은 본문 위 한 줄, 넓은 화면은 「홈 / …」 경로와 같은 줄에 띄운다 (태블릿 오른쪽, PC 가운데) —
+ * 휴대폰은 제목 바로 아래 한 줄, 넓은 화면은 「홈 / …」 경로와 같은 줄에 띄운다 (태블릿 오른쪽, PC 가운데) —
  * 자리를 따로 차지하지 않아야 경로와 제목이 다른 화면과 같은 높이에서 시작한다. 경로가 단추 밑으로 들어가지 않게 하는 폭은 global.css.
  */
 import { MENU, TABS, type TabKey } from '../lib/site';
@@ -11,18 +11,20 @@ interface Props {
 }
 const { tab } = Astro.props;
 const group = MENU.find((m) => tab && m.sub?.includes(tab));
+/** 폰에서는 묶음의 첫 화면에만 보인다. 글이나 금액별 화면은 화살표로 돌아간다 */
+const atTop = TABS.some((t) => t.key === tab && t.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, ''));
 const items = (group?.sub ?? []).map((k) => TABS.find((t) => t.key === k)!);
 ---
 
 {
   group && (
-    <nav data-subnav class="mx-auto flex max-w-site gap-1 px-3.5 pt-2.5 sm:relative sm:z-10 sm:h-0 sm:justify-end sm:gap-1.5 sm:px-6 sm:pt-0 lg:justify-center" aria-label={group.label}>
+    <nav data-subnav={atTop ? 'top' : ''} class:list={[!atTop && 'max-sm:hidden', 'mx-auto flex max-w-site gap-1 px-3.5 max-sm:absolute max-sm:inset-x-0 max-sm:top-12 sm:relative sm:z-10 sm:h-0 sm:justify-end sm:gap-1.5 sm:px-6 lg:justify-center']} aria-label={group.label}>
       {items.map((t) => (
         <a
           href={t.href}
           aria-current={t.key === tab ? 'page' : undefined}
           class:list={[
-            'flex min-h-9 flex-1 sm:relative sm:top-[22px] sm:h-9 items-center justify-center whitespace-nowrap rounded-lg text-[13px] sm:flex-none sm:px-4 sm:text-sm',
+            'flex min-h-9 flex-1 max-sm:min-h-11 sm:relative sm:top-[22px] sm:h-9 items-center justify-center whitespace-nowrap rounded-lg text-[13px] sm:flex-none sm:px-4 sm:text-sm',
             t.key === tab ? 'bg-emerald-50 font-bold text-emerald-800' : 'bg-slate-100 font-semibold text-slate-600 sm:hover:text-slate-900',
           ]}
         >

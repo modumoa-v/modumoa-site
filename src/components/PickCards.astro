@@ -28,7 +28,7 @@ const { picks, heading } = Astro.props;
               </a>
             </h3>
             <p class="mt-2.5 text-sm leading-relaxed text-slate-700 max-sm:hidden">{why}</p>
-            <p class="mt-auto pt-3 text-[13px] leading-relaxed text-slate-600 max-sm:pt-2"><strong class="mr-1 font-bold text-amber-700">팁</strong>{tip}</p>
+            <p class="mt-auto pt-3 text-[13px] leading-relaxed text-slate-600 max-sm:hidden"><strong class="mr-1 font-bold text-amber-700">팁</strong>{tip}</p>
             <a href={item.url} target="_blank" rel="noopener noreferrer nofollow" class="relative z-10 mt-3 inline-flex min-h-10 items-center justify-center rounded-xl bg-emerald-600 text-sm font-bold text-white outline-none transition hover:bg-emerald-700 focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 max-sm:hidden" aria-label={`${item.title} 원문에서 참여하기`} data-label="참여하기">참여하기 ↗</a>
           </li>
         ))}

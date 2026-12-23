@@ -1,44 +1,42 @@
 ---
 /**
- * 화면용 브레드크럼. 마지막 항목은 현재 페이지(링크 없음).
- * back 을 주면 왼쪽에 「‹ 이벤트 목록」 단추를 크게 두고, 경로는 PC 에서만 오른쪽에 작게 보여 준다.
- * 상세처럼 여러 목록에서 들어오는 화면은 back.follow 를 켠다 — 마지막으로 보던 목록으로 단추가 바뀐다 (목록 기억은 BaseLayout).
+ * 화면 맨 위의 「지금 어디인지」 줄. 돌아가기와 경로가 한 줄이고, 모든 화면이 같은 자리에서 시작한다.
+ * - PC · 태블릿: 왼쪽에 「‹ 홈 / 퀴즈」. 지금 화면 이름은 바로 아래 제목에 있으므로 적지 않는다.
+ * - 폰: read(글 · 상세)는 「‹ 이벤트 목록」 한 줄, 나머지는 제목과 같은 줄에 화살표만. 메뉴 첫 화면(root)은 화살표도 없다 (자리는 global.css 의 data-bar).
+ * back 을 주지 않으면 바로 위 단계로 간다. 상세처럼 여러 목록에서 들어오는 화면은 back.follow 를 켠다 — 마지막으로 보던 목록으로 바뀐다 (목록 기억은 BaseLayout).
  */
 interface Props {
   trail: { name: string; path?: string }[];
   back?: { name: string; path: string; follow?: boolean };
+  /** 폰에서의 모양. 비우면 단계 수로 정한다 */
+  phone?: 'read' | 'root' | 'sub';
 }
 const { trail, back } = Astro.props;
+const parents = trail.slice(0, -1).filter((t) => t.path);
+const last = parents.at(-1);
+const up = back ?? (last && { name: last.name, path: last.path!, follow: false });
+const phone = Astro.props.phone ?? (back || trail.length > 2 ? 'sub' : 'root');
 ---
 
-<nav aria-label="현재 위치" class:list={['flex min-h-11 items-center text-xs text-slate-500', back ? 'justify-between gap-4' : 'gap-1.5 overflow-hidden']}>
+<nav aria-label="현재 위치" data-bar={phone === 'read' ? undefined : phone} class="flex min-h-11 items-center text-[13px] text-slate-500">
   {
-    back && (
-      <a id="way-back" href={back.path} data-follow={back.follow ? '' : undefined} data-label="뒤로 단추" class="-ml-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg pl-1 pr-3 text-[15px] font-bold text-slate-800 transition hover:bg-slate-100 hover:text-emerald-700">
+    up && (
+      <a id="way-back" href={up.path} data-follow={up.follow ? '' : undefined} data-label="뒤로 단추" class="-ml-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg px-1 text-[15px] font-bold text-slate-800 transition hover:text-emerald-700">
         <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
-        <span>{back.name}</span>
+        <span class={phone === 'read' ? 'sm:sr-only' : 'sr-only'}>{up.name}</span>
       </a>
     )
   }
-  <span class:list={['flex min-w-0 items-center gap-1.5 overflow-hidden', back && 'max-sm:hidden']}>
-    {
-      trail.map((t, i) => {
-        const last = i === trail.length - 1;
-        return (
-          <>
-            {i > 0 && <span aria-hidden="true" class:list={[last && trail.length > 2 && 'max-sm:hidden']}>/</span>}
-            {last || !t.path ? (
-              <span class:list={['truncate text-slate-400', last && trail.length > 2 && 'max-sm:hidden']} aria-current={last ? 'page' : undefined}>{t.name}</span>
-            ) : (
-              <a href={t.path} class="shrink-0 font-medium hover:text-emerald-700">{t.name}</a>
-            )}
-          </>
-        );
-      })
-    }
+  <span class="flex min-w-0 items-center gap-1.5 overflow-hidden max-sm:hidden">
+    {parents.map((t, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true" class="text-slate-300">/</span>}
+        <a href={t.path} class="shrink-0 font-semibold text-slate-600 hover:text-emerald-700">{t.name}</a>
+      </>
+    ))}
   </span>
   {
-    back && (
+    up && (
       <script is:inline>
         // 그려지기 전에 단추를 정한다. 바로 앞 화면이 그 목록이면 브라우저의 뒤로 가기를 써서 보던 자리로 돌아간다
         (function () {

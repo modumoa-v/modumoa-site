@@ -173,7 +173,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
           </aside>
         )
       }
-      <main id="main" class="@container min-w-0">
+      <main id="main" class="@container min-w-0 max-sm:relative">
         <PhoneSubNav tab={tab} />
         <slot />
         {

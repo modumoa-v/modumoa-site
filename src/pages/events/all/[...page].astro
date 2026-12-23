@@ -33,9 +33,9 @@ const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
   <div class="mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total}건</span></h1>
-    <p class="mt-2 text-[15px] text-slate-600">마감 임박순 · {n}/{page.lastPage}쪽</p>
+    <p class="mt-2 text-[15px] text-slate-600 max-sm:mt-0 max-sm:text-[13px] max-sm:leading-8">마감 임박순 · {n}/{page.lastPage}쪽</p>
 
-    <div class="mt-5 grid gap-4 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
+    <div class="mt-5 grid gap-4 max-sm:mt-3 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4">
       {page.data.map((it) => <EventCard item={it} />)}
     </div>
 
