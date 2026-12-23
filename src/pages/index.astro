@@ -963,7 +963,7 @@ const LEVEL_HELP: Record<string, string> = {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];
         for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || (!wide.matches && hideDone && done.has(Number(li.dataset.pick)));
         // 넓은 화면에서는 늘 둔다 — 사라지면 누른 단추와 목록이 위로 튄다
-        picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || lines.every((li) => li.hidden));
+        picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || (narrow.matches ? lines.slice(0, 3) : lines).every((li) => li.hidden));
       }
       if (loaded) {
         const live = String(cards.filter((c) => info(c).deadline >= today).length);

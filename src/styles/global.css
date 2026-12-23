@@ -1062,7 +1062,8 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     grid-template-columns: minmax(0, 1fr) var(--stub);
     grid-template-rows: auto 1fr;
     align-items: start;
-    min-height: 154px;
+    /* 이름이 한 줄이든 두 줄이든 같은 높이 (「다른 추천」을 눌러도 아래가 밀리지 않는다) */
+    min-height: calc(109px + 2.5 * clamp(19px, 1.7vw, 25px));
     border-radius: 13px;
     background: var(--tint);
     color: #232320;
@@ -1081,7 +1082,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   /* 명수는 경품 이름과 같은 크기로, 같은 줄에 둔다 */
   .cp-stub b { margin-block: 48px auto; font-size: clamp(19px, 1.7vw, 25px); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; text-align: center; white-space: nowrap; }
   .cp-stub b[data-long] { padding-inline: 4px; font-size: clamp(13px, 1.25vw, 17px); white-space: normal; overflow-wrap: anywhere; }
-  .cp-stub i { width: 65%; height: 27px; background: var(--bars); }
+  .cp-stub i { width: 72%; height: 32px; background: var(--bars); }
 }
 @media (640px <= width < 900px) {
   .event-card:not([hidden]) { grid-template: 'tile reward when foot' auto 'tile title when foot' auto / 54px minmax(0, 1fr) 84px auto; column-gap: 12px; }
@@ -1089,7 +1090,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 }
 
 /* 이어 보기 추천(NextPicks)의 티켓은 PC 퀴즈 화면에서만 켠다 (pc/quiz.css) */
-.quiz-picks > .coupons { display: none; }
+.quiz-picks > .coupons, .more-picks { display: none; }
 
 /* 추천 티켓의 찜: 펀치로 뚫는 자리인 오른쪽 위 구석 */
 @media (width >= 640px) {
@@ -1101,6 +1102,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 @media (640px <= width < 760px) {
   .coupon > p:first-child > span:first-child { display: none; }
   .cp-stub b { font-size: 16px; }
+  .cp-stub b[data-mid] { font-size: 12.5px; }
 }
 
 /*
@@ -1120,9 +1122,15 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   [data-mix='10'] { --t1: #ffdb70; --t2: #99e5c3; --t3: #cdbfff; --m1: #aaccfa; --m2: #ebbdf0; --m3: #ffbc9d; }
   [data-mix='8'] { --t1: #99e5c3; --t2: #ebbdf0; --t3: #ffbc9d; --m1: #cdbfff; --m2: #ffdb70; --m3: #93dfe0; }
   [data-mix='9'] { --t1: #93dfe0; --t2: #ffdb70; --t3: #ebbdf0; --m1: #ffb9cd; --m2: #aaccfa; --m3: #99e5c3; }
-  .coupons > .coupon:nth-child(3n + 1) { --tint: var(--t1); }
-  .coupons > .coupon:nth-child(3n + 2) { --tint: var(--t2); }
-  .coupons > .coupon:nth-child(3n) { --tint: var(--t3); }
+  .coupons > .coupon:nth-child(1 of :not([hidden])) { --tint: var(--t1); }
+  .coupons > .coupon:nth-child(2 of :not([hidden])) { --tint: var(--t2); }
+  .coupons > .coupon:nth-child(3 of :not([hidden])) { --tint: var(--t3); }
+  /* 열 장 가운데 앞의 세 장만 보인다 (순서는 PicksShuffle.astro) */
+  .coupons > .coupon:nth-child(n + 4 of :not([hidden])) { display: none; }
+  :is(#home-picks, .quiz-page .quiz-picks) > h2 { display: inline-block; vertical-align: middle; }
+  :is(#home-picks, .quiz-page .quiz-picks) > .more-picks { display: inline-flex; align-items: center; gap: 5px; height: 30px; margin-left: 10px; padding: 0 9px; border-radius: 8px; color: #57534a; font-size: 14px; font-weight: 650; vertical-align: middle; }
+  .more-picks svg { width: 15px; height: 15px; }
+  .more-picks:hover { background: #2323200d; color: #232320; }
 }
 
 /* 태블릿·좁은 창의 메인: 상자 없이 종이 위에 바로 */
@@ -1134,6 +1142,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   :is(#sort-select, #page-size) { border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; }
   #result-bar { margin-top: 26px; padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
   .coupon:not([hidden]) { --stub: 27%; }
+  .cp-stub b[data-mid] { font-size: clamp(12.5px, 2.05vw, 19px); }
   .coupon > p:first-child { padding-left: 16px; }
   .coupon > h3 { padding: 10px 8px 18px 16px; }
   .home-guides > div + div > a { padding-inline: 16px; }

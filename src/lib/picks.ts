@@ -1,5 +1,6 @@
-import { ACTIVE_ITEMS, HOME_ITEMS, SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, parseHint, rewardValue, winnersOf, type EventItem } from './events';
+import { ACTIVE_ITEMS, HOME_ITEMS, SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, parseHint, rewardValue, type EventItem } from './events';
 import { POPULAR_IDS } from './popular';
+import { splitReward } from './prize';
 import { bansAutomation, isEasy, missingInfo, steps } from './participation.mjs';
 
 /**
@@ -78,28 +79,37 @@ export function pickThree(items: EventItem[]): Pick[] {
 }
 
 /**
- * 홈의 추천 세 줄 — 사람들이 많이 본 것 · 오늘 끝나는 것 가운데 가장 쉬운 것 · 많이 뽑으면서 쉬운 것.
- * 세 줄끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다. 1순위가 이미 나와 있으면 그다음 순위를 쓴다.
+ * 홈의 추천 — 다섯 항목에서 두 건씩, 모두 열 건. 첫 바퀴(항목마다 한 건) 다음에 둘째 바퀴가 온다.
+ * 휴대폰은 앞의 세 건만 쓰고, PC 는 순서를 섞어 세 건씩 보여 준다 (components/PicksShuffle.astro).
+ * 당첨 인원이 적힌 것만, 많이 뽑는 것부터 쓴다. 주최사끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다.
  * @param popular 많이 본 이벤트 번호, 많은 순 (src/lib/popular.ts)
  */
 export function pickHome(items: EventItem[], skip: EventItem[], popular: number[]): Pick[] {
   const hidden = new Set(skip.map((it) => it.id));
   const pool = items.filter((it) => !hidden.has(it.id) && !isClosed(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
   const out: Pick[] = [];
-  const rest = () => pool.filter((it) => !out.some((p) => p.item.id === it.id || p.item.org === it.org));
-  const take = (label: string, it: EventItem | undefined) => {
-    if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
-  };
   const seen = new Map(popular.map((id, i) => [id, i]));
-  take('많이 봤어요', rest().filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)[0]);
-  // 오늘 끝나는 것이 없으면 가장 빨리 끝나는 날의 것
-  const soonest = rest().reduce((d, it) => (it.deadline < d ? it.deadline : d), '9999');
-  const last = rest().filter((it) => it.deadline === soonest);
-  take('바로 하세요', last.find((it) => isEasy(it)) ?? last[0]);
-  const many = rest().filter((it) => winnersOf(it) >= 30 && !/전원/.test(it.reward)).sort((a, b) => winnersOf(b) - winnersOf(a));
-  take('많이 뽑아요', many.find((it) => has(it, '간단')) ?? many.find((it) => isEasy(it)) ?? many[0]);
+  /** 티켓에 적히는 당첨 인원 */
+  const people = (it: EventItem) => Number(splitReward(shortReward(it.reward)).people.match(/\d[\d,]*/)?.[0].replace(/,/g, '') ?? 0);
+  const first = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const kinds: [string, (list: EventItem[]) => EventItem[]][] = [
+    ['많이 봤어요', (l) => l.filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)],
+    // 오늘 끝나는 것이 없으면 가장 빨리 끝나는 날의 것
+    ['바로 하세요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => first(a.deadline, b.deadline))],
+    ['많이 뽑아요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => people(b) - people(a))],
+    ['새로 왔어요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => first(b.added ?? '', a.added ?? ''))],
+    ['로그인 없이', (l) => l.filter((it) => has(it, '무로그인'))],
+  ];
+  for (let round = 0; round < 2; round++) {
+    for (const [label, choose] of kinds) {
+      const rest = pool.filter((it) => !out.some((p) => p.item.id === it.id || p.item.org === it.org));
+      // 많이 뽑는 것이 없는 항목만 기준을 낮춘다
+      const it = [50, 30, 10].map((min) => choose(rest.filter((x) => people(x) >= min))[0]).find(Boolean);
+      if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
+    }
+  }
   return out;
 }
 
-/** 홈에 나오는 것과 똑같은 세 가지 — 퀴즈 화면처럼 다른 곳에서도 같은 추천을 보여 준다 */
+/** 홈에 나오는 것과 똑같은 추천 — 퀴즈 화면처럼 다른 곳에서도 같은 것을 보여 준다 */
 export const homePicks = (): Pick[] => pickHome(ACTIVE_ITEMS, HOME_ITEMS.slice(0, 8), POPULAR_IDS);
