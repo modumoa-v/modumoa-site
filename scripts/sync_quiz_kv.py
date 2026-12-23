@@ -203,7 +203,8 @@ def load_seeds(today: str) -> tuple[list[dict], list[str]]:
     seeds: list[dict] = []
     used: list[str] = []
     pattern = f"{today}-event-roundup*.md"
-    for path in sorted(DAILY_DIR.glob(pattern)):
+    # 1차 → 2차 → 3차 순서로 읽는다 (이름순이면 「-2.md」 가 「.md」 보다 앞이라 1차의 옛 정답이 2차를 덮는다)
+    for path in sorted(DAILY_DIR.glob(pattern), key=lambda p: (len(p.name), p.name)):
         try:
             text = path.read_text(encoding="utf-8")
         except OSError as exc:
