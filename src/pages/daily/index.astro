@@ -54,9 +54,9 @@ const closing = ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE)
       winners(b.reward) - winners(a.reward) ||
       b.id - a.id,
   )
-  .slice(0, 10);
+  .slice(0, 6);
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
-const quiz = quizAll.slice(0, 10);
+const quiz = quizAll.slice(0, 6);
 // 맨 위 「오늘의 퀴즈 정답」(앱테크 퀴즈) 진입 버튼에 적을 숫자
 const appQuizCount = (latestApptech(posts)?.slots ?? []).filter((q) => q.answer.trim()).length;
 
@@ -162,7 +162,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
           roundup && roundupEvents.length > 0 && (
             <>
               <div class="daily-head">
-                <h2>이 글의 이벤트 <em>{roundupEvents.length}건</em></h2>
+                <h2>이 글의 이벤트 <em>TOP {Math.min(ROUNDUP_PREVIEW, roundupEvents.length)}</em></h2>
                 {roundupEvents.length > ROUNDUP_PREVIEW && (
                   <a href={`/daily/${roundup.id}/`} class="daily-more" aria-label={`이 글의 이벤트 ${roundupEvents.length}건 모두 보기`}>모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
                 )}
@@ -179,10 +179,10 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
         quiz.length > 0 && (
           <section aria-labelledby="quiz-heading">
             <div class="daily-head">
-              <h2 id="quiz-heading">이벤트 퀴즈 정답 <small>마감 임박 <em>{quiz.length}건</em></small></h2>
+              <h2 id="quiz-heading">이벤트 퀴즈 정답 <em>TOP {quiz.length}</em></h2>
               <a href="/events/quiz/" class="daily-more">정답 {quizAll.length}건 전체<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
             </div>
-            <ol class="daily-list">
+            <ol class="daily-list daily-tickets">
               {quiz.map((it) => <DailyRow item={it} quiz />)}
             </ol>
           </section>

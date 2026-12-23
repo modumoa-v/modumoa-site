@@ -39,6 +39,7 @@ const cut = method.search(/ [·—] /);
         {people ? <><small>당첨 인원</small><b>{people}</b></> : <span>{kinds.map((k, i) => <>{i > 0 && <>·<wbr /></>}{k}</>)}</span>}
         <i aria-hidden="true"></i>
       </div>
+      <span class="tk-hole" aria-hidden="true"></span>
     </div>
   )
 }

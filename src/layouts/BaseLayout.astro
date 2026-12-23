@@ -101,6 +101,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     {/* 브라우저가 먼저 띄우는 「설치하시겠어요?」 안내를 막는다. 홈 화면에 추가는 브라우저 메뉴에서 직접 할 수 있다 */}
+    <!-- 티켓 색 한 벌을 그리기 전에 고른다 (global.css 의 data-mix) -->
+    <script is:inline>document.documentElement.dataset.mix = 1 + Math.floor(Math.random() * 10);</script>
     <script is:inline>addEventListener('beforeinstallprompt', (e) => e.preventDefault());</script>
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — 오늘의 정리·가이드`} href="/rss.xml" />
 

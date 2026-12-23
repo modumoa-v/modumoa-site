@@ -117,17 +117,7 @@
   :is(.deal-arrow, .deal-go svg, .deal-back svg) { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 
   /* 이벤트보다 큰 혜택도 챙기세요 */
-  .deal-money { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; padding-block: 24px; border-bottom: 1px solid var(--color-slate-200); }
-  .deal-money > a { display: flex; flex-direction: column; align-items: flex-start; padding-inline: clamp(13px, 2.6vw, 36px); color: var(--color-slate-900); letter-spacing: -0.025em; }
-  .deal-money > a + a { border-left: 1px solid var(--color-slate-200); }
-  .deal-money > a:first-child { padding-left: 0; }
-  .deal-money > a:last-child { padding-right: 0; }
-  .deal-money > a > span { margin: 0; }
-  .deal-money > a > span:first-child { font-size: 15px; font-weight: 650; line-height: 1.45; }
-  .deal-money > a > span:nth-child(2) { margin: 6px 0 4px; font-size: 21px; font-weight: 780; line-height: 1.45; letter-spacing: -0.04em; }
-  .deal-money > a > .deal-sub { flex: 1; color: var(--color-slate-500); font-size: 14px; font-weight: 500; line-height: 1.45; }
-  .deal-money > a > .deal-go { display: flex; align-items: center; gap: 5px; margin-top: 14px; color: var(--brand); font-size: 14px; font-weight: 650; line-height: 1.45; }
-  .deal-money > a:hover > .deal-go { text-decoration: underline; text-underline-offset: 3px; }
+  .deal-money { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
 
   .deal-back { margin-top: 30px; text-align: center; }
   .deal-back > a { display: inline-flex; align-items: center; gap: 5px; padding: 4px; color: var(--color-slate-900); font-size: 14px; font-weight: 650; letter-spacing: -0.025em; }
@@ -139,7 +129,6 @@
   .deal-copy { padding-left: 18px; }
   .deal-rows { grid-template-columns: 72px minmax(0, 1fr); }
   .deal-rows :is(dd, .deal-v) { font-size: 16px; }
-  .deal-money > a > span:nth-child(2) { font-size: 19px; }
 }
 @media (640px <= width < 940px) {
   .deal-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.07fr); gap: 20px; }
@@ -156,10 +145,137 @@
   .deal-acts .deal-btn svg { width: 16px; height: 16px; }
   .deal-acts [data-save-for] { width: 74px; }
   .deal-acts [data-done-for] { width: 88px; }
-  .deal-money > a > span:nth-child(2) { font-size: 16px; }
-  .deal-money > a > .deal-sub { font-size: 13px; }
 }
 /* 태블릿보다 좁으면 쿠폰 아래에 줄과 단추를 놓는다 */
 @media (640px <= width < 740px) {
   .deal-main { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 이벤트보다 큰 혜택도 챙기세요 — 종이색 티켓. 경품 쿠폰과 달리 오른쪽 조각에만 색을 넣는다 */
+@media (width >= 640px) {
+  .deal-money {
+    --stub: clamp(44px, 4.5vw, 62px);
+    --inset: clamp(13px, 1.5vw, 22px);
+    --hole: 7px;
+    --edge: #d3d1c8;
+    gap: clamp(12px, 1.32vw, 20px);
+    padding: 16px 0 0;
+    border: 0;
+  }
+  .deal-money > a:nth-child(1) { --stock: var(--t1); }
+  .deal-money > a:nth-child(2) { --stock: var(--t2); }
+  .deal-money > a:nth-child(3) { --stock: var(--t3); }
+  .deal-money > a:nth-child(n) {
+    position: relative;
+    display: grid;
+    align-content: center;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 3px;
+    padding: 13px calc(var(--stub) + var(--inset)) 13px var(--inset);
+    color: #232320;
+    border: 1px solid var(--edge);
+    border-radius: 12px;
+    word-break: keep-all;
+  }
+  .deal-money > a::before, .deal-money > a::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    width: calc(2 * var(--hole));
+    height: calc(2 * var(--hole));
+    right: calc(var(--stub) - var(--hole) - .5px);
+    border: 1px solid var(--edge);
+    border-radius: 50%;
+    background: var(--paper);
+    pointer-events: none;
+  }
+  .deal-money > a::before { top: calc(-1 * var(--hole) - 1px); clip-path: inset(50% 0 0); }
+  .deal-money > a::after { bottom: calc(-1 * var(--hole) - 1px); clip-path: inset(0 0 50%); }
+  .deal-money > a > span:first-child {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+  }
+  .deal-money .money-icon { width: 18px; height: 18px; }
+  .deal-money > a > span:nth-child(2) {
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.25;
+    font-weight: 650;
+    letter-spacing: -.035em;
+  }
+  .deal-money .principal { font-size: 13px; font-weight: 500; opacity: .78; }
+  .deal-money .figure {
+    font-size: clamp(28px, 2.5vw, 34px);
+    font-weight: 820;
+    letter-spacing: -.045em;
+    line-height: 1.14;
+  }
+  .deal-money .won { font-size: 20px; font-weight: 750; margin-left: 2px; }
+  .deal-money .formula {
+    display: inline-block;
+    font-size: clamp(21px, 1.9vw, 26px);
+    font-weight: 780;
+    line-height: 1.49;
+    letter-spacing: -.05em;
+  }
+  .deal-money > a > .deal-sub {
+    color: #232320;
+    opacity: .78;
+    font-size: clamp(12px, 1.04vw, 14px);
+    line-height: 1.45;
+  }
+  .deal-money > a > .deal-go {
+    position: absolute;
+    inset: 0 0 0 auto;
+    display: flex;
+    align-items: center;
+    width: var(--stub);
+    margin: 0;
+    justify-content: center;
+    color: #232320;
+    border-left: 1px dashed #23232099;
+  }
+  .deal-money > a > .deal-go svg { width: 24px; height: 24px; }
+  .deal-money .deal-go > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .deal-money > a:hover > .deal-go { text-decoration: none; }
+  .deal-money > a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
+  .deal-money > a > .deal-go { background: var(--stock); border-radius: 0 11px 11px 0; }
+  .deal-money > a:is(:hover, :active, :focus-visible) { --edge: #232320; }
+  .deal-money > a:is(:hover, :active, :focus-visible) > .deal-go {
+    background: #232320;
+    color: var(--stock);
+  }
+  @media (width < 1000px) {
+    .deal-money { --stub: 36px; --inset: 10px; --hole: 5px; gap: 10px; }
+    .deal-money > a:nth-child(n) { padding-block: 12px; }
+    .deal-money > a > span:first-child { font-size: 13px; gap: 4px; }
+    .deal-money > a > span:nth-child(2) { font-size: 14px; }
+    .deal-money .figure { font-size: 25px; }
+    .deal-money .formula { font-size: 19px; }
+    .deal-money .won { font-size: 16px; }
+    .deal-money > a > .deal-go svg { width: 20px; height: 20px; }
+    .deal-money .principal, .deal-money .wide-note { display: none; }
+    .deal-money .deal-sub > span:not(.wide-note) { display: block; }
+  }
+  @media (width >= 1000px) {
+    .deal-money .short-note { display: none; }
+  }
+  @media (width < 760px) {
+    .deal-money { --stub: 29px; --inset: 8px; gap: 7px; }
+    .deal-money .money-icon { display: none; }
+    .deal-money .figure { font-size: 22px; }
+    .deal-money .formula { font-size: 17px; }
+    .deal-money > a > span:nth-child(2) { font-size: 13px; }
+  }
 }
