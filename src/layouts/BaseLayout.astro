@@ -9,6 +9,7 @@ import SupportCards from '../components/SupportCards.astro';
 import AdSlot from '../components/AdSlot.astro';
 import { sideAdEnabled } from '../lib/ads';
 import { SITE, INTEGRATIONS, type TabKey } from '../lib/site';
+import { BUILD_DATE } from '../lib/events';
 
 export interface Props {
   title: string;
@@ -105,6 +106,24 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     {/* 브라우저가 먼저 띄우는 「설치하시겠어요?」 안내를 막는다. 홈 화면에 추가는 브라우저 메뉴에서 직접 할 수 있다 */}
     <!-- 티켓 색 한 벌을 그리기 전에 고른다 (global.css 의 data-mix) -->
     <script is:inline>document.documentElement.dataset.mix = 1 + Math.floor(Math.random() * 10);</script>
+    <script is:inline define:vars={{ built: BUILD_DATE }}>
+      // 빌드한 뒤 날이 바뀌었으면 마감이 지난 카드를 그리기 전에 빼고 남은 날도 미리 맞춘다 — 뜬 뒤에 카드가 사라져 목록이 올라오지 않게
+      (function () {
+        var day = function (ms) { return new Date(ms).toISOString().slice(0, 10); };
+        var today = day(Date.now() + 324e5);
+        if (today <= built) return;
+        var css = '';
+        for (var d = Date.parse(built), n = 0; day(d) < today && n < 60; d += 864e5, n++) css += ':is(#event-grid > .event-card, #home-picks .coupon)[data-deadline="' + day(d) + '"] { display: none; }';
+        document.head.appendChild(document.createElement('style')).textContent = css;
+        window.fixDays = function () {
+          document.querySelectorAll('[data-deadline] [data-dday]').forEach(function (el) {
+            var left = Math.round((Date.parse(el.closest('[data-deadline]').dataset.deadline) - Date.parse(today)) / 864e5);
+            var text = left < 0 ? '마감' : left > 0 ? 'D-' + left : el.dataset.dday === 'long' ? '오늘 마감' : 'D-DAY';
+            if (el.textContent !== text) el.textContent = text;
+          });
+        };
+      })();
+    </script>
     <script is:inline>addEventListener('beforeinstallprompt', (e) => e.preventDefault());</script>
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — 오늘의 정리·가이드`} href="/rss.xml" />
 

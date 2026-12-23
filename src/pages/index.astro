@@ -405,23 +405,26 @@ const LEVEL_HELP: Record<string, string> = {
     </script>
     <div id="home-list">
     <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
-      {firstItems.slice(0, 4).map((item) => <EventCard item={item} />)}
-      <script is:inline>
-        // 휴대폰: 추천 세 줄을 네 번째 카드 뒤로. 다음 카드를 읽기 전에 옮겨서 그려진 카드가 밀리지 않게 한다
-        // (옮기기 전에는 global.css 가 추천을 감춰 둔다)
-        (function () {
-          var me = document.currentScript;
-          var p = document.getElementById('home-picks');
-          if (p && matchMedia('(max-width: 639.98px)').matches) me.before(p);
-          me.remove();
-        })();
-      </script>
-      {firstItems.slice(4).map((item) => <EventCard item={item} />)}
       <script is:inline define:vars={{ size: LIST.pageSize }}>
-        // PC 는 앞의 20개만. 그리기 전에 감춰서 목록 아래가 올라오지 않게 한다 (그 뒤로는 아래 스크립트가 맡는다)
-        if (matchMedia('(width >= 640px)').matches) document.querySelectorAll('#event-grid > .event-card').forEach(function (c, i) { if (i >= size) c.hidden = true; });
+        // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 보이는 네 번째 카드 뒤로 (옮기기 전에는 global.css 가 감춰 둔다).
+        // PC: 앞의 20개만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
+        window.cardRead = function (last) {
+          var me = document.currentScript, grid = me.parentNode, picks = document.getElementById('home-picks');
+          var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+          var live = [].filter.call(grid.children, function (c) { return c.dataset.deadline >= today; });
+          if (window.fixDays) fixDays();
+          if (matchMedia('(width >= 640px)').matches) last && live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
+          else if (picks && picks.parentNode !== grid && (live.length >= 4 || last)) me.before(picks);
+          me.remove();
+        };
         document.currentScript.remove();
       </script>
+      {firstItems.map((item, i) => (
+        <>
+          <EventCard item={item} />
+          {i >= 3 && (i < 12 || i === firstItems.length - 1) && <script is:inline set:html={`cardRead(${i === firstItems.length - 1})`} />}
+        </>
+      ))}
       <div id="infeed-ad" class="empty:hidden"><AdSlot placement="infeed" /></div>
     </div>
 

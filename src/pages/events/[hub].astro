@@ -145,6 +145,7 @@ const jsonLd = [
       ) : (
         <div id="hub-list" data-list-name={`${hub.label} 모음`} data-rest={count > shown.length ? `/partials/hub/${hub.slug}/` : undefined} data-build-date={BUILD_DATE} data-on={CHIP_ON} data-off={CHIP_OFF} data-today-list={hub.slug === 'today' ? '' : undefined} class="index-events grid max-sm:mt-3 max-sm:gap-1.5">
           {shown.map((it) => <EventCard item={it} />)}
+          <script is:inline>window.fixDays && fixDays(); document.currentScript.remove();</script>
         </div>
       )
     }
