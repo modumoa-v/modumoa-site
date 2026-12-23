@@ -67,7 +67,7 @@
   .daily-prize, .daily-quiz h3, .daily-text:not(:has(.daily-prize, .daily-sub)) h3 { margin: 0; color: var(--color-slate-900); font-size: 18.5px; font-weight: 765; line-height: 1.35; letter-spacing: -0.035em; text-wrap: balance; }
   .daily-prize { order: -1; }
   .daily-prize.is-long { font-size: 17px; letter-spacing: -0.045em; }
-  .daily-prize small { margin-left: 8px; color: var(--color-slate-500); font-size: 14px; font-weight: 535; letter-spacing: -0.02em; white-space: nowrap; }
+  .daily-prize small { display: inline-block; margin-left: 8px; color: var(--color-slate-500); font-size: 14px; font-weight: 535; letter-spacing: -0.02em; white-space: nowrap; }
   .daily-row:hover .daily-prize, .daily-quiz:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .daily-by { display: flex; flex-wrap: wrap; align-items: center; margin-top: 4px; color: var(--color-slate-500); font-size: 14px; line-height: 1.4; }
   .daily-by b { font-weight: 590; }
@@ -160,13 +160,12 @@
   .daily-quiz .daily-detail { display:block }
   .daily-story h2 a:is(:hover,:active),
   .daily-read:is(:hover,:active),
-  .daily-stats a:is(:hover,:active),
   .daily-quiz h3 a:is(:hover,:active) {
     text-decoration:underline;
     text-decoration-thickness:1px;
     text-underline-offset:4px;
   }
-  .daily-lead a:focus-visible, .daily-quiz h3 a:focus-visible {
+  .daily-lead a:focus-visible {
     outline:2px solid currentColor;
     outline-offset:3px;
   }
@@ -195,7 +194,7 @@
   .daily-quiz .daily-text { justify-content:center; padding:17px 21px }
   .daily-quiz h3 { margin:0; font-weight:780 }
   .daily-quiz:hover h3 { text-decoration:none }
-  .daily-quiz h3 a::after { content:none }
+  .daily-quiz .daily-text { position:relative } /* 왼쪽 종이 전체가 상세 링크. 오른쪽 정답 칸은 링크가 아니라 글자를 골라 복사할 수 있다 */
   .daily-quiz .daily-by { margin:0 0 5px; gap:3px 10px }
   .daily-quiz .daily-by b { font-weight:710; margin-right:3px }
   .daily-quiz .daily-by strong.bg-rose-500,
