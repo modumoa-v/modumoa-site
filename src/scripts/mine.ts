@@ -11,6 +11,8 @@ export interface Lite {
   reward: string;
   deadline: string;
   announce: string;
+  /** 마감한 지 오래돼 사이트 목록에서 내려간 이벤트 — 저장해 둔 내용으로만 보여 준다 */
+  gone?: true;
 }
 interface Cache {
   /** 저장할 때 찾아본 번호 — 목록에서 이미 내려간 이벤트도 「찾아봤음」으로 남긴다 */
@@ -49,7 +51,7 @@ export async function refreshMine(started: Promise<Lite[]> | null = null): Promi
   try {
     const all = await list;
     storeMine(all);
-    return all;
+    return cachedMine() ?? all;
   } catch (e) {
     list = null;
     throw e;
@@ -57,7 +59,11 @@ export async function refreshMine(started: Promise<Lite[]> | null = null): Promi
 }
 function storeMine(all: Lite[]): void {
   const mine = myIds();
-  writeText(CACHE_KEY, JSON.stringify({ ids: [...mine], items: all.filter((it) => mine.has(it.id)) } satisfies Cache));
+  const items = all.filter((it) => mine.has(it.id));
+  const have = new Set(items.map((it) => it.id));
+  // 목록에서 내려갔어도 내가 표시한 것은 계속 볼 수 있게 저장해 둔 내용을 남긴다
+  const old = (readCache()?.items ?? []).filter((it) => mine.has(it.id) && !have.has(it.id)).map((it) => ({ ...it, gone: true as const }));
+  writeText(CACHE_KEY, JSON.stringify({ ids: [...mine], items: [...items, ...old] } satisfies Cache));
 }
 
 /** 완료·찜이 바뀌면 다음에 「찜·완료」를 열 때 쓸 내용을 미리 저장한다 */

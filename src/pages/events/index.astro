@@ -23,29 +23,27 @@ const jsonLd = [
   <div class="mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">이벤트 모아보기</h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">진행 중인 이벤트 {ACTIVE_ITEMS.length}건을 기준별로 나눴습니다. 건수는 매일 갱신됩니다.</p>
 
-    <ul class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul class="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
       {
         HUBS.map((h) => (
           <li>
-            <a href={hubHref(h.slug)} class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
+            <a href={hubHref(h.slug)} class="group flex h-full flex-col justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm sm:py-5 transition hover:border-emerald-300 hover:shadow-md">
               <span class="flex items-baseline justify-between gap-2">
                 <span class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700">{h.heading}</span>
                 <span class="shrink-0 text-sm font-bold tabular-nums text-emerald-700">{HUB_COUNTS[h.slug]}건</span>
               </span>
-              <span class="mt-1 text-sm leading-relaxed text-slate-500">{h.intro}</span>
             </a>
           </li>
         ))
       }
-      <li>
-        <a href="/events/all/" class="group flex h-full flex-col rounded-2xl border border-slate-200 bg-slate-900 p-4 text-white shadow-sm transition hover:bg-slate-800">
+      {/* 마지막 줄이 비지 않게 남는 칸까지 넓힌다 */}
+      <li class:list={[HUBS.length % 2 === 0 && 'sm:max-lg:col-span-2', HUBS.length % 3 === 1 && 'lg:col-span-2', HUBS.length % 3 === 0 && 'lg:col-span-3']}>
+        <a href="/events/all/" class="group flex h-full flex-col justify-center rounded-2xl border border-slate-200 bg-slate-900 px-4 py-3.5 text-white sm:py-5 shadow-sm transition hover:bg-slate-800">
           <span class="flex items-baseline justify-between gap-2">
             <span class="text-base font-extrabold">전체 이벤트</span>
             <span class="shrink-0 text-sm font-bold tabular-nums text-emerald-300">{ACTIVE_ITEMS.length}건</span>
           </span>
-          <span class="mt-1 text-sm leading-relaxed text-slate-300">마감 임박순으로 처음부터 끝까지 넘겨 봅니다.</span>
         </a>
       </li>
     </ul>

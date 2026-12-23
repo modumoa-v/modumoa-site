@@ -66,6 +66,11 @@ const narrow = [
 const CHIP = 'inline-flex min-h-9 items-center gap-1 whitespace-nowrap rounded-full border px-3.5 text-[13px] font-semibold max-sm:px-2.5';
 const CHIP_ON = 'border-emerald-600 bg-emerald-600 text-white';
 const CHIP_OFF = 'border-slate-200 bg-white text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700';
+/** 이름만으로는 기준을 알 수 없는 모음에만 붙인다 */
+const RULE: Record<string, string> = {
+  '10sec': '댓글·구독·캡처가 필요한 이벤트는 뺐습니다.',
+  'high-reward': '경품 표기 금액이 5만 원 이상인 이벤트입니다.',
+};
 const description = `${hub.intro} ${stats.join(', ')}.`.slice(0, 158);
 
 const trail = [
@@ -154,7 +159,7 @@ const jsonLd = [
       <h2 id="other-hubs-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">다른 모음도 보세요</h2>
       <div class="mt-3"><HubChips except={hub.slug} /></div>
       <p class="mt-4"><a href="/" class="inline-flex min-h-10 items-center text-[15px] font-bold text-emerald-700 hover:underline" data-label="전체 이벤트 보기">전체 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
-      <p class="mt-4 text-pretty text-sm leading-relaxed text-slate-600"><strong class="font-bold text-slate-800">이 모음의 기준</strong> {hub.intro} <span class="whitespace-nowrap text-slate-500">{formatUpdatedAt()} 갱신</span></p>
+      {RULE[hub.slug] && <p class="mt-2 text-sm text-slate-500">{RULE[hub.slug]}</p>}
     </section>
 
     <div class="mt-12"><Faq items={hub.faq} /></div>
