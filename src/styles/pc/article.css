@@ -113,7 +113,7 @@
   /* 정답 아래 추천 세 가지 */
   .article-main .quiz-picks > h2 { margin-top: 0; }
   .article-main .quiz-picks { margin-top: 38px; padding: 0; border: 0; background: none; }
-  .article-main .quiz-picks > ol { display: block; margin-top: -16px; }
+  .article-main .quiz-picks > ol:not(.coupons) { display: block; margin-top: -16px; }
   .article-main .quiz-picks li { gap: 16px; min-height: 0; padding: 13px 0; border: 0; border-bottom: var(--line); }
   .article-main .quiz-picks li > span:first-child { width: 92px; padding: 5px 0; border-radius: 7px; background: var(--tint); color: #232320; font-size: 14px; font-weight: 730; text-align: center; }
   .article-main .quiz-picks li > a > span:first-child { font-size: 17px; font-weight: 750; }
@@ -233,7 +233,7 @@
 /* 태블릿: 목차는 첫 문단 다음, 나머지 안내는 본문 아래 */
 @media (640px <= width < 950px) {
   .article-page .article-layout { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
-  .article-page .article-layout > *, .article-page .prose-mm { display: contents; }
+  .article-page .article-layout > :not(script), .article-page .prose-mm { display: contents; }
   .article-page .article-main > :is(nav[aria-label='현재 위치'], h1, header, .article-by, .article-old) { order: -5; }
   .article-page .prose-mm > :not(h2, h2 ~ *) { order: -4; margin-top: 12px; }
   .article-page .article-go { order: -3; }
