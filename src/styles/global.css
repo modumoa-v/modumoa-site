@@ -1060,7 +1060,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     --stub: 23%;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--stub);
-    align-content: center;
+    grid-template-rows: auto 1fr;
     /* 이름이 한 줄이든 두 줄이든 같은 높이 (어느 세 장이 나와도 아래 자리가 같다) */
     min-height: calc(112px + 2.5 * clamp(19px, 1.7vw, 25px));
     border-radius: 13px;
@@ -1070,10 +1070,11 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .coupon::before, .coupon::after { content: ''; position: absolute; right: calc(var(--stub) - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--paper); pointer-events: none; }
   .coupon::before { top: -9px; }
   .coupon::after { bottom: -9px; }
-  .coupon > p:first-child { grid-area: 1 / 1; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; padding: 0 0 0 24px; }
+  .coupon > p:first-child { grid-area: 1 / 1; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; padding: 25px 0 0 24px; }
   .coupon > p:first-child span { color: #232320; font-size: 14px; }
   .coupon > p:first-child [data-dday] { padding: 3px 8px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 13px; }
-  .coupon > h3 { grid-area: 2 / 1; padding: 10px 14px 0 24px; }
+  /* 남은 날은 맨 위에 고정하고, 이름과 주최는 그 아래 남은 높이의 가운데에 둔다 */
+  .coupon > h3 { grid-area: 2 / 1; align-self: center; padding: 10px 14px 25px 24px; }
   .coupon > h3 span:first-child { margin: 0; color: inherit; font-size: clamp(19px, 1.7vw, 25px); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; }
   .coupon > h3 span + span { display: block; margin-top: 6px; overflow: hidden; color: #232320d9; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
   .coupon:hover > h3 span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -1139,7 +1140,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .coupon:not([hidden]) { --stub: 27%; }
   .cp-stub b[data-mid] { font-size: clamp(12.5px, 2.05vw, 19px); }
   .coupon > p:first-child { padding-left: 16px; }
-  .coupon > h3 { padding: 10px 8px 0 16px; }
+  .coupon > h3 { padding: 10px 8px 25px 16px; }
   .home-guides > div + div > a { padding-inline: 16px; }
 }
 
