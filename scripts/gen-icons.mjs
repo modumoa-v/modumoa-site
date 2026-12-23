@@ -1,29 +1,59 @@
 #!/usr/bin/env node
 /**
- * public/favicon.svg 의 도형으로 앱 아이콘 PNG 를 만든다 (로고를 바꿨을 때만 다시 실행).
+ * 사이트 아이콘을 만든다: favicon.svg · favicon.ico · PNG (로고를 바꿨을 때만 다시 실행).
  *   node scripts/gen-icons.mjs
+ * 모양: 가운데를 V로 찢은 티켓(M). 왼쪽은 흰색, 오른쪽 절반은 노랑.
  */
+import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 
 const pub = resolve(dirname(fileURLToPath(import.meta.url)), '../public');
-const GLYPH = 'M18 40.5V25.8c0-1.2 1.4-1.9 2.4-1.2L32 32.4l11.6-7.8c1-.7 2.4 0 2.4 1.2v14.7c0 1.1-.9 2-2 2h-7.2v-8.2L32 37.6l-4.8-3.3v8.2H20c-1.1 0-2-.9-2-2z';
+const TICKET = 'M76 144 L164 144 L256 286 L348 144 L436 144 L436 368 L76 368 Z';
 
-/** radius: 모서리 둥글기(64 기준), scale: 글리프 크기 (maskable 은 안전 영역 때문에 작게) */
-const svg = (radius, scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
-  <rect width="64" height="64" rx="${radius}" fill="url(#g)"/>
-  <g transform="translate(32 32) scale(${scale}) translate(-32 -32)"><path d="${GLYPH}" fill="#fff"/></g>
-</svg>`;
+/** radius: 모서리 둥글기(512 기준), scale: 티켓 크기 (maskable 은 안전 영역 때문에 작게) */
+const svg = (radius, scale = 1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="모두모아">
+  <defs>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="64" cy="256" r="32"/><circle cx="448" cy="256" r="32"/></mask>
+    <clipPath id="r"><rect x="256" width="256" height="512"/></clipPath>
+  </defs>
+  <rect width="512" height="512" rx="${radius}" fill="#e74724"/>
+  <g transform="translate(256 256) scale(${scale}) translate(-256 -256)"><g mask="url(#m)" stroke-width="24" stroke-linejoin="round">
+    <path d="${TICKET}" fill="#fffefa" stroke="#fffefa"/>
+    <path clip-path="url(#r)" d="${TICKET}" fill="#ffdb70" stroke="#ffdb70"/>
+  </g></g>
+</svg>
+`;
+const png = (src, size) => sharp(Buffer.from(src), { density: 300 }).resize(size, size).png().toBuffer();
 
+const ROUND = svg(116);
+writeFileSync(resolve(pub, 'favicon.svg'), ROUND);
 const jobs = [
-  ['icon-192.png', 192, svg(16)],
-  ['icon-512.png', 512, svg(16)],
-  ['icon-maskable-512.png', 512, svg(0, 0.72)],
+  ['favicon-48.png', 48, ROUND],
+  ['icon-192.png', 192, ROUND],
+  ['icon-512.png', 512, ROUND],
+  ['icon-maskable-512.png', 512, svg(0, 0.84)],
   ['apple-touch-icon.png', 180, svg(0)],
 ];
-for (const [name, size, src] of jobs) {
-  await sharp(Buffer.from(src), { density: 384 }).resize(size, size).png().toFile(resolve(pub, name));
-  console.log(`[gen-icons] ${name} (${size}px)`);
-}
+for (const [name, size, src] of jobs) writeFileSync(resolve(pub, name), await png(src, size));
+
+// favicon.ico: PNG 세 장(16·32·48)을 한 파일로
+const sizes = [16, 32, 48];
+const imgs = await Promise.all(sizes.map((s) => png(ROUND, s)));
+const head = Buffer.alloc(6 + 16 * sizes.length);
+head.writeUInt16LE(1, 2);
+head.writeUInt16LE(sizes.length, 4);
+let at = head.length;
+sizes.forEach((s, i) => {
+  const o = 6 + 16 * i;
+  head[o] = s;
+  head[o + 1] = s;
+  head.writeUInt16LE(1, o + 4);
+  head.writeUInt16LE(32, o + 6);
+  head.writeUInt32LE(imgs[i].length, o + 8);
+  head.writeUInt32LE(at, o + 12);
+  at += imgs[i].length;
+});
+writeFileSync(resolve(pub, 'favicon.ico'), Buffer.concat([head, ...imgs]));
+console.log(`[gen-icons] ${jobs.length + 2}개 완료`);

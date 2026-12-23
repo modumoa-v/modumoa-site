@@ -1,10 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="모두모아">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="모두모아">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#10b981"/>
-      <stop offset="1" stop-color="#2563eb"/>
-    </linearGradient>
+    <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff"/><circle cx="64" cy="256" r="32"/><circle cx="448" cy="256" r="32"/></mask>
+    <clipPath id="r"><rect x="256" width="256" height="512"/></clipPath>
   </defs>
-  <rect width="64" height="64" rx="16" fill="url(#g)"/>
-  <path d="M18 40.5V25.8c0-1.2 1.4-1.9 2.4-1.2L32 32.4l11.6-7.8c1-.7 2.4 0 2.4 1.2v14.7c0 1.1-.9 2-2 2h-7.2v-8.2L32 37.6l-4.8-3.3v8.2H20c-1.1 0-2-.9-2-2z" fill="#fff"/>
+  <rect width="512" height="512" rx="116" fill="#e74724"/>
+  <g transform="translate(256 256) scale(1) translate(-256 -256)"><g mask="url(#m)" stroke-width="24" stroke-linejoin="round">
+    <path d="M76 144 L164 144 L256 286 L348 144 L436 144 L436 368 L76 368 Z" fill="#fffefa" stroke="#fffefa"/>
+    <path clip-path="url(#r)" d="M76 144 L164 144 L256 286 L348 144 L436 144 L436 368 L76 368 Z" fill="#ffdb70" stroke="#ffdb70"/>
+  </g></g>
 </svg>
