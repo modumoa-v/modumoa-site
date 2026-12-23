@@ -17,18 +17,12 @@ const cards = activeCards(BUILD_DATE);
 const [year, month] = CARDS.month.split('-').map(Number);
 const top = cards[0];
 
-// PC 비교표: 한 단에 3~4장. 마지막 단에 빈칸이 적게 남는 쪽을 고른다
-const gap = (n: number) => (n - (cards.length % n)) % n;
-const cols = cards.length <= 4 ? cards.length : gap(3) < gap(4) ? 3 : 4;
-const blocks = [...Array(Math.ceil(cards.length / (cols || 1))).keys()];
 /** 마감일이 모두 같으면 PC 에서는 제목 옆에 한 번만 적는다 */
 const oneDeadline = top && cards.every((c) => c.deadline === top.deadline) ? top.deadline : '';
 /** 쿠폰 색 — 카드사마다 하나 (색은 global.css 의 data-tint) */
 const TINTS = ['pay', 'food', 'coffee', 'voucher', 'tech', 'other'];
 const issuers = [...new Set(cards.map((c) => c.issuer))];
 const tintOf = (issuer: string) => TINTS[issuers.indexOf(issuer) % TINTS.length];
-/** 「대상」 끝의 괄호 설명을 따로 뗀다 */
-const splitTarget = (text = '') => text.match(/^(.*[^\s(])(\([^()]*\))$/)?.slice(1) ?? [text, ''];
 
 const title = `${year}년 ${month}월 신용카드 캐시백 비교`;
 const description =
@@ -72,36 +66,19 @@ const jsonLd = [
 
     {cards.length === 0 && <p class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">진행 중인 캐시백 이벤트가 없습니다.</p>}
 
-    <ol class="cards-table mt-5 space-y-3 max-sm:mt-3" data-one-deadline={oneDeadline ? '' : undefined} style={`--cols:${cols}`}>
-      {/* PC 비교표의 왼쪽 항목 이름과 단 사이 간격. 카드마다 같은 이름이 들어 있어 읽어 주는 기기에는 감춘다 */}
-      {
-        blocks.map((b) => (
-          <>
-            <li class="cards-labels max-sm:hidden" aria-hidden="true" style={`--row:${b * 10 + 1}`}>
-              <span class="cards-sort">캐시백 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg></span>
-              <span>신용카드</span>
-              <span>이용 조건</span>
-              <span>연회비</span>
-              <span>실수령<small>(연회비 차감)</small></span>
-              <span>마감</span>
-              <span>대상</span>
-              <span>신청 경로</span>
-            </li>
-            <li class="cards-gap max-sm:hidden" aria-hidden="true" style={`--row:${b * 10 + 10}`} />
-          </>
-        ))
-      }
+    <ol class="cards-table mt-5 space-y-3 max-sm:mt-3" data-one-deadline={oneDeadline ? '' : undefined}>
       {
         cards.map((c, i) => {
           const diff = daysBetween(BUILD_DATE, c.deadline);
+          const count = c.conditions.length + (c.note ? 1 : 0);
           return (
             <>
-              <li class="cards-item page-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" data-deadline={c.deadline} data-tint={tintOf(c.issuer)}>
+              <li class:list={['cards-item page-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5', i < 3 && 'is-top']} data-deadline={c.deadline} data-tint={tintOf(c.issuer)}>
                 <div class="cards-top flex flex-wrap items-start justify-between gap-3">
                   <div class="min-w-0">
                     <p class="flex flex-wrap items-center gap-2 text-slate-500">
                       <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{i + 1}</span>
-                      <span class="text-[15px] font-bold text-slate-700 sm:text-base">{c.issuer}</span>
+                      <span class:list={['cards-issuer text-[15px] font-bold text-slate-700 sm:text-base', c.name.startsWith(c.issuer.replace(/카드$/, '')) && 'is-in-name']}>{c.issuer}</span>
                       <span class:list={['whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(c.deadline, BUILD_DATE)}</span>
                     </p>
                     <h2 class="mt-1 text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-xl">{c.name}</h2>
@@ -115,25 +92,36 @@ const jsonLd = [
                 <dl class="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 text-[15px] sm:grid-cols-4">
                   <div><dt class="text-[13px] text-slate-500">이용 조건</dt><dd class="font-bold text-slate-900"><span class="whitespace-nowrap">{won(c.spend_required)}원</span><span class="max-sm:hidden"> · </span><span class="whitespace-nowrap max-sm:block max-sm:text-[13px] max-sm:font-medium max-sm:text-slate-500">{humanizeDates(c.spend_by, Number(BUILD_DATE.slice(0, 4)))}</span></dd></div>
                   <div><dt class="text-[13px] text-slate-500">연회비</dt><dd class="font-bold text-slate-900">{c.annual_fee ? `${won(c.annual_fee)}원` : '없음'}</dd></div>
-                  <div><dt class="text-[13px] text-slate-500">실수령 (연회비 차감)</dt><dd class="font-bold tabular-nums text-slate-900">{won(c.cashback - c.annual_fee)}원</dd></div>
+                  <div><dt class="text-[13px] text-slate-500"><span class="sm:hidden">실수령 (연회비 차감)</span><span class="max-sm:hidden">실수령</span></dt><dd class="font-bold tabular-nums text-slate-900">{won(c.cashback - c.annual_fee)}원</dd></div>
                   <div><dt class="text-[13px] text-slate-500">마감</dt><dd class="font-bold text-slate-900">{formatDateShort(c.deadline)}</dd></div>
                 </dl>
-                <p class="cards-target mt-3.5 text-[15px] leading-relaxed text-slate-700"><span class="cards-key mr-1 text-[13px] font-semibold text-slate-500">대상</span><span class="sm:hidden">{c.target}</span><span class="max-sm:hidden">{splitTarget(c.target)[0]}{splitTarget(c.target)[1] && <span class="cards-sub">{splitTarget(c.target)[1]}</span>}</span></p>
-                {(c.conditions.length > 0 || c.note) && (
-                  <details class="group/cond mt-2.5">
-                    <summary class="inline-flex min-h-9 cursor-pointer select-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">
-                      응모 조건·유의사항 {c.conditions.length + (c.note ? 1 : 0)}가지
-                      <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-open/cond:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-                    </summary>
-                    <ul class="mt-2 list-disc space-y-1 rounded-xl bg-slate-50 py-2.5 pl-7 pr-3 text-sm leading-relaxed text-slate-600">
-                      {c.conditions.map((x) => <li>{x}</li>)}
-                      {c.note && <li>{c.note}</li>}
-                    </ul>
-                  </details>
-                )}
+                <p class="mt-3.5 text-[15px] leading-relaxed text-slate-700 sm:hidden"><span class="mr-1 text-[13px] font-semibold text-slate-500">대상</span><span>{c.target}</span></p>
+                {/* PC 에서는 대상과 신청 경로도 이 안에 접어 둔다 */}
+                <details class:list={['group/cond mt-2.5', count === 0 && 'max-sm:hidden']}>
+                  <summary class="inline-flex min-h-9 cursor-pointer select-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">
+                    <span class="sm:hidden">응모 조건·유의사항 {count}가지</span>
+                    <span class="cards-more max-sm:hidden"><span class="sr-only">{c.name} </span>대상·응모 조건</span>
+                    <svg viewBox="0 0 24 24" class="h-3.5 w-3.5 transition-transform group-open/cond:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                  </summary>
+                  <div class="cards-info">
+                    <p class="cards-key max-sm:hidden">대상</p>
+                    <p class="max-sm:hidden">{c.target}</p>
+                    {count > 0 && (
+                      <>
+                        <p class="cards-key max-sm:hidden">응모 조건·유의사항 {count}가지</p>
+                        <ul class="mt-2 list-disc space-y-1 rounded-xl bg-slate-50 py-2.5 pl-7 pr-3 text-sm leading-relaxed text-slate-600">
+                          {c.conditions.map((x) => <li>{x}</li>)}
+                          {c.note && <li>{c.note}</li>}
+                        </ul>
+                      </>
+                    )}
+                    <p class="cards-key max-sm:hidden">신청 경로</p>
+                    <p class="max-sm:hidden">{c.channel}</p>
+                  </div>
+                </details>
 
                 <div class="cards-foot mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[13px] text-slate-500"><span class="sm:hidden">신청 경로: {c.channel}</span><span class="max-sm:hidden"><span class="cards-key">신청 경로: </span>{c.channel}</span>{c.review_no && ` · ${c.review_no}`}</span>
+                  <span class:list={['text-[13px] text-slate-500', !c.review_no && 'sm:hidden']}><span class="sm:hidden">신청 경로: {c.channel}{c.review_no && ' · '}</span>{c.review_no}</span>
                   {(c.affiliate_url || c.url) && <a
                     href={c.affiliate_url || c.url}
                     target="_blank"
@@ -141,11 +129,24 @@ const jsonLd = [
                     class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3.5 py-2 text-sm font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
                   >
                     {c.affiliate_url && <span class="rounded bg-amber-200 px-1 text-[10px] text-amber-900">제휴</span>}
-                    이벤트 안내 보기 <span aria-hidden="true">↗</span>
+                    <span class="cards-go">이벤트 안내 보기</span><span class="cards-go-short hidden">신청</span> <span aria-hidden="true">↗</span>
                   </a>}
                 </div>
               </li>
               {i === 2 && cards.length > 4 && <li class="cards-ad empty:hidden"><AdSlot placement="infeed" /></li>}
+              {/* PC 순위표의 항목 이름. 카드마다 같은 이름이 들어 있어 읽어 주는 기기에는 감춘다 */}
+              {i === 2 && cards.length > 3 && (
+                <li class="cards-labels max-sm:hidden" aria-hidden="true">
+                  <span>순위</span>
+                  <span>카드</span>
+                  <span>캐시백 ↓</span>
+                  <span>이용 조건</span>
+                  <span>연회비</span>
+                  <span>실수령<small>연회비 차감</small></span>
+                  {!oneDeadline && <span>마감</span>}
+                  <span>신청</span>
+                </li>
+              )}
             </>
           );
         })

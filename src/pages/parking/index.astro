@@ -2,6 +2,7 @@
 import '../../styles/pc/parking.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import ParkingAsk from '../../components/ParkingAsk.astro';
 import ParkingTable from '../../components/ParkingTable.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -59,45 +60,7 @@ const jsonLd = [
     {PARKING_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 표의 상품과 금리" /></div>}
 
     <!-- 금액 입력: 첫 화면에서 바로 계산 -->
-    <section class="parking-ask page-card mt-5 rounded-3xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm sm:p-6" aria-labelledby="amount-heading">
-      <h2 id="amount-heading" class="text-base font-extrabold text-slate-900">얼마를 맡길 건가요?</h2>
-      <div class="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <label class="relative block flex-1">
-          <span class="sr-only">맡길 금액 (원)</span>
-          <input
-            id="amount-input"
-            type="text"
-            inputmode="numeric"
-            autocomplete="off"
-            value={won(DEFAULT_AMOUNT)}
-            class="w-full rounded-xl border border-slate-300 bg-white py-3 pl-4 pr-10 text-right text-xl font-extrabold tabular-nums text-slate-900 focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-          />
-          <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">원</span>
-        </label>
-        <div class="no-scrollbar flex gap-1.5 max-sm:flex-wrap sm:overflow-x-auto" role="group" aria-label="금액 빠른 선택">
-          {
-            PARKING_AMOUNTS.map((a) => (
-              <button type="button" data-amount={a.amount} class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white" data-active={a.amount === DEFAULT_AMOUNT ? 'true' : 'false'}>
-                {wonShort(a.amount).replace(' 원', '')}
-              </button>
-            ))
-          }
-        </div>
-      </div>
-      <p id="amount-limit" class="mt-2 text-xs text-amber-700" hidden>최대 1,000억 원까지 계산합니다.</p>
-      <div aria-live="polite">
-        <p id="best-line" class="mt-3 text-sm text-slate-700 sm:hidden">
-          {/* 한 줄로 둔다 — 줄을 바꾸면 빌드할 때 태그 사이의 띄어쓰기가 사라진다 */}
-          <span id="amount-label" class="font-bold">{wonShort(DEFAULT_AMOUNT)}</span>을 맡기면 <span id="best-lead">가장 많이 주는 곳은</span> <strong id="best-name" class="text-emerald-700">{top.bank} {top.product}</strong> — 하루 <strong id="best-day" class="tabular-nums">{won(top.perDay)}</strong>원, 30일 <strong id="best-month" class="tabular-nums">{won(top.perMonth)}</strong>원 (세후)
-        </p>
-        {/* PC 는 같은 내용을 쿠폰으로 보여 준다. 값은 위 줄과 함께 바뀐다 (data-same) */}
-        <p class="parking-best max-sm:hidden">
-          <span class="parking-copy"><b data-same="amount-label">{wonShort(DEFAULT_AMOUNT)}</b>을 맡기면 <span data-same="best-lead">가장 많이 주는 곳</span> <strong data-same="best-name">{top.bank} {top.product}</strong></span>
-          <span class="parking-stub"><span>하루</span> <span><strong data-same="best-day">{won(top.perDay)}</strong>원</span> <span>30일 (세후)</span> <span><strong data-same="best-month">{won(top.perMonth)}</strong>원</span></span>
-        </p>
-        <p id="amount-empty" class="mt-3 text-sm text-slate-600" hidden>금액을 입력하면 내 금액 기준 금리와 이자를 비교합니다.</p>
-      </div>
-    </section>
+    <ParkingAsk amount={DEFAULT_AMOUNT} top={top} />
 
     <section class="mt-5" aria-labelledby="table-heading">
       <h2 id="table-heading" class="sr-only">파킹통장 순위표</h2>
@@ -139,86 +102,5 @@ const jsonLd = [
 </BaseLayout>
 
 <script>
-  import { bindAmountInput, effectiveRate, parkingInterest, won, wonExact, type Tier } from '../../lib/calc';
-
-  const input = document.getElementById('amount-input') as HTMLInputElement | null;
-  const table = document.getElementById('parking-table');
-  if (input && table) {
-    const tbody = table.querySelector('tbody')!;
-    const rows = Array.from(tbody.querySelectorAll<HTMLElement>('[data-row]')).map((el) => ({
-      el,
-      tiers: JSON.parse(el.dataset.tiers || '[]') as Tier[],
-      max: Number(el.dataset.max || 0),
-      name: el.dataset.name || '',
-    }));
-    const quick = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-amount]'));
-    const set = (id: string, text: string) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = text;
-      // PC 쿠폰은 문장이 아니라 이름표라 끝의 「은」을 뗀다
-      const same = document.querySelector(`[data-same="${id}"]`);
-      if (same) same.textContent = id === 'best-lead' ? text.replace(/은$/, '') : text;
-    };
-
-    /** 금액 칸의 상한 (1,000억 원) — 이자 계산기에서 넘겨받는 금액도 여기까지다 */
-    const MAX_AMOUNT = 100_000_000_000;
-    const limitEl = document.getElementById('amount-limit');
-    const show = (id: string, on: boolean) => {
-      const el = document.getElementById(id);
-      if (el) el.hidden = !on;
-    };
-
-    function recalc(amount: number) {
-      // 0원이면 비교할 것이 없다 — 순위를 매기지 않고(표의 순서도 그대로) 금액을 넣어 달라고 한다
-      const empty = amount <= 0;
-      show('best-line', !empty);
-      show('amount-empty', empty);
-      const ranked = rows.map((r) => ({ ...r, eff: effectiveRate(amount, r.tiers), day: parkingInterest(amount, r.tiers, 1).net, month: parkingInterest(amount, r.tiers, 30).net }));
-      if (!empty) ranked.sort((a, b) => b.eff - a.eff || b.max - a.max);
-      ranked.forEach((r, i) => {
-        const eff = r.el.querySelector<HTMLElement>('[data-eff]')!;
-        r.el.querySelector('[data-rank]')!.textContent = empty ? '—' : String(i + 1);
-        eff.textContent = empty ? '—' : r.eff.toFixed(2);
-        // 금리 숫자 뒤의 % 는 숫자가 있을 때만 보인다
-        const unit = eff.nextElementSibling as HTMLElement | null;
-        if (unit) unit.hidden = empty;
-        r.el.querySelector('[data-day]')!.textContent = won(r.day);
-        r.el.querySelector('[data-month]')!.textContent = won(r.month);
-        if (!empty) tbody.appendChild(r.el);
-      });
-      const best = ranked[0];
-      if (best && !empty) {
-        set('amount-label', wonExact(amount));
-        // 금액이 아주 적어 이자가 모두 0원이면 「가장 많이 주는 곳」이라고 할 수 없다
-        set('best-lead', best.month > 0 ? '가장 많이 주는 곳은' : '실효 금리가 가장 높은 곳은');
-        set('best-name', best.name);
-        set('best-day', won(best.day));
-        set('best-month', won(best.month));
-      }
-      for (const b of quick) b.dataset.active = String(Number(b.dataset.amount) === amount);
-    }
-
-    const parse = (v: string) => Math.min(MAX_AMOUNT, Number(v.replace(/[^\d]/g, '')) || 0);
-    bindAmountInput(input, () => recalc(parse(input.value)), {
-      max: MAX_AMOUNT,
-      onLimit: (hit) => {
-        if (limitEl) limitEl.hidden = !hit;
-      },
-    });
-    for (const b of quick) {
-      b.addEventListener('click', () => {
-        const amount = Number(b.dataset.amount);
-        input.value = won(amount);
-        if (limitEl) limitEl.hidden = true;
-        recalc(amount);
-      });
-    }
-
-    // 계산기 등에서 ?amount= 로 넘어온 금액을 받는다
-    const fromUrl = parse(new URLSearchParams(location.search).get('amount') || '');
-    if (fromUrl > 0) {
-      input.value = won(fromUrl);
-      recalc(fromUrl);
-    }
-  }
+  import '../../scripts/parking';
 </script>

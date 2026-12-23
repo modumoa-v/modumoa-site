@@ -1,4 +1,4 @@
-/* 카드 캐시백 비교 — PC 모양. 카드마다 있는 같은 마크업을 넓으면 세로 비교표로, 태블릿이면 한 줄씩 놓는다 */
+/* 카드 캐시백 비교 — PC 모양. 1·2·3위는 티켓 세 장, 4위부터는 한 줄에 카드 하나 */
 @media (width >= 640px) {
   .cards-page > header { position: relative; }
   .cards-page > header > p:not(.cards-closing) { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; max-width: none; color: var(--color-slate-500); letter-spacing: -0.025em; }
@@ -7,115 +7,190 @@
   .cards-closing span { color: var(--color-slate-500); font-size: 14px; }
   .cards-closing b { padding: 2px 7px; border-radius: 5px; background: var(--color-slate-900); color: var(--paper); font-size: 13px; line-height: 1.45; letter-spacing: 0; }
 
-  .cards-table { --line: 1px solid var(--color-slate-200); margin-top: 27px; font-variant-numeric: tabular-nums; }
-  .cards-table > li { margin: 0; }
-  .cards-table + p { margin-top: 28px; }
-  .cards-item { position: relative; display: grid; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-  .cards-item :is(.cards-top, .cards-top > div, dl, .cards-foot) { display: contents; }
-
-  /* 쿠폰: 바탕(::before) 위에 카드사와 금액, 오른쪽에 절취선과 바코드(::after) */
-  .cards-item { --stub: 21%; }
-  .cards-item::before { content: ''; grid-area: ticket; border-radius: 12px; background: var(--tint); mask: radial-gradient(circle at calc(100% - var(--stub)) 0, transparent 6.6px, #000 7.2px) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - var(--stub)) 100%, transparent 6.6px, #000 7.2px) bottom / 100% 51% no-repeat; }
-  .cards-item::after {
-    content: '';
-    grid-area: ticket;
-    z-index: 1;
-    justify-self: end;
-    width: var(--stub);
-    margin-block: 10px;
-    border-left: 1px dashed #23232055;
-    background: repeating-linear-gradient(#232320 0 2px, transparent 2px 4px, #232320 4px 5px, transparent 5px 7px, #232320 7px 11px, transparent 11px 12px, #232320 12px 13px, transparent 13px 16px, #232320 16px 18px, transparent 18px 19px, #232320 19px 20px, transparent 20px 22px, #232320 22px 25px, transparent 25px 28px) center / 47% 75% no-repeat;
+  .cards-table {
+    --ink: #232320;
+    --line: 1px solid var(--color-slate-200);
+    --rank: 7%;
+    --height: 68px;
+    --ticket: 112px;
+    --cut: 21%;
+    --columns: [rank] var(--rank) [name] minmax(0, 1fr) [cash] 15% [use] 16.5% [fee] 11% [net] 13% [apply] 9% [fold] 4%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: clamp(12px, 1.6vw, 22px);
+    align-items: start;
+    margin-top: 26px;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.018em;
   }
-  .cards-item .cards-top > div > p { grid-area: ticket; z-index: 1; align-self: start; flex-wrap: nowrap; gap: 8px; margin: 0 var(--stub) 0 0; padding: 21px 0 0 clamp(13px, 1.5vw, 21px); color: #232320; }
-  .cards-item .cards-top > div > p > span:nth-child(1) { flex: none; width: 23px; height: 23px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 14px; font-weight: 800; }
-  .cards-item .cards-top > div > p > span:nth-child(2) { overflow: hidden; color: inherit; font-size: 15px; font-weight: 690; white-space: nowrap; text-overflow: ellipsis; }
-  .cards-item [data-dday] { flex: none; margin: 0 10px 0 auto; padding: 1px 6px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 12px; }
-  .cards-item .cards-cash { grid-area: ticket; z-index: 1; align-self: end; margin-right: var(--stub); padding: 0 0 20px clamp(13px, 1.5vw, 21px); text-align: left; }
-  .cards-item .cards-cash > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .cards-item .cards-cash > span + span { color: #232320; font-size: clamp(24px, 2.42vw, 33px); font-weight: 845; line-height: 1.12; letter-spacing: -0.047em; }
-  .cards-item .cards-cash > span + span > span { margin-left: 2px; font-size: 0.61em; font-weight: 760; }
+  /* 마감이 카드마다 다르면 마감 칸을 하나 더 둔다 */
+  .cards-table:not([data-one-deadline]) { --columns: [rank] 6% [name] minmax(0, 1fr) [cash] 13% [use] 15.5% [fee] 10% [net] 12% [due] 11% [apply] 9% [fold] 4%; --rank: 6%; --height: 78px; }
+  .cards-table > li { margin: 0; }
+  .cards-table > li:not(.is-top) { grid-column: 1 / -1; }
+  .cards-table + p { margin-top: 28px; }
+  .cards-ad { padding-block: 20px; }
 
-  .cards-item h2 { grid-area: name; margin: 0; font-size: clamp(16px, 1.31vw, 18px); font-weight: 775; line-height: 1.35; letter-spacing: -0.04em; }
-  .cards-item dd { font-size: 18px; font-weight: 680; line-height: 1.4; letter-spacing: -0.025em; }
-  .cards-item dl > div:nth-child(1) { grid-area: spend; }
-  .cards-item dl > div:nth-child(1) dd > span:nth-child(2) { display: none; }
-  .cards-item dl > div:nth-child(1) dd > span:nth-child(3) { display: block; margin-top: 2px; color: var(--color-slate-500); font-size: 13px; font-weight: 490; letter-spacing: -0.02em; }
-  .cards-item dl > div:nth-child(2) { grid-area: fee; }
-  .cards-item dl > div:nth-child(3) { grid-area: net; }
-  .cards-item dl > div:nth-child(3) dd { color: var(--brand); font-size: 22px; font-weight: 790; letter-spacing: -0.035em; }
-  .cards-item dl > div:nth-child(4) { grid-area: due; }
+  .cards-item { position: relative; display: grid; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .cards-item .cards-foot { display: contents; }
+  .cards-item .cards-foot > span { grid-column: 1 / -1; padding-bottom: 12px; }
+  .cards-item h2 { margin: 0; color: var(--ink); overflow-wrap: anywhere; word-break: keep-all; }
+  .cards-item .cards-top > div > p { gap: 6px; color: var(--ink); }
+  .cards-item .cards-top > div > p > span:first-child { position: absolute; top: 0; left: 0; width: var(--rank); height: var(--height); border-radius: 0; background: none; color: var(--ink); font-size: 22px; font-weight: 800; letter-spacing: -0.04em; }
+  .cards-item .cards-issuer { color: var(--color-slate-500); font-size: 13px; font-weight: 500; line-height: 1.35; }
+  .cards-item [data-dday] { padding: 0 5px; border-radius: 4px; background: var(--ink); color: var(--paper); font-size: 11px; }
   /* 마감일이 모두 같으면 제목 옆에 한 번만 적는다 */
   .cards-table[data-one-deadline] .cards-item :is(dl > div:nth-child(4), [data-dday]) { display: none; }
-  .cards-item .cards-target { grid-area: who; margin: 0; color: var(--color-slate-900); font-weight: 480; line-height: 1.6; letter-spacing: -0.025em; }
-  .cards-sub { display: block; margin-top: 3px; color: var(--color-slate-500); font-size: 0.94em; }
-  .cards-item .cards-foot > span { grid-area: via; color: var(--color-slate-900); font-size: 15px; font-weight: 570; letter-spacing: -0.025em; }
-  .cards-item details { grid-area: act; margin: 0; }
-  .cards-item summary { min-height: 24px; padding: 0; border: 0; border-radius: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 560; letter-spacing: -0.025em; white-space: nowrap; }
-  .cards-item summary:hover { color: var(--brand); }
-  .cards-item details > ul { padding: 0 0 0 16px; border-radius: 0; background: none; font-size: 14px; }
-  .cards-item .cards-foot > a { grid-area: act; justify-self: start; align-self: start; height: 37px; padding: 0 13px; border-color: var(--color-slate-200); border-radius: 7px; color: var(--color-slate-900); font-size: 14px; font-weight: 670; letter-spacing: -0.025em; white-space: nowrap; }
-  .cards-item .cards-foot > a > span:last-child { font-size: 16px; line-height: 1; }
-  .cards-item .cards-foot > a:hover { background: var(--color-slate-100); }
+  .cards-item .cards-cash > span:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cards-item .cards-cash > span + span { color: var(--ink); font-size: 22px; font-weight: 810; line-height: 1.15; letter-spacing: -0.032em; }
+  .cards-item .cards-cash > span + span > span { font-size: 0.78em; }
+  .cards-item dd { color: var(--ink); line-height: 1.35; white-space: nowrap; }
+  .cards-item dl > div:nth-child(1) dd > span:nth-child(2) { display: none; }
+  .cards-item dl > div:nth-child(1) dd > span:nth-child(3) { display: block; margin-top: 2px; color: var(--color-slate-500); font-size: 12px; font-weight: 500; }
+  .cards-item dl > div:nth-child(3) dd { color: var(--brand); }
+
+  .cards-item details { grid-column: 1 / -1; min-width: 0; margin: 0; }
+  .cards-item summary { min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; color: var(--ink); list-style: none; }
+  .cards-item summary::-webkit-details-marker { display: none; }
+  .cards-item summary svg { flex: none; width: 16px; height: 16px; transition: none; }
+  .cards-item :is(summary, a):focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
+  .cards-item :is(summary:hover, details[open] > summary) { color: var(--brand); }
+  .cards-info { color: var(--ink); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; word-break: keep-all; }
+  .cards-info .cards-key { font-weight: 750; }
+  .cards-info > ul { margin: 0; padding: 0 0 0 16px; border-radius: 0; background: none; color: inherit; font-size: inherit; line-height: inherit; }
+
+  .cards-item .cards-foot > a { gap: 4px; justify-content: center; height: 34px; padding: 0 11px; border-color: var(--color-slate-200); border-radius: 7px; color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+  .cards-item .cards-foot > a:hover { border-color: currentColor; color: var(--brand); }
+
+  /* 1·2·3위: 위는 티켓, 아래는 조건 석 칸과 펼침 단추 */
+  .is-top:nth-child(1) { --tint: var(--t1); }
+  .is-top:nth-child(2) { --tint: var(--t2); }
+  .is-top:nth-child(3) { --tint: var(--t3); }
+  .cards-item.is-top { grid-template-columns: minmax(0, 1fr); margin-bottom: 10px; }
+  .is-top .cards-top {
+    position: relative;
+    flex-flow: column nowrap;
+    align-items: stretch;
+    justify-content: center;
+    gap: 4px;
+    height: var(--ticket);
+    padding: 0 16% 0 calc(var(--cut) + clamp(12px, 1.5vw, 22px));
+    border-radius: 13px;
+    background: var(--tint);
+    mask: radial-gradient(circle at var(--cut) 0, transparent 6.6px, #000 7.2px) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent 6.6px, #000 7.2px) bottom / 100% 51% no-repeat;
+  }
+  /* 바코드 */
+  .is-top .cards-top::after {
+    content: '';
+    position: absolute;
+    top: 20%;
+    right: 3.5%;
+    width: 8%;
+    height: 60%;
+    background: repeating-linear-gradient(#232320 0 2px, transparent 2px 4px, #232320 4px 5px, transparent 5px 7px, #232320 7px 11px, transparent 11px 12px, #232320 12px 13px, transparent 13px 16px, #232320 16px 18px, transparent 18px 19px, #232320 19px 20px, transparent 20px 22px, #232320 22px 25px, transparent 25px 28px);
+  }
+  .cards-item.is-top .cards-top > div > p > span:first-child { top: 10%; width: var(--cut); height: 80%; border-right: 1px dashed #23232066; font-size: clamp(34px, 4vw, 56px); font-weight: 850; }
+  .is-top .cards-issuer { color: var(--ink); }
+  .is-top .cards-issuer.is-in-name { display: none; }
+  .is-top h2 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(13px, 1.34vw, 18px); font-weight: 720; line-height: 1.25; letter-spacing: -0.035em; }
+  .is-top .cards-cash { text-align: left; }
+  .cards-item.is-top .cards-cash > span + span { font-size: clamp(24px, 2.8vw, 38px); font-weight: 850; letter-spacing: -0.047em; }
+  .cards-item.is-top .cards-cash > span + span > span { margin-left: 2px; font-size: 0.59em; }
+  .is-top dl { grid-column: 1 / -1; grid-template-columns: 40% 27% 33%; gap: 8px 0; min-height: 94px; margin: 0; padding: 15px 3px 10px; border-bottom: var(--line); }
+  .is-top dt { color: var(--ink); font-size: 14px; }
+  .is-top dd { font-size: 18px; font-weight: 690; letter-spacing: -0.03em; }
+  .is-top dl > div:nth-child(3) { text-align: right; }
+  .is-top dl > div:nth-child(3) dd { font-size: 21px; font-weight: 800; line-height: 1.16; }
+  .is-top dl > div:nth-child(4) { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; }
+  .is-top dl > div:nth-child(4) dd { font-size: 15px; }
+  .is-top details { grid-row: 3; }
+  .is-top summary { height: 54px; font-size: 14px; font-weight: 650; }
+  .is-top .cards-info { padding: 6px 1px 14px; }
+  .is-top .cards-info > .cards-key:not(:first-child) { margin-top: 12px; }
+  .is-top .cards-foot > a { grid-row: 3; grid-column: 1 / -1; justify-self: end; align-self: start; margin-top: 10px; }
+
+  /* 4위부터: 같은 칸 너비를 항목 이름과 카드가 함께 쓴다 */
+  .cards-labels, .cards-item:not(.is-top) { display: grid; grid-template-columns: var(--columns); align-items: center; text-align: right; }
+  .cards-labels { min-height: 49px; border-bottom: 2px solid var(--ink); font-size: 14px; font-weight: 650; line-height: 1.3; }
+  .cards-labels > span:is(:first-child, :last-child) { text-align: center; }
+  .cards-labels > span:nth-child(2) { text-align: left; }
+  .cards-labels > span:nth-child(3) { font-weight: 800; }
+  .cards-labels small { display: block; font-size: 11px; font-weight: 500; }
+  .cards-item:not(.is-top) { grid-template-rows: var(--height); border-bottom: var(--line); }
+  .cards-item:not(.is-top):has(summary:hover) { background: linear-gradient(#f8f6f0, #f8f6f0) top / 100% var(--height) no-repeat; }
+  .cards-item:not(.is-top) :is(.cards-top, dl) { display: contents; }
+  .cards-item:not(.is-top) .cards-top > div { grid-area: 1 / name; padding-right: 6px; text-align: left; }
+  .cards-item:not(.is-top) h2 { margin-top: 1px; font-size: 17px; font-weight: 730; line-height: 1.25; letter-spacing: -0.03em; text-wrap: balance; }
+  .cards-item:not(.is-top) .cards-cash { grid-area: 1 / cash; }
+  .cards-item:not(.is-top) dt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cards-item:not(.is-top) dd { font-size: 16px; font-weight: 550; }
+  .cards-item:not(.is-top) dl > div:nth-child(1) { grid-area: 1 / use; }
+  .cards-item:not(.is-top) dl > div:nth-child(2) { grid-area: 1 / fee; }
+  .cards-item:not(.is-top) dl > div:nth-child(3) { grid-area: 1 / net; }
+  .cards-item:not(.is-top) dl > div:nth-child(3) dd { font-size: 18px; font-weight: 750; }
+  .cards-table:not([data-one-deadline]) .cards-item:not(.is-top) dl > div:nth-child(4) { grid-area: 1 / due; }
+  /* 줄 어디를 눌러도 펼쳐진다. 화살표만 오른쪽 끝에 보인다 */
+  .cards-item:not(.is-top) details { grid-row: 2; text-align: left; }
+  .cards-item:not(.is-top) summary { position: absolute; top: 0; left: 0; display: flex; justify-content: flex-end; width: 100%; height: var(--height); padding-right: calc(2% - 8px); }
+  .cards-item:not(.is-top) .cards-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .cards-item:not(.is-top) .cards-info { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: 12px 20px; padding: 21px 4% 24px var(--rank); border-top: 1px dashed var(--color-slate-300); font-size: 15px; }
+  .cards-item:not(.is-top) .cards-foot > span { grid-row: 3; padding-left: var(--rank); text-align: left; }
+  .cards-item:not(.is-top) .cards-foot > a { z-index: 1; grid-area: 1 / apply; justify-self: center; padding: 0 9px; }
+  .cards-item:not(.is-top) .cards-go { display: none; }
+  .cards-item:not(.is-top) .cards-go-short { display: inline; }
 }
 
-/* 비교표: 왼쪽에 항목 이름, 카드 한 장이 세로 한 칸. 같은 항목은 같은 줄에 선다(subgrid) */
-@media (width >= 900px) {
-  .cards-table { --label: 127px; display: grid; grid-template-columns: var(--label) repeat(var(--cols), minmax(0, 26rem)); column-gap: 20px; }
-  .cards-table > :is(.cards-labels, .cards-item) { display: grid; grid-template-rows: subgrid; grid-template-areas: 'ticket' 'name' 'spend' 'fee' 'net' 'due' 'who' 'via' 'act'; }
-  .cards-table > .cards-labels { grid-column: 1; grid-row: var(--row) / span 9; }
-  .cards-table > .cards-item { grid-row: span 9; }
-  .cards-table > .cards-gap { grid-column: 1 / -1; grid-row: var(--row); height: 44px; }
-  .cards-table > .cards-gap:nth-last-child(1 of .cards-gap) { height: 0; }
-  .cards-table > .cards-ad { grid-column: 1 / -1; grid-row: 10; padding-block: 36px; }
-
-  .cards-labels > span { display: flex; flex-direction: column; justify-content: center; margin-right: -20px; padding-block: 14px; border-bottom: var(--line); color: var(--color-slate-900); font-size: 16px; font-weight: 710; letter-spacing: -0.03em; }
-  .cards-labels > .cards-sort { flex-direction: row; align-items: center; justify-content: flex-start; gap: 5px; padding: 0; border: 0; }
-  .cards-sort svg { width: 16px; }
-  .cards-labels small { margin-top: 2px; color: var(--color-slate-500); font-size: 13px; font-weight: 490; letter-spacing: -0.02em; }
-  .cards-table[data-one-deadline] .cards-labels > span:nth-child(6) { display: none; }
-  .cards-labels > span:nth-child(7) { grid-area: who; justify-content: flex-start; padding-top: 18px; }
-  .cards-labels > span:nth-child(8) { grid-area: via; }
-
-  .cards-item::before { height: 112px; }
-  .cards-item :is(h2, dl > div, .cards-target, .cards-foot > span) { display: flex; flex-direction: column; justify-content: center; padding-block: 14px; border-bottom: var(--line); }
-  /* 카드 사이 틈까지 줄을 잇는다 */
-  .cards-item:not(.cards-labels + .cards-item) :is(h2, dl > div, .cards-target, .cards-foot > span) { margin-left: -20px; padding-left: 20px; }
-  .cards-table .cards-item h2, .cards-labels > span:nth-child(2) { padding-block: 15px 17px; border-bottom: 2px solid var(--color-slate-900); }
-  .cards-table .cards-item .cards-target { display: block; padding-block: 18px; font-size: 15px; }
-  .cards-item :is(dt, .cards-key) { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  /* 단추 자리를 비워 두고 그 아래로 펼친다 — 펼쳐도 단추가 움직이지 않는다 */
-  .cards-item details { padding-top: 16px; }
-  .cards-item details > ul { margin-top: 63px; }
-  .cards-item .cards-foot > a { margin-top: 54px; }
-  .cards-item:not(:has(details)) .cards-foot > a { margin-top: 16px; }
-  .cards-item:has(details) { min-height: 0; }
-  .cards-item details:not([open]) { height: 91px; }
-  .cards-item:not(:has(.cards-foot > a)) details { height: auto; }
-  .cards-item:not(:has(.cards-foot > a)) details > ul { margin-top: 10px; }
-}
-@media (900px <= width < 1180px) {
-  .cards-table { --label: 110px; }
-  .cards-item::before { height: 103px; }
-  .cards-item .cards-target, .cards-item .cards-foot > span { font-size: 14px; }
-  .cards-item summary { font-size: 13px; }
+@media (640px <= width < 1130px) {
+  .cards-table { --height: 74px; --ticket: 102px; }
+  .is-top dl { min-height: 88px; padding-top: 12px; }
+  .is-top dt, .is-top summary { font-size: 13px; }
+  .is-top dd { font-size: 15px; }
+  .is-top dl > div:nth-child(3) dd { font-size: 17px; line-height: 1.2; }
+  .is-top .cards-foot > a { padding: 0 8px; font-size: 12px; }
+  .cards-labels { font-size: 13px; }
+  .cards-item:not(.is-top) h2 { font-size: 15px; }
+  .cards-item:not(.is-top) .cards-cash > span + span { font-size: 20px; }
+  .cards-item:not(.is-top) dd { font-size: 15px; }
+  .cards-item:not(.is-top) dl > div:nth-child(3) dd { font-size: 16px; }
+  .cards-item:not(.is-top) .cards-info { font-size: 14px; }
 }
 
-/* 태블릿: 카드 한 장이 한 줄. 왼쪽 쿠폰과 단추, 오른쪽 내용 */
 @media (640px <= width < 900px) {
-  .cards-table > :is(.cards-labels, .cards-gap) { display: none; }
-  .cards-table { border-top: 2px solid var(--color-slate-900); }
-  .cards-item { grid-template: 'ticket name name name name' auto 'ticket spend fee net due' auto 'link who who who who' auto 'link via via via via' auto 'link act act act act' 1fr / 236px 1.2fr 0.8fr 1fr auto; column-gap: 20px; padding: 20px 0; border-bottom: var(--line); }
-  .cards-item::before { height: 104px; }
-  .cards-item h2 { font-size: 18px; }
-  .cards-item dl > div { margin-top: 12px; }
-  .cards-item dt { font-size: 13px; }
-  .cards-item dd { font-size: 16px; }
-  .cards-item dl > div:nth-child(3) dd { font-size: 18px; line-height: 22.4px; }
-  .cards-item dl > div:nth-child(3) dt { white-space: nowrap; }
-  .cards-item .cards-target { margin-top: 12px; font-size: 14px; }
-  .cards-item .cards-foot > span { margin-top: 6px; font-size: 14px; }
-  .cards-item .cards-key { margin-right: 6px; color: var(--color-slate-500); font-size: 13px; font-weight: 500; }
-  .cards-item details { margin-top: 8px; }
-  .cards-item .cards-foot > a { grid-area: link; margin-top: 14px; }
-  .cards-ad { padding-block: 20px; }
+  .cards-table { --height: 78px; --ticket: 96px; }
+  .is-top .cards-top { padding-right: 8px; }
+  .is-top .cards-top::after { display: none; }
+  .is-top dl { grid-template-columns: 37% 29% 34%; }
+  .is-top dt, .is-top summary { font-size: 12px; }
+  .is-top dd { font-size: 13px; }
+  .is-top dl > div:nth-child(3) dd { font-size: 14px; line-height: 1.25; }
+  .cards-item dl > div:nth-child(1) dd > span:nth-child(3) { font-size: 11px; }
+  .is-top .cards-foot > a { border-color: transparent; padding: 0; }
+  .is-top .cards-go { display: none; }
+  .is-top .cards-go-short { display: inline; }
+  .cards-labels { font-size: 12px; }
+  .cards-item .cards-issuer { font-size: 11px; }
+  .cards-item:not(.is-top) h2 { font-size: 14px; }
+  .cards-item:not(.is-top) .cards-cash > span + span { font-size: 17px; }
+  .cards-item:not(.is-top) dd { font-size: 13px; }
+  .cards-item:not(.is-top) dl > div:nth-child(3) dd { font-size: 14px; }
+  .cards-item:not(.is-top) .cards-foot > a { padding: 0 5px; font-size: 12px; }
+  /* 제휴 표시가 붙으면 좁아서 화살표를 뺀다 */
+  .cards-item:not(.is-top) .cards-foot > a:has(> .bg-amber-200) { padding: 0 2px; }
+  .cards-item:not(.is-top) .cards-foot > a:has(> .bg-amber-200) > span:last-child { display: none; }
+  .cards-item:not(.is-top) .cards-info { grid-template-columns: 110px minmax(0, 1fr); gap: 10px 12px; }
+}
+
+/* 가장 좁은 태블릿 */
+@media (640px <= width < 740px) {
+  .cards-page h1 { font-size: 25px; }
+  .cards-table { --height: 84px; }
+  .is-top .cards-top { padding-left: calc(var(--cut) + 9px); }
+  .is-top dd, .is-top dl > div:nth-child(3) dd, .cards-item:not(.is-top) dl > div:nth-child(3) dd { font-size: 12px; letter-spacing: -0.045em; }
+  .is-top summary { font-size: 11px; }
+  .is-top .cards-foot > a { gap: 2px; font-size: 11px; }
+  .cards-item:not(.is-top) h2 { font-size: 13px; }
+  .cards-item:not(.is-top) dd { font-size: 12px; }
+  .cards-item:not(.is-top) .cards-cash > span + span { font-size: 15px; }
+  .cards-item dl > div:nth-child(1) dd > span:nth-child(3) { font-size: 10.5px; letter-spacing: -0.05em; }
+  .cards-item:not(.is-top) .cards-foot > a { gap: 2px; padding: 0 3px; border-color: transparent; font-size: 11px; }
 }
