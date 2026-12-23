@@ -49,7 +49,7 @@ const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.lab
 const quizTotal = ACTIVE_ITEMS.filter(isQuiz).length;
 /** 목록 위의 추천 세 줄 — 목록 앞쪽 여덟 장과 겹치지 않게 고른다 */
 const picks = homePicks();
-const restCount = ACTIVE_ITEMS.length - firstItems.length;
+const restCount = Math.max(0, ACTIVE_ITEMS.length - LIST.pageSize);
 
 const daily = (await dailyPosts()).slice(0, HOME.dailyCount);
 const guides = (await guidePosts()).slice(0, HOME.guideCount);
@@ -356,14 +356,6 @@ const LEVEL_HELP: Record<string, string> = {
         </label>
         <!-- PC: 완료 숨기기 (상세필터의 「완료 숨김」과 같은 조건) -->
         <button type="button" id="hide-done-pc" class="max-lg:hidden" data-hide-done data-label="완료 숨김" data-active="false" aria-pressed="false">완료 숨기기</button>
-        <!-- 한 번에 볼 개수. 휴대폰은 가장 적은 개수로 고정하고 「더 보기」로 잇는다 -->
-        <label class="relative inline-flex items-center max-sm:hidden sm:order-3 lg:hidden">
-          <span class="sr-only">한 번에 볼 개수</span>
-          <select id="page-size" class="h-9 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-0 pl-3 pr-8 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 max-sm:pl-2.5 max-sm:pr-6">
-            {LIST.pageSizes.map((n) => <option value={n} selected={n === LIST.defaultPageSize}>{n}개씩</option>)}
-          </select>
-          <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400 max-sm:right-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-        </label>
         <!-- 휴대폰의 「상세필터」 단추 — 칩 줄의 #filters-toggle 을 대신 누른다. 펼침 상자는 이 줄 바로 아래로 옮겨 온다 -->
         <button type="button" id="filters-toggle-m" data-proxy aria-expanded="false" aria-controls="detail-filters" data-label="상세 필터" data-active="false" class="group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white pl-3 pr-2 text-[13px] font-semibold text-slate-700 aria-expanded:border-emerald-500 aria-expanded:text-emerald-800 data-[active=true]:border-emerald-500 lg:inline-flex sm:max-lg:hidden">
           상세필터
@@ -408,7 +400,7 @@ const LEVEL_HELP: Record<string, string> = {
       } catch (e) {}
     </script>
     <div id="home-list">
-    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       {firstItems.slice(0, 4).map((item) => <EventCard item={item} />)}
       <script is:inline>
         // 휴대폰: 추천 세 줄을 네 번째 카드 뒤로. 다음 카드를 읽기 전에 옮겨서 그려진 카드가 밀리지 않게 한다
@@ -421,6 +413,11 @@ const LEVEL_HELP: Record<string, string> = {
         })();
       </script>
       {firstItems.slice(4).map((item) => <EventCard item={item} />)}
+      <script is:inline define:vars={{ size: LIST.pageSize }}>
+        // PC 는 앞의 20개만. 그리기 전에 감춰서 목록 아래가 올라오지 않게 한다 (그 뒤로는 아래 스크립트가 맡는다)
+        if (matchMedia('(width >= 640px)').matches) document.querySelectorAll('#event-grid > .event-card').forEach(function (c, i) { if (i >= size) c.hidden = true; });
+        document.currentScript.remove();
+      </script>
       <div id="infeed-ad" class="empty:hidden"><AdSlot placement="infeed" /></div>
     </div>
 
@@ -608,7 +605,7 @@ const LEVEL_HELP: Record<string, string> = {
 
 <script>
   import { syncAll, warmCards } from '../scripts/cards';
-  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, PAGE_SIZE_KEY, SEEN_KEY, SORT_KEY, addDays, kstToday, readFlag, readNumber, readSet, readText, writeFlag, writeNumber, writeText } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, SEEN_KEY, SORT_KEY, addDays, kstToday, readFlag, readNumber, readSet, readText, writeFlag, writeNumber, writeText } from '../scripts/store';
 
   /** 필터 줄(st 상태 · lv 난이도 · pf 플랫폼 · rw 경품 · pz 경품 종류 · cat 분야)과 주소에 남길 때 쓰는 이름 */
   const FACETS = ['st', 'lv', 'pf', 'rw', 'pz', 'cat'] as const;
@@ -712,16 +709,10 @@ const LEVEL_HELP: Record<string, string> = {
     // 검색어는 주소에 남기지 않고 방문 기록 항목(history.state)에만 둔다 — 상세를 보고 돌아오면 되살아난다
     let query = params.get('q') ?? (history.state?.q as string | undefined) ?? searchInput?.value ?? '';
     let hideDone = readFlag(HIDE_DONE_KEY);
-    // 한 번에 볼 개수는 이 브라우저에 기억한다
-    const sizeSelect = document.getElementById('page-size') as HTMLSelectElement | null;
     // 기준값(선택지·기본값)은 서버가 data-* 로 내려 준다 (src/lib/ui.ts)
-    const PAGE_SIZES = (grid.dataset.pageSizes || '60').split(',').map(Number);
-    const DEFAULT_SIZE = Number(grid.dataset.pageSize) || PAGE_SIZES[0];
     const AD_AFTER = Number(grid.dataset.adAfter) || 12;
-    const storedSize = readNumber(PAGE_SIZE_KEY);
-    // 휴대폰 폭: 개수는 ui.ts 의 phonePageSize 로 고정한다 (고르는 단추도 없다)
-    let pageSize = PHONE ? Number(grid.dataset.phoneSize) || 24 : storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
-    if (sizeSelect) sizeSelect.value = String(pageSize);
+    // 한 번에 보이는 개수 (고르는 칸은 없다)
+    const pageSize = Number(PHONE ? grid.dataset.phoneSize : grid.dataset.pageSize) || 24;
     // 정렬: 주소의 ?sort= → 이 브라우저에 기억해 둔 값 → 기본값 순으로 정한다
     const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
     const SORT_KEYS = (grid.dataset.sorts || '').split(',').filter((k) => k in SORTERS);
@@ -1147,12 +1138,6 @@ const LEVEL_HELP: Record<string, string> = {
     sortSelect?.addEventListener('change', () => {
       sortKey = pickSort(sortSelect.value) || SERVER_SORT;
       writeText(SORT_KEY, sortKey);
-      update();
-    });
-    sizeSelect?.addEventListener('change', () => {
-      const n = Number(sizeSelect.value);
-      pageSize = PAGE_SIZES.includes(n) ? n : DEFAULT_SIZE;
-      writeNumber(PAGE_SIZE_KEY, pageSize);
       update();
     });
     for (const b of hideDoneBtns) {
