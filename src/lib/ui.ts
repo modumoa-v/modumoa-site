@@ -27,7 +27,7 @@ export const LIST = {
   adAfter: 12,
   /** 정렬 선택지 (key 는 src/lib/events.ts 의 SORTERS 와 홈 스크립트의 정렬 함수 이름) */
   /**
-   * best      추천순 — 마감이 가깝고 쉬운 것부터. 자세한 순서는 src/lib/events.ts 의 bestRank
+   * best      추천순 — 쉽고 마감이 가깝고 받을 만한 것부터. 자세한 순서는 src/lib/events.ts 의 bestRank
    * deadline  마감 임박순 — 마감 날짜가 가까운 것부터, 같은 날 안에서는 정보가 빠진 것을 뒤로, 쉬운 것(난이도 → 할 일 수) 먼저
    */
   sorts: [
@@ -36,8 +36,6 @@ export const LIST = {
   ],
   /** 방문자가 고르기 전의 기본 정렬 — 첫 화면 HTML 도 이 순서로 만든다 */
   defaultSort: 'best' as 'best' | 'deadline',
-  /** 추천순에서 「마감이 가까운 것」으로 보는 날수 (D-5 까지) */
-  soonDays: 5,
 } as const;
 
 /**

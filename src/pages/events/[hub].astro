@@ -35,7 +35,7 @@ const asRows = hub.slug === 'quiz';
 const shown = asRows ? items.filter(hasAnswer) : count <= CARD_ALL ? items : items.slice(0, CARD_LIMIT);
 const homeHref = `/?${new URLSearchParams(hub.home)}#filters`;
 
-const noLogin = items.filter((it) => it.tags.includes('무로그인')).length;
+const easy = items.filter((it) => it.tags.includes('간단')).length;
 const closingToday = items.filter((it) => it.deadline === BUILD_DATE).length;
 const answers = items.filter(hasAnswer).length;
 
@@ -45,7 +45,7 @@ const title = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel} ${hub.keyword}`;
 const stats = [
   asRows ? `${dateLabel} 기준 퀴즈 ${count}건` : `${dateLabel} 기준 ${count}건`,
   hub.slug !== 'today' && closingToday > 0 ? `오늘 마감 ${closingToday}건` : '',
-  hub.slug !== 'no-login' && noLogin > 0 ? `무로그인 ${noLogin}건` : '',
+  hub.slug !== '10sec' && easy > 0 ? `간단 ${easy}건` : '',
   asRows ? `정답 확인 ${answers}건` : '',
 ].filter(Boolean);
 /**
@@ -56,8 +56,7 @@ const stats = [
 const own = new URLSearchParams(hub.home);
 const narrow = [
   { key: 'f', value: 'today', label: '오늘 마감', n: closingToday },
-  { key: 'lv', value: '간단', label: '간단', n: items.filter((it) => it.tags.includes('간단')).length },
-  { key: 'lv', value: '무로그인', label: '무로그인', n: noLogin },
+  { key: 'lv', value: '간단', label: '간단', n: easy },
   { key: 'rw', value: 'high', label: '고보상', n: items.filter((it) => it.tags.includes('고보상')).length },
 ]
   .filter((x) => !asRows && x.n > 0 && x.n < count && (!own.has(x.key) || (own.get('f') === 'week' && x.key === 'f')))

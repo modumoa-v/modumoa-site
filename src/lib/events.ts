@@ -1,6 +1,6 @@
 import raw from '../data/events.json';
 import { CARD, LIST, RECOMMEND } from './ui';
-import { answerOf, bansAutomation, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
+import { LEVELS, answerOf, bansAutomation, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
 
 export interface EventItem {
   id: number;
@@ -136,6 +136,12 @@ export function ddayLabel(deadline: string, today: string = BUILD_DATE): string 
   return `D-${diff}`;
 }
 
+/** 홈 추천의 남은 날 — 배지 대신 글로 (src/scripts/cards.ts 의 refreshDdays 와 같은 말) */
+export function leftLabel(deadline: string, today: string = BUILD_DATE): string {
+  const diff = daysBetween(today, deadline);
+  return diff < 0 ? '마감' : diff === 0 ? '오늘 마감' : diff === 1 ? '내일 마감' : `${diff}일 남음`;
+}
+
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** YYYY-MM-DD → "12.24 (목)" */
@@ -171,8 +177,8 @@ export function categoryCounts(items: EventItem[]): { name: string; count: numbe
 
 /** 카드에 표시할 핵심 뱃지 (우선순위 순) */
 const BADGE_PRIORITY = [
-  '무로그인',
   '간단',
+  '쉬움',
   '보통',
   '복잡',
   '고보상',
@@ -338,7 +344,7 @@ export function addedDate(it: EventItem): string {
 export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DATE;
 
 /** 난이도 4단계 (이벤트마다 하나) */
-export const LEVELS = ['무로그인', '간단', '보통', '복잡'] as const;
+export { LEVELS };
 /**
  * 현황판 필터의 분류 기준 — 칩 구성을 바꿀 때는 여기만 고친다.
  * 이벤트 하나에 태그가 여러 개 붙을 수 있으므로(예: 인스타 + 유튜브) 한 이벤트가 여러 칩에 함께 잡힌다.
@@ -395,7 +401,8 @@ export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
 /** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
 export function facetTokens(it: EventItem): string {
   return [
-    ...LEVELS.filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
+    // 「무로그인」은 고르는 칩이 없지만 모아보기(/events/no-login/)에서 넘어온 주소가 쓴다
+    ...[...LEVELS, '무로그인'].filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
     ...platformKeys(it).map((k) => `pf:${k}`),
     ...platformGroupKeys(it).map((k) => `pf:${k}`),
     ...rewardKeys(it).map((k) => `rw:${k}`),
@@ -440,7 +447,7 @@ export function channelOf(it: EventItem): (typeof RECOMMEND.channels)[number] {
 /**
  * 같은 마감일 안의 순서 — 작을수록 앞.
  *   1) 경품이나 참여 방법이 불명확한 것은 뒤로 (missingInfo)
- *   2) 난이도 무로그인 → 간단 → 보통 → 복잡 (태그가 없으면 맨 뒤)
+ *   2) 난이도 간단 → 쉬움 → 보통 → 복잡
  *   3) 할 일의 수가 적은 것 (댓글만 → 팔로우·댓글 → …)
  *   4) 참여 창구 (네이버폼 → 구글폼 → 유튜브 → 인스타 → 공식홈 → 그 밖)
  */
@@ -450,21 +457,35 @@ export function easeRank(it: EventItem): number {
   const count = Math.min(steps(it).length || 9, 9);
   return missingInfo(it) * 1000 + (level === -1 ? LEVELS.length : level) * 100 + count * 10 + RECOMMEND.channels.indexOf(channelOf(it));
 }
+/** 이름만 보고 바로 아는 경품 */
+const KNOWN_REWARD =
+  /네이버 ?페이|N ?pay|커피|아메리카노|라떼|스타벅스|투썸|메가|컴포즈|이디야|빽다방|상품권|올리브영|신세계|배민|배달의민족|치킨|피자|버거|맘스터치|파리바게|[배베]스킨|편의점|\bCU\b|GS25|온누리|기프티콘|쿠폰|갤럭시|에어팟|버즈|워치|맥북|아이패드|다이슨|닌텐도/i;
+/** 경품 문구에 적힌 가장 큰 당첨 인원. 「전원」은 아주 많은 것으로 본다 */
+export const winnersOf = (it: EventItem): number =>
+  /전원/.test(it.reward) ? 9999 : Math.max(0, ...[...it.reward.matchAll(/(\d[\d,]*)\s*명/g)].map((m) => Number(m[1].replace(/,/g, ''))));
 /**
- * 「추천순」의 순서 — 작을수록 앞. 백의 자리 묶음 → 십의 자리 난이도 → 일의 자리 참여 창구.
- *   묶음    0 D-5 이내 무로그인·간단 → 1 D-5 이내 보통 → 2 D-6 이상 무로그인·간단 → 3 D-6 이상 보통 → 4 복잡이거나 AI·자동화 금지
- *   난이도  무로그인 → 간단(할 일 한 가지) → 보통 → 복잡
- *   창구    폼 → 유튜브 → 인스타 → 공식홈 → 그 밖(블로그·카카오)
- * 값이 같으면 마감이 가까운 것 → 경품·방법이 적힌 것 → 새로 올라온 것 순이다 (SORTERS.best).
- * 날짜는 빌드한 날 기준이라 서버가 그린 순서와 브라우저가 다시 늘어놓는 순서가 어긋나지 않는다.
+ * 「추천순」의 순서 — 작을수록 앞. 백의 자리 묶음 → 나머지는 점수가 높을수록 작다.
+ *   묶음 0  첫 화면 자리: 간단·쉬움이면서 D-10 이내이고 경품·방법이 분명한 것만
+ *   묶음 1  그 밖
+ *   묶음 2  복잡하거나 AI·자동화를 금지한 것
+ * 점수는 2026-12-23 방문 기록에서 많이 눌린 것의 공통점으로 정했다.
+ *   난이도 간단 5 · 쉬움 3 / 마감 D-2 이내 3 · D-5 이내 2
+ *   당첨 300명 이상 3 · 100명 이상 2 · 30명 이상 1 / 이름을 아는 경품 2 / 빠진 정보마다 -3
+ * 날짜는 빌드한 날 기준이다.
  */
 export function bestRank(it: EventItem): number {
   const has = (t: string) => it.tags.includes(t);
-  const level = has('무로그인') ? 0 : has('간단') ? 1 : has('복잡') ? 4 : 3;
-  const late = daysBetween(BUILD_DATE, it.deadline) > LIST.soonDays;
-  const group = level === 4 || bansAutomation(it) ? 4 : (late ? 2 : 0) + (level === 3 ? 1 : 0);
-  const channel = { nform: 0, gform: 0, youtube: 1, insta: 2, site: 3, other: 4 }[channelOf(it)];
-  return group * 100 + level * 10 + channel;
+  const left = daysBetween(BUILD_DATE, it.deadline);
+  const n = winnersOf(it);
+  const missing = missingInfo(it);
+  const score =
+    (has('간단') ? 5 : has('쉬움') ? 3 : 0) +
+    (left <= 2 ? 3 : left <= 5 ? 2 : 0) +
+    (n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0) +
+    (KNOWN_REWARD.test(it.reward) ? 2 : 0) -
+    missing * 3;
+  const group = has('복잡') || bansAutomation(it) ? 2 : (has('간단') || has('쉬움')) && left <= 10 && !missing ? 0 : 1;
+  return group * 100 + (30 - score);
 }
 
 export type SortKey = (typeof LIST.sorts)[number]['key'];
@@ -473,7 +494,7 @@ export type SortKey = (typeof LIST.sorts)[number]['key'];
  * 같은 순서를 낸다 — 여기를 바꾸면 그쪽의 SORTERS 도 같이 바꾼다.
  */
 export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = {
-  // bestRank(묶음 → 난이도 → 참여 창구) → 마감 가까운 것 → 정보가 다 있는 것 → 새로 올라온 것
+  // bestRank(점수 높은 것) → 마감 가까운 것 → 정보가 다 있는 것 → 새로 올라온 것
   best: (a, b) => bestRank(a) - bestRank(b) || a.deadline.localeCompare(b.deadline) || missingInfo(a) - missingInfo(b) || b.id - a.id,
   // 마감 날짜 → 같은 날 안에서 easeRank(정보가 빠진 것은 뒤로 → 난이도 → 할 일 수 → 참여 창구) → 가산점 큰 것 → 새로 올라온 것
   deadline: (a, b) => a.deadline.localeCompare(b.deadline) || easeRank(a) - easeRank(b) || bonusScore(b) - bonusScore(a) || b.id - a.id,
@@ -491,7 +512,6 @@ export const STATS = {
   platformGroups: countBy(PLATFORM_GROUPS, platformGroupKeys),
   rewards: countBy(REWARDS, rewardKeys),
   total: ACTIVE_ITEMS.length,
-  noLogin: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length,
   highReward: ACTIVE_ITEMS.filter((it) => it.tags.includes('고보상')).length,
   today: ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE).length,
   quiz: ACTIVE_ITEMS.filter((it) => it.tags.includes('퀴즈')).length,

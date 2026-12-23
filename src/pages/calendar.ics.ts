@@ -38,7 +38,7 @@ export const GET: APIRoute = ({ site }) => {
   const stamp = `${compact(BUILD_DATE)}T000000Z`;
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${SITE.name}//deadline//KO`, 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${SITE.name} 이벤트 마감`, 'X-WR-TIMEZONE:Asia/Seoul', 'REFRESH-INTERVAL;VALUE=DURATION:PT12H', 'X-PUBLISHED-TTL:PT12H'];
   for (const [day, items] of [...byDay.entries()].sort()) {
-    const noLogin = items.filter((it) => it.tags.includes('무로그인')).length;
+    const easy = items.filter((it) => it.tags.includes('간단')).length;
     const top = items.slice(0, 8).map((it) => `· ${it.title}${it.reward ? ` (${it.reward})` : ''}\n  ${base}/deal/${it.id}/`);
     lines.push(
       'BEGIN:VEVENT',
@@ -46,7 +46,7 @@ export const GET: APIRoute = ({ site }) => {
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(day)}`,
       `DTEND;VALUE=DATE:${compact(addDaysISO(day, 1))}`,
-      fold(`SUMMARY:${esc(`이벤트 마감 ${items.length}건 (무로그인 ${noLogin}건)`)}`),
+      fold(`SUMMARY:${esc(`이벤트 마감 ${items.length}건 (간단 ${easy}건)`)}`),
       fold(`DESCRIPTION:${esc(`${top.join('\n')}${items.length > 8 ? `\n외 ${items.length - 8}건` : ''}\n\n전체 보기: ${base}/`)}`),
       fold(`URL:${base}/`),
       'TRANSP:TRANSPARENT',

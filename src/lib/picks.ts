@@ -1,4 +1,4 @@
-import { SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, parseHint, rewardValue, type EventItem } from './events';
+import { SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, parseHint, rewardValue, winnersOf, type EventItem } from './events';
 import { bansAutomation, isEasy, missingInfo, steps } from './participation.mjs';
 
 /**
@@ -77,7 +77,7 @@ export function pickThree(items: EventItem[]): Pick[] {
 }
 
 /**
- * 홈의 추천 세 줄 — 오늘 끝나는 쉬운 것 · 많이 뽑는 것 · 사람들이 많이 본 것.
+ * 홈의 추천 세 줄 — 사람들이 많이 본 것 · 오늘 끝나는 것 가운데 가장 쉬운 것 · 많이 뽑으면서 쉬운 것.
  * 세 줄끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다. 1순위가 이미 나와 있으면 그다음 순위를 쓴다.
  * @param popular 많이 본 이벤트 번호, 많은 순 (src/lib/popular.ts)
  */
@@ -89,11 +89,13 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
   const take = (label: string, it: EventItem | undefined) => {
     if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
   };
-  // 가장 빨리 끝나는 날(보통 오늘)의 것 가운데 추천순 맨 앞 = 가장 쉬운 것
-  const soonest = rest().reduce((d, it) => (it.deadline < d ? it.deadline : d), '9999');
-  take('바로 하세요', rest().find((it) => it.deadline === soonest));
-  take('많이 뽑아요', rest().filter((it) => onlyWinners(it) >= 30).sort((a, b) => onlyWinners(b) - onlyWinners(a))[0]);
   const seen = new Map(popular.map((id, i) => [id, i]));
-  take('자주 봤어요', rest().filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)[0]);
+  take('많이 봤어요', rest().filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)[0]);
+  // 오늘 끝나는 것이 없으면 가장 빨리 끝나는 날의 것
+  const soonest = rest().reduce((d, it) => (it.deadline < d ? it.deadline : d), '9999');
+  const last = rest().filter((it) => it.deadline === soonest);
+  take('바로 하세요', last.find((it) => isEasy(it)) ?? last[0]);
+  const many = rest().filter((it) => winnersOf(it) >= 30).sort((a, b) => winnersOf(b) - winnersOf(a));
+  take('많이 뽑아요', many.find((it) => isEasy(it)) ?? many[0]);
   return out;
 }

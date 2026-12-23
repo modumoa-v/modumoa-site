@@ -42,20 +42,41 @@ export const methodUnclear = (it) => !steps(it).length && /^$|원문 공지에�
  */
 export const missingInfo = (it) => Number(rewardUnclear(it)) + Number(methodUnclear(it));
 
-/** 댓글로 답을 쓰는 퀴즈 — 태그는 둘이지만 하는 일은 댓글 하나다 @param {Item} it */
-const commentQuiz = (it) => steps(it).join() === '댓글,퀴즈';
 /** 태그에는 없지만 참여 방법에 적힌 손이 가는 조건 */
 const DEMANDING = /서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|후기/;
 /** @param {string} hint */
 const manyQuestions = (hint) => [...methodOf(hint).matchAll(/(\d+)\s*문항/g)].some((m) => Number(m[1]) >= 8);
+/** 계정으로 활동을 남겨야 하는 곳 */
+const SNS_PLACE = ['인스타', '유튜브', '네이버블로그', '카카오', '카페', '페이스북'];
+const FORMS = ['네이버폼', '구글폼'];
+/** 고르거나 적어 내면 끝나는 일 */
+const TAP_STEPS = ['설문', '퀴즈', '투표'];
+
+/** 신청 → 선발 → 직접 참석을 거쳐 사례비를 받는 것 (좌담회 · 제품 테스트 · 조사 참여자 모집) @param {Item} it */
+export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(비|금)/.test(String(it.reward ?? ''));
+
+export const LEVELS = /** @type {const} */ (['간단', '쉬움', '보통', '복잡']);
 /**
- * 할 일이 한 가지뿐인 것 (댓글만, 설문만, 댓글로 답하는 퀴즈 …). 캡처·서술형·8문항 이상·가입·인증이 있거나 무엇을 하는지 모르면 넣지 않는다.
- * @param {Item} it
+ * 난이도 — 할 일의 개수가 아니라 사람이 귀찮아하는 정도로 나눈다. 원본의 난이도 태그는 「복잡」만 그대로 믿는다.
+ *   간단  폼(네이버폼·구글폼)이나 로그인 없는 화면에서 설문·투표·정답을 아는 퀴즈로 끝나는 것, 로그인 없이 이름·연락처만 적는 것
+ *   쉬움  같은 곳에서 하지만 답을 직접 찾는 퀴즈, 짧은 글쓰기
+ *   보통  댓글·구독·팔로우·캡처, 회원 로그인이 필요한 사이트, 서술형·8문항 이상, 무엇을 하는지 모르는 것
+ *   복잡  후기·공모·창작, 뽑힌 뒤 직접 참석하는 좌담회·제품 테스트
+ * @param {Item} it @returns {'간단' | '쉬움' | '보통' | '복잡'}
  */
-const oneThing = (it) =>
-  (steps(it).length === 1 || commentQuiz(it)) && !it.tags.includes('캡처') && !DEMANDING.test(methodOf(it.hint)) && !manyQuestions(it.hint);
-/** 무로그인·간단이면서 할 일이 한 가지뿐인 것 (정렬 가산점) @param {Item} it */
-export const isEasy = (it) => (it.tags.includes('무로그인') || it.tags.includes('간단')) && oneThing(it);
+export function levelOf(it) {
+  const has = (/** @type {string} */ t) => it.tags.includes(t);
+  if (has('복잡') || isRecruit(it)) return '복잡';
+  const method = methodOf(it.hint);
+  const open = has('무로그인') || FORMS.some(has);
+  if (!open || SNS_PLACE.some(has) || SNS_TAGS.some(has) || has('공모') || DEMANDING.test(method) || manyQuestions(it.hint)) return '보통';
+  const list = steps(it);
+  if (!list.length) return !has('무로그인') ? '보통' : /작성|서명/.test(method) ? '쉬움' : /이름|성명|연락처/.test(method) ? '간단' : '보통';
+  if (!list.every((s) => TAP_STEPS.includes(s))) return '쉬움';
+  return list.includes('퀴즈') && !answerOf(it.hint) ? '쉬움' : '간단';
+}
+/** 간단·쉬움 (첫 화면과 추천에 먼저 올리는 것) @param {Item} it */
+export const isEasy = (it) => ['간단', '쉬움'].includes(levelOf(it));
 
 /** 신청 → 선발 → 직접 참석을 거쳐 사례비를 받는 것 (좌담회 · 제품 테스트 · 조사 참여자 모집) @param {Item} it */
 export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(비|금)/.test(String(it.reward ?? ''));
@@ -63,18 +84,15 @@ export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(
 const recruitTag = (t) => (/^(무로그인|간단|보통)$/.test(t) ? '복잡' : t === '실물' ? '현금' : t);
 
 /**
- * 화면에서 쓰는 태그. 난이도는 서로 겹치지 않는다.
- *   무로그인  로그인 없이 참여
- *   간단      로그인은 하지만 할 일이 한 가지뿐
- *   보통      할 일이 두 가지 이상이거나 캡처·인증·가입이 필요 (무엇을 하는지 모르는 것도 여기)
- *   복잡      후기·공모·창작
- * 원본의 「간단」은 할 일이 여러 가지인 것에도 붙어 있어, 한 가지가 아니면 「보통」으로 바꿔 읽는다.
+ * 화면에서 쓰는 태그 — 원본의 난이도 태그를 떼고 levelOf 로 정한 하나를 붙인다.
+ * 「무로그인」은 난이도가 아니라 로그인이 필요 없다는 표시로만 남긴다 (모아보기 /events/no-login/ 이 쓴다).
+ * 좌담회 모집 글에 붙은 「무로그인」·「실물」은 맞지 않아 바꾼다.
  * @param {Item} it @returns {string[]}
  */
 export const tagsOf = (it) => {
-  const tags = it.tags.filter((t) => !RETIRED_TAGS.includes(t));
-  if (isRecruit(it)) return [...new Set(tags.map(recruitTag))];
-  return tags.map((t) => (t === '간단' && !oneThing(it) ? '보통' : t));
+  const drop = [...RETIRED_TAGS, ...LEVELS, ...(isRecruit(it) ? ['무로그인'] : [])];
+  const rest = it.tags.filter((t) => !drop.includes(t)).map((t) => (t === '실물' && isRecruit(it) ? '현금' : t));
+  return [...new Set([...rest, levelOf(it)])];
 };
 
 /** 정답 칸에 있지만 정답이 아닌 글자 — 문제 형식(OX 3문항) · 빈칸이 남은 문제와 보기 · 초성 힌트 · 문장에서 잘못 잘린 조각 · 「정보 확보」 같은 안내 문구 */

@@ -47,7 +47,6 @@ const closing = ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE)
   .sort(
     (a, b) =>
       missingInfo(a) - missingInfo(b) ||
-      Number(b.tags.includes('무로그인')) - Number(a.tags.includes('무로그인')) ||
       Number(isEasy(b)) - Number(isEasy(a)) ||
       winners(b.reward) - winners(a.reward) ||
       b.id - a.id,
