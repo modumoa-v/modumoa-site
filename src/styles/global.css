@@ -960,6 +960,11 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   main [data-bar-time] { position: absolute; right: 0.875rem; top: 0.25rem; margin: 0; font-size: 0.75rem; line-height: 2.75rem; color: var(--color-slate-500); }
   main [data-subnav='top'] ~ * nav[data-bar] + :is(h1, header) { margin-bottom: 3.5rem; }
 }
+/* 아주 좁은 폰: 화살표가 있는 화면은 시각을 빼고 제목을 끝까지 보여 준다 */
+@media (width < 375px) {
+  main nav[data-bar='sub'] + header [data-bar-time] { display: none; }
+  main nav[data-bar='sub'] + header:has([data-bar-time]) h1 { padding-right: 0; }
+}
 
 /* 퀴즈 정답표 — 전체 · 앱별 · 지난 정답이 같은 틀을 쓴다. 좁은 화면은 묶음마다 카드, PC 는 한 장의 표(왼쪽 묶음 이름, 오른쪽 줄) */
 .quiz-sheet { display: grid; gap: 0.75rem; }
