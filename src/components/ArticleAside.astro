@@ -1,7 +1,7 @@
 ---
 /**
  * 글 화면의 오른쪽 안내 칸 — 넓은 화면(본문 칸 64rem 이상)에서만 보이고 스크롤을 따라온다.
- * 고정 위치(5.5625rem)는 헤더 57px + 화면 위 여백 32px — 처음 놓이는 자리와 같아서 스크롤을 시작해도 움직이지 않는다. 위 여백을 바꾸면 함께 바꾼다.
+ * 고정 위치(6.5625rem)는 헤더 73px + 화면 위 여백 32px — 처음 놓이는 자리와 같아서 스크롤을 시작해도 움직이지 않는다. 위 여백을 바꾸면 함께 바꾼다.
  * 목차와 관련 링크를 두어 본문 옆이 비지 않게 한다. 좁은 화면에서는 나오지 않는다.
  */
 interface LinkItem {
@@ -23,7 +23,7 @@ const tocItems = [...toc.map((h) => ({ href: `#${h.slug}`, text: h.text })), ...
 const BOX = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm';
 ---
 
-<aside class="hidden @5xl:sticky @5xl:top-[5.5625rem] @5xl:block @5xl:max-h-[calc(100vh-6.5rem)] @5xl:overflow-y-auto" aria-label="이 글 안내" data-track-section="article-aside">
+<aside class="hidden @5xl:sticky @5xl:top-[6.5625rem] @5xl:block @5xl:max-h-[calc(100vh-7.5rem)] @5xl:overflow-y-auto" aria-label="이 글 안내" data-track-section="article-aside">
   <div class="flex flex-col gap-3">
     <slot name="top" />
     {

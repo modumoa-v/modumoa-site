@@ -1,6 +1,7 @@
 import raw from '../data/events.json';
 import { CARD, LIST, RECOMMEND } from './ui';
 import { LEVELS, answerOf, bansAutomation, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
+import { prizesOf } from './prize';
 
 export interface EventItem {
   id: number;
@@ -399,6 +400,7 @@ export function facetTokens(it: EventItem): string {
     ...platformKeys(it).map((k) => `pf:${k}`),
     ...platformGroupKeys(it).map((k) => `pf:${k}`),
     ...rewardKeys(it).map((k) => `rw:${k}`),
+    ...prizesOf(it).map((k) => `pz:${k}`),
     `cat:${it.category.replace(/\s+/g, '')}`,
     ...(isQuiz(it) ? ['st:quiz'] : []),
   ].join(' ');

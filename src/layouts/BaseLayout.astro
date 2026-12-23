@@ -87,6 +87,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {/* 화면이 조각조각 뜨며 밀리지 않게, 바닥글까지 다 읽은 뒤 한 번에 그린다(모르는 브라우저는 무시한다) */}
+    <link rel="expect" href="#site-footer" blocking="render" />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     {naverVerification && <meta name="naver-site-verification" content={naverVerification} />}
     {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
@@ -148,6 +150,12 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
         <path d="M20 6 9 17l-5-5" />
       </symbol>
+      <symbol id="p-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M5 7l1.4-4h11.2L19 7M5.5 7 7 21h10l1.5-14M6 11h12M6.5 17h11" /></symbol>
+      <symbol id="p-pay" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M20 8V6H5a2 2 0 0 1-.3-4L17 2v4M3 4v14a2 2 0 0 0 2 2h15v-5m1-5h-5a2.5 2.5 0 0 0 0 5h5zM16.5 12.5h.1" /></symbol>
+      <symbol id="p-voucher" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5h19v4a3 3 0 0 0 0 6v4h-19v-4a3 3 0 0 0 0-6zM15 5v2m0 4v2m0 4v2M7 10h4M7 14h2" /></symbol>
+      <symbol id="p-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18a9 7 0 0 0-18 0ZM3 15c3-3 6 3 9 0s6 3 9 0M3 18q0 3 3 3h12q3 0 3-3ZM9 8h.1M13 7h.1" /></symbol>
+      <symbol id="p-tech" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16V5h16v11M2 17h20l-2 3H4Z" /></symbol>
+      <symbol id="p-other" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h20v4H2zM4 12v9h16v-9m-8-4v13m0-13c-9 0-7-8-3-5q2 1 3 5c9 0 7-8 3-5q-2 1-3 5" /></symbol>
     </svg>
     <a
       href="#main"
@@ -166,7 +174,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       {
         hasSide && (
           <aside class="hidden side:block" aria-label="사이드바">
-            <div class="sticky top-[4.5rem] ml-auto flex w-(--side-w) flex-col gap-3 pb-8 pl-2 pr-6 pt-10">
+            <div class="sticky top-[5.5rem] ml-auto flex w-(--side-w) flex-col gap-3 pb-8 pl-2 pr-6 pt-10">
               <slot name="side" />
               {hasSupport && <SupportCards variant="side" />}
             </div>
@@ -187,7 +195,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       {
         hasSide && (
           <aside class="hidden side:block" aria-label="광고">
-            <div class="sticky top-[4.5rem] w-(--side-w) pb-8 pl-6 pr-2 pt-10">{sideAdEnabled && <AdSlot placement="side" />}</div>
+            <div class="sticky top-[5.5rem] w-(--side-w) pb-8 pl-6 pr-2 pt-10">{sideAdEnabled && <AdSlot placement="side" />}</div>
           </aside>
         )
       }

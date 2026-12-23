@@ -157,7 +157,7 @@ const TOGGLE =
           </a>
           <div class="flex gap-2">
             <button type="button" data-save-for={item.id} aria-pressed="false" class:list={[TOGGLE, 'flex-1 whitespace-nowrap']}>
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21 12 16l-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2Z" /></svg>
+              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" aria-hidden="true"><use href="#i-bookmark" /></svg>
               <span data-label>찜하기</span>
             </button>
             <button type="button" data-done-for={item.id} aria-pressed="false" class:list={[TOGGLE, 'flex-1 whitespace-nowrap']}>
@@ -201,7 +201,7 @@ const TOGGLE =
       <AdSlot placement="bottom" class="mt-10" />
     </article>
 
-    <div class="mt-10 text-center">
+    <div class="mt-10 text-center max-sm:hidden">
       <a href="/" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
         전체 이벤트 목록으로

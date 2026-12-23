@@ -43,24 +43,18 @@ const SMALL = [
 ];
 ---
 
-<footer class="mt-16 border-t border-slate-200 bg-white">
-  <div class="mx-auto max-w-site px-4 py-10 sm:px-6">
-    <div class="grid gap-8 lg:grid-cols-[1.3fr_2fr]">
+<footer id="site-footer" class="mt-16 border-t max-sm:mt-10 border-slate-200 bg-white">
+  <div class="mx-auto max-w-site px-4 py-10 max-sm:py-6 sm:px-6">
+    <div class="grid gap-8 max-sm:gap-4 lg:grid-cols-[1.3fr_2fr]">
       <div class="max-w-xl">
-        <div class="flex items-center gap-2">
-          <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-blue-600 text-white" aria-hidden="true">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 16V8.5a1 1 0 0 1 1.6-.8L12 12.5l6.4-4.8a1 1 0 0 1 1.6.8V16" />
-              <path d="M4 19h16" />
-            </svg>
-          </span>
-          <span class="text-base font-extrabold tracking-tight">{SITE.name}</span>
+        <div class="max-sm:hidden">
+          <span class="text-2xl font-black tracking-[-0.08em] text-(--brand)">{SITE.name}</span>
         </div>
-        <p class="mt-3 text-sm leading-relaxed text-slate-600">
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 max-sm:mt-0 max-sm:text-[13px]">
           모두모아는 공개된 이벤트·혜택 정보를 정리해 제공하는 비공식 정보 사이트입니다. 각 이벤트의 응모 조건·당첨·개인정보 처리는 주최사(원문 공지)의
           책임이며, 응모 전 반드시 원문 공지를 확인해 주세요.
         </p>
-        <p class="mt-2 text-xs text-slate-500">이벤트 데이터 갱신 {formatUpdatedAt()} (KST)</p>
+        <p class="mt-2 text-xs text-slate-500 max-sm:hidden">이벤트 데이터 갱신 {formatUpdatedAt()} (KST)</p>
       </div>
 
       <nav class="grid grid-cols-[auto_auto_auto] justify-between gap-x-3 text-[13px] sm:grid-cols-3 sm:justify-normal sm:gap-6 sm:text-sm" aria-label="바닥글 메뉴">
@@ -94,8 +88,8 @@ const SMALL = [
           ))
         }
       </ul>
-      © {year} {SITE.name}. 정보 제공 목적의 페이지이며 특정 금융상품·서비스의 가입을 권유하지 않습니다. 금리·캐시백·지원금은 변동될 수 있으니 신청 전 해당
-      기관의 공식 안내를 확인하세요.
+      © {year} {SITE.name}. 정보 제공 목적의 페이지이며 특정 금융상품·서비스의 가입을 권유하지 않습니다.<span class="max-sm:hidden"> 금리·캐시백·지원금은 변동될 수 있으니 신청 전 해당
+      기관의 공식 안내를 확인하세요.</span>
     </div>
   </div>
 </footer>

@@ -13,7 +13,7 @@ export function refreshDdays(root: ParentNode = document): void {
     const deadline = badge.closest<HTMLElement>('[data-deadline]')?.dataset.deadline;
     if (!deadline) return;
     const diff = daysBetween(today, deadline);
-    badge.textContent = diff < 0 ? '마감' : diff === 0 ? 'D-DAY' : `D-${diff}`;
+    badge.textContent = diff < 0 ? '마감' : diff === 0 ? (badge.dataset.dday === 'long' ? '오늘 마감' : 'D-DAY') : `D-${diff}`;
     badge.classList.remove(...DDAY_COLORS);
     if (diff < 0) badge.classList.add('bg-slate-200', 'text-slate-500');
     else if (diff === 0) badge.classList.add('bg-rose-500', 'text-white');

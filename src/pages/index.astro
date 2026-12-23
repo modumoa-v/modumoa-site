@@ -9,6 +9,7 @@ import { ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFO
 import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts } from '../lib/content';
 import { homePicks } from '../lib/picks';
+import { PRIZES } from '../lib/prize';
 import { HUB_COUNTS } from '../lib/hubs';
 import { webSite, faqPage, itemList } from '../lib/seo';
 
@@ -32,6 +33,14 @@ const QUICK = [
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
+/** PC 왼쪽 칸의 단추 앞 그림 */
+const QUICK_ICON: Record<string, string> = {
+  all: 'M4 6h16M4 12h16M4 18h16',
+  today: 'M20.5 13a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0ZM12 8v5l3 1.5M2 5l3-3m14 0 3 3M6.5 20 5 22m12.5-2 1.5 2',
+  new: 'M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM18 1v7m-3.5-3.5h7',
+  간단: 'M14 2 3.8 13H11l-1 9 10.2-12H13z',
+  high: 'M2 5h20v14H2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5.5 12h.25M18 12h.25',
+};
 /** 휴대폰에서 상세필터를 열면 먼저 보이는 플랫폼·경품 조건 (방문 기록에서 많이 눌린 것). 나머지는 「전체 필터」로 편다 */
 const COMMON = ['insta', 'youtube', 'form', 'high'];
 /** 상세필터의 난이도 칩. 「복잡」은 골라 찾는 사람이 거의 없어 두지 않는다 (카드의 표시는 남는다) */
@@ -113,21 +122,22 @@ const LEVEL_HELP: Record<string, string> = {
 
 <BaseLayout brandFirst title={title} description={description} path="/" tab="deals" jsonLd={jsonLd}>
   <!-- 현황판: 제목 · 숫자 탭. PC 에서는 카드 목록과 같은 폭의 패널이라 넓은 화면의 양옆(광고 자리)을 침범하지 않는다. 상세필터를 펼치면 제목 한 줄만 남기고 그 자리에 검색창과 조건을 편다 (아래 style 의 #top-panel) -->
+  <div id="home-board">
   <div id="top-panel" class="relative overflow-hidden border border-slate-200 sm:mx-auto sm:mt-5 sm:w-[calc(100%-3rem)] sm:max-w-[calc(var(--container-site)-3rem)] sm:rounded-3xl sm:shadow-sm bg-gradient-to-b from-emerald-50/80 via-white to-white max-sm:overflow-visible max-sm:border-0 max-sm:bg-none max-sm:bg-white">
   <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl max-sm:hidden" aria-hidden="true"></div>
   <section class="relative">
-    <div class="mx-auto flex max-w-site items-center px-4 max-sm:min-h-12 max-sm:gap-1 max-sm:px-3.5 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-7">
+    <div id="title-line" class="mx-auto flex max-w-site items-center px-4 max-sm:min-h-12 max-sm:gap-1 max-sm:px-3.5 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-7">
       <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:text-[32px]">
         <span class="whitespace-nowrap max-sm:sr-only">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
-        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden">오늘 <span data-live-total>{STATS.total}</span>건</span>
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden"><span class="lg:hidden">오늘 </span><span data-live-total>{STATS.total}</span>건</span>
       </h1>
       <!-- 오른쪽 끝: 새 이벤트 알림 · 갱신 시각 · 오늘의 정리. 휴대폰은 오늘의 정리만 -->
-      <p class="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-slate-500 max-sm:hidden">
+      <p id="stamp" class="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-slate-500 max-sm:hidden">
         <span id="new-note" hidden class="whitespace-nowrap font-semibold text-blue-700">지난 방문 이후 새 이벤트 <span id="new-count">0</span>건</span>
         <time datetime={UPDATED_AT} class="whitespace-nowrap">{formatUpdatedAt()} 갱신</time>
       </p>
       {daily.length > 0 && (
-        <a href="/daily/" class="inline-flex min-h-10 shrink-0 items-center whitespace-nowrap px-1 text-[13px] font-bold text-emerald-700 transition sm:gap-2 sm:rounded-full sm:border sm:border-emerald-200 sm:bg-white sm:px-5 sm:text-sm sm:shadow-sm sm:hover:border-emerald-400 sm:hover:bg-emerald-50">
+        <a href="/daily/" class="lg:hidden inline-flex min-h-10 shrink-0 items-center whitespace-nowrap px-1 text-[13px] font-bold text-emerald-700 transition sm:gap-2 sm:rounded-full sm:border sm:border-emerald-200 sm:bg-white sm:px-5 sm:text-sm sm:shadow-sm sm:hover:border-emerald-400 sm:hover:bg-emerald-50">
           <span>오늘의 정리 {daily.length}<span class="max-sm:hidden">건</span></span><span aria-hidden="true"><span class="max-sm:hidden">→</span><span class="sm:hidden">&nbsp;›</span></span>
         </a>
       )}
@@ -170,12 +180,13 @@ const LEVEL_HELP: Record<string, string> = {
         숫자 탭 (QUICK) — 상자 없이 글자·숫자·밑줄로만 보여 준다. 상세필터를 펼치면 탭이 있던 자리에 검색창이 나온다.
         휴대폰은 「전체 · 오늘 마감 · 간단 · 기프티콘」 네 칸만 두고 「상세필터」는 목록 도구줄로 옮긴다.
       -->
-      <div class="sm:contents">
+      <div id="home-side" class="sm:max-lg:contents">
+          <h2 class="max-lg:hidden">빠른 고르기</h2>
           <div id="quick-chips" class="py-0.5" role="group" aria-label="빠른 필터">
-            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true">전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
+            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true"><svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON.all} /></svg>전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
             {QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden', t.phoneOnly && 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value] ?? (t.value === 'high' ? '경품 표기 금액 5만 원 이상' : undefined)}>
-                {t.phoneLabel ? <><i class="not-italic max-sm:hidden">{t.label}</i><i class="not-italic sm:hidden">{t.phoneLabel}</i></> : t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
+                {QUICK_ICON[t.value] && <svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON[t.value]} /></svg>}{t.phoneLabel ? <><i class="not-italic max-sm:hidden">{t.label}</i><i class="not-italic sm:hidden">{t.phoneLabel}</i></> : t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
               </button>
             ))}
             <a href="/my/" id="tab-mine" class:list={[QUICK_CHIP, 'max-sm:hidden']} hidden data-label="찜 목록"><svg viewBox="0 0 24 24" class="size-3.5 self-center fill-amber-500 text-amber-500" aria-hidden="true"><use href="#i-bookmark" /></svg>찜<span class={COUNT}>0</span></a>
@@ -187,6 +198,13 @@ const LEVEL_HELP: Record<string, string> = {
                 if (n) (t.hidden = false), (t.lastElementChild.textContent = n > 99 ? '99+' : n);
               } catch {}
             </script>
+          </div>
+          <!-- PC 왼쪽: 경품 종류로 고르기 (줄마다 붙은 그림과 같은 색) -->
+          <h3 class="max-lg:hidden">경품별 보기</h3>
+          <div id="prize-chips" class="max-lg:hidden" role="group" aria-label="경품별 보기">
+            {PRIZES.map((o) => (
+              <button type="button" data-facet="pz" data-value={o.key} data-label={o.label} data-active="false" aria-pressed="false"><i class={`pz-${o.key}`} aria-hidden="true"></i>{o.label}</button>
+            ))}
           </div>
         <!-- 상세 필터(상태·난이도·플랫폼·경품·분야) 접기·펼치기. 기본 상태는 src/lib/ui.ts 의 LIST.filtersOpen -->
         <button
@@ -337,27 +355,18 @@ const LEVEL_HELP: Record<string, string> = {
           </select>
           <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400 max-sm:right-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </label>
+        <!-- PC: 완료 숨기기 (상세필터의 「완료 숨김」과 같은 조건) -->
+        <button type="button" id="hide-done-pc" class="max-lg:hidden" data-hide-done data-label="완료 숨김" data-active="false" aria-pressed="false">완료 숨기기</button>
         <!-- 한 번에 볼 개수. 휴대폰은 가장 적은 개수로 고정하고 「더 보기」로 잇는다 -->
-        <label class="relative inline-flex items-center max-sm:hidden sm:order-3">
+        <label class="relative inline-flex items-center max-sm:hidden sm:order-3 lg:hidden">
           <span class="sr-only">한 번에 볼 개수</span>
           <select id="page-size" class="h-9 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-0 pl-3 pr-8 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 max-sm:pl-2.5 max-sm:pr-6">
             {LIST.pageSizes.map((n) => <option value={n} selected={n === LIST.defaultPageSize}>{n}개씩</option>)}
           </select>
           <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400 max-sm:right-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </label>
-        <!-- 보기 방식: 격자 ↔ 목록 (이 브라우저에 기억). 휴대폰은 한 줄에 카드 하나라 차이가 없어 고르지 않는다 -->
-        <div class="inline-flex rounded-xl border border-slate-200 bg-white p-0.5 shadow-sm max-sm:hidden sm:order-4" role="group" aria-label="보기 방식">
-          <button type="button" class={VIEW_BTN} data-view-btn="grid" data-active="true" aria-pressed="true" title="격자로 보기">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.2" /><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.2" /><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.2" /></svg>
-            <span class="max-sm:sr-only">격자</span>
-          </button>
-          <button type="button" class={VIEW_BTN} data-view-btn="list" data-active="false" aria-pressed="false" title="목록으로 보기">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
-            <span class="max-sm:sr-only">목록</span>
-          </button>
-        </div>
         <!-- 휴대폰의 「상세필터」 단추 — 칩 줄의 #filters-toggle 을 대신 누른다. 펼침 상자는 이 줄 바로 아래로 옮겨 온다 -->
-        <button type="button" id="filters-toggle-m" data-proxy aria-expanded="false" aria-controls="detail-filters" data-label="상세 필터" data-active="false" class="group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white pl-3 pr-2 text-[13px] font-semibold text-slate-700 aria-expanded:border-emerald-500 aria-expanded:text-emerald-800 data-[active=true]:border-emerald-500 sm:hidden">
+        <button type="button" id="filters-toggle-m" data-proxy aria-expanded="false" aria-controls="detail-filters" data-label="상세 필터" data-active="false" class="group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white pl-3 pr-2 text-[13px] font-semibold text-slate-700 aria-expanded:border-emerald-500 aria-expanded:text-emerald-800 data-[active=true]:border-emerald-500 lg:inline-flex sm:max-lg:hidden">
           상세필터
           <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
           <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
@@ -365,15 +374,9 @@ const LEVEL_HELP: Record<string, string> = {
       </div>
     </div>
 
-    <!-- 저장해 둔 보기 방식을 첫 화면부터 적용한다 (깜빡임 방지) -->
-    <script is:inline define:vars={{ firstPaint: firstItems.length, defaultView: LIST.defaultView, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
+    <!-- 폰의 상세필터 자리와 저장해 둔 정렬을 첫 화면부터 맞춘다 (깜빡임 방지) -->
+    <script is:inline define:vars={{ firstPaint: firstItems.length, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
       var phone = window.matchMedia('(max-width: 639.98px)').matches;
-      try {
-        var v = localStorage.getItem('modumoa:listView:v1');
-        if (!phone && (v === '1' || (v === null && defaultView === 'list'))) document.documentElement.dataset.view = 'list';
-      } catch (e) {
-        if (!phone && defaultView === 'list') document.documentElement.dataset.view = 'list';
-      }
       // 휴대폰: 「상세필터」 단추가 이 도구줄에 있으므로 펼침 상자도 바로 아래로 옮긴다 (단추 위에서 펼쳐져 단추가 밀려나지 않게)
       if (phone) {
         var bar = document.getElementById('result-bar');
@@ -397,7 +400,7 @@ const LEVEL_HELP: Record<string, string> = {
         var nav = performance.getEntriesByType('navigation')[0];
         var spot = nav && nav.type === 'back_forward' && history.state && history.state.spot; // 펼쳐 둔 목록으로 돌아온 경우
         var asked = new URLSearchParams(location.search);
-        if (['f', 'lv', 'pf', 'rw', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (spot && spot.n > firstPaint)) {
+        if (['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (spot && spot.n > firstPaint)) {
           document.documentElement.dataset.filterWait = '1';
           setTimeout(function () {
             delete document.documentElement.dataset.filterWait;
@@ -405,7 +408,8 @@ const LEVEL_HELP: Record<string, string> = {
         }
       } catch (e) {}
     </script>
-    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="home-list">
+    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       {firstItems.slice(0, 4).map((item) => <EventCard item={item} />)}
       <script is:inline>
         // 휴대폰: 추천 세 줄을 네 번째 카드 뒤로. 다음 카드를 읽기 전에 옮겨서 그려진 카드가 밀리지 않게 한다
@@ -418,7 +422,7 @@ const LEVEL_HELP: Record<string, string> = {
         })();
       </script>
       {firstItems.slice(4).map((item) => <EventCard item={item} />)}
-      <div id="infeed-ad" class="sm:col-span-2 @5xl:col-span-3 @site:col-span-4 empty:hidden"><AdSlot placement="infeed" /></div>
+      <div id="infeed-ad" class="empty:hidden"><AdSlot placement="infeed" /></div>
     </div>
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
@@ -438,7 +442,9 @@ const LEVEL_HELP: Record<string, string> = {
     <noscript>
       <p class="mt-4 text-center text-sm text-slate-600"><a class="font-semibold text-emerald-700 underline" href="/events/all/">전체 이벤트 목록 보기</a></p>
     </noscript>
+    </div>
   </section>
+  </div>
 
   <div class="mx-auto mt-14 max-w-site px-4 sm:px-6">
     <MoneyLinks placement="event" />
@@ -475,8 +481,8 @@ const LEVEL_HELP: Record<string, string> = {
   html[data-filter-wait] #event-grid { visibility: hidden; }
   /* 나머지 카드를 받는 동안 목록 자리를 지킨다 — 맞는 카드만 남아 짧아지면 아래 영역이 올라왔다가 다시 내려간다 */
   html[data-filter-wait] #event-grid, #event-grid[data-loading] { min-height: 100vh; align-content: start; }
-  /* PC 숫자 탭: 상자 없이 글자와 숫자만 한 줄로 놓고, 켜진 것에만 밑줄을 긋는다 */
-  @media (width >= 640px) {
+  /* 태블릿 폭 숫자 탭: 상자 없이 글자와 숫자만 한 줄로 놓고, 켜진 것에만 밑줄을 긋는다. 더 넓으면 왼쪽 칸으로 간다 (global.css 의 #home-board) */
+  @media (640px <= width < 1024px) {
     #filter-line {
       display: flex;
       align-items: stretch;
@@ -603,12 +609,12 @@ const LEVEL_HELP: Record<string, string> = {
 
 <script>
   import { syncAll, warmCards } from '../scripts/cards';
-  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, LIST_VIEW_KEY, PAGE_SIZE_KEY, SEEN_KEY, SORT_KEY, addDays, kstToday, readFlag, readNumber, readSet, readText, writeFlag, writeNumber, writeText } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, PAGE_SIZE_KEY, SEEN_KEY, SORT_KEY, addDays, kstToday, readFlag, readNumber, readSet, readText, writeFlag, writeNumber, writeText } from '../scripts/store';
 
-  /** 필터 줄(st 상태 · lv 난이도 · pf 플랫폼 · rw 경품 · cat 분야)과 주소에 남길 때 쓰는 이름 */
-  const FACETS = ['st', 'lv', 'pf', 'rw', 'cat'] as const;
+  /** 필터 줄(st 상태 · lv 난이도 · pf 플랫폼 · rw 경품 · pz 경품 종류 · cat 분야)과 주소에 남길 때 쓰는 이름 */
+  const FACETS = ['st', 'lv', 'pf', 'rw', 'pz', 'cat'] as const;
   type Facet = (typeof FACETS)[number];
-  const URL_KEY: Record<Facet, string> = { st: 'f', lv: 'lv', pf: 'pf', rw: 'rw', cat: 'cat' };
+  const URL_KEY: Record<Facet, string> = { st: 'f', lv: 'lv', pf: 'pf', rw: 'rw', pz: 'pz', cat: 'cat' };
 
   /**
    * 정렬 함수 — src/lib/events.ts 의 SORTERS 와 같은 순서를 내야 한다 (서버가 그린 첫 화면과 어긋나지 않게).
@@ -666,9 +672,13 @@ const LEVEL_HELP: Record<string, string> = {
     /** 빠른 줄에 있는 조건 칩 (휴대폰은 보이는 두 개만) */
     const narrow = window.matchMedia('(max-width: 639.98px)');
     const PHONE = narrow.matches;
-    const isQuick = (b: HTMLElement) => Boolean(quickRow?.contains(b)) && !b.classList.contains(narrow.matches ? 'max-sm:hidden' : 'sm:hidden');
+    const prizeRow = document.getElementById('prize-chips');
+    const isQuick = (b: HTMLElement) => Boolean(quickRow?.contains(b) || (prizeRow?.contains(b) && prizeRow.offsetParent)) && !b.classList.contains(narrow.matches ? 'max-sm:hidden' : 'sm:hidden');
     const searchForm = document.getElementById('search-form') as HTMLFormElement | null;
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
+    /** PC 머리글의 검색창 */
+    const headForm = document.getElementById('head-search') as HTMLFormElement | null;
+    const headInput = headForm?.querySelector('input') ?? null;
     const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
     const countEl = document.getElementById('result-shown');
     const totalEl = document.getElementById('result-total');
@@ -700,18 +710,15 @@ const LEVEL_HELP: Record<string, string> = {
     // 검색어는 주소에 남기지 않고 방문 기록 항목(history.state)에만 둔다 — 상세를 보고 돌아오면 되살아난다
     let query = params.get('q') ?? (history.state?.q as string | undefined) ?? searchInput?.value ?? '';
     let hideDone = readFlag(HIDE_DONE_KEY);
-    // 한 번에 볼 개수와 보기 방식은 이 브라우저에 기억한다
-    const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-view-btn]'));
+    // 한 번에 볼 개수는 이 브라우저에 기억한다
     const sizeSelect = document.getElementById('page-size') as HTMLSelectElement | null;
     // 기준값(선택지·기본값)은 서버가 data-* 로 내려 준다 (src/lib/ui.ts)
     const PAGE_SIZES = (grid.dataset.pageSizes || '60').split(',').map(Number);
     const DEFAULT_SIZE = Number(grid.dataset.pageSize) || PAGE_SIZES[0];
     const AD_AFTER = Number(grid.dataset.adAfter) || 12;
     const storedSize = readNumber(PAGE_SIZE_KEY);
-    // 휴대폰 폭: 개수는 가장 적은 값으로, 보기 방식은 격자로 고정한다 (고르는 단추도 없다)
+    // 휴대폰 폭: 개수는 가장 적은 값으로 고정한다 (고르는 단추도 없다)
     let pageSize = PHONE ? Math.min(...PAGE_SIZES) : storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
-    const storedView = readNumber(LIST_VIEW_KEY);
-    let listView = PHONE ? false : storedView == null ? grid.dataset.defaultView === 'list' : storedView === 1;
     if (sizeSelect) sizeSelect.value = String(pageSize);
     // 정렬: 주소의 ?sort= → 이 브라우저에 기억해 둔 값 → 기본값 순으로 정한다
     const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
@@ -880,18 +887,12 @@ const LEVEL_HELP: Record<string, string> = {
         detailCount.title = n ? `상세 필터 ${n}개 선택됨` : '';
         if (detailProxy) detailProxy.dataset.active = String(n > 0);
       }
-      for (const b of viewBtns) {
-        const on = (b.dataset.viewBtn === 'list') === listView;
-        b.dataset.active = String(on);
-        b.setAttribute('aria-pressed', String(on));
-      }
-      if (listView) document.documentElement.dataset.view = 'list';
-      else delete document.documentElement.dataset.view;
       for (const b of hideDoneBtns) {
         b.dataset.active = String(hideDone);
         b.setAttribute('aria-pressed', String(hideDone));
       }
       if (searchClear && searchInput) searchClear.hidden = searchInput.value.length === 0;
+      if (headInput && headInput.value.trim() !== query.trim()) headInput.value = query;
     }
 
     /** 카드가 그 칩의 조건에 맞는지. 날짜에 따라 달라지는 것(오늘 신규·오늘 마감)은 접속한 날짜로 판단한다 */
@@ -1102,19 +1103,27 @@ const LEVEL_HELP: Record<string, string> = {
     });
     syncDetailProxy();
     // 휴대폰을 돌리거나 창 폭을 바꾸면 펼침 상자를 그 화면의 자리로 옮긴다 (처음 자리는 위의 인라인 스크립트가 정한다)
+    // PC 머리글의 검색창 — 이 화면에서는 옮겨 가지 않고 목록을 바로 거른다
+    if (headInput && searchInput) {
+      headInput.value = query;
+      headInput.addEventListener('input', () => {
+        searchInput.value = headInput.value;
+        searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      searchInput.addEventListener('input', () => {
+        if (document.activeElement !== headInput) headInput.value = searchInput.value;
+      });
+      headForm!.addEventListener('submit', (e) => {
+        e.preventDefault();
+        searchForm?.requestSubmit();
+      });
+    }
     narrow.addEventListener('change', () => {
       if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
       syncChips(); // 앞줄에 보이는 칸이 달라지므로 조건 줄도 다시 맞춘다
       placePicks([...grid.querySelectorAll<HTMLElement>('.event-card')]);
     });
-    for (const b of viewBtns) {
-      b.addEventListener('click', () => {
-        listView = b.dataset.viewBtn === 'list';
-        writeFlag(LIST_VIEW_KEY, listView);
-        syncChips();
-      });
-    }
     sortSelect?.addEventListener('change', () => {
       sortKey = pickSort(sortSelect.value) || SERVER_SORT;
       writeText(SORT_KEY, sortKey);
@@ -1236,7 +1245,11 @@ const LEVEL_HELP: Record<string, string> = {
 
     // 사이트를 만든 날이 지났으면 「오늘 신규」라고 부르지 않는다
     if (kstToday().iso !== newDate) {
-      for (const b of chipEls) if (b.dataset.value === 'new' && b.firstChild) b.firstChild.textContent = b.dataset.label = '최근 신규';
+      for (const b of chipEls) {
+        // 단추 앞에 그림이 있을 수 있어 글자만 찾아 바꾼다
+        const name = b.dataset.value === 'new' && [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
+        if (name) name.textContent = b.dataset.label = '최근 신규';
+      }
     }
     grid.addEventListener('click', (e) => {
       const a = (e.target as HTMLElement).closest('a[href^="/deal/"]');
