@@ -69,6 +69,9 @@ const FONTS = [
   { name: 'Pretendard', data: font('Pretendard-Regular.otf'), weight: 400 as const, style: 'normal' as const },
 ];
 
+/** 사이트 아이콘 (scripts/gen-icons.mjs 가 만든 것) */
+const ICON = `data:image/png;base64,${readFileSync(resolve(process.cwd(), 'public/icon-192.png')).toString('base64')}`;
+
 const h = (style: Record<string, unknown>, children?: unknown) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
 export const GET: APIRoute = async ({ props }) => {
@@ -86,7 +89,7 @@ export const GET: APIRoute = async ({ props }) => {
       ]),
       h({ alignItems: 'center', justifyContent: 'space-between' }, [
         h({ alignItems: 'center', color: '#0f172a', fontSize: 36, fontWeight: 700 }, [
-          h({ width: 52, height: 52, marginRight: 16, borderRadius: 14, backgroundImage: `linear-gradient(135deg, #10b981, #2563eb)`, alignItems: 'center', justifyContent: 'center', color: '#ffffff', fontSize: 30, fontWeight: 700 }, 'M'),
+          { type: 'img', props: { src: ICON, width: 56, height: 56, style: { marginRight: 16 } } },
           SITE.name,
         ]),
         h({ color: '#94a3b8', fontSize: 26, fontWeight: 400 }, SITE.tagline),

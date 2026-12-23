@@ -444,7 +444,10 @@ function describeInput(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaEl
   if (numeric) {
     const n = Number(el.value.replace(/[^\d.]/g, ''));
     if (!n) return null;
-    return { name: 'input_use', params: { field, value: /amount|money|price/i.test(field) ? amountBucket(n) : String(Math.min(n, 100000)), section } };
+    // 금액은 구간으로만 남긴다 (개인정보처리방침). 금리·기간·나이처럼 금액이 아닌 칸만 그대로 적고, 새로 생긴 칸은 금액으로 본다
+    const plain = /-(rate|period|age)$/.test(field);
+    const won = field === 's-annual' && n < 1_000_000 ? n * 10_000 : n; // 연봉 칸은 만 원 단위
+    return { name: 'input_use', params: { field, value: plain ? String(Math.min(n, 1000)) : amountBucket(won), section } };
   }
   return { name: 'input_use', params: { field, value: cleanText(el.value, 40), section } };
 }

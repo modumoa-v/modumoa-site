@@ -969,12 +969,12 @@ const LEVEL_HELP: Record<string, string> = {
       let ref = grid!.firstElementChild;
       for (const card of shownCards) {
         while (ref && !ref.classList.contains('event-card')) ref = ref.nextElementSibling; // 광고 자리는 건너뛴다
+        if (card.hidden) card.hidden = false; // PC 의 21번째부터는 숨겨 둔 채 그려져 있다 (cardRead)
         if (ref === card) {
           ref = ref.nextElementSibling;
           continue;
         }
         if (!card.isConnected) attached = true;
-        if (card.hidden) card.hidden = false;
         grid!.insertBefore(card, ref); // 이미 붙어 있던 카드는 제자리로 옮겨진다
       }
       // 새로 붙은 카드에 완료 표시·D-day 를 맞춘다 (떼어 둔 동안의 변화 반영)
