@@ -74,6 +74,8 @@
 
   /* 전체 화면: 이름 | 정답 */
   .quiz-all { gap: 26px; }
+  /* 묶음 제목은 앱의 색을 옅게 깐다 (높이는 밑줄 제목과 같다) */
+  .quiz-all .quiz-app > h2:has(> [data-dot]) { height: 47px; padding: 0 14px; border: 0; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); }
   .quiz-all .quiz-app:not([hidden]) { display: flex; flex-direction: column; }
   .quiz-all dl { flex: 1; display: flex; flex-direction: column; }
   .quiz-all [data-quiz-row] { flex: auto; display: grid; grid-template-columns: 46% minmax(0, 1fr); align-items: center; gap: 16px; min-height: 51px; padding: 8px 2px; border-bottom: 1px solid var(--color-slate-200); }
