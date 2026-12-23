@@ -233,6 +233,10 @@ body {
   content-visibility: auto;
   contain-intrinsic-size: auto 190px;
 }
+/* 첫 화면에 보이는 카드는 처음부터 제 높이로 그린다 — 자리만 잡아 두었다가 그리면 새로고침할 때 아래 줄이 움직인다 */
+.cv-auto:nth-child(-n + 12) {
+  content-visibility: visible;
+}
 /* 미리 그려 둔 카드 (src/scripts/cards.ts 의 warmCards 가 한가할 때 붙인다) */
 .cv-auto.cv-ready {
   content-visibility: visible;
@@ -711,7 +715,7 @@ html[data-view='list'] #event-grid .ec-foot {
 /* PC 격자 카드: 옆 카드끼리 종류·마감, 경품, 태그, 완료 단추가 같은 줄에 오도록 제목과 경품 자리를 두 줄로 잡아 둔다 */
 @media (width >= 640px) {
   html:not([data-view='list']) .event-card {
-    contain-intrinsic-size: auto 252px;
+    contain-intrinsic-size: auto 218px; /* 카드 252px 에서 안쪽 여백과 테두리 34px 을 뺀 값 */
   }
   /* 한 줄 제목은 두 줄 자리의 가운데에 둔다 (경품 칸과 같은 방식). 두 줄 넘는 제목을 줄이는 일은 안쪽 링크가 맡는다 */
   html:not([data-view='list']) .event-card .event-title {
@@ -751,7 +755,7 @@ html[data-view='list'] #event-grid .ec-foot {
 /* 휴대폰 카드: [D-day 주최사 … 태그] / 제목 / 경품 / 날짜 네 줄로 촘촘하게. 완료 단추는 오른쪽 아래.
    카드 전체가 상세로 가는 링크라 「상세 보기」 글자는 두지 않는다. 제목은 끝까지, 경품은 두 줄까지 보여 준다. */
 @media (width < 640px) {
-  .cv-auto { contain-intrinsic-size: auto 106px; }
+  .cv-auto { contain-intrinsic-size: auto 92px; }
   .event-card {
     padding: 0.75rem 0.875rem;
     border-radius: 0.875rem;

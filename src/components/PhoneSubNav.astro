@@ -10,27 +10,53 @@ interface Props {
   tab?: TabKey;
 }
 const { tab } = Astro.props;
-const group = MENU.find((m) => tab && m.sub?.includes(tab));
+const group = MENU.find((m) => tab && (m.sub?.includes(tab) || m.more?.includes(tab)));
 /** 폰에서는 묶음의 첫 화면에만 보인다. 글이나 금액별 화면은 화살표로 돌아간다 */
 const atTop = TABS.some((t) => t.key === tab && t.href.replace(/\/$/, '') === Astro.url.pathname.replace(/\/$/, ''));
-const items = (group?.sub ?? []).map((k) => TABS.find((t) => t.key === k)!);
+const byKey = (k: TabKey) => TABS.find((t) => t.key === k)!;
+const items = (group?.sub ?? []).map(byKey);
+const more = (group?.more ?? []).map(byKey);
+/** 더보기 안의 화면을 보고 있으면 단추에 그 이름을 적는다 */
+const inMore = more.find((t) => t.key === tab);
+const ITEM = 'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] max-sm:min-h-11 sm:relative sm:top-[22px] sm:h-9 sm:flex-none sm:px-4 sm:text-sm';
+const ON = 'bg-emerald-50 font-bold text-emerald-800';
+const OFF = 'bg-slate-100 font-semibold text-slate-600 sm:hover:text-slate-900';
 ---
 
 {
   group && (
-    <nav data-subnav={atTop ? 'top' : ''} class:list={[!atTop && 'max-sm:hidden', 'mx-auto flex max-w-site gap-1 px-3.5 max-sm:absolute max-sm:inset-x-0 max-sm:top-12 sm:relative sm:z-10 sm:h-0 sm:justify-end sm:gap-1.5 sm:px-6 lg:justify-center']} aria-label={group.label}>
+    <nav data-subnav={atTop ? 'top' : ''} class:list={[!atTop && 'max-sm:hidden', 'mx-auto flex max-w-site gap-1 px-3.5 max-sm:absolute max-sm:inset-x-0 max-sm:top-12 max-sm:z-10 sm:relative sm:z-10 sm:h-0 sm:justify-end sm:gap-1.5 sm:px-6 lg:justify-center']} aria-label={group.label}>
       {items.map((t) => (
-        <a
-          href={t.href}
-          aria-current={t.key === tab ? 'page' : undefined}
-          class:list={[
-            'flex min-h-9 flex-1 max-sm:min-h-11 sm:relative sm:top-[22px] sm:h-9 items-center justify-center whitespace-nowrap rounded-lg text-[13px] sm:flex-none sm:px-4 sm:text-sm',
-            t.key === tab ? 'bg-emerald-50 font-bold text-emerald-800' : 'bg-slate-100 font-semibold text-slate-600 sm:hover:text-slate-900',
-          ]}
-        >
-          {t.label}
-        </a>
+        <a href={t.href} aria-current={t.key === tab ? 'page' : undefined} class:list={[ITEM, t.key === tab ? ON : OFF]}>{t.label}</a>
       ))}
+      {more.length > 0 && (
+        <details data-more class="relative flex-1 sm:flex-none">
+          <summary class:list={[ITEM, 'cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden', inMore ? ON : OFF]} data-label="금융·혜택 더보기">
+            {inMore?.label ?? '더보기'}
+            <svg viewBox="0 0 24 24" class="size-4 transition-transform in-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </summary>
+          <div class="absolute right-0 top-full z-30 mt-1 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg sm:top-[62px]">
+            {more.map((t) => (
+              <a href={t.href} aria-current={t.key === tab ? 'page' : undefined} class:list={['flex min-h-11 items-center whitespace-nowrap px-4 text-[15px] hover:bg-slate-50', t.key === tab ? 'font-bold text-emerald-800' : 'font-semibold text-slate-700']}>{t.label}</a>
+            ))}
+          </div>
+        </details>
+      )}
     </nav>
   )
 }
+
+<script>
+  // 더보기 밖을 누르거나 Esc 를 누르면 닫는다
+  const box = document.querySelector<HTMLDetailsElement>('[data-more]');
+  if (box) {
+    document.addEventListener('click', (e) => {
+      if (!box.contains(e.target as Node)) box.open = false;
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape' || !box.open) return;
+      box.open = false;
+      box.querySelector('summary')?.focus();
+    });
+  }
+</script>

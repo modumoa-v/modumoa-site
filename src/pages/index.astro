@@ -537,6 +537,8 @@ const LEVEL_HELP: Record<string, string> = {
     #active-filters { border-top: 0; }
   }
   @media (width < 640px) {
+    /* 검색창은 상세필터 안에만 있다. 스크립트가 옮기기 전에 잠깐 그려져 아래 단추를 밀지 않게 한다 */
+    #filter-line > #search-form { display: none; }
     #filters-toggle-count-m:not([hidden]) + svg { display: none; }
     #search-input::-webkit-search-cancel-button { display: none; }
     /* 네 칸을 똑같이 나눈다. 상자 없이 글자만 두고 고른 칸만 칠한다. 조건은 함께 켤 수 있고, 다시 누르면 풀린다 */

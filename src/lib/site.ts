@@ -53,13 +53,14 @@ export interface MenuGroup {
   tabs: TabKey[];
   /** 그 화면들 맨 위에 놓을 묶음 안 이동 줄 */
   sub?: TabKey[];
+  /** 그 줄 끝의 「더보기」를 누르면 나오는 화면 */
+  more?: TabKey[];
 }
 /** 머리글 메뉴 — 탭을 묶어 이름과 순서를 휴대폰과 PC 에서 같게 둔다. 휴대폰은 「오늘의 정리」를 「이벤트」에 넣는다 (홈 위쪽에 링크가 있다) */
 export const MENU: MenuGroup[] = [
   { href: '/', label: '이벤트', tabs: ['deals'] },
   { href: '/daily/', label: '오늘의 정리', tabs: ['daily'] },
   { href: '/quiz/', label: '퀴즈', tabs: ['quiz'] },
-  { href: '/parking/', label: '금융·혜택', tabs: ['parking', 'cards', 'guides'], sub: ['parking', 'cards', 'guides'] },
-  { href: '/calc/', label: '계산기', tabs: ['calc'] },
+  { href: '/parking/', label: '금융·혜택', tabs: ['parking', 'cards', 'guides', 'calc'], sub: ['parking', 'cards'], more: ['guides', 'calc'] },
 ];
 export const PHONE_MENU: MenuGroup[] = MENU.filter((m) => m.href !== '/daily/').map((m) => (m.href === '/' ? { ...m, tabs: [...m.tabs, 'daily'] } : m));
