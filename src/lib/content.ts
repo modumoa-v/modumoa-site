@@ -1,4 +1,4 @@
-import { groupApptech, type QuizSlot } from './apptech';
+import { groupApptech, uniqueQuiz, type QuizSlot } from './apptech';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type DailyPost = CollectionEntry<'daily'>;
@@ -80,7 +80,9 @@ export function latestApptech(posts: DailyPost[]): { date: string; slots: Apptec
       if (!prev || (!prev.answer.trim() && q.answer.trim())) byName.set(q.name, { ...q, postId: p.id });
     }
   }
-  return { date, slots: [...byName.values()] };
+  // 글은 최신 것부터 온다. 이름이 조금 다르게 적힌 같은 퀴즈는 나중 글의 것만 남긴다
+  const slots = [...byName.values()];
+  return { date, slots: [...uniqueQuiz(slots.filter((q) => q.answer.trim()), 'first'), ...slots.filter((q) => !q.answer.trim())] };
 }
 
 /** 앱 하나의 정답을 날짜별로 (최신 날짜부터) — /quiz/<앱>/ 용. 같은 날 같은 이름은 정답이 있는 것 하나만 남긴다 */

@@ -2,7 +2,7 @@
  * 퀴즈 화면의 새 정답 반영 — 화면을 열 때와 앱에 다녀와 다시 볼 때 /api/quiz 를 확인한다.
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
-import { APPTECH_APPS, REST, basisText, briefRow, fullRow, groupApptech, monthDay, quizName, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
+import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -13,7 +13,7 @@ const $ = (q: string, root: ParentNode = document) => root.querySelector<HTMLEle
 
 /**
  * 합치는 규칙: 받은 정답의 날짜가 화면보다 이르면 쓰지 않고(어제 것이 오늘 화면에 섞이지 않게), 늦으면 받은 것으로 바꾼다.
- * 같은 날이면 없던 이름은 더하고, 같은 이름은 받은 쪽이 더 나중에 고쳐졌을 때만 바꾼다.
+ * 같은 날이면 나중에 고쳐진 쪽을 믿는다: 받은 것이 더 새것이면 합치고, 화면이 더 새것이면 화면에 정답이 하나도 없는 앱의 것만 더한다.
  */
 function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, live: QuizFeed): { date: string; items: QuizSlot[] } | null {
   const at = Date.parse(live.updated_at ?? '');
@@ -21,11 +21,10 @@ function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, liv
   if (!at || !fresh.length) return null;
   const day = kstDay(live.updated_at!);
   if (day < base.date) return null;
-  if (day > base.date) return { date: day, items: fresh };
+  if (day > base.date) return { date: day, items: uniqueQuiz(fresh) };
   const newer = at > Date.parse(base.updatedAt);
-  const byName = new Map(base.items.map((q) => [q.name, q]));
-  for (const q of fresh) if (newer || !byName.has(q.name)) byName.set(q.name, q);
-  return { date: day, items: [...byName.values()] };
+  const have = new Set(base.items.map(appOf));
+  return { date: day, items: uniqueQuiz([...base.items, ...(newer ? fresh : fresh.filter((q) => !have.has(appOf(q))))]) };
 }
 
 function fill(group: HTMLElement, rows: QuizRow[]) {
