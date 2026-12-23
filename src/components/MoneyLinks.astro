@@ -31,7 +31,7 @@ const cardAlts = cards.map((x) => ({ n: won(x.cashback), s: [issuerAndName(x.iss
 const calcAlts = [
   { n: '연봉 실수령액', s: ['세금·4대 보험 뺀 월급'], h: '/calc/salary/' },
   { n: '세후 이자', s: ['예금·적금 세금 뺀 이자'], h: '/calc/interest/' },
-  { n: '육아휴직 급여', s: ['휴직 중 달마다 받는 돈'], h: '/calc/parental-leave/' },
+  { n: '육아휴직 급여', s: ['휴직 중 달마다 받는 급여'], h: '/calc/parental-leave/' },
 ];
 const cardMonth = Number(CARDS.month.split('-')[1]);
 ---

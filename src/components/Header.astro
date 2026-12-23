@@ -98,6 +98,14 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
         <span class="max-sm:sr-only">찜·완료</span>
         <span class="my-count" data-my-count hidden></span>
       </a>
+      <script is:inline>
+        // 화면이 그려지기 전에 찜 건수를 넣는다. 탭을 옮길 때마다 숫자가 사라졌다 나타나지 않게 (그 뒤는 src/scripts/cards.ts)
+        try {
+          const n = new Set(JSON.parse(localStorage.getItem('modumoa:saved:v1') || '[]')).size;
+          const c = document.currentScript.previousElementSibling.querySelector('[data-my-count]');
+          if (n) (c.hidden = false), (c.textContent = n > 99 ? '99+' : n), c.setAttribute('aria-label', `찜 ${n}건`);
+        } catch {}
+      </script>
       </div>
     </div>
 
