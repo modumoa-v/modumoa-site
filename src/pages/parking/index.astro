@@ -9,9 +9,9 @@ import AdSlot from '../../components/AdSlot.astro';
 import Faq from '../../components/Faq.astro';
 import SupportCards from '../../components/SupportCards.astro';
 import OfferCards from '../../components/OfferCards.astro';
-import { PARKING, PARKING_AMOUNTS, PARKING_IS_SAMPLE, rankParking } from '../../lib/finance';
+import { PARKING, PARKING_IS_SAMPLE, rankParking } from '../../lib/finance';
 import { formatUpdatedAt, formatMonthDay } from '../../lib/events';
-import { won, wonShort } from '../../lib/calc';
+import { won } from '../../lib/calc';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/seo';
 
 const path = '/parking/';
@@ -76,25 +76,6 @@ const jsonLd = [
     <SupportCards class="mt-5 side:hidden" />
 
     <AdSlot placement="article" class="mt-8" />
-
-    <section class="mt-8" aria-labelledby="by-amount-heading">
-      <h2 id="by-amount-heading" class="text-lg font-extrabold tracking-tight text-slate-900">금액별 이자 순위</h2>
-      <ul class="parking-links mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
-        {
-          PARKING_AMOUNTS.map((a) => (
-            <li>
-              <a href={`/parking/amount/${a.slug}/`} class="flex items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-sm font-bold text-slate-800 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
-                <span>파킹통장 <span class="whitespace-nowrap">{wonShort(a.amount)} 이자</span></span>
-                <span class="shrink-0 text-slate-400" aria-hidden="true">→</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-      <p class="mt-3 text-sm text-slate-600">
-        예금·적금과 비교하려면 <a href="/calc/interest/" class="font-semibold text-emerald-700 underline">세후 이자 계산기</a>를 쓰세요.
-      </p>
-    </section>
 
     <div class="mt-12"><Faq items={FAQ} /></div>
     <AdSlot placement="bottom" class="mt-10" />
