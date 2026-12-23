@@ -4,7 +4,7 @@
  *
  * 걸리는 시간은 재 본 적이 없으므로 시간으로 부르지 않는다. 데이터에 남아 있는 「10초컷」 태그는 읽을 때 버린다(RETIRED_TAGS).
  *
- * @typedef {{ tags: string[], hint: string, reward: string }} Item
+ * @typedef {{ tags: string[], hint: string, reward: string, category?: string }} Item
  */
 
 /** 더는 쓰지 않는 태그 — 원본 데이터에 다시 들어와도 화면·필터·검색·정렬에 나오지 않는다 */
@@ -57,6 +57,11 @@ const oneThing = (it) =>
 /** 무로그인·간단이면서 할 일이 한 가지뿐인 것 (정렬 가산점) @param {Item} it */
 export const isEasy = (it) => (it.tags.includes('무로그인') || it.tags.includes('간단')) && oneThing(it);
 
+/** 신청 → 선발 → 직접 참석을 거쳐 사례비를 받는 것 (좌담회 · 제품 테스트 · 조사 참여자 모집) @param {Item} it */
+export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(비|금)/.test(String(it.reward ?? ''));
+/** 모집 글에 붙은 「무로그인」·「실물」은 맞지 않아 바꾼다. 복잡으로 읽어 추천순의 맨 뒤로 간다 @param {string} t */
+const recruitTag = (t) => (/^(무로그인|간단|보통)$/.test(t) ? '복잡' : t === '실물' ? '현금' : t);
+
 /**
  * 화면에서 쓰는 태그. 난이도는 서로 겹치지 않는다.
  *   무로그인  로그인 없이 참여
@@ -66,7 +71,11 @@ export const isEasy = (it) => (it.tags.includes('무로그인') || it.tags.inclu
  * 원본의 「간단」은 할 일이 여러 가지인 것에도 붙어 있어, 한 가지가 아니면 「보통」으로 바꿔 읽는다.
  * @param {Item} it @returns {string[]}
  */
-export const tagsOf = (it) => it.tags.filter((t) => !RETIRED_TAGS.includes(t)).map((t) => (t === '간단' && !oneThing(it) ? '보통' : t));
+export const tagsOf = (it) => {
+  const tags = it.tags.filter((t) => !RETIRED_TAGS.includes(t));
+  if (isRecruit(it)) return [...new Set(tags.map(recruitTag))];
+  return tags.map((t) => (t === '간단' && !oneThing(it) ? '보통' : t));
+};
 
 /** 정답 칸에 있지만 정답이 아닌 글자 — 문제 형식(OX 3문항) · 빈칸이 남은 문제와 보기 · 초성 힌트 · 문장에서 잘못 잘린 조각 · 「정보 확보」 같은 안내 문구 */
 const NOT_ANSWER = /^(OX|객관식|주관식|퀴즈)?\s*(총\s*)?\d+\s*문항$|□|[ㄱ-ㅎ]{2,}|^(만 기입|부|단어|공개 영상|(정답\s*)?정보\s*확보|(정답\s*)?확인\s*(중|필요)|미정|추후(\s.*)?)$/i;
