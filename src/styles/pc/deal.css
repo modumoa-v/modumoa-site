@@ -151,13 +151,11 @@
   .deal-main { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* 이벤트보다 큰 혜택도 챙기세요 — 종이색 티켓. 경품 쿠폰과 달리 오른쪽 조각에만 색을 넣는다 */
+/* 이벤트보다 큰 혜택도 챙기세요 — 메인의 추천 티켓과 같은 티켓 (홈, 절취선, 바코드) */
 @media (width >= 640px) {
   .deal-money {
-    --stub: clamp(44px, 4.5vw, 62px);
-    --inset: clamp(13px, 1.5vw, 22px);
-    --hole: 7px;
-    --edge: #d3d1c8;
+    --stub: 23%;
+    --inset: clamp(13px, 1.75vw, 24px);
     gap: clamp(12px, 1.32vw, 20px);
     padding: 16px 0 0;
     border: 0;
@@ -171,27 +169,18 @@
     align-content: center;
     align-items: center;
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 3px;
-    padding: 13px calc(var(--stub) + var(--inset)) 13px var(--inset);
+    row-gap: 4px;
+    min-height: 140px;
+    padding: 18px calc(var(--stub) + 10px) 18px var(--inset);
+    border: 0;
+    border-radius: 13px;
+    background: var(--stock);
     color: #232320;
-    border: 1px solid var(--edge);
-    border-radius: 12px;
     word-break: keep-all;
   }
-  .deal-money > a::before, .deal-money > a::after {
-    content: "";
-    position: absolute;
-    z-index: 1;
-    width: calc(2 * var(--hole));
-    height: calc(2 * var(--hole));
-    right: calc(var(--stub) - var(--hole) - .5px);
-    border: 1px solid var(--edge);
-    border-radius: 50%;
-    background: var(--paper);
-    pointer-events: none;
-  }
-  .deal-money > a::before { top: calc(-1 * var(--hole) - 1px); clip-path: inset(50% 0 0); }
-  .deal-money > a::after { bottom: calc(-1 * var(--hole) - 1px); clip-path: inset(0 0 50%); }
+  .deal-money > a::before, .deal-money > a::after { content: ''; position: absolute; right: calc(var(--stub) - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--paper); pointer-events: none; }
+  .deal-money > a::before { top: -9px; }
+  .deal-money > a::after { bottom: -9px; }
   .deal-money > a > span:first-child {
     display: flex;
     align-items: center;
@@ -229,18 +218,9 @@
     font-size: clamp(12px, 1.04vw, 14px);
     line-height: 1.45;
   }
-  .deal-money > a > .deal-go {
-    position: absolute;
-    inset: 0 0 0 auto;
-    display: flex;
-    align-items: center;
-    width: var(--stub);
-    margin: 0;
-    justify-content: center;
-    color: #232320;
-    border-left: 1px dashed #23232099;
-  }
-  .deal-money > a > .deal-go svg { width: 24px; height: 24px; }
+  .deal-money > a > .deal-go { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: var(--stub); margin: 0; padding-block: 6px 10px; border-left: 1.5px dashed #23232055; color: #232320; }
+  .deal-money > a > .deal-go svg { width: 22px; height: 22px; }
+  .deal-money > a > .deal-go::after { content: ''; width: 65%; height: 27px; background: var(--bars); }
   .deal-money .deal-go > span {
     position: absolute;
     width: 1px;
@@ -250,14 +230,9 @@
   }
   .deal-money > a:hover > .deal-go { text-decoration: none; }
   .deal-money > a:focus-visible { outline: 2px solid var(--brand); outline-offset: 3px; }
-  .deal-money > a > .deal-go { background: var(--stock); border-radius: 0 11px 11px 0; }
-  .deal-money > a:is(:hover, :active, :focus-visible) { --edge: #232320; }
-  .deal-money > a:is(:hover, :active, :focus-visible) > .deal-go {
-    background: #232320;
-    color: var(--stock);
-  }
+  .deal-money > a:hover :is(.figure, .won, .formula) { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   @media (width < 1000px) {
-    .deal-money { --stub: 36px; --inset: 10px; --hole: 5px; gap: 10px; }
+    .deal-money { --inset: 12px; gap: 10px; }
     .deal-money > a:nth-child(n) { padding-block: 12px; }
     .deal-money > a > span:first-child { font-size: 13px; gap: 4px; }
     .deal-money > a > span:nth-child(2) { font-size: 14px; }
@@ -272,7 +247,7 @@
     .deal-money .short-note { display: none; }
   }
   @media (width < 760px) {
-    .deal-money { --stub: 29px; --inset: 8px; gap: 7px; }
+    .deal-money { --inset: 10px; gap: 8px; }
     .deal-money .money-icon { display: none; }
     .deal-money .figure { font-size: 22px; }
     .deal-money .formula { font-size: 17px; }

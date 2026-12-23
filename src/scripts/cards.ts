@@ -30,14 +30,10 @@ export function syncMarks(root: ParentNode = document): void {
     const id = Number(card.dataset.id);
     const isDone = done.has(id);
     card.classList.toggle('is-done', isDone);
-    card.classList.toggle('is-saved', saved.has(id));
     const btn = card.querySelector<HTMLButtonElement>('[data-done-toggle]');
     if (!btn) return;
     btn.setAttribute('aria-pressed', String(isDone));
   });
-
-  // 메인의 추천 티켓: 상세에서 완료하면 찢긴 모습으로 보인다
-  root.querySelectorAll<HTMLElement>('.coupon[data-pick]').forEach((li) => li.classList.toggle('is-done', done.has(Number(li.dataset.pick))));
 
   root.querySelectorAll<HTMLElement>('[data-done-for]').forEach((btn) => {
     const on = done.has(Number(btn.dataset.doneFor));
@@ -134,82 +130,10 @@ function notify(key: string, id: number, on: boolean): void {
   requestAnimationFrame(() => toast?.setAttribute('data-show', ''));
   toastTimer = window.setTimeout(hideToast, 4000);
 }
-
-/** 티켓에서 떨어지는 조각 하나. 화면에 띄워 그리므로 다른 것을 밀지 않는다 */
-function drop(x: number, y: number, w: number, h: number, color: string, heart: boolean): void {
-  const bit = document.createElement('i');
-  bit.className = heart ? 'fx-bit is-heart' : 'fx-bit';
-  bit.setAttribute('aria-hidden', 'true');
-  bit.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:${color}`;
-  document.body.append(bit);
-  const fall = bit.animate(
-    [
-      { transform: 'none', opacity: 1 },
-      { transform: 'translate(5px,-10px) rotate(10deg)', opacity: 1, offset: 0.22 },
-      { transform: 'translate(20px,96px) rotate(58deg)', opacity: 0 },
-    ],
-    { duration: 680, easing: 'cubic-bezier(.35,0,.75,.7)' },
-  );
-  fall.onfinish = () => bit.remove();
-  fall.oncancel = () => bit.remove();
-}
-/** 찜한 티켓의 작은 모습이 머리글의 「찜·완료」로 날아 들어간다 */
-function fly(from: DOMRect, color: string): void {
-  const box = document.querySelector<HTMLElement>('[data-my-count]')?.closest('a');
-  const to = box?.getBoundingClientRect();
-  if (!box || !to?.width || to.bottom < 0) return;
-  const w = 54;
-  const h = 46;
-  const x = from.left + from.width / 2 - w / 2;
-  const y = from.top + from.height / 2 - h / 2;
-  const dx = to.left + to.width / 2 - w / 2 - x;
-  const dy = to.top + to.height / 2 - h / 2 - y;
-  const mini = document.createElement('i');
-  mini.className = 'fx-bit is-ticket';
-  mini.setAttribute('aria-hidden', 'true');
-  mini.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px;--tint:${color}`;
-  document.body.append(mini);
-  const go = mini.animate(
-    [
-      { transform: 'scale(.7)', opacity: 0 },
-      { transform: 'translate(0,-16px) rotate(-7deg)', opacity: 1, offset: 0.2 },
-      { transform: `translate(${dx * 0.62}px,${dy * 0.8 - 26}px) rotate(9deg) scale(.8)`, opacity: 1, offset: 0.68 },
-      { transform: `translate(${dx}px,${dy}px) rotate(0) scale(.26)`, opacity: 0.5 },
-    ],
-    { duration: 720, easing: 'cubic-bezier(.45,.05,.4,1)' },
-  );
-  go.onfinish = () => {
-    mini.remove();
-    box.animate([{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'none' }], { duration: 240, easing: 'ease-out' });
-  };
-  go.oncancel = () => mini.remove();
-}
-/** 찜은 하트 펀치, 완료는 절취선 찢기 (PC). 모양이 남는 부분은 global.css 의 「티켓 반응」 */
-function react(btn: HTMLElement, saved: boolean): void {
-  if (!matchMedia('(width >= 640px)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const row = btn.closest('.event-card');
-  const ticket = row ? row.querySelector<HTMLElement>('.ec-tile') : (btn.closest<HTMLElement>('.coupon') ?? btn.closest('.deal-main')?.querySelector<HTMLElement>('.deal-coupon'));
-  if (!ticket) return;
-  const box = ticket.getBoundingClientRect();
-  if (!box.width) return;
-  const color = getComputedStyle(ticket).getPropertyValue('--tint');
-  if (saved) {
-    ticket.animate([{ transform: 'none' }, { transform: `scale(${row ? 0.86 : 0.975})` }, { transform: 'none' }], { duration: 190, easing: 'ease-out' });
-    const own = btn.closest('.coupon') ? btn.querySelector('svg')?.getBoundingClientRect() : ticket.querySelector('.tk-hole')?.getBoundingClientRect();
-    if (own?.width) drop(own.left, own.top, own.width, own.height, color, true);
-    else drop(box.right - 19, box.top + 4, 13, 13, color, true);
-    fly(box, color);
-  } else if (row) {
-    drop(box.right - 16, box.top, 16, box.height, color, false);
-  } else {
-    ticket.querySelector('.deal-stub, .cp-stub')?.animate([{ transform: 'none', offset: 0 }, { transform: 'translate(16px,12px) rotate(8deg)', offset: 0.45 }], { duration: 420, easing: 'cubic-bezier(.3,.7,.4,1)' });
-  }
-}
 function mark(key: string, id: number, btn: HTMLElement): void {
   const on = toggleIn(key, id);
   // 「찜·완료」에서는 누른 줄이 바로 새로 그려진다. 방문 기록(track.ts)이 읽을 상태를 누른 단추에도 남긴다
   btn.setAttribute('aria-pressed', String(on));
-  if (on) react(btn, key === SAVED_KEY);
   notify(key, id, on);
 }
 
