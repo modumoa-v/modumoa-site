@@ -129,7 +129,6 @@
     flex: 1 1 auto;
     min-height: 0;
     overflow-y: auto;
-    scroll-behavior: smooth;
     -webkit-overflow-scrolling: touch;
   }
 }
@@ -171,7 +170,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* scroll-behavior: smooth 를 쓰지 않는다 — 내려 보던 자리에서 새로고침하면 맨 위에서 그 자리까지 미끄러져 내려간다 */
   /* 짧은 화면(계산기 등)에서도 스크롤바 자리를 비워 둔다 — 화면을 오갈 때 전체가 좌우로 들썩이지 않게 */
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
@@ -313,11 +312,6 @@ select:focus-visible {
 /* 고정 헤더에 가려지지 않게 앵커 이동 위치를 내린다 */
 [id] {
   scroll-margin-top: var(--anchor-top);
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
 }
 
 details > summary {
