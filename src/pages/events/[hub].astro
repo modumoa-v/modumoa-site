@@ -113,7 +113,7 @@ const jsonLd = [
           {narrow.map((x) => (
             <a href={x.href} class:list={[CHIP, CHIP_OFF]} data-narrow={x.value} data-label={`${hub.label} + ${x.label}`}>{x.label} <span class="tabular-nums opacity-70">{x.n}</span></a>
           ))}
-          {asRows && <a href="/quiz/" class:list={[CHIP, 'index-link border-slate-200 bg-white text-sky-800 transition hover:border-sky-300']} data-label="오늘의 퀴즈 정답(앱테크)으로"><span class="max-sm:hidden">토스·캐시워크</span> <b class="font-[inherit] max-sm:hidden">앱테크 정답 →</b><b class="font-[inherit] sm:hidden">앱테크 정답</b></a>}
+          {asRows && <a href="/quiz/" class:list={[CHIP, 'index-link border-slate-200 bg-white text-sky-800 transition hover:border-sky-300']} data-label="오늘의 퀴즈 정답(앱테크)으로"><span class="max-sm:hidden">토스·캐시워크</span> <b class="max-sm:hidden" style="font-weight:inherit">앱테크 정답 →</b><b class="sm:hidden" style="font-weight:inherit">앱테크 정답</b></a>}
         </nav>
       )
     }
