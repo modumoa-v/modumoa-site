@@ -8,6 +8,7 @@ import { apptechDays, dailyPosts } from '../../lib/content';
 import { APPTECH_APPS, fullRow, groupRows, quizName } from '../../lib/apptech';
 import QuizLive from '../../components/QuizLive.astro';
 import QuizCard from '../../components/QuizCard.astro';
+import QuizPast from '../../components/QuizPast.astro';
 import QuizHead from '../../components/QuizHead.astro';
 import { breadcrumb, faqPage, webPage } from '../../lib/seo';
 
@@ -24,6 +25,8 @@ const path = `/quiz/${app.key}/`;
 const days = apptechDays(await dailyPosts(), app.key);
 const today = days.find((d) => d.date === BUILD_DATE);
 const past = days.filter((d) => d !== today);
+const sidePast = (today?.slots.length ?? 0) >= 7 && past.length > 0;
+const rest = sidePast ? past.slice(1) : past;
 // 그날 정답이 있는 이름만 제목에 쓴다 — 없는 날 「행운퀴즈 정답」이라고 적으면 들어온 사람이 헛걸음한다
 const name = quizName(app, today?.slots ?? []);
 const hasMain = name === app.main;
@@ -59,7 +62,9 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
 
-    <section class="mt-3" aria-label="오늘 정답">
+    <!-- PC: 왼쪽에 정답(전체 화면의 첫 카드와 같은 자리·폭), 오른쪽에 추천 -->
+    <div class="lg:mt-3 lg:grid lg:grid-cols-2 lg:items-start lg:gap-3">
+    <section class="max-lg:mt-3" aria-label="오늘 정답">
       <QuizCard group={app.key} label="오늘 정답" color={app.color} rows={groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))).rows}>
         <p id="quiz-none" hidden={Boolean(today)} class="px-4 py-4 text-[15px] leading-relaxed text-slate-700 max-sm:px-3.5">
           <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
@@ -68,15 +73,22 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
       <p id="quiz-no-main" hidden={!today || hasMain} class="mt-3 text-[13px] leading-relaxed text-slate-500">오늘 {app.main} 정답은 아직 확인하지 못했습니다.</p>
       <QuizLive feed={feed} />
     </section>
+    <div>
+      <NextPicks class="lg:mt-0" />
+      {/* 오늘 정답이 길면 추천 아래가 비므로 어제 정답을 그 자리에 올린다 */}
+      {sidePast && (
+        <section class="mt-6" aria-labelledby="past-heading" data-track-section="quiz-past">
+          <h2 id="past-heading" class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답</h2>
+          <QuizPast days={past.slice(0, 1)} label={app.label} limit={Math.max(3, today!.slots.length - 5)} />
+        </section>
+      )}
+    </div>
+    </div>
 
-    <NextPicks />
-
-    {past.length > 0 && (
-      <section class="mt-8" aria-labelledby="past-heading" data-track-section="quiz-past">
-        <h2 id="past-heading" class="text-lg font-extrabold tracking-tight text-slate-900">지난 정답</h2>
-        <div class="mt-3 space-y-3">
-          {past.map((d) => <QuizCard label={formatMonthDay(d.date)} rows={groupRows(app.label, d.slots.map((q) => fullRow(q, d.date, app.label))).rows} />)}
-        </div>
+    {rest.length > 0 && (
+      <section class:list={[sidePast ? 'mt-3' : 'mt-8']} aria-label="지난 정답" data-track-section="quiz-past-more">
+        {!sidePast && <h2 class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답</h2>}
+        <div class="grid gap-3 lg:grid-cols-2 lg:items-start"><QuizPast days={rest} label={app.label} /></div>
       </section>
     )}
 

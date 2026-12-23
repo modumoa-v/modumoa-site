@@ -11,14 +11,14 @@ interface Props {
 const { row } = Astro.props;
 ---
 
-<div data-quiz-row class="px-4 py-3 max-sm:px-3.5 lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-start lg:gap-x-6">
+<div data-quiz-row class="px-4 py-3 max-sm:px-3.5 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-4">
   <dt class="lg:py-2">
-    <span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 max-sm:text-pretty max-sm:text-[15px]">{row?.title}</span>
+    <span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row?.title}</span>
     <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span>
-    <span data-q hidden={!row?.question} class="mt-1 block break-keep text-sm font-normal leading-relaxed text-slate-600 max-sm:text-pretty max-sm:mt-0.5">{row?.question}</span>
+    <span data-q hidden={!row?.question} class="mt-1 block break-keep text-sm font-normal leading-relaxed text-slate-600 text-pretty max-sm:mt-0.5">{row?.question}</span>
   </dt>
   <dd class="mt-1.5 flex items-center gap-2.5 rounded-xl bg-sky-50 px-3 py-2 max-sm:mt-1 max-sm:items-baseline max-sm:gap-2 max-sm:bg-transparent max-sm:p-0 lg:mt-0">
     <span class="shrink-0 whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white max-sm:bg-transparent max-sm:p-0 max-sm:text-[13px] max-sm:text-sky-700">정답</span>
-    <strong data-a class="min-w-0 break-words text-[17px] font-extrabold leading-snug text-sky-900 max-sm:break-keep max-sm:text-pretty max-sm:text-lg">{row?.answer}</strong>
+    <strong data-a class="min-w-0 break-words text-[17px] font-extrabold leading-snug text-sky-900 max-sm:break-keep text-pretty max-sm:text-lg">{row?.answer}</strong>
   </dd>
 </div>

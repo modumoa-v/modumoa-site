@@ -1,0 +1,14 @@
+---
+/** 앱별 퀴즈 화면의 지난 정답: 날짜마다 한 묶음 */
+import QuizCard from './QuizCard.astro';
+import { fullRow, groupRows, type QuizSlot } from '../lib/apptech';
+import { formatMonthDay } from '../lib/events';
+interface Props {
+  days: { date: string; slots: QuizSlot[] }[];
+  label: string;
+  limit?: number;
+}
+const { days, label, limit } = Astro.props;
+---
+
+{days.map((d) => <QuizCard label={formatMonthDay(d.date)} limit={limit} rows={groupRows(label, d.slots.map((q) => fullRow(q, d.date, label))).rows} />)}

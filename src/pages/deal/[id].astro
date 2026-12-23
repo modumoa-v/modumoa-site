@@ -84,7 +84,6 @@ const TAG_STYLE: Record<string, string> = {
 // 참여 방법 문구에 그대로 적힌 할 일(댓글·좋아요 …)은 태그로 되풀이하지 않는다. 모아보기로 이어지는 태그는 남긴다
 const shownTags = item.tags.filter((t) => TAG_TO_HUB[t] || !(['폼제출', '캡처'].includes(t) || method.replace(/\s/g, '').includes(t)));
 /** 원문이 있는 곳 (예: instagram.com) — 누르기 전에 어디로 가는지 알려 준다 */
-const host = new URL(item.url).hostname.replace(/^www\./, '');
 const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
 /** 제목 아래 「주최사 · 마감 · 발표」 줄의 한 항목 — 왼쪽 여백 안에 구분점을 그린다 */
 const META_ITEM = "relative pl-4 before:absolute before:left-[6px] before:font-normal before:text-slate-300 before:content-['·']";
@@ -165,9 +164,6 @@ const TOGGLE =
             </button>
           </div>
         </div>
-        <p class="mt-2 text-xs text-slate-500 max-sm:hidden">
-          <span class="break-all">{host}</span>에서 진행합니다. 완료·찜한 것은 <a href="/my/" class="underline">찜·완료</a>에 모입니다.
-        </p>
       </header>
 
       <!-- 비슷한 이벤트 -->
@@ -193,10 +189,6 @@ const TOGGLE =
           </section>
         )
       }
-
-      <p class="mt-6 text-[13px] leading-relaxed text-slate-600">
-        일정과 조건은 바뀔 수 있으니 원문 공지를 기준으로 하세요. 주민등록번호나 계좌 비밀번호를 요구하면 응모하지 마세요. 모두모아는 응모·당첨에 관여하지 않습니다.
-      </p>
 
       <AdSlot placement="article" class="mt-6" />
 

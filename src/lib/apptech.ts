@@ -87,6 +87,9 @@ export const fullRow = (q: QuizSlot, date: string, label = ''): QuizRow => ({ ti
  * 종류가 섞인 묶음(토스: 1등 찍기 · 행운퀴즈)은 구별해야 하니 그대로 둔다.
  */
 export function groupRows(label: string, rows: QuizRow[]): { label: string; rows: QuizRow[] } {
+  // 문제 칸에 이름만 다시 적은 것(「모나리자 화장지 퀴즈」)은 보여 주지 않는다
+  const bare = (v: string) => v.replace(/퀴즈/g, '').replace(/[^\p{L}\p{N}]/gu, '');
+  rows = rows.map((r) => (r.question && bare(r.title).endsWith(bare(r.question)) ? { ...r, question: '' } : r));
   const head = rows[0]?.title.split(' — ')[0];
   if (!head || !rows.every((r) => r.title.startsWith(`${head} — `))) return { label: `${label} 퀴즈`, rows };
   return { label: head.startsWith(label) ? head : `${label} ${head}`, rows: rows.map((r) => ({ ...r, title: r.title.slice(head.length + 3) })) };

@@ -948,3 +948,10 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 @media (width < 640px) {
   main nav[aria-label='현재 위치'] + * { margin-top: 0.25rem; }
 }
+
+/* 퀴즈 전체 화면(PC): 캐시워크가 오른쪽 칸을 세로로 차지한다 */
+@media (width >= 64rem) {
+  .quiz-grid:has(> [data-quiz-group='cashwalk']:not([hidden])) { grid-template-rows: auto auto auto 1fr; }
+  .quiz-grid:has(> [data-quiz-group='cashwalk']:not([hidden])) > :not([data-quiz-group='cashwalk']) { grid-column: 1; }
+  .quiz-grid > [data-quiz-group='cashwalk'] { grid-column: 2; grid-row: 1 / span 4; }
+}
