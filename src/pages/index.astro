@@ -143,7 +143,7 @@ const LEVEL_HELP: Record<string, string> = {
   <section id="filters" class="relative mx-auto mt-3 max-w-site px-4 max-sm:mt-0 max-sm:bg-white max-sm:pb-2 sm:mt-3 sm:px-6" aria-label="검색 및 필터">
     <div>
       <div id="filter-line">
-      <form id="search-form" data-open="false" role="search" class="relative max-sm:mb-2 max-sm:mt-1 max-sm:pr-12 max-sm:data-[open=false]:hidden" autocomplete="off">
+      <form id="search-form" role="search" class="relative max-sm:w-full" autocomplete="off">
         <label for="search-input" class="sr-only">이벤트 검색</label>
         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="11" cy="11" r="7" /><path d="m20 20-3.2-3.2" />
@@ -156,10 +156,9 @@ const LEVEL_HELP: Record<string, string> = {
           placeholder="이벤트명·주최사·경품"
           class="w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-9 pr-10 text-[15px] max-sm:py-2 max-sm:text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-200"
         />
-        <button id="search-clear" type="button" hidden class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 max-sm:right-13 max-sm:p-2.5" aria-label="검색어 지우기">
+        <button id="search-clear" type="button" hidden class="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 max-sm:right-0.5 max-sm:p-2.5" aria-label="검색어 지우기">
           <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
         </button>
-        <button type="button" id="search-close" class="absolute inset-y-0 right-0 w-10 text-sm font-semibold text-slate-600 sm:hidden" aria-label="검색창 닫기">닫기</button>
       </form>
 
       <!--
@@ -325,7 +324,7 @@ const LEVEL_HELP: Record<string, string> = {
 
   <!-- 목록 -->
   <section class="event-results mx-auto mt-2.5 max-w-site px-4 sm:mt-3 sm:px-6" aria-label="이벤트 목록">
-    <!-- 넓은 화면: 왼쪽에 정렬·찾은 개수(무엇부터 볼지), 오른쪽에 개수·보기 방식(어떻게 볼지). 휴대폰: 왼쪽에 개수, 오른쪽에 정렬·상세필터·검색 -->
+    <!-- 넓은 화면: 왼쪽에 정렬·찾은 개수(무엇부터 볼지), 오른쪽에 개수·보기 방식(어떻게 볼지). 휴대폰: 왼쪽에 개수, 오른쪽에 정렬·상세필터 -->
     <div id="result-bar" class="flex flex-wrap max-sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-y-2">
       <p class="sm:order-2 sm:ml-1 sm:mr-auto text-[13px] text-slate-600 max-sm:min-w-0 max-sm:truncate sm:text-sm" aria-live="polite">
         <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden">{ACTIVE_ITEMS.length}개</span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length}</span>개 중)</span></span>
@@ -364,10 +363,6 @@ const LEVEL_HELP: Record<string, string> = {
           <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
           <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
-        <!-- 휴대폰의 검색 단추 — 정렬·상세필터와 한 줄에. 검색창은 이 줄 바로 아래에 열린다 -->
-        <button type="button" id="search-toggle" aria-label="이벤트 검색" aria-expanded="false" aria-controls="search-form" data-label="검색 펼치기·접기" class="relative -mr-1.5 flex size-9 shrink-0 items-center justify-center rounded-xl text-slate-700 aria-expanded:bg-slate-100 sm:hidden">
-          <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m20 20-4.5-4.5" /></svg>
-        </button>
       </div>
     </div>
 
@@ -384,7 +379,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (phone) {
         var bar = document.getElementById('result-bar');
         var box = document.getElementById('detail-filters');
-        if (bar && box) bar.after(document.getElementById('search-form'), box);
+        if (bar && box) bar.after(box), box.prepend(document.getElementById('search-form')); // 검색창은 상세필터 맨 위에
       }
       // 기본과 다른 정렬을 골라 둔 방문자: 전체 카드를 받아 다시 늘어놓을 때까지 목록을 흐리게 둔다 (순서가 눈앞에서 뒤바뀌지 않게).
       // 스크립트가 끝내 못 풀면 4초 뒤 스스로 푼다
@@ -544,16 +539,6 @@ const LEVEL_HELP: Record<string, string> = {
   }
   @media (width < 640px) {
     #filters-toggle-count-m:not([hidden]) + svg { display: none; }
-    #search-toggle[data-active='true']::after {
-      content: '';
-      position: absolute;
-      right: 0.375rem;
-      top: 0.375rem;
-      width: 6px;
-      height: 6px;
-      background: var(--color-emerald-600);
-      border-radius: 50%;
-    }
     #search-input::-webkit-search-cancel-button { display: none; }
     /* 네 칸을 똑같이 나눈다. 상자 없이 글자만 두고 고른 칸만 칠한다. 조건은 함께 켤 수 있고, 다시 누르면 풀린다 */
     #quick-chips {
@@ -752,25 +737,7 @@ const LEVEL_HELP: Record<string, string> = {
     let done = readSet(DONE_KEY);
     if (searchInput && query) searchInput.value = query;
 
-    // 접는 것과 조건을 지우는 것은 별개다. 주소로 들어오면 키보드를 띄우지 않고 검색창만 연다.
-    const searchToggle = document.getElementById('search-toggle');
-    function openSearch(open: boolean) {
-      searchToggle?.setAttribute('aria-expanded', String(open));
-      if (searchForm) searchForm.dataset.open = String(open);
-      if (narrow.matches) syncChips();
-    }
-    searchToggle?.addEventListener('click', () => {
-      const open = searchToggle.getAttribute('aria-expanded') !== 'true';
-      openSearch(open);
-      if (open) searchInput?.focus();
-    });
     detailProxy?.addEventListener('click', () => detailToggle?.click());
-    function closeSearch() {
-      openSearch(false);
-      searchToggle?.focus({ preventScroll: true });
-    }
-    document.getElementById('search-close')?.addEventListener('click', closeSearch);
-    if (query || params.has('q')) openSearch(true);
 
     // 휴대폰: 상세필터 맨 아래 「○개 보기」 — 접고 목록 맨 위로
     const doneCount = document.getElementById('filters-done-count');
@@ -868,10 +835,6 @@ const LEVEL_HELP: Record<string, string> = {
         b.setAttribute('aria-pressed', String(on));
       }
       const picked = FACETS.filter((f) => sel[f]);
-      if (searchToggle) {
-        searchToggle.dataset.active = String(!!query.trim());
-        searchToggle.setAttribute('aria-label', query.trim() ? '이벤트 검색, 검색어 적용 중' : '이벤트 검색');
-      }
       if (clearAllBtn) {
         const none = picked.length === 0 && !query.trim();
         clearAllBtn.dataset.active = String(none);
@@ -884,8 +847,8 @@ const LEVEL_HELP: Record<string, string> = {
         const labelOf = (f: Facet) => (chipsOf(f).find((b) => detailBox?.contains(b)) || chipsOf(f)[0])?.dataset.label || sel[f] || '';
         const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : []), ...(hideDone ? [{ key: 'done', text: '완료 숨김' }] : [])];
         // 빠른 단추만 켰을 때는 칸 자체가 켜져 보이므로 이 줄을 띄우지 않는다 (목록이 밀려 내려가지 않게)
-        // 휴대폰에서 검색창을 열어 둔 동안에는 검색어를 되풀이하지 않는다 (입력 중인 검색창이 밀려 내려가지 않게)
-        const typing = narrow.matches && searchForm?.dataset.open === 'true';
+        // 휴대폰에서 상세필터(검색창)를 열어 둔 동안에는 검색어를 되풀이하지 않는다 (입력 중인 검색창이 밀려 내려가지 않게)
+        const typing = narrow.matches && detailBox?.dataset.open === 'true';
         const onlyQuick = items.every((it) => (typing && it.key === 'q') || chipEls.some((b) => isQuick(b) && b.dataset.facet === it.key && b.dataset.value === sel[it.key as Facet]));
         activeBox.hidden = items.length === 0 || onlyQuick;
         activeChips.textContent = '';
@@ -1132,6 +1095,7 @@ const LEVEL_HELP: Record<string, string> = {
         localStorage.setItem(FILTERS_OPEN_KEY, open ? '1' : '0');
       } catch {}
       syncDetailProxy();
+      if (narrow.matches) syncChips(); // 접으면 검색어가 「적용된 조건」으로 보인다
       // PC: 펼친 자리에 나오는 검색창으로 바로 간다 (손가락으로 쓰는 화면은 키보드가 튀어나오지 않게 그대로 둔다)
       if (open && !narrow.matches && window.matchMedia('(pointer: fine)').matches) searchInput?.focus({ preventScroll: true });
     });
@@ -1139,7 +1103,7 @@ const LEVEL_HELP: Record<string, string> = {
     // 휴대폰을 돌리거나 창 폭을 바꾸면 펼침 상자를 그 화면의 자리로 옮긴다 (처음 자리는 위의 인라인 스크립트가 정한다)
     narrow.addEventListener('change', () => {
       if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
-      if (searchForm) narrow.matches ? document.getElementById('result-bar')?.after(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
+      if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
       syncChips(); // 앞줄에 보이는 칸이 달라지므로 조건 줄도 다시 맞춘다
       placePicks([...grid.querySelectorAll<HTMLElement>('.event-card')]);
     });
@@ -1233,8 +1197,7 @@ const LEVEL_HELP: Record<string, string> = {
         searchInput.value = '';
         query = '';
         update();
-      } else if (searchToggle?.getClientRects().length) closeSearch();
-      else searchInput.blur();
+      } else searchInput.blur();
     });
     searchClear?.addEventListener('click', () => {
       if (searchInput) {
