@@ -32,7 +32,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 // ── 기준값 ─────────────────────────────────────────────────────────────────
 const LOG_KEEP_DAYS = 35; // 로그 보관 기간
-const DAILY_CAP = 32000; // 하루에 저장하는 최대 건수. 무료 요금제의 쓰기 한도(하루 10만 행) 보호 — 한 건에 많으면 세 행(로그·색인·건수)을 쓴다
+const DAILY_CAP = 60000; // 하루에 저장하는 최대 건수. 한 번에 받은 묶음을 한 행으로 쓰므로 가장 나쁜 경우에도 무료 요금제의 쓰기 한도(하루 10만 행) 안이다
 const IP_DAILY_CAP = 4000; // 한 접속 IP 가 하루에 남길 수 있는 최대 건수 — 한 곳에서 하루 한도를 다 써 버리지 못하게 (휴대폰은 여러 사람이 IP 를 같이 쓰므로 넉넉히 둔다)
 const MAX_BODY = 16 * 1024; // 한 번에 받는 본문 크기
 const MAX_BATCH = 40; // 한 번에 받는 로그 건수
@@ -45,6 +45,7 @@ const POPULAR_DAYS = 7; // 많이 본 이벤트를 고르는 기간
 const POPULAR_MIN = 3; // 서로 다른 접속이 이만큼은 있어야 「많이 본 것」으로 친다
 const POPULAR_LIMIT = 60;
 const POPULAR_CACHE_S = 60 * 60; // 같은 답을 돌려주는 시간 — 누가 자주 불러도 기록을 다시 세지 않게
+const POPULAR_COUNT_MS = 3 * 60 * 60 * 1000; // 저장소가 기록을 다시 세는 간격 — 셀 때마다 7일치를 읽으므로 더 띄운다 (읽기 한도 하루 500만 행)
 const POPULAR_KEY = 'POPULAR_IDS'; // 많이 본 이벤트를 담는 KV 이름 (QUIZ_KV 를 같이 쓴다)
 const QUIZ_KEY = 'QUIZ_TODAY'; // 퀴즈 정답을 담는 KV 이름
 const QUIZ_MAX_ITEMS = 80;
@@ -70,6 +71,10 @@ const EVENT_NAMES = new Set([
   'page_leave',
   'pwa_install',
   'js_error',
+  'page_return',
+  'search_empty',
+  'dead_click',
+  'copy',
   'perf',
   // 기록 연동(운영자용): 연동 문구를 넣은 브라우저가 보내는 완료·찜 번호 목록 (src/scripts/sync.ts).
   // 방문 로그에는 저장하지 않고, 문구가 OWNER_MARK 와 같을 때만 완료 목록(completed_web)에 반영한다.
@@ -81,6 +86,8 @@ const MIN_OWNER_MARK = 12;
 const SYNC_PARTS_MAX = 40;
 /** my_sync 의 번호 목록(ids)은 다른 글자 항목보다 길게 받는다 */
 const SYNC_IDS_MAX = 2400;
+/** 목록에서 실제로 화면에 보인 이벤트 번호(page_leave 의 seen)도 길게 받는다 */
+const SEEN_IDS_MAX = 480;
 /** 받아도 저장하지 않는 항목 (다른 값과 겹치거나 길기만 한 것) */
 const DROP_KEYS = new Set(['page_location', 'page_title']);
 
@@ -162,6 +169,9 @@ function cleanEvent(raw) {
       if (n === 'my_sync' && k === 'ids') {
         // 번호와 쉼표만 받는다
         if (typeof v !== 'string' || v.length > SYNC_IDS_MAX || !/^[0-9,]*$/.test(v)) return null;
+        d[k] = v;
+      } else if (n === 'page_leave' && k === 'seen') {
+        if (typeof v !== 'string' || v.length > SEEN_IDS_MAX || !/^[0-9,]*$/.test(v)) continue;
         d[k] = v;
       } else if (typeof v === 'string') d[k] = clip(v, 100);
       else if (typeof v === 'number' && Number.isFinite(v)) d[k] = v;
@@ -405,16 +415,23 @@ async function handlePopular(env) {
 }
 
 // ── 저장소 (Durable Object + SQLite) ───────────────────────────────────────
-const POPULAR_SQL = `SELECT p, COUNT(DISTINCT ip) AS people FROM ev
-  WHERE id >= ? AND n = 'page_view' AND p GLOB '/deal/[0-9]*/' AND ip <> ''
-    AND json_extract(d, '$._area') LIKE 'KR%' AND json_extract(d, '$.lang') LIKE 'ko%'
-  GROUP BY p HAVING people >= ? ORDER BY people DESC, COUNT(*) DESC, p LIMIT ?`;
+const POPULAR_SQL = `SELECT p, COUNT(DISTINCT ip) AS people FROM (
+    SELECT p, ip, json_extract(d, '$._area') AS area, json_extract(d, '$.lang') AS lang FROM ev WHERE id >= ?1 AND n = 'page_view'
+    UNION ALL
+    SELECT json_extract(e.value, '$[2]'), lot.ip, json_extract(e.value, '$[5]._area'), json_extract(e.value, '$[5].lang')
+      FROM lot, json_each(lot.b) AS e WHERE lot.id >= ?1 AND json_extract(e.value, '$[1]') = 'page_view'
+  )
+  WHERE p GLOB '/deal/[0-9]*/' AND ip <> '' AND area LIKE 'KR%' AND lang LIKE 'ko%'
+  GROUP BY p HAVING people >= ?2 ORDER BY people DESC, COUNT(*) DESC, p LIMIT ?3`;
 
 export class LogStore extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
-    // ev: 로그 한 줄에 한 건 (쓰기 1회). day: 그날 첫 로그의 번호 — 보관 기간 정리의 기준
+    // lot: 한 번에 받은 로그 묶음 (쓰기 1회). id 는 그 묶음 첫 로그의 번호, c 는 건수, b 는 [시각, 이름, 화면, 들어온 곳, 방문 번호, 항목] 의 목록.
+    // 한 건씩 쓰면 무료 요금제의 하루 쓰기·읽기 한도를 금방 써서, 한도를 넘긴 뒤 오전 9시(한국)까지 저장소가 통째로 멈춘다
+    this.sql.exec('CREATE TABLE IF NOT EXISTS lot (id INTEGER PRIMARY KEY, c INTEGER NOT NULL, dv TEXT NOT NULL, ip TEXT NOT NULL, b TEXT NOT NULL)');
+    // ev: 묶어서 쓰기 전의 로그 (한 줄에 한 건). 새로 쓰지 않고 보관 기간이 지나면 비워진다. day: 그날 첫 로그의 번호 — 보관 기간 정리의 기준
     this.sql.exec('CREATE TABLE IF NOT EXISTS ev (id INTEGER PRIMARY KEY, ts INTEGER NOT NULL, n TEXT NOT NULL, p TEXT NOT NULL, r TEXT NOT NULL, dv TEXT NOT NULL, d TEXT NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS day (d TEXT PRIMARY KEY, first_id INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS auth_fail (ts INTEGER NOT NULL)');
@@ -442,10 +459,11 @@ export class LogStore extends DurableObject {
         // 다른 요청이 먼저 만들었으면 지나간다
       }
     }
-    // 많이 본 이벤트를 셀 때 화면 조회만 읽게 한다. 만들지 못해도(하루 한도 초과 등) 로그 수신은 계속돼야 하므로 지나가고, 다음에 깰 때 다시 시도한다
+    // 전에 쓰던 색인. 지울 때도 쓰기로 세므로 없앤다. 못 지워도 로그 수신은 계속돼야 한다
     try {
-      this.sql.exec('CREATE INDEX IF NOT EXISTS idx_ev_n_id ON ev(n, id)');
+      this.sql.exec('DROP INDEX IF EXISTS idx_ev_n_id');
     } catch {}
+    this.nextId = 0; // 다음 로그 번호 (0 이면 아직 읽지 않음)
     this.today = '';
     this.todayCount = 0;
     this.ipCount = new Map(); // 오늘 IP 별로 저장한 건수 (메모리에만 둔다)
@@ -460,24 +478,34 @@ export class LogStore extends DurableObject {
     this.sql.exec('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, v);
   }
 
+  /** 다음 로그 번호. 저장소가 깰 때 한 번만 읽는다 (마지막 한 행씩) */
+  next() {
+    if (this.nextId) return this.nextId;
+    const lot = this.sql.exec('SELECT id, c FROM lot ORDER BY id DESC LIMIT 1').toArray()[0];
+    const ev = this.sql.exec('SELECT id FROM ev ORDER BY id DESC LIMIT 1').toArray()[0];
+    const day = this.sql.exec('SELECT first_id FROM day ORDER BY d DESC LIMIT 1').toArray()[0];
+    this.nextId = Math.max(1, lot ? lot.id + lot.c : 0, ev ? ev.id + 1 : 0, day ? day.first_id : 0);
+    return this.nextId;
+  }
+
   /**
    * 날짜가 바뀌면 그날의 시작 번호를 적고, 보관 기간이 지난 로그를 지운다.
-   * 오늘 쌓은 건수는 kv 의 count:날짜 에서 읽는다 — 저장소는 잠들었다 깰 때마다 메모리를 잃으므로, 여기서 로그를 세면 깰 때마다 하루치를 전부 읽게 된다.
+   * 번호는 빠짐없이 이어지므로 오늘 쌓은 건수는 번호 차이로 안다 (기록을 세지 않는다).
    */
   rollDay(day) {
     if (this.today === day) return;
     const known = this.sql.exec('SELECT first_id FROM day WHERE d = ?', day).toArray()[0];
-    if (known) {
-      // 세어 둔 값이 없을 때(이 방식으로 바꾼 날)만 번호 차이로 어림한다. 번호는 빠짐없이 이어진다
-      this.todayCount = this.kvGet(`count:${day}`) ?? Math.max(0, (this.sql.exec('SELECT MAX(id) AS id FROM ev').one().id ?? 0) - known.first_id + 1);
-    } else {
-      this.sql.exec('INSERT INTO day (d, first_id) VALUES (?, (SELECT COALESCE(MAX(id), 0) + 1 FROM ev))', day);
+    if (known) this.todayCount = Math.max(0, this.next() - known.first_id);
+    else {
+      this.sql.exec('INSERT INTO day (d, first_id) VALUES (?, ?)', day, this.next());
       this.todayCount = 0;
       const cutoff = addDays(day, -LOG_KEEP_DAYS);
       const keep = this.sql.exec('SELECT MIN(first_id) AS id FROM day WHERE d >= ?', cutoff).one().id;
-      if (keep) this.sql.exec('DELETE FROM ev WHERE id < ?', keep);
+      if (keep) {
+        this.sql.exec('DELETE FROM ev WHERE id < ?', keep);
+        this.sql.exec('DELETE FROM lot WHERE id < ?', keep);
+      }
       this.sql.exec('DELETE FROM day WHERE d < ?', cutoff);
-      this.sql.exec("DELETE FROM kv WHERE k LIKE 'count:%'"); // 지난 날의 건수
     }
     this.today = day;
     this.ipCount.clear();
@@ -486,20 +514,16 @@ export class LogStore extends DurableObject {
   ingest(events, device, ip) {
     const now = Date.now();
     this.rollDay(kstDay(now));
-    let saved = 0;
     const mine = this.ipCount.get(ip) ?? 0;
-    try {
-      for (const e of events) {
-        if (this.todayCount >= DAILY_CAP || mine + saved >= IP_DAILY_CAP) break;
-        this.sql.exec('INSERT INTO ev (ts, n, p, r, dv, d, s, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', now - (e.a || 0), e.n, e.p, e.r, device, JSON.stringify(e.d), e.s || '', ip || '');
-        this.todayCount += 1;
-        saved += 1;
-      }
-    } finally {
-      if (saved) this.kvSet(`count:${this.today}`, this.todayCount); // 한 묶음에 한 번만 쓴다
-    }
-    this.ipCount.set(ip, mine + saved);
-    return saved;
+    const room = Math.min(events.length, DAILY_CAP - this.todayCount, IP_DAILY_CAP - mine);
+    if (room <= 0) return 0;
+    const rows = events.slice(0, room).map((e) => [now - (e.a || 0), e.n, e.p, e.r, e.s || '', e.d]);
+    const id = this.next();
+    this.sql.exec('INSERT INTO lot (id, c, dv, ip, b) VALUES (?, ?, ?, ?, ?)', id, rows.length, device, ip || '', JSON.stringify(rows));
+    this.nextId = id + rows.length;
+    this.todayCount += rows.length;
+    this.ipCount.set(ip, mine + rows.length);
+    return rows.length;
   }
 
   /**
@@ -536,10 +560,10 @@ export class LogStore extends DurableObject {
    */
   popular() {
     const now = Date.now();
-    // 센 답은 저장소에도 남긴다 — 여러 곳에서 한꺼번에 불러도, 잠들었다 깨도 1시간에 한 번만 센다
+    // 센 답은 저장소에도 남긴다 — 여러 곳에서 한꺼번에 불러도, 잠들었다 깨도 3시간에 한 번만 센다
     try {
       const kept = JSON.parse(this.kvGet('popular') ?? 'null');
-      if (Array.isArray(kept?.ids) && kept.at > now - POPULAR_CACHE_S * 1000) return kept;
+      if (Array.isArray(kept?.ids) && kept.at > now - POPULAR_COUNT_MS) return kept;
     } catch {}
     const from = this.sql.exec('SELECT MIN(first_id) AS id FROM day WHERE d > ?', addDays(kstDay(now), -POPULAR_DAYS)).one().id ?? 0;
     const rows = this.sql.exec(POPULAR_SQL, from, POPULAR_MIN, POPULAR_LIMIT).toArray();
@@ -558,8 +582,22 @@ export class LogStore extends DurableObject {
       } catch {}
       rows.push({ id: row.id, ts: row.ts, n: row.n, p: row.p, r: row.r, dv: row.dv, s: row.s, ip: row.ip, d });
     }
-    const more = rows.length > limit;
+    // 옛 기록을 다 준 뒤에 묶음을 푼다. 묶음은 쪼개지 않으므로 limit 을 조금 넘길 수 있다 (묶음 하나는 MAX_BATCH 건까지)
+    let more = rows.length > limit;
     if (more) rows.length = limit;
+    else {
+      for (const lot of this.sql.exec('SELECT id, dv, ip, b FROM lot WHERE id > ? ORDER BY id ASC LIMIT ?', after, limit + 1)) {
+        if (rows.length >= limit) {
+          more = true;
+          break;
+        }
+        let list = [];
+        try {
+          list = JSON.parse(lot.b);
+        } catch {}
+        list.forEach(([ts, n, p, r, s, d], i) => rows.push({ id: lot.id + i, ts, n, p, r, dv: lot.dv, s, ip: lot.ip, d }));
+      }
+    }
     // 운영자가 올린 번호(/api/completions)와 운영자 브라우저에서 완료한 번호(기록 연동)를 합쳐서 내려 준다
     const completed_ids = this.sql.exec('SELECT id FROM completed UNION SELECT id FROM completed_web ORDER BY id').toArray().map(row => row.id);
     return { rows, next: rows.length ? rows[rows.length - 1].id : after, more, keepDays: LOG_KEEP_DAYS, completed_ids };

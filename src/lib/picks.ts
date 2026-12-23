@@ -1,6 +1,6 @@
-import { ACTIVE_ITEMS, HOME_ITEMS, SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, parseHint, rewardValue, type EventItem } from './events';
+import { ACTIVE_ITEMS, HOME_ITEMS, SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, isLocalVoucher, parseHint, rewardValue, type EventItem } from './events';
 import { POPULAR_IDS } from './popular';
-import { splitReward } from './prize';
+import { prizeOf, splitReward } from './prize';
 import { bansAutomation, isEasy, missingInfo, steps } from './participation.mjs';
 
 /**
@@ -61,7 +61,7 @@ function tipOf(it: EventItem): string {
 
 /** 진행 중이고 경품·방법이 분명한 것 가운데 세 가지를 고른다. 고를 것이 모자라면 있는 만큼만 */
 export function pickThree(items: EventItem[]): Pick[] {
-  const pool = items.filter((it) => !isClosed(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
+  const pool = items.filter((it) => !isClosed(it) && !isLocalVoucher(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
   const out: Pick[] = [];
   const take = (label: string, it: EventItem | undefined) => {
     if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
@@ -81,12 +81,12 @@ export function pickThree(items: EventItem[]): Pick[] {
 /**
  * 홈의 추천 — 다섯 항목에서 두 건씩, 모두 열 건. 첫 바퀴(항목마다 한 건) 다음에 둘째 바퀴가 온다.
  * 휴대폰은 앞의 세 건만 쓰고, PC 는 순서를 섞어 세 건씩 보여 준다 (components/PicksShuffle.astro).
- * 당첨 인원이 적힌 것만, 많이 뽑는 것부터 쓴다. 주최사끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다.
+ * 그 지역에서만 쓰는 상품권은 넣지 않는다. 당첨 인원이 적힌 것만, 많이 뽑는 것부터 쓴다. 주최사끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다.
  * @param popular 많이 본 이벤트 번호, 많은 순 (src/lib/popular.ts)
  */
 export function pickHome(items: EventItem[], skip: EventItem[], popular: number[]): Pick[] {
   const hidden = new Set(skip.map((it) => it.id));
-  const pool = items.filter((it) => !hidden.has(it.id) && !isClosed(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
+  const pool = items.filter((it) => !hidden.has(it.id) && !isClosed(it) && !isLocalVoucher(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
   const out: Pick[] = [];
   const seen = new Map(popular.map((id, i) => [id, i]));
   /** 티켓에 적히는 당첨 인원 */
@@ -103,8 +103,9 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
   for (let round = 0; round < 2; round++) {
     for (const [label, choose] of kinds) {
       const rest = pool.filter((it) => !out.some((p) => p.item.id === it.id || p.item.org === it.org));
-      // 많이 뽑는 것이 없는 항목만 기준을 낮춘다
-      const it = [50, 30, 10].map((min) => choose(rest.filter((x) => people(x) >= min))[0]).find(Boolean);
+      // 기프티콘·네이버페이·모바일 상품권처럼 누구나 바로 쓰는 경품에서 먼저 고른다. 많이 뽑는 것이 없는 항목만 기준을 낮춘다
+      const usable = rest.filter((x) => ['coffee', 'pay', 'voucher', 'food'].includes(prizeOf(x.reward)));
+      const it = [usable, rest].flatMap((list) => [50, 30, 10].map((min) => choose(list.filter((x) => people(x) >= min))[0])).find(Boolean);
       if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
     }
   }

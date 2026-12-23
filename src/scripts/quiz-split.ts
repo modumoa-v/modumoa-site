@@ -15,7 +15,8 @@ const EVEN = 1.35;
 const sum = (list: { units: number }[]) => list.reduce((n, g) => n + g.units, 0);
 const uneven = (l: { units: number }[], r: { units: number }[]) => {
   const [a, b] = [sum(l), sum(r)];
-  return a && b ? Math.max(a, b) / Math.min(a, b) : Infinity;
+  // 한 줄 차이면 나란히 둔다 — 정답이 한두 개뿐인 아침에 한 줄이 화면 끝까지 늘어나지 않게
+  return a && b ? (Math.abs(a - b) <= 2 ? 1 : Math.max(a, b) / Math.min(a, b)) : Infinity;
 };
 const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
@@ -49,6 +50,8 @@ export function placeGroups(all: { key: string; units: number }[], now: Record<s
     }
   }
   const out: Record<string, Place> = {};
+  // 정답이 하나뿐인 날은 왼쪽 단에만 놓는다
+  if (shown.length === 1 && shown[0].units <= 6) return { [shown[0].key]: { col: '1', row: '1', wide: false } };
   let line = 1;
   let paired = false;
   for (const g of shown) {

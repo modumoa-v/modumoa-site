@@ -455,6 +455,8 @@ export function easeRank(it: EventItem): number {
 /** 이름만 보고 바로 아는 경품 */
 const KNOWN_REWARD =
   /네이버 ?페이|N ?pay|커피|아메리카노|라떼|스타벅스|투썸|메가|컴포즈|이디야|빽다방|상품권|올리브영|신세계|배민|배달의민족|치킨|피자|버거|맘스터치|파리바게|[배베]스킨|편의점|\bCU\b|GS25|온누리|기프티콘|쿠폰|갤럭시|에어팟|버즈|워치|맥북|아이패드|다이슨|닌텐도/i;
+/** 그 지역에서만 쓰는 상품권·화폐 (「진안고원 행복상품권」 · 「남해사랑상품권」). 서울사랑상품권은 쓰는 사람이 많아 뺀다. 추천에 올리지 않고, 추천순에서도 이름을 아는 경품으로 치지 않는다 */
+export const isLocalVoucher = (it: EventItem): boolean => /((?<!서울)사랑|행복|고향|지역)\s?(모바일\s?)?상품권|지역\s?화폐|동백전|여민전|탐나는\s?전/.test(it.reward);
 /** 경품 문구에 적힌 가장 큰 당첨 인원. 「전원」은 아주 많은 것으로 본다 */
 export const winnersOf = (it: EventItem): number =>
   /전원/.test(it.reward) ? 9999 : Math.max(0, ...[...it.reward.matchAll(/(\d[\d,]*)\s*명/g)].map((m) => Number(m[1].replace(/,/g, ''))));
@@ -470,7 +472,7 @@ export function bestRank(it: EventItem): number {
   const left = daysBetween(BUILD_DATE, it.deadline);
   const n = winnersOf(it);
   const missing = missingInfo(it);
-  const score = (left <= 2 ? 2 : 0) + (n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0) + (KNOWN_REWARD.test(it.reward) ? 2 : 0) - missing * 3;
+  const score = (left <= 2 ? 2 : 0) + (n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0) + (KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) ? 2 : 0) - missing * 3;
   const easy = has('간단') ? 0 : has('쉬움') ? 2 : -1;
   const group = has('복잡') || bansAutomation(it) ? 5 : easy < 0 || missing || left > 10 ? 4 : easy + (left <= 5 ? 0 : 1);
   return group * 100 + (30 - score);
