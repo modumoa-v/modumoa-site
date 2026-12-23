@@ -4,6 +4,7 @@
  * 무엇을 기록하나
  *   page_view · deal_click · outbound_click · affiliate_click · nav_click · button_click
  *   done_toggle · save_toggle · search · input_use · faq_open · scroll_depth
+ *   page_return(나갔다 돌아옴) · dead_click(안 눌리는 곳을 누름) · copy(글자 복사) · search_empty(못 찾은 검색어)
  *   ad_view · page_leave · pwa_install · js_error · perf(화면이 뜨는 데 걸린 시간, 자체 로그 전용)
  *
  * 어디로 보내나 (<html> 의 data-* 로 주입, 값이 없으면 그 경로는 꺼진다)
@@ -24,6 +25,7 @@
  *     기기를 가려내는 지문(canvas·폰트 목록 등)은 만들지 않는다.
  *   - 들어온 곳을 알 수 없는 방문을 가려내려고 새로고침 여부와 우리 사이트에서 새 탭으로 열었는지만 남긴다.
  *     광고·공유 링크의 추적 번호(fbclid·gclid 등)는 어느 서비스인지 이름만 남기고 번호는 버린다.
+ *   - 복사한 글자의 내용은 읽지 않고 어느 구역에서 복사했는지만 남긴다.
  *   - 추적 거부 신호(GPC·DNT)나 「방문 통계 끄기」가 켜져 있으면 아무것도 보내지 않는다.
  */
 
@@ -227,6 +229,8 @@ function entryHints(first: boolean): Params {
 
 let count = 0;
 const MAX_EVENTS = 150;
+/** 화면에 보인 이벤트 번호 목록(page_leave 의 seen)의 최대 글자 수 — worker/index.js 의 SEEN_IDS_MAX 와 같다 */
+const SEEN_MAX = 480;
 
 function gtag(..._args: unknown[]): void {
   // gtag 는 배열이 아니라 arguments 객체를 받아야 한다
@@ -262,7 +266,7 @@ function initSinks(): void {
   }
 }
 
-/** 자체 로그 대기열 — 4초마다, 20건이 차면, 화면을 떠날 때 한 번에 보낸다 */
+/** 자체 로그 대기열 — 15초마다, 20건이 차면, 화면을 떠날 때 한 번에 보낸다 */
 const queue: { n: string; p: string; r: string; s?: string; d: Params; at: number }[] = [];
 let flushTimer: number | undefined;
 function flush(): void {
@@ -295,14 +299,14 @@ export function track(name: string, params: Params = {}, opts: OwnOptions = {}):
   const clean: Params = { page_type: PAGE_TYPE };
   for (const [k, v] of Object.entries(params)) {
     if (v === undefined || v === '') continue;
-    clean[k] = typeof v === 'string' ? v.slice(0, 100) : v;
+    clean[k] = typeof v === 'string' ? v.slice(0, k === 'seen' ? SEEN_MAX : 100) : v;
   }
   let own: Params = clean;
   if (opts.own) {
     own = { ...clean };
     for (const [k, v] of Object.entries(opts.own)) {
       if (v === undefined || v === '') continue;
-      own[k] = typeof v === 'string' ? v.slice(0, 100) : v;
+      own[k] = typeof v === 'string' ? v.slice(0, k === 'seen' ? SEEN_MAX : 100) : v;
     }
   }
   const send = enabled && hasSink && count < MAX_EVENTS;
@@ -322,7 +326,7 @@ export function track(name: string, params: Params = {}, opts: OwnOptions = {}):
       queue.push({ n: name, p: location.pathname, r: refHost(), s: sessionId() || undefined, d: own, at: Date.now() });
       // 화면을 떠나는 기록은 기다리지 않고 바로 보낸다 (탭이 닫히면 타이머가 돌지 않는다)
       if (queue.length >= 20 || name === 'page_leave') flush();
-      else if (flushTimer === undefined) flushTimer = window.setTimeout(flush, 4000);
+      else if (flushTimer === undefined) flushTimer = window.setTimeout(flush, 15000);
     }
   } catch (err) {
     if (debug) console.debug('[track] 전송 실패', err);
@@ -361,9 +365,31 @@ function positionOf(el: Element): number | undefined {
   return i >= 0 ? i + 1 : undefined;
 }
 
+// 떠날 때 함께 남기는 것: 누른 횟수, 처음 누르기까지 걸린 시간, 마지막으로 누른 곳
+let clicks = 0;
+let firstClick = 0;
+let lastGo = { to: '', at: 0 };
+const go = (to: string): void => {
+  lastGo = { to, at: Date.now() };
+};
+let deadClicks = 0;
+
+/** 링크도 단추도 아닌 글자·그림을 누른 것 — 눌릴 것으로 보이는데 안 눌리는 곳을 찾는다 */
+function onDeadClick(t: Element): void {
+  const quiz = t.closest('[data-quiz-row] dd');
+  if (quiz) return void track('copy', { section: 'quiz' }, { ownOnly: true });
+  if (deadClicks >= 3 || t.closest('input,select,textarea,label,summary,.prose-mm') || getSelection()?.toString()) return;
+  const hasText = Array.from(t.childNodes).some((n) => n.nodeType === 3 && n.nodeValue!.trim());
+  if (!hasText && !(t instanceof SVGElement) && t.tagName !== 'IMG') return;
+  deadClicks += 1;
+  track('dead_click', { label: cleanText(t.textContent || t.tagName, 30), section: sectionOf(t) }, { ownOnly: true });
+}
+
 function onClick(e: MouseEvent): void {
   const t = e.target as Element | null;
   if (!t || !t.closest) return;
+  clicks += 1;
+  if (!firstClick) firstClick = performance.now();
 
   // 완료·찜 표시
   const doneBtn = t.closest<HTMLElement>('[data-done-toggle],[data-done-for]');
@@ -390,6 +416,7 @@ function onClick(e: MouseEvent): void {
     const base = { section: sectionOf(link), label: labelOf(link), position: positionOf(link) };
     if (url.host !== location.host) {
       const affiliate = /\bsponsored\b/.test(link.rel);
+      go(url.host);
       track(affiliate ? 'affiliate_click' : 'outbound_click', {
         ...base,
         link_host: url.host,
@@ -399,8 +426,10 @@ function onClick(e: MouseEvent): void {
         network: link.dataset.offerNetwork,
       });
     } else if (/^\/deal\/\d+\//.test(url.pathname)) {
+      go('이벤트 상세');
       track('deal_click', { ...base, item_id: dealIdOf(link, url.pathname), link_path: url.pathname });
     } else {
+      go('사이트 안 다른 화면');
       track('nav_click', { ...base, link_path: url.pathname });
     }
     return;
@@ -420,7 +449,7 @@ function onClick(e: MouseEvent): void {
         section: sectionOf(btn),
       });
     }, 0);
-  }
+  } else if (!btn) onDeadClick(t);
 }
 
 // 입력 칸: 같은 칸·같은 값은 한 번만
@@ -452,6 +481,19 @@ function describeInput(el: HTMLInputElement | HTMLSelectElement | HTMLTextAreaEl
   return { name: 'input_use', params: { field, value: cleanText(el.value, 40), section } };
 }
 
+/** 검색 결과가 하나도 없으면 그 검색어를 남긴다 — 무엇을 찾다가 못 찾았는지 */
+let lastEmpty = '';
+function checkEmpty(term: string): void {
+  window.setTimeout(() => {
+    if (term === lastEmpty) return;
+    const none = document.getElementById('empty-state');
+    const status = document.querySelector<HTMLElement>('[data-list-search-status]:not([hidden])');
+    if (!((none && !none.hidden) || (status && !/^\d/.test(status.textContent || '1')))) return;
+    lastEmpty = term;
+    track('search_empty', { search_term: term }, { ownOnly: true });
+  }, 1500);
+}
+
 function onInput(e: Event, delay: number): void {
   const el = e.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLSelectElement || el instanceof HTMLTextAreaElement)) return;
@@ -466,6 +508,7 @@ function onInput(e: Event, delay: number): void {
       if (lastValue.get(key) === sig) return;
       lastValue.set(key, sig);
       track(d.name, d.params);
+      if (d.name === 'search') checkEmpty(String(d.params.search_term));
     }, delay),
   );
 }
@@ -507,7 +550,93 @@ function watchScroll(): void {
     left = true;
     const sec = Math.round((Date.now() - started) / 1000);
     const stay = sec < 10 ? '10초 미만' : sec < 30 ? '10~30초' : sec < 60 ? '30~60초' : sec < 180 ? '1~3분' : sec < 600 ? '3~10분' : '10분 이상';
-    track('page_leave', { stay, max_scroll: Math.min(100, maxPct) });
+    track(
+      'page_leave',
+      { stay, max_scroll: Math.min(100, maxPct) },
+      { own: { sec: Math.min(sec, 7200), clicks: clicks || undefined, first_click: firstClick ? Math.max(1, Math.round(firstClick / 1000)) : undefined, ...seenDeals() } },
+    );
+  });
+}
+
+/** 한가할 때 한 번 — 화면이 뜨고 눌리는 것을 늦추지 않는다 */
+const whenIdle = (fn: () => void): void => {
+  if (typeof requestIdleCallback === 'function') requestIdleCallback(fn, { timeout: 4000 });
+  else window.setTimeout(fn, 1500);
+};
+
+/** 목록에서 실제로 보인 이벤트 (0.7초 넘게 60% 이상 보인 것). 떠날 때 번호만 모아 한 번에 보낸다 */
+const SEEN_WATCH = 300;
+const seen = new Set<number>();
+const inView = new Map<Element, number>();
+const dealBoxes = new WeakMap<Element, number>();
+function settle(box: Element, until: number): void {
+  const from = inView.get(box);
+  inView.delete(box);
+  const id = dealBoxes.get(box);
+  if (from !== undefined && id && until - from >= 700) seen.add(id);
+}
+function seenDeals(): Params {
+  const now = performance.now();
+  for (const box of Array.from(inView.keys())) settle(box, now);
+  let ids = '';
+  for (const id of seen) {
+    const next = ids ? `${ids},${id}` : String(id);
+    if (next.length > SEEN_MAX) break;
+    ids = next;
+  }
+  return ids ? { seen: ids, seen_n: seen.size } : {};
+}
+function watchSeen(): void {
+  if (!enabled || !ENDPOINT || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const en of entries) {
+        if (en.isIntersecting) inView.set(en.target, en.time);
+        else settle(en.target, en.time);
+      }
+    },
+    { threshold: 0.6 },
+  );
+  let watched = 0;
+  const scan = (): void => {
+    for (const a of document.querySelectorAll<HTMLAnchorElement>('main a[href^="/deal/"]')) {
+      if (watched >= SEEN_WATCH) return;
+      const box = a.closest('.event-card, li, tr') || a;
+      const id = Number(/^\/deal\/(\d+)\//.exec(a.getAttribute('href') || '')?.[1]);
+      if (!id || dealBoxes.has(box)) continue;
+      dealBoxes.set(box, id);
+      watched += 1;
+      io.observe(box);
+    }
+  };
+  whenIdle(scan);
+  // 「더 보기」나 조건을 눌러 새로 나온 줄도 본다
+  let timer: number | undefined;
+  document.addEventListener('click', () => {
+    if (watched >= SEEN_WATCH) return;
+    window.clearTimeout(timer);
+    timer = window.setTimeout(() => whenIdle(scan), 800);
+  }, { passive: true });
+}
+
+/** 다른 앱·탭으로 나갔다가 돌아온 것 — 참여하러 간 사람이 다시 오는지 본다 */
+function watchReturn(): void {
+  let hiddenAt = 0;
+  let to = '';
+  let n = 0;
+  document.addEventListener('visibilitychange', () => {
+    const now = Date.now();
+    if (document.visibilityState === 'hidden') {
+      hiddenAt = now;
+      to = now - lastGo.at < 3000 ? lastGo.to : '';
+      flush();
+      return;
+    }
+    const sec = Math.round((now - hiddenAt) / 1000);
+    if (!hiddenAt || sec < 1 || n >= 5) return;
+    n += 1;
+    const away = sec < 10 ? '10초 미만' : sec < 60 ? '10~60초' : sec < 300 ? '1~5분' : sec < 1800 ? '5~30분' : '30분 이상';
+    track('page_return', { away, after: to || '다른 앱·탭', item_id: dealIdOf(document.body) }, { ownOnly: true });
   });
 }
 
@@ -645,7 +774,19 @@ function init(): void {
     true,
   );
   watchScroll();
+  watchReturn();
+  watchSeen();
   watchAds();
+  let copies = 0;
+  document.addEventListener('copy', (e) => {
+    const el = e.target instanceof Element ? e.target : (e.target as Node | null)?.parentElement;
+    if (!el || el.closest('input,textarea') || copies >= 5) return;
+    copies += 1;
+    track('copy', { section: sectionOf(el), item_id: dealIdOf(el) }, { ownOnly: true });
+  });
+  // 다른 화면의 검색창에서 넘어온 검색
+  const asked = cleanText(q.get('q') || '', 40);
+  if (asked.length >= 2) checkEmpty(asked);
   window.addEventListener('appinstalled', () => track('pwa_install'));
 
   let errors = 0;

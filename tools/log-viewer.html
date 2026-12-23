@@ -133,6 +133,7 @@
   <p class="note" id="status">불러오는 중입니다…</p>
   <p class="note warn" id="sync-note" hidden></p>
   <div id="root" hidden>
+    <section class="card wide" style="margin-bottom:16px"><h2>날짜별 방문자 <small id="people-sub"></small></h2><div id="people"></div><div id="people-table" class="scroll" style="margin-top:12px"></div></section>
     <div class="tiles" id="tiles"></div>
 
     <h3>모바일·PC <small>어떤 기기로 와서 얼마나 제대로 봤는지 — 이 화면의 「방문」은 모두 같은 곳에서 30분 안에 연 여러 탭을 하나로 묶은 것입니다</small></h3>
@@ -194,6 +195,11 @@
       <section class="card"><h2>사이트 안에서 이동한 곳</h2><div id="navs" class="scroll"></div></section>
       <section class="card"><h2>나간 사이트 <small>원문·외부 링크</small></h2><div id="outHosts" class="scroll"></div></section>
       <section class="card"><h2>펼쳐 본 질문</h2><div id="faqs" class="scroll"></div></section>
+      <section class="card"><h2>못 찾은 검색어 <small>결과가 0건이던 검색</small></h2><div id="emptySearches" class="scroll"></div></section>
+      <section class="card"><h2>안 눌리는데 누른 곳 <small>링크·단추가 아닌 글자·그림</small></h2><div id="deadClicks" class="scroll"></div></section>
+      <section class="card"><h2>나갔다 돌아온 방문 <small>어디로 갔다가 얼마 만에</small></h2><div id="returns" class="scroll"></div></section>
+      <section class="card"><h2>복사한 구역 <small>내용은 남기지 않음</small></h2><div id="copies" class="scroll"></div></section>
+      <section class="card"><h2>처음 누르기까지 걸린 시간</h2><div id="firstClicks"></div></section>
     </div>
 
     <h3>수익 관련</h3>
@@ -244,7 +250,7 @@
 <script>
 (function () {
   'use strict';
-  var NAMES = { page_view: '페이지 조회', deal_click: '이벤트 클릭', outbound_click: '외부 이동', affiliate_click: '제휴 클릭', nav_click: '메뉴 이동', button_click: '버튼', done_toggle: '완료 표시', save_toggle: '찜', search: '검색', input_use: '입력', faq_open: '질문 펼침', ad_view: '광고 노출', page_leave: '화면 떠남', pwa_install: '앱 설치', js_error: '오류' };
+  var NAMES = { page_view: '페이지 조회', deal_click: '이벤트 클릭', outbound_click: '외부 이동', affiliate_click: '제휴 클릭', nav_click: '메뉴 이동', button_click: '버튼', done_toggle: '완료 표시', save_toggle: '찜', search: '검색', input_use: '입력', faq_open: '질문 펼침', ad_view: '광고 노출', page_leave: '화면 떠남', page_return: '돌아옴', dead_click: '안 눌리는 곳', copy: '복사', search_empty: '검색 결과 없음', pwa_install: '앱 설치', js_error: '오류' };
   var DEVICES = { mobile: '모바일', desktop: 'PC', tablet: '태블릿', unknown: '알 수 없음' };
   var NETWORKS = { adpick: '애드픽', linkprice: '링크프라이스', direct: '직접 제휴' };
   var ADSLOTS = { infeed: '목록 사이', article: '글 중간', bottom: '화면 아래', side: '사이드바' };
@@ -523,7 +529,7 @@
     var note = $('sync-note');
     var text = '';
     if (!y.hasKey) text = '키가 저장되지 않아 새 로그를 내려받지 못했습니다 — 터미널에서 `node tools/logs.mjs pull --remember` 를 한 번 실행하세요.';
-    else if (y.stopped || y.lastResult === 'denied') text = (y.message || '내려받지 못했습니다.') + ' (마지막으로 성공한 시각: ' + (y.lastOk ? kst(y.lastOk) : '없음') + ')';
+    else if (y.stopped || y.lastResult === 'denied' || y.lastResult === 'down') text = (y.message || '내려받지 못했습니다.') + ' (마지막으로 성공한 시각: ' + (y.lastOk ? kst(y.lastOk) : '없음') + ')';
     else if (y.lastResult === 'error' && y.message) text = y.message + ' (마지막으로 성공한 시각: ' + (y.lastOk ? kst(y.lastOk) : '없음') + ')';
     note.hidden = !text; note.textContent = text;
     $('pull').disabled = Boolean(y.running);
@@ -538,6 +544,11 @@
     var tab = m.tabs || {};
     var pctOr = function (n) { return n === null || n === undefined ? '없음' : String(n); };
     var unit = function (n) { return n === null || n === undefined ? '' : '%'; };
+    var fewer = s.noBots ? '자동 접속을 뺀 수' : '자동 접속 포함';
+    $('people-sub').textContent = '그날 서로 다른 접속(IP·기기·브라우저) · ' + fewer;
+    bars($('people'), s.daily.map(function (d) { return { value: d.people === undefined ? d.visits : d.people, label: d.day.slice(5).replace('-', '.'), full: d.day }; }), { unit: '명', small: true, labelLast: true });
+    simpleTable($('people-table'), [{ text: '날짜' }, { text: '방문자', num: true }, { text: '방문', num: true }, { text: '처음 온 방문', num: true }, { text: '다시 온 방문', num: true }, { text: '페이지 조회', num: true }, { text: '참고: 자동 접속', num: true }],
+      s.daily.slice().reverse().map(function (d) { return [d.day, fmt(d.people === undefined ? d.visits : d.people), fmt(d.visits), fmt(d.fresh), fmt(d.again), fmt(d.page_view), fmt(d.bots)]; }));
     tiles.appendChild(tile('방문', fmt(s.visits), label + ' · 탭으로 세면 ' + fmt(tab.n || 0) + (m.loose ? ' · 번호 없는 옛 기록 ' + fmt(m.loose) + '건 제외' : '')));
     tiles.appendChild(tile('페이지 조회', fmt(t.page_view), m.pages ? '방문당 ' + m.pages + '쪽' : label));
     tiles.appendChild(tile('이탈률', pctOr(m.bounce), '한 화면만 보고 나간 방문 · 탭으로 세면 ' + pctOr(tab.bounce) + unit(tab.bounce), unit(m.bounce)));
@@ -573,8 +584,8 @@
       (s.ips || []).map(function (x) { return [ipCell(x.ip), x.bot ? el('span', 'tag warn', '자동 접속') : '', place(x.area), x.org || '', fmt(x.visits), fmt(x.pages), fmt(x.events), kst(x.last)]; }));
     renderMyIps();
 
-    simpleTable($('deals'), [{ text: '이벤트' }, { text: '상세 조회', num: true }, { text: '목록 클릭', num: true }, { text: '원문 이동', num: true }, { text: '완료', num: true }, { text: '찜', num: true }],
-      (s.deals || []).map(function (d) { return [dealTitle(d.id), fmt(d.views), fmt(d.clicks), fmt(d.outbound), fmt(d.done), fmt(d.saved)]; }));
+    simpleTable($('deals'), [{ text: '이벤트' }, { text: '목록에서 보임', num: true }, { text: '상세 조회', num: true }, { text: '목록 클릭', num: true }, { text: '원문 이동', num: true }, { text: '완료', num: true }, { text: '찜', num: true }],
+      (s.deals || []).map(function (d) { return [dealTitle(d.id), fmt(d.seen), fmt(d.views), fmt(d.clicks), fmt(d.outbound), fmt(d.done), fmt(d.saved)]; }));
     rank('pages', s.pages, '화면');
     rank('pageTypes', s.pageTypes, '종류', pageType);
     rank('exits', s.exits, '화면', null, '방문');
@@ -587,6 +598,11 @@
     rank('navs', s.navs, '이동한 곳');
     rank('outHosts', s.outHosts, '사이트');
     rank('faqs', s.faqs, '질문');
+    rank('emptySearches', s.emptySearches, '검색어');
+    rank('deadClicks', s.deadClicks, '누른 곳');
+    rank('returns', s.returns, '간 곳 → 돌아온 시간');
+    rank('copies', s.copies, '구역');
+    rank('firstClicks', s.firstClicks, '시간', null, '화면');
 
     simpleTable($('offers'), [{ text: '캠페인' }, { text: '네트워크', cls: 'nowrap' }, { text: '노출', num: true }, { text: '클릭', num: true }, { text: '클릭률', num: true }],
       ((s.revenue && s.revenue.offers) || []).map(function (o) { return [o.id, NETWORKS[o.network] || o.network || '', fmt(o.views), fmt(o.clicks), o.views ? (o.clicks / o.views * 100).toFixed(1) + '%' : '']; }));

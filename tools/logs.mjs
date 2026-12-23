@@ -197,6 +197,20 @@ let pulling = false;
  * 마지막으로 받은 번호 다음부터 끝까지 받는다. 입력을 기다리지 않는다.
  * @returns {{ status: 'ok' | 'denied' | 'error' | 'busy', total: number, lastId: number, message?: string }}
  */
+/**
+ * 저장소(Durable Object)가 멈췄는지. 멈추면 맞는 키에도 404 가 오므로 키가 틀린 것과 구분한다.
+ * 많이 본 이벤트 주소는 저장소에 닿지 못했을 때만 no-store 로 답한다 (worker/index.js 의 handlePopular).
+ */
+async function storeDown(site) {
+  try {
+    const res = await fetch(`${site}/api/popular`);
+    return res.ok && /no-store/.test(res.headers.get('cache-control') || '');
+  } catch {
+    return false;
+  }
+}
+const DOWN_TEXT = 'Cloudflare 무료 하루 한도를 넘겨 기록 저장소가 멈춰 있습니다. 오전 9시에 풀리면 자동으로 다시 받습니다. 사이트는 정상입니다.';
+
 async function pullOnce(site, key, keepDays = DEFAULT_KEEP_DAYS) {
   if (pulling) return { status: 'busy', total: 0, lastId: 0 };
   pulling = true;
@@ -213,7 +227,7 @@ async function pullOnce(site, key, keepDays = DEFAULT_KEEP_DAYS) {
         headers: { Authorization: `Bearer ${key}`, Accept: 'application/json' },
         redirect: 'manual',
       });
-      if (res.status === 404) return { status: 'denied', total, lastId: after };
+      if (res.status === 404) return { status: (await storeDown(site)) ? 'down' : 'denied', total, lastId: after };
       if (!res.ok || !(res.headers.get('content-type') || '').includes('application/json')) {
         return { status: 'error', total, lastId: after, message: `내려받지 못했습니다 (응답 ${res.status}).` };
       }
@@ -366,7 +380,15 @@ function stepText(row) {
     case 'save_toggle':
       return stateLabel(d.state);
     case 'page_leave':
-      return [d.stay, d.max_scroll !== undefined ? `${d.max_scroll}%까지 봄` : ''].filter(Boolean).join(' · ');
+      return [d.sec !== undefined ? `${d.sec}초` : d.stay, d.max_scroll !== undefined ? `${d.max_scroll}%까지 봄` : '', d.seen_n ? `이벤트 ${d.seen_n}개 봄` : '', d.clicks ? `${d.clicks}번 누름` : ''].filter(Boolean).join(' · ');
+    case 'page_return':
+      return `${d.after || ''} · ${d.away || ''}`;
+    case 'dead_click':
+      return `${d.label || ''} — ${d.section || ''}`;
+    case 'copy':
+      return d.section || '';
+    case 'search_empty':
+      return `"${d.search_term || ''}"`;
     case 'js_error':
       return `${d.message || ''} — ${d.file || ''}:${d.line || ''}`;
     case 'input_use':
@@ -459,10 +481,10 @@ export function computeStats(rows, opts = {}) {
   const startMs = Date.parse(`${from}T00:00:00+09:00`);
   const dayList = [];
   for (let i = 0; i < days; i += 1) dayList.push(addDays(from, i));
-  const daily = new Map(dayList.map((d) => [d, { day: d, page_view: 0, visits: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
+  const daily = new Map(dayList.map((d) => [d, { day: d, people: 0, fresh: 0, again: 0, bots: 0, page_view: 0, visits: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
   const hours = Array.from({ length: 24 }, () => 0);
   const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, join_click: 0, other_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
-  const names = ['setups', 'pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits'];
+  const names = ['setups', 'pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits', 'emptySearches', 'deadClicks', 'copies', 'returns', 'firstClicks'];
   const maps = Object.fromEntries(names.map((k) => [k, new Map()]));
   const channels = new Map(CHANNELS.map((k) => [k, 0]));
   const offers = new Map();
@@ -476,7 +498,7 @@ export function computeStats(rows, opts = {}) {
   const deals = new Map();
   const deal = (id) => {
     if (!Number.isFinite(id)) return null;
-    if (!deals.has(id)) deals.set(id, { id, views: 0, clicks: 0, outbound: 0, done: 0, saved: 0 });
+    if (!deals.has(id)) deals.set(id, { id, seen: 0, views: 0, clicks: 0, outbound: 0, done: 0, saved: 0 });
     return deals.get(id);
   };
   const stays = new Map(STAY_ORDER.map((k) => [k, 0]));
@@ -536,7 +558,11 @@ export function computeStats(rows, opts = {}) {
     const j = judgeVisit(v, now);
     v.bot = j.bot;
     v.why = j.why;
-    if (j.bot) botVisits += 1;
+    if (j.bot) {
+      botVisits += 1;
+      const slot = daily.get(kstDay(v.start));
+      if (slot && v.pages) slot.bots += 1;
+    }
   }
   const botIps = new Set();
   for (const v of visits.values()) if (v.bot && v.ip) botIps.add(v.ip);
@@ -697,7 +723,27 @@ export function computeStats(rows, opts = {}) {
         if (x && d.state !== 'off' && d.state !== 'false') x[row.n === 'done_toggle' ? 'done' : 'saved'] += 1;
         break;
       }
+      case 'search_empty':
+        bump(maps.emptySearches, d.search_term);
+        break;
+      case 'dead_click':
+        bump(maps.deadClicks, `${d.label || '?'} — ${d.section || ''} (${d.page_type || ''})`);
+        break;
+      case 'copy':
+        bump(maps.copies, `${d.section || '?'} (${d.page_type || ''})`);
+        break;
+      case 'page_return':
+        bump(maps.returns, `${d.after || '다른 앱·탭'} → ${d.away || ''} 만에 돌아옴`);
+        break;
       case 'page_leave':
+        for (const id of new Set(String(d.seen || '').split(',').map(Number))) {
+          const x = id ? deal(id) : null;
+          if (x) x.seen += 1;
+        }
+        if (d.sec !== undefined) {
+          const f = Number(d.first_click) || 0;
+          bump(maps.firstClicks, !f ? '아무것도 안 누름' : f < 5 ? '5초 안' : f < 15 ? '5~15초' : f < 60 ? '15~60초' : '1분 뒤');
+        }
         if (stays.has(d.stay)) {
           stays.set(d.stay, stays.get(d.stay) + 1);
           leaveN += 1;
@@ -705,7 +751,7 @@ export function computeStats(rows, opts = {}) {
           if (!pageStay.has(row.p)) pageStay.set(row.p, { n: 0, sec: 0, scroll: 0 });
           const ps = pageStay.get(row.p);
           ps.n += 1;
-          ps.sec += STAY_SECONDS[d.stay] || 0;
+          ps.sec += Number(d.sec) || STAY_SECONDS[d.stay] || 0;
           ps.scroll += Number(d.max_scroll) || 0;
         }
         break;
@@ -759,6 +805,7 @@ export function computeStats(rows, opts = {}) {
       if (key) open.set(key, one);
     }
   }
+  const known = new Set();
   // 유입·첫 화면·재방문·날짜별 방문도 묶은 방문으로 센다 (들어온 경로는 처음 연 탭의 것)
   for (const v of joined) {
     channels.set(v.channel, (channels.get(v.channel) || 0) + 1);
@@ -767,7 +814,14 @@ export function computeStats(rows, opts = {}) {
     bump(maps.exits, v.exit);
     bump(maps.depth, v.seen >= 5 ? '5개 이상' : `${v.seen}개`);
     const slot = daily.get(kstDay(v.start));
-    if (slot) slot.visits += 1;
+    if (!slot) continue;
+    slot.visits += 1;
+    if (v.visitor === '재방문' || v.visitor === 'returning') slot.again += 1;
+    else if (v.visitor) slot.fresh += 1;
+    // 방문자 수: 그날 서로 다른 접속(IP·기기·브라우저). IP 가 없는 옛 기록은 방문마다 한 명으로 센다
+    const who = `${slot.day}|${v.ip ? [v.ip, v.dv, v.os, v.br].join('|') : v.s}`;
+    if (!known.has(who)) slot.people += 1;
+    known.add(who);
   }
   /** 방문 묶음의 요약 — 맨 위 숫자와 아래 표가 같은 식을 쓴다 */
   const measure = (a) => {
@@ -854,7 +908,7 @@ export function computeStats(rows, opts = {}) {
     },
     deals: [...deals.values()].sort((a, b) => b.views + b.clicks + b.outbound - (a.views + a.clicks + a.outbound)).slice(0, 40),
   };
-  const limits = { setups: 25, pages: 30, pageTypes: 14, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15, viewports: 15, dprs: 8, darks: 2, conns: 8, touches: 2, tzs: 12, protos: 5, exits: 20 };
+  const limits = { setups: 25, pages: 30, pageTypes: 14, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15, viewports: 15, dprs: 8, darks: 2, conns: 8, touches: 2, tzs: 12, protos: 5, exits: 20, emptySearches: 30, deadClicks: 30, copies: 15, returns: 20, firstClicks: 6 };
   for (const k of names) out[k] = top(maps[k], limits[k]);
   return out;
 }
@@ -935,6 +989,8 @@ function startServer({ auto }) {
         sync.deniedAt = Date.now();
         sync.deniedSig = found.sig;
         sync.message = '내려받지 못했습니다 — 키가 틀렸거나, 직전에 틀려서 이 IP 가 1시간 잠겼거나, 사이트에 ADMIN_PASSWORD 가 설정되지 않았습니다. 자동 내려받기를 멈췄습니다.';
+      } else if (out.status === 'down') {
+        sync.message = DOWN_TEXT;
       } else if (out.status === 'error') {
         sync.message = out.message || '내려받지 못했습니다.';
       }
