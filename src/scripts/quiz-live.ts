@@ -65,6 +65,7 @@ if (box?.textContent && tpl) {
       const k = new Date(Date.parse(at) + 9 * 3600_000).toISOString();
       time.textContent = `${k.slice(5, 7)}.${k.slice(8, 10)} ${k.slice(11, 16)} 갱신`;
     }
+    text('[data-quiz-basis]', basisText(date, today));
     if (base.mode === 'all') {
       for (const a of [...apps, { ...REST, slots: rest }]) {
         const el = $(`[data-quiz-group="${a.key}"]`);
@@ -72,8 +73,6 @@ if (box?.textContent && tpl) {
         fill(el, a.slots.map((q) => (a.key === REST.key ? fullRow(q, date) : briefRow(q, a.label))));
         el.hidden = a.slots.length === 0;
       }
-      text('[data-quiz-total]', String(items.length));
-      text('[data-quiz-basis]', basisText(date, today));
       const waiting = apps.filter((a) => !a.slots.length);
       text('#quiz-waiting [data-names]', waiting.map((a) => `${a.label}(${a.hint})`).join(' · '));
       const note = $('#quiz-waiting');
@@ -82,8 +81,7 @@ if (box?.textContent && tpl) {
     }
     const app = APPTECH_APPS.find((a) => a.key === base.mode)!;
     const el = $(`[data-quiz-group="${app.key}"]`)!;
-    fill(el, items.map((q) => fullRow(q, date)));
-    $('[data-quiz-rows]', el)!.hidden = false;
+    fill(el, items.map((q) => fullRow(q, date, app.label)));
     $('#quiz-none')!.hidden = true;
     const name = quizName(app, items);
     text('[data-quiz-name]', name);

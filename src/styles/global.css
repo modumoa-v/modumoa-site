@@ -942,3 +942,9 @@ html[data-view='list'] #event-grid .ec-foot {
 @media (width >= 64rem) {
   [data-subnav] ~ * nav[aria-label='현재 위치'] { max-width: calc(50% - 11rem); }
 }
+
+/* 모든 안쪽 화면의 시작선: 경로 줄(44px) 바로 아래 같은 자리에서 제목이나 첫 상자가 시작한다 — 화면을 옮겨 다녀도 위아래로 튀지 않게 */
+main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
+@media (width < 640px) {
+  main nav[aria-label='현재 위치'] + * { margin-top: 0.25rem; }
+}

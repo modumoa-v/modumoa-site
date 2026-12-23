@@ -1,16 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
 import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
 import NextPicks from '../components/NextPicks.astro';
-import QuizTabs from '../components/QuizTabs.astro';
-import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, formatUpdatedAt, hasAnswer } from '../lib/events';
+import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, hasAnswer } from '../lib/events';
 import { dailyPosts, latestApptech } from '../lib/content';
 import { APPTECH_APPS, REST, basisText, briefRow, fullRow, groupApptech } from '../lib/apptech';
 import QuizLive from '../components/QuizLive.astro';
-import QuizRow from '../components/QuizRow.astro';
+import QuizCard from '../components/QuizCard.astro';
+import QuizHead from '../components/QuizHead.astro';
 import { breadcrumb, faqPage, webPage } from '../lib/seo';
 
 /**
@@ -85,54 +84,15 @@ const jsonLd = [
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
-    <Breadcrumb trail={trail} />
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+    <QuizHead trail={trail} date={fullDate} name="오늘의 퀴즈" basis={app ? basisText(app.date, BUILD_DATE) : ''} source={sourcePostId ? `/daily/${sourcePostId}/#app-quiz` : undefined} />
 
-    <header class="mt-4">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span data-quiz-date>{fullDate}</span><br class="sm:hidden" /> 오늘의 퀴즈 정답</h1>
-      <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
-        토스·캐시워크·신한 쏠·KB 같은 앱테크 퀴즈 정답을 앱별로 모았습니다.{' '}
-        <time data-quiz-time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
-      </p>
-    </header>
-
-    <section id="app-quiz" class="mt-6 max-sm:mt-3" aria-labelledby="app-quiz-heading" data-track-section="quiz-apptech">
-      <div class="flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <h2 id="app-quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
-          앱테크 퀴즈 정답 <span class="text-sky-700"><span data-quiz-total>{answered.length}</span>개</span>
-        </h2>
-        {
-          sourcePostId && (
-            <a href={`/daily/${sourcePostId}/#app-quiz`} class="shrink-0 whitespace-nowrap text-xs font-semibold text-emerald-700 hover:underline" data-label="앱테크 정답이 실린 글">
-              정답이 실린 글 →
-            </a>
-          )
-        }
+    <!-- 앱마다 한 묶음. 여기서는 퀴즈 이름과 정답만 보여 주고, 문제·회차·지난 정답은 앱별 화면에서 보여 준다 -->
+    <section id="app-quiz" class="mt-3" aria-label="앱별 정답" data-track-section="quiz-apptech">
+      <div class="space-y-3">
+        {groups.map((g) => <QuizCard group={g.key} label={g.label} color={g.color} rows={g.rows} hidden={g.rows.length === 0} />)}
       </div>
-      <p class="mt-1 text-[13px] leading-relaxed text-slate-500">
-        <span data-quiz-basis>{app && basisText(app.date, BUILD_DATE)}</span> 회차마다 문제가 다를 수 있으니 앱의 문제와 맞춰 보세요. 앱을 누르면 문제와 지난 정답까지 나옵니다.
-      </p>
-
-      <QuizTabs />
-
-      <!-- 앱마다 한 묶음. 여기서는 퀴즈 이름과 정답만 보여 주고, 문제·회차·지난 정답은 앱별 화면에서 보여 준다 -->
-      <div class="mt-3 space-y-3">
-        {
-          groups.map((g) => (
-            <section id={`app-${g.key}`} data-quiz-group={g.key} hidden={g.rows.length === 0} class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none" aria-labelledby={`app-${g.key}-title`}>
-              <h3 id={`app-${g.key}-title`} class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 max-sm:px-3.5">
-                {g.color && <span class="size-2.5 rounded-full" style={`background:${g.color}`} aria-hidden="true" />}
-                <span class="text-lg font-extrabold text-slate-900">{g.label}</span>
-                <span class="ml-auto text-xs font-bold tabular-nums text-sky-700"><span data-quiz-n>{g.rows.length}</span>개</span>
-              </h3>
-              <dl class="divide-y divide-slate-100" data-quiz-rows>{g.rows.map((r) => <QuizRow row={r} />)}</dl>
-            </section>
-          ))
-        }
-      </div>
-      <p id="quiz-waiting" hidden={waiting.length === 0} class="mt-3 text-[13px] leading-relaxed text-slate-500">
-        <span class="font-bold text-slate-600">아직 올라오지 않았습니다</span> — <span data-names>{waiting.map((a) => `${a.label}(${a.hint})`).join(' · ')}</span>
-      </p>
+      <p id="quiz-waiting" hidden={waiting.length === 0} class="mt-3 text-[13px] leading-relaxed text-slate-500"><span class="font-bold text-slate-600">아직 올라오지 않았습니다</span> — <span data-names>{waiting.map((a) => `${a.label}(${a.hint})`).join(' · ')}</span></p>
       <QuizLive feed={feed} />
     </section>
 

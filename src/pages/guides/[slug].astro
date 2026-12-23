@@ -72,13 +72,13 @@ const jsonLd = [
   modified={kstIso(updated ?? published)}
   jsonLd={jsonLd}
 >
-  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <div class="@5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
     <article class="min-w-0">
       <Breadcrumb trail={trail} />
       <header class="mt-4">
-        <p class="text-xs font-bold text-emerald-700">{category}</p>
-        <h1 class="mt-1.5 text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{seoTitle}</h1>
+        <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{seoTitle}</h1>
+        <p class="mt-2 text-xs font-bold text-emerald-700">{category}</p>
         <p class="mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
         <p class="mt-2 text-xs text-slate-400">
           {SITE.author} · <time datetime={updated ?? published}>{formatDateLong(updated ?? published)} 수정</time>

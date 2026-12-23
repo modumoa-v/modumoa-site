@@ -1,15 +1,14 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Faq from '../../components/Faq.astro';
 import NextPicks from '../../components/NextPicks.astro';
-import QuizTabs from '../../components/QuizTabs.astro';
-import { BUILD_DATE, UPDATED_AT, daysBetween, formatMonthDay, formatUpdatedAt } from '../../lib/events';
+import { BUILD_DATE, UPDATED_AT, daysBetween, formatMonthDay } from '../../lib/events';
 import { apptechDays, dailyPosts } from '../../lib/content';
 import { APPTECH_APPS, fullRow, quizName } from '../../lib/apptech';
 import QuizLive from '../../components/QuizLive.astro';
-import QuizRow from '../../components/QuizRow.astro';
+import QuizCard from '../../components/QuizCard.astro';
+import QuizHead from '../../components/QuizHead.astro';
 import { breadcrumb, faqPage, webPage } from '../../lib/seo';
 
 /**
@@ -54,26 +53,19 @@ const faqLd = [
   ...FAQ,
 ];
 const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'CollectionPage', name: title, description, path, dateModified: UPDATED_AT }), faqPage(faqLd)];
-const CARD = 'divide-y divide-slate-100 overflow-hidden rounded-2xl border border-slate-200 bg-white';
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" noindex={stale} jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
-    <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
-    <header class="mt-2">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span data-quiz-date>{fullDate}</span><br class="sm:hidden" /> <span data-quiz-name>{name}</span> 정답</h1>
-      <p class="mt-1.5 text-[13px] text-slate-500"><time data-quiz-time datetime={UPDATED_AT}>{formatUpdatedAt()} 갱신</time></p>
-    </header>
-    <QuizTabs current={app.key} />
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
+    <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
 
-    <section class="mt-4 max-sm:mt-3" aria-label="오늘 정답" data-quiz-group={app.key}>
-      <dl class:list={[CARD, 'shadow-sm max-sm:shadow-none']} data-quiz-rows hidden={!today}>{today?.slots.map((q) => <QuizRow row={fullRow(q, today.date)} />)}</dl>
-      <p id="quiz-none" hidden={Boolean(today)} class="rounded-2xl border border-slate-200 bg-white px-4 py-5 text-[15px] leading-relaxed text-slate-700">
-        <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
-      </p>
-      <p class="mt-2 text-[13px] leading-relaxed text-slate-500">
-        <span id="quiz-no-main" hidden={!today || hasMain}>오늘 {app.main} 정답은 아직 확인하지 못했습니다. </span>회차마다 문제가 다를 수 있으니 앱의 문제와 맞춰 보세요.
-      </p>
+    <section class="mt-3" aria-label="오늘 정답">
+      <QuizCard group={app.key} label={`${app.label} 퀴즈`} color={app.color} rows={(today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))}>
+        <p id="quiz-none" hidden={Boolean(today)} class="px-4 py-4 text-[15px] leading-relaxed text-slate-700 max-sm:px-3.5">
+          <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
+        </p>
+      </QuizCard>
+      <p id="quiz-no-main" hidden={!today || hasMain} class="mt-3 text-[13px] leading-relaxed text-slate-500">오늘 {app.main} 정답은 아직 확인하지 못했습니다.</p>
       <QuizLive feed={feed} />
     </section>
 
@@ -82,22 +74,9 @@ const CARD = 'divide-y divide-slate-100 overflow-hidden rounded-2xl border borde
     {past.length > 0 && (
       <section class="mt-8" aria-labelledby="past-heading" data-track-section="quiz-past">
         <h2 id="past-heading" class="text-lg font-extrabold tracking-tight text-slate-900">지난 정답</h2>
-        {past.map((d) => (
-          <div class="mt-3">
-            <h3 class="text-sm font-bold text-slate-600">{formatMonthDay(d.date)}</h3>
-            <dl class:list={[CARD, 'mt-1.5']}>
-              {d.slots.map((q) => (
-                <div class="px-4 py-2.5 max-sm:px-3.5 lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-baseline lg:gap-x-6">
-                  <dt class="text-[15px] font-bold leading-snug text-slate-900">{q.name}</dt>
-                  <dd class="mt-0.5 text-sm leading-relaxed text-slate-600 lg:mt-0">
-                    {q.question && <span class="block">{q.question}</span>}
-                    정답 <strong class="font-extrabold text-sky-900">{q.answer}</strong>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
+        <div class="mt-3 space-y-3">
+          {past.map((d) => <QuizCard label={formatMonthDay(d.date)} rows={d.slots.map((q) => fullRow(q, d.date, app.label))} />)}
+        </div>
       </section>
     )}
 

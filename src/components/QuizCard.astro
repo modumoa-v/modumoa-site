@@ -1,0 +1,24 @@
+---
+/** 퀴즈 묶음 하나: 머리말(앱 이름 또는 날짜 · 개수) 아래에 정답 줄. 전체 · 앱별 · 지난 정답이 모두 이 모양이다 */
+import QuizRow from './QuizRow.astro';
+import type { QuizRow as Row } from '../lib/apptech';
+interface Props {
+  label: string;
+  rows: Row[];
+  color?: string;
+  /** 새 정답을 합칠 칸의 이름 (scripts/quiz-live.ts) */
+  group?: string;
+  hidden?: boolean;
+}
+const { label, rows, color, group, hidden = false } = Astro.props;
+---
+
+<section data-quiz-group={group} hidden={hidden} aria-label={label} class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
+  <h2 class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 max-sm:px-3.5">
+    {color && <span class="size-2.5 rounded-full" style={`background:${color}`} aria-hidden="true" />}
+    <span class="text-lg font-extrabold text-slate-900">{label}</span>
+    <span class="ml-auto text-xs font-bold tabular-nums text-sky-700"><span data-quiz-n>{rows.length}</span>개</span>
+  </h2>
+  <slot />
+  <dl class="divide-y divide-slate-100" data-quiz-rows>{rows.map((r) => <QuizRow row={r} />)}</dl>
+</section>

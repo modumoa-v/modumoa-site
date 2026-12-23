@@ -51,7 +51,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
-  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600">

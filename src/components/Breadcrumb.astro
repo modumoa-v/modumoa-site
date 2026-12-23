@@ -11,7 +11,7 @@ interface Props {
 const { trail, back } = Astro.props;
 ---
 
-<nav aria-label="현재 위치" class:list={['flex items-center text-xs text-slate-500', back ? 'justify-between gap-4' : 'gap-1.5 overflow-hidden']}>
+<nav aria-label="현재 위치" class:list={['flex min-h-11 items-center text-xs text-slate-500', back ? 'justify-between gap-4' : 'gap-1.5 overflow-hidden']}>
   {
     back && (
       <a id="way-back" href={back.path} data-follow={back.follow ? '' : undefined} data-label="뒤로 단추" class="-ml-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg pl-1 pr-3 text-[15px] font-bold text-slate-800 transition hover:bg-slate-100 hover:text-emerald-700">
@@ -37,29 +37,29 @@ const { trail, back } = Astro.props;
       })
     }
   </span>
+  {
+    back && (
+      <script is:inline>
+        // 그려지기 전에 단추를 정한다. 바로 앞 화면이 그 목록이면 브라우저의 뒤로 가기를 써서 보던 자리로 돌아간다
+        (function () {
+          var a = document.getElementById('way-back');
+          try {
+            var from = JSON.parse(sessionStorage.getItem('modumoa:list') || 'null');
+            if (a.hasAttribute('data-follow') && from && from.url && from.url.charAt(0) === '/' && from.url.charAt(1) !== '/') {
+              a.href = from.url;
+              a.querySelector('span').textContent = from.name;
+            }
+          } catch (e) {}
+          a.addEventListener('click', function (e) {
+            if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || history.length < 2) return;
+            var prev = new URL(document.referrer);
+            if (prev.origin === location.origin && prev.pathname + prev.search === a.pathname + a.search) {
+              e.preventDefault();
+              history.back();
+            }
+          });
+        })();
+      </script>
+    )
+  }
 </nav>
-{
-  back && (
-    <script is:inline>
-      // 그려지기 전에 단추를 정한다. 바로 앞 화면이 그 목록이면 브라우저의 뒤로 가기를 써서 보던 자리로 돌아간다
-      (function () {
-        var a = document.getElementById('way-back');
-        try {
-          var from = JSON.parse(sessionStorage.getItem('modumoa:list') || 'null');
-          if (a.hasAttribute('data-follow') && from && from.url && from.url.charAt(0) === '/' && from.url.charAt(1) !== '/') {
-            a.href = from.url;
-            a.querySelector('span').textContent = from.name;
-          }
-        } catch (e) {}
-        a.addEventListener('click', function (e) {
-          if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || history.length < 2) return;
-          var prev = new URL(document.referrer);
-          if (prev.origin === location.origin && prev.pathname + prev.search === a.pathname + a.search) {
-            e.preventDefault();
-            history.back();
-          }
-        });
-      })();
-    </script>
-  )
-}

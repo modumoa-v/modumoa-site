@@ -88,7 +88,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="daily" ogImage="/og/page/daily.png" jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <header class="mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{fullDate}<br class="sm:hidden" /> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>

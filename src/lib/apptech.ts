@@ -59,12 +59,12 @@ export function briefRow(q: QuizSlot, label = ''): QuizRow {
   const title = label && label !== 'KB' && q.name.startsWith(`${label} `) ? q.name.slice(label.length + 1) : q.name;
   return { title, sub: '', question: '', answer: q.answer };
 }
-/** 앱별 화면의 줄 (「그 밖의 퀴즈」는 따로 들어갈 화면이 없어 전체 화면에서도 이 줄을 쓴다) */
-export const fullRow = (q: QuizSlot, date: string): QuizRow => ({ title: q.name, sub: noteOf(q, date), question: q.question ?? '', answer: q.answer });
+/** 앱별 화면의 줄: 이름은 전체 화면과 똑같이 적고 회차와 문제를 덧붙인다 (「그 밖의 퀴즈」는 따로 들어갈 화면이 없어 전체 화면에서도 이 줄을 쓴다) */
+export const fullRow = (q: QuizSlot, date: string, label = ''): QuizRow => ({ title: briefRow(q, label).title, sub: noteOf(q, date), question: q.question ?? '', answer: q.answer });
 
 /** 제목에 쓰는 이름: 그날 대표 퀴즈 정답이 있을 때만 대표 이름을 쓴다 */
 export function quizName(app: { label: string; main: string }, slots: QuizSlot[]): string {
   return slots.some((q) => q.name.includes(app.main)) ? app.main : `${app.label} 퀴즈`;
 }
 export const basisText = (date: string, today: string) =>
-  date === today ? `${monthDay(date)} 기준입니다.` : `오늘 것은 아직 올라오지 않았습니다. 가장 최근인 ${monthDay(date)} 정답입니다.`;
+  date === today ? '' : `오늘 것은 아직 올라오지 않았습니다. 가장 최근인 ${monthDay(date)} 정답입니다.`;

@@ -30,7 +30,7 @@ const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
-  <div class="mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
+  <div class="mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total}건</span></h1>
     <p class="mt-2 text-[15px] text-slate-600">마감 임박순 · {n}/{page.lastPage}쪽. 조건으로 골라 보려면 <a href="/" class="font-semibold text-emerald-700 underline">홈의 검색·필터</a>를 쓰세요.</p>
