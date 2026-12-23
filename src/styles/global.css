@@ -1105,19 +1105,20 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 /*
  * 티켓 세 장의 색 (PC): 화면을 열 때마다 열 벌 가운데 하나. 번호는 BaseLayout 이 그리기 전에 정한다.
  * 밝기와 진하기가 비슷하고 색상이 65도 넘게 떨어진 것만 골랐다. 어느 색이든 글자 대비는 9 이상.
+ * --m 은 같은 화면 아래쪽 「큰 혜택」 티켓의 색: 위 티켓(--t)에 안 쓴 색만 쓴다.
  */
 @media (width >= 640px) {
-  :root { --t1: #99e5c3; --t2: #ffbc9d; --t3: #ffdb70; }
-  [data-mix='1'] { --t1: #ffdb70; --t2: #cdbfff; --t3: #93dfe0; }
-  [data-mix='2'] { --t1: #99e5c3; --t2: #ffbc9d; --t3: #cdbfff; }
-  [data-mix='3'] { --t1: #ffbc9d; --t2: #93dfe0; --t3: #cdbfff; }
-  [data-mix='4'] { --t1: #99e5c3; --t2: #aaccfa; --t3: #ffbc9d; }
-  [data-mix='5'] { --t1: #ffdb70; --t2: #aaccfa; --t3: #ffb9cd; }
-  [data-mix='6'] { --t1: #93dfe0; --t2: #ffdb70; --t3: #ffb9cd; }
-  [data-mix='7'] { --t1: #99e5c3; --t2: #ffb9cd; --t3: #aaccfa; }
-  [data-mix='10'] { --t1: #ffdb70; --t2: #99e5c3; --t3: #cdbfff; }
-  [data-mix='8'] { --t1: #99e5c3; --t2: #ebbdf0; --t3: #ffbc9d; }
-  [data-mix='9'] { --t1: #93dfe0; --t2: #ffdb70; --t3: #ebbdf0; }
+  :root { --t1: #99e5c3; --t2: #ffbc9d; --t3: #ffdb70; --m1: #ffb9cd; --m2: #93dfe0; --m3: #cdbfff; }
+  [data-mix='1'] { --t1: #ffdb70; --t2: #cdbfff; --t3: #93dfe0; --m1: #aaccfa; --m2: #99e5c3; --m3: #ffbc9d; }
+  [data-mix='2'] { --t1: #99e5c3; --t2: #ffbc9d; --t3: #cdbfff; --m1: #ffb9cd; --m2: #93dfe0; --m3: #ffdb70; }
+  [data-mix='3'] { --t1: #ffbc9d; --t2: #93dfe0; --t3: #cdbfff; --m1: #aaccfa; --m2: #ffb9cd; --m3: #ffdb70; }
+  [data-mix='4'] { --t1: #99e5c3; --t2: #aaccfa; --t3: #ffbc9d; --m1: #ebbdf0; --m2: #ffdb70; --m3: #93dfe0; }
+  [data-mix='5'] { --t1: #ffdb70; --t2: #aaccfa; --t3: #ffb9cd; --m1: #cdbfff; --m2: #ffbc9d; --m3: #99e5c3; }
+  [data-mix='6'] { --t1: #93dfe0; --t2: #ffdb70; --t3: #ffb9cd; --m1: #ffbc9d; --m2: #ebbdf0; --m3: #99e5c3; }
+  [data-mix='7'] { --t1: #99e5c3; --t2: #ffb9cd; --t3: #aaccfa; --m1: #ebbdf0; --m2: #93dfe0; --m3: #ffbc9d; }
+  [data-mix='10'] { --t1: #ffdb70; --t2: #99e5c3; --t3: #cdbfff; --m1: #aaccfa; --m2: #ebbdf0; --m3: #ffbc9d; }
+  [data-mix='8'] { --t1: #99e5c3; --t2: #ebbdf0; --t3: #ffbc9d; --m1: #cdbfff; --m2: #ffdb70; --m3: #93dfe0; }
+  [data-mix='9'] { --t1: #93dfe0; --t2: #ffdb70; --t3: #ebbdf0; --m1: #ffb9cd; --m2: #aaccfa; --m3: #99e5c3; }
   .coupons > .coupon:nth-child(3n + 1) { --tint: var(--t1); }
   .coupons > .coupon:nth-child(3n + 2) { --tint: var(--t2); }
   .coupons > .coupon:nth-child(3n) { --tint: var(--t3); }

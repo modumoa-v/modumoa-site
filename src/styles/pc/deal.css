@@ -160,9 +160,9 @@
     padding: 16px 0 0;
     border: 0;
   }
-  .deal-money > a:nth-child(1) { --stock: var(--t1); }
-  .deal-money > a:nth-child(2) { --stock: var(--t2); }
-  .deal-money > a:nth-child(3) { --stock: var(--t3); }
+  .deal-money > a:nth-child(1) { --stock: var(--m1); }
+  .deal-money > a:nth-child(2) { --stock: var(--m2); }
+  .deal-money > a:nth-child(3) { --stock: var(--m3); }
   .deal-money > a:nth-child(n) {
     position: relative;
     display: grid;
