@@ -949,9 +949,21 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   main nav[aria-label='현재 위치'] + * { margin-top: 0.25rem; }
 }
 
-/* 퀴즈 전체 화면(PC): 캐시워크가 오른쪽 칸을 세로로 차지한다 */
-@media (width >= 64rem) {
-  .quiz-grid:has(> [data-quiz-group='cashwalk']:not([hidden])) { grid-template-rows: auto auto auto 1fr; }
-  .quiz-grid:has(> [data-quiz-group='cashwalk']:not([hidden])) > :not([data-quiz-group='cashwalk']) { grid-column: 1; }
-  .quiz-grid > [data-quiz-group='cashwalk'] { grid-column: 2; grid-row: 1 / span 4; }
+/* 퀴즈 정답표 — 전체 · 앱별 · 지난 정답이 같은 틀을 쓴다. 좁은 화면은 묶음마다 카드, PC 는 한 장의 표(왼쪽 묶음 이름, 오른쪽 줄) */
+.quiz-sheet { display: grid; gap: 0.75rem; }
+@media (min-width: 64rem) {
+  .quiz-sheet { display: block; overflow: hidden; border: 1px solid var(--color-slate-200); border-radius: 1rem; background: #fff; }
+  .quiz-group:not([hidden]) { display: grid; grid-template-columns: 14.5rem minmax(0, 1fr); border: 0; border-radius: 0; box-shadow: none; }
+  .quiz-group:not([hidden]) ~ .quiz-group:not([hidden]) { border-top: 1px solid var(--color-slate-200); }
+  .quiz-group > h2 { align-self: start; border: 0; background: none; padding: 0.875rem 0 0.875rem 1.25rem; }
+  .quiz-group > h2 [data-quiz-label] { font-size: 1rem; white-space: nowrap; }
+  .quiz-group > :not(h2) { grid-column: 2; margin-right: 1.25rem; }
+  .quiz-group dl { display: grid; column-gap: 2.5rem; overflow: hidden; }
+  .quiz-group dl > [data-quiz-row] { display: grid; grid-template-columns: minmax(0, 1fr) clamp(13rem, 21vw, 17.5rem); column-gap: 1.5rem; margin-top: -1px; border-top: 1px solid var(--color-slate-100); border-bottom: 0; padding: 0.8125rem 0; }
+  .quiz-group dt { display: grid; grid-template-columns: clamp(12rem, 20vw, 16.5rem) minmax(0, 1fr); column-gap: 1.5rem; }
+  .quiz-group [data-q] { margin-top: 0; }
+  /* 전체 화면은 이름과 정답뿐이라 두 줄씩 나란히 놓는다 */
+  .quiz-brief .quiz-group dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .quiz-brief .quiz-group dl > [data-quiz-row] { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); column-gap: 1rem; }
+  .quiz-brief .quiz-group dt { display: block; }
 }

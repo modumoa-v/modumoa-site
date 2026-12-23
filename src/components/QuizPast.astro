@@ -6,9 +6,8 @@ import { formatMonthDay } from '../lib/events';
 interface Props {
   days: { date: string; slots: QuizSlot[] }[];
   label: string;
-  limit?: number;
 }
-const { days, label, limit } = Astro.props;
+const { days, label } = Astro.props;
 ---
 
-{days.map((d) => <QuizCard label={formatMonthDay(d.date)} limit={limit} rows={groupRows(label, d.slots.map((q) => fullRow(q, d.date, label))).rows} />)}
+{days.map((d) => <QuizCard label={formatMonthDay(d.date)} limit={5} rows={groupRows(label, d.slots.map((q) => fullRow(q, d.date, label))).rows} />)}
