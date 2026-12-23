@@ -1,0 +1,44 @@
+name: Quiz KV sync
+
+# 오늘의 앱테크 퀴즈 정답(데일리 글 apptech + 공개 뉴스 피드)을 모아 /api/quiz KV 로 올린다.
+# 빌드·커밋·푸시는 하지 않는다. 저장소 권한은 읽기만, 비밀값은 QUIZ_PUSH_TOKEN 하나뿐.
+# 스케줄은 UTC 기준 (KST = UTC + 9시간).
+
+on:
+  schedule:
+    # KST 09:20~09:50 (UTC 00:20~00:50) — 10분 간격
+    - cron: '20,30,40,50 0 * * *'
+    # KST 10:00~10:50 (UTC 01:00~01:50) — 10분 간격
+    - cron: '*/10 1 * * *'
+    # KST 13:00~16:30 (UTC 04:00~07:30) — 30분 간격
+    - cron: '0,30 4-7 * * *'
+    # KST 17:00 (UTC 08:00)
+    - cron: '0 8 * * *'
+  # 수동 테스트용 버튼
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quiz-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (스크립트와 데일리 글만)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            scripts
+            src/content/daily
+
+      - name: Sync quiz answers to KV
+        env:
+          QUIZ_API_URL: https://modumoai.com/api/quiz
+          QUIZ_PUSH_TOKEN: ${{ secrets.QUIZ_PUSH_TOKEN }}
+        run: python3 scripts/sync_quiz_kv.py
