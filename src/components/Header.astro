@@ -28,6 +28,18 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
             <path d="M4 19h16" />
           </svg>
         </span>
+        {/* 사이트 아이콘(public/favicon.svg)과 같은 그림. 늦게 떠서 글자가 밀리지 않게 화면에 바로 그린다 */}
+        <svg viewBox="0 0 512 512" class="size-8 shrink-0 max-sm:hidden" aria-hidden="true">
+          <defs>
+            <mask id="logo-m" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512"><rect width="512" height="512" fill="#fff" /><circle cx="64" cy="256" r="32" /><circle cx="448" cy="256" r="32" /></mask>
+            <clipPath id="logo-r"><rect x="256" width="256" height="512" /></clipPath>
+          </defs>
+          <rect width="512" height="512" rx="116" fill="#e74724" />
+          <g mask="url(#logo-m)" stroke-width="24" stroke-linejoin="round">
+            <path d="M76 144 L164 144 L256 286 L348 144 L436 144 L436 368 L76 368 Z" fill="#fffefa" stroke="#fffefa" />
+            <path clip-path="url(#logo-r)" d="M76 144 L164 144 L256 286 L348 144 L436 144 L436 368 L76 368 Z" fill="#ffdb70" stroke="#ffdb70" />
+          </g>
+        </svg>
         <span class="text-[30px] font-black leading-none tracking-[-0.08em] text-(--brand) max-sm:sr-only">모두모아</span>
       </a>
 
