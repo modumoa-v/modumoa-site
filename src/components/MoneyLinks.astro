@@ -29,9 +29,9 @@ const topCard = cards[0];
 const parkingAlts = parking.map((p) => ({ n: won(p.perDay), s: [`${p.bank} ${p.product}`] }));
 const cardAlts = cards.map((x) => ({ n: won(x.cashback), s: [issuerAndName(x.issuer, x.name)] }));
 const calcAlts = [
-  { n: '세후 이자·지원금', s: ['예금·적금·파킹통장 이자,', '출산·육아 지원금'], h: '/calc/' },
-  { n: '연봉 실수령액', s: ['세금·4대 보험을 뺀', '한 달 월급'], h: '/calc/salary/' },
-  { n: '육아휴직 급여', s: ['통상임금으로 계산하는', '달마다 받는 금액'], h: '/calc/parental-leave/' },
+  { n: '연봉 실수령액', s: ['세금·4대 보험 뺀 월급'], h: '/calc/salary/' },
+  { n: '세후 이자', s: ['예금·적금 세금 뺀 이자'], h: '/calc/interest/' },
+  { n: '육아휴직 급여', s: ['휴직 중 달마다 받는 돈'], h: '/calc/parental-leave/' },
 ];
 const cardMonth = Number(CARDS.month.split('-')[1]);
 ---
@@ -64,8 +64,8 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
     </a>
     <a href="/calc/" data-alts={JSON.stringify(calcAlts)} class="max-sm:border-t max-sm:border-slate-200 max-sm:py-3 max-sm:transition max-sm:hover:border-violet-300">
       <span class="text-xs font-bold text-violet-700 sm:text-slate-900"><svg class="money-icon max-sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5" /><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16.5h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.2" /></svg>계산기</span>
-      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900"><span class="sm:hidden">세후 이자·지원금 바로 계산</span><span class="formula max-sm:hidden">세후 이자·지원금</span></span>
-      <span class="deal-sub max-sm:hidden"><span>예금·적금·파킹통장 이자,</span> <span>출산·육아 지원금</span></span>
+      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900"><span class="sm:hidden">세후 이자·지원금 바로 계산</span><span class="formula max-sm:hidden">{calcAlts[0].n}</span></span>
+      <span class="deal-sub max-sm:hidden">{calcAlts[0].s[0]}</span>
       <span class="deal-go max-sm:hidden"><span>계산기</span><b>보기</b></span>
     </a>
   </div>
