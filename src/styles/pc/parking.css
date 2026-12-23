@@ -41,7 +41,7 @@
   /* 1~3위 줄은 맨 위의 티켓 세 장, 그 아래로 칸 이름과 4위부터의 줄 */
   .parking-table { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(10px, 1.32vw, 18px); align-items: start; }
   .parking-table tbody { display: contents; }
-  .parking-table thead { display: block; grid-column: 1 / -1; order: 1; margin-top: 26px; }
+  .parking-table thead { display: block; grid-column: 1 / -1; order: 1; margin-top: 14px; }
   .parking-table tbody tr:nth-child(n + 4) { grid-column: 1 / -1; order: 2; }
   .parking-table tr { display: grid; grid-template-columns: var(--cols); }
   .parking-table :is(th, td) { padding: 0; }
@@ -71,7 +71,8 @@
 
   .parking-table tbody [data-cell='link'] { grid-column: 6; justify-self: end; }
   .parking-table [data-cell='link'] a { height: 35px; padding: 0 12px; border-color: var(--color-slate-200); border-radius: 7px; background: var(--paper); color: var(--color-slate-900); font-size: 14px; font-weight: 600; letter-spacing: -0.025em; }
-  .parking-table [data-cell='link'] a > span:last-child { font-size: 16px; line-height: 1; }
+  .parking-table [data-cell='link'] a > [aria-hidden] { display: none; }
+  .parking-table [data-cell='link'] a:hover { border-color: currentColor; color: var(--brand); }
   .parking-table [data-cell='product'] details { grid-area: 1 / 2 / 4 / -1; margin: 0; pointer-events: none; }
   .parking-table [data-cell='product'] details > * { pointer-events: auto; }
   .parking-table [data-cell='product'] summary { display: flex; width: fit-content; min-height: 0; height: 88px; margin: 0 130px 0 auto; padding: 0; border: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.025em; }
@@ -79,46 +80,47 @@
   .parking-table [data-cell='product'] summary:hover { color: var(--brand); }
   .parking-table [data-cell='product'] details > ul { margin: 0; padding: 0 0 20px 17px; border-radius: 0; background: none; }
 
-  /* 1~3위 티켓 — 메인의 추천 티켓과 같은 모양이고, 오른쪽 조각에 금리와 이자를 둔다. 금액을 바꾸면 줄이 자리를 옮기므로 색도 모양도 자리로 정한다 */
-  .parking-page { --stub: 37%; --pad: clamp(13px, 1.75vw, 24px); }
+  /* 1~3위 — 위는 티켓(왼쪽 세 줄과 오른쪽 조각 세 줄의 높이가 같다), 아래는 조건과 공식 페이지. 금액을 바꾸면 줄이 자리를 옮기므로 색도 모양도 자리로 정한다 */
+  .parking-page { --stub: 36%; --pad: clamp(13px, 1.75vw, 24px); }
   .parking-table tbody tr:nth-child(-n + 3) {
     --tint: var(--t1);
     position: relative;
-    grid-template: 'rank bank eff' 27px 'name name eff' 38px 'more more day' minmax(44px, auto) / auto minmax(0, 1fr) var(--stub);
+    isolation: isolate;
+    grid-template: 'rank bank eff' 26px 'name name eff' 36px 'most most day' 24px '. . .' 17px 'foot foot foot' minmax(52px, auto) / auto minmax(0, 1fr) var(--stub);
     column-gap: 9px;
-    min-height: 154px;
-    padding: 21px 0 14px var(--pad);
+    padding: 19px 0 0;
     border: 0;
-    border-radius: 13px;
-    background: var(--tint);
     color: #232320;
   }
   .parking-table tbody tr:nth-child(2) { --tint: var(--t2); }
   .parking-table tbody tr:nth-child(3) { --tint: var(--t3); }
-  /* 절취선과 위아래 홈 */
-  .parking-table tbody tr:nth-child(-n + 3)::before { content: ''; position: absolute; inset: 12px var(--stub) 12px auto; border-left: 1.5px dashed #23232055; }
-  .parking-table tbody tr:nth-child(-n + 3)::after { content: ''; position: absolute; inset: 0 calc(var(--stub) - 9px) 0 auto; width: 18px; background: radial-gradient(circle at 50% 0, var(--paper) 8.6px, transparent 9.2px) top / 100% 10px no-repeat, radial-gradient(circle at 50% 100%, var(--paper) 8.6px, transparent 9.2px) bottom / 100% 10px no-repeat; pointer-events: none; }
-  .parking-table tbody tr:nth-child(-n + 3) :is(td, span, a, summary, ul) { color: inherit; }
-  .parking-table tbody tr:nth-child(-n + 3) [data-cell='rank'] { grid-area: rank; display: block; width: auto; height: auto; margin: 0; padding: 5px 8px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+  /* 티켓 바탕과 절취선, 위아래 홈 */
+  .parking-table tbody tr:nth-child(-n + 3)::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 122px; border-radius: 13px; background: repeating-linear-gradient(#23232055 0 4px, transparent 4px 7px) right var(--stub) center / 1.5px calc(100% - 26px) no-repeat, var(--tint); }
+  .parking-table tbody tr:nth-child(-n + 3)::after { content: ''; position: absolute; top: 0; right: calc(var(--stub) - 9px); width: 18px; height: 122px; background: radial-gradient(circle at 50% 0, var(--paper) 8.6px, transparent 9.2px) top / 100% 10px no-repeat, radial-gradient(circle at 50% 100%, var(--paper) 8.6px, transparent 9.2px) bottom / 100% 10px no-repeat; pointer-events: none; }
+  .parking-table tbody tr:nth-child(-n + 3) :is(td, span, summary, ul) { color: inherit; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='rank'] { grid-area: rank; display: block; width: auto; height: auto; margin: 0 0 0 var(--pad); padding: 5px 8px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
   .parking-page:not(:has(#best-line[hidden])) .parking-table tbody tr:nth-child(-n + 3) [data-cell='rank']::after { content: '위'; margin-left: 1px; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) { grid-area: bank; flex-wrap: nowrap; align-self: center; min-width: 0; padding: 0; white-space: nowrap; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) > span { color: inherit; font-size: 14px; font-weight: 650; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) > span:nth-child(2) { display: none; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) > span:nth-child(3) { overflow: hidden; padding: 0; background: none; font-size: 12px; font-weight: 750; text-overflow: ellipsis; }
-  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(2) { grid-area: name; align-self: center; overflow: hidden; padding: 0; font-size: clamp(18px, 1.6vw, 23px); font-weight: 830; letter-spacing: -0.05em; text-overflow: ellipsis; white-space: nowrap; }
-  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(3), .parking-table tbody tr:nth-child(-n + 3) td:has([data-month]) { display: none; }
-  .parking-table tbody tr:nth-child(-n + 3) td[data-label] { grid-area: eff; align-self: start; justify-self: end; padding: 0 var(--pad) 0 0; font-size: 16px; font-weight: 740; line-height: 1.15; letter-spacing: -0.035em; text-align: right; }
-  .parking-table tbody tr:nth-child(-n + 3) td:has([data-day]) { grid-area: day; }
-  .parking-table tbody tr:nth-child(-n + 3) td[data-label]::before { content: attr(data-label); display: block; margin-bottom: 1px; font-size: 13px; font-weight: 600; line-height: 1.4; letter-spacing: -0.03em; }
-  .parking-table tr:nth-child(-n + 3) :is([data-eff], [data-day]) { margin-right: 1px; font-size: clamp(20px, 1.85vw, 27px); font-weight: 830; }
-  .parking-table tr:nth-child(-n + 3) td:has([data-eff]) > span + span { margin: 0; font-size: 16px; line-height: 1; }
-  .parking-table tbody tr:nth-child(-n + 3) [data-cell='link'] { grid-area: more; align-self: start; justify-self: end; margin: 0; }
-  .parking-table tr:nth-child(-n + 3) [data-cell='link'] a { height: 44px; padding: 0 10px 0 0; border: 0; background: none; font-weight: 640; letter-spacing: -0.03em; }
-  .parking-table tr:nth-child(-n + 3) [data-cell='link'] a > span:not(:last-child) { padding: 0 4px; border-radius: 4px; background: #232320; color: var(--tint); }
-  .parking-table tr:nth-child(-n + 3) [data-cell='product'] details { grid-area: more; }
-  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { height: 44px; margin: 0; padding: 0; font-weight: 640; letter-spacing: -0.03em; }
-  .parking-table tbody tr:nth-child(-n + 3) :is(a, summary):hover { color: inherit; text-decoration: underline; text-underline-offset: 4px; }
-  .parking-table tr:nth-child(-n + 3) details > ul { padding: 2px 8px 8px 17px; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(2) { grid-area: name; align-self: center; overflow: hidden; padding: 0 0 0 var(--pad); font-size: clamp(18px, 1.6vw, 23px); font-weight: 830; letter-spacing: -0.05em; text-overflow: ellipsis; white-space: nowrap; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(3) { grid-area: most; align-self: center; padding: 0 0 0 var(--pad); font-weight: 600; text-align: left; }
+  .parking-table tbody tr:nth-child(-n + 3) td:has([data-month]) { display: none; }
+  .parking-table tbody tr:nth-child(-n + 3) td[data-label] { grid-area: eff; align-self: start; justify-self: stretch; padding: 0; font-size: 18px; font-weight: 800; line-height: 36px; letter-spacing: -0.035em; text-align: center; }
+  .parking-table tbody tr:nth-child(-n + 3) td[data-label]::before { content: attr(data-label); display: block; font-size: 14px; font-weight: 650; line-height: 26px; letter-spacing: -0.03em; }
+  .parking-table tr:nth-child(-n + 3) [data-eff] { margin: 0; font-size: clamp(21px, 2vw, 29px); font-weight: 840; }
+  .parking-table tr:nth-child(-n + 3) td:has([data-eff]) > span + span { margin: 0; font-size: 18px; line-height: 1; }
+  .parking-table tbody tr:nth-child(-n + 3) td:has([data-day]) { grid-area: day; align-self: center; font-size: 14px; font-weight: 650; line-height: 24px; letter-spacing: -0.02em; }
+  .parking-table tbody tr:nth-child(-n + 3) td:has([data-day])::before { content: '세후 하루 '; display: inline; font: inherit; letter-spacing: inherit; }
+  .parking-table tr:nth-child(-n + 3) [data-day] { margin: 0; font-size: inherit; font-weight: 800; }
+  /* 티켓 아래 줄 (카드 캐시백 화면과 같은 자리) */
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='link'] { grid-area: foot; align-self: start; justify-self: end; margin: 9px 0 0; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='link'] a { height: 34px; padding: 0 11px; font-size: 13px; font-weight: 700; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] details { grid-area: foot; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { height: 52px; margin: 0; padding: 0; color: #232320; font-weight: 650; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary:hover { color: var(--brand); }
+  .parking-table tr:nth-child(-n + 3) details > ul { padding: 2px 8px 12px 17px; }
 
   /* 다른 금액으로 가는 단추 */
   .parking-links a { border-color: var(--color-slate-200); border-radius: 7px; background: none; box-shadow: none; color: var(--color-slate-900); font-weight: 620; }
@@ -158,23 +160,23 @@
   .parking-ask > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .parking-table { column-gap: 7px; }
 }
-/* 좁은 창의 티켓: 이름은 두 줄까지, 조건과 공식 페이지는 위아래로 */
+/* 좁은 창의 티켓 */
 @media (640px <= width < 1100px) {
-  .parking-page { --stub: 40%; --pad: 11px; }
-  .parking-table tbody tr:nth-child(-n + 3) { grid-template: 'rank bank eff' 25px 'name name eff' 44px 'more more day' minmax(56px, auto) / auto minmax(0, 1fr) var(--stub); column-gap: 6px; padding-block: 16px 13px; }
+  .parking-page { --stub: 40%; --pad: 12px; }
+  .parking-table tbody tr:nth-child(-n + 3) { column-gap: 6px; }
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='rank'] { padding: 4px 6px; font-size: 12px; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) { overflow: hidden; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) > span { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; }
-  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(2) { font-size: 16px; line-height: 1.25; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
-  .parking-table tbody tr:nth-child(-n + 3) td[data-label], .parking-table tr:nth-child(-n + 3) td:has([data-eff]) > span + span { font-size: 13px; }
-  .parking-table tbody tr:nth-child(-n + 3) td[data-label]::before { font-size: 11.5px; }
-  .parking-table tr:nth-child(-n + 3) :is([data-eff], [data-day]) { font-size: 19px; }
-  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary, .parking-table tr:nth-child(-n + 3) [data-cell='link'] a { height: 27px; font-size: 12.5px; }
-  .parking-table tbody tr:nth-child(-n + 3) [data-cell='link'] { justify-self: start; margin-top: 28px; }
-  .parking-table tr:nth-child(-n + 3) details > ul { padding-top: 32px; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(2) { font-size: 15.5px; line-height: 1.12; white-space: normal; word-break: keep-all; overflow-wrap: anywhere; }
+  .parking-table tbody tr:nth-child(-n + 3) td[data-label]::before, .parking-table tbody tr:nth-child(-n + 3) td:has([data-day]) { font-size: 12.5px; }
+  .parking-table tbody tr:nth-child(-n + 3) td:has([data-day])::before { content: '하루 '; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='link'] { margin-top: 9px; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='link'] a { height: 34px; padding: 0 9px; font-size: 12.5px; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { height: 52px; margin: 0; padding: 0; font-size: 12.5px; }
 }
 @media (640px <= width < 740px) {
-  .parking-page { --stub: 45%; --pad: 9px; }
-  .parking-table tbody tr:nth-child(-n + 3) td[data-label]::before { font-size: 11px; letter-spacing: -0.06em; }
-  .parking-table tr:nth-child(-n + 3) :is([data-eff], [data-day]) { font-size: 17px; }
+  .parking-page { --stub: 43%; --pad: 9px; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(2) { font-size: 15px; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='link'] a { padding: 0 7px; font-size: 12px; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { gap: 2px; font-size: 11.5px; letter-spacing: -0.05em; }
 }

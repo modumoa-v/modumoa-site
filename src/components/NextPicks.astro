@@ -22,7 +22,6 @@ const easy = ACTIVE_ITEMS.filter((it) => it.tags.includes('간단')).length;
   picks.length > 0 && (
     <section class="quiz-picks relative mt-6 rounded-2xl border border-slate-200 bg-white p-4 max-sm:mt-4 sm:p-5" aria-labelledby="next-picks-heading" data-track-section="quiz-picks">
       <h2 id="next-picks-heading" class="text-[17px] font-extrabold tracking-tight text-slate-900 sm:text-lg">이런 이벤트는 어떠세요?</h2>
-      <button type="button" class="more-picks" data-label="다른 추천"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.300 4l2.700-2.500M21 20v-5.500h-5.500" /></svg>다른 추천</button>
       <ol class="mt-1.5 divide-y divide-slate-100 lg:mt-3 lg:grid lg:grid-cols-3 lg:divide-x lg:divide-y-0">
         {picks.slice(0, 3).map(({ item, label }, i) => (
           <li class="group relative flex min-h-14 items-center gap-3 py-2 lg:px-5 lg:py-0 lg:first:pl-0 lg:last:pr-0" data-tint={tints[i]} data-deadline={item.deadline}>
@@ -48,7 +47,7 @@ const easy = ACTIVE_ITEMS.filter((it) => it.tags.includes('간단')).length;
               <h3 class="min-w-0">
                 <a href={`/deal/${item.id}/`} class="block outline-none after:absolute after:inset-0 focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
                   <span class="line-clamp-2 break-keep text-balance">{name}</span>
-                  <span class="font-medium">{orgAndTitle(item)}</span>
+                  <span class="font-medium">{item.org || item.title}</span>
                 </a>
               </h3>
               <button type="button" class="cp-save" data-save-for={item.id} data-short aria-pressed="false" aria-label={`찜: ${name}`}>

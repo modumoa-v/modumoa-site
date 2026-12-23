@@ -197,7 +197,6 @@
     font-weight: 650;
     letter-spacing: -.035em;
   }
-  .deal-money .principal { font-size: 13px; font-weight: 500; opacity: .78; }
   .deal-money .figure {
     font-size: clamp(28px, 2.5vw, 34px);
     font-weight: 820;
@@ -218,9 +217,9 @@
     font-size: clamp(12px, 1.04vw, 14px);
     line-height: 1.45;
   }
-  .deal-money > a > .deal-go { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; justify-content: space-between; width: var(--stub); margin: 0; padding-block: 6px 10px; border-left: 1.5px dashed #23232055; color: #232320; }
-  .deal-money > a > .deal-go svg { width: 22px; height: 22px; }
-  .deal-money > a > .deal-go::after { content: ''; width: 72%; height: 32px; background: var(--bars); }
+  .deal-money > a > .deal-go { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; width: var(--stub); margin: 0; padding-block: 0 6px; border-left: 1.5px dashed #23232055; color: #232320; }
+  .deal-money > a > .deal-go b { position: absolute; top: 50%; translate: 0 -50%; font-size: 17px; font-weight: 800; line-height: 1.25; letter-spacing: -0.04em; }
+  .deal-money > a > .deal-go::after { content: ''; width: 72%; height: 28px; margin-top: auto; background: var(--bars); }
   .deal-money .deal-go > span {
     position: absolute;
     width: 1px;
@@ -239,14 +238,12 @@
     .deal-money .figure { font-size: 25px; }
     .deal-money .formula { font-size: 19px; }
     .deal-money .won { font-size: 16px; }
-    .deal-money > a > .deal-go svg { width: 20px; height: 20px; }
-    .deal-money .principal, .deal-money .wide-note { display: none; }
-    .deal-money .deal-sub > span:not(.wide-note) { display: block; }
-  }
-  @media (width >= 1000px) {
-    .deal-money .short-note { display: none; }
+    .deal-money > a > .deal-go b { font-size: 15px; }
+    .deal-money .deal-sub > span { display: block; }
   }
   @media (width < 760px) {
+    .deal-money > a .figure { font-size: 20px; }
+    .deal-money > a .won { font-size: 14px; }
     .deal-money { --inset: 10px; gap: 8px; }
     .deal-money .money-icon { display: none; }
     .deal-money .figure { font-size: 22px; }

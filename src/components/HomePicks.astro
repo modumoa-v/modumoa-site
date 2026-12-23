@@ -1,5 +1,5 @@
 ---
-import { orgAndTitle, shortReward, type Pick } from '../lib/picks';
+import { shortReward, type Pick } from '../lib/picks';
 import { BUILD_DATE, ddayLabel } from '../lib/events';
 import PicksShuffle from './PicksShuffle.astro';
 import { prizeOf, splitReward, type PrizeKey } from '../lib/prize';
@@ -26,7 +26,6 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
   picks.length > 0 && (
     <section id="home-picks" aria-labelledby="home-picks-heading" data-track-section="home-picks" class="mx-auto mt-4 w-full min-w-0 max-w-site px-4 max-sm:my-1.5 max-sm:px-[13px] sm:px-6">
       <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900 sm:text-[22px] sm:tracking-tight">오늘의 추천</h2>
-      <button type="button" class="more-picks" data-label="다른 추천"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.300-4L3 9.500M3 4v5.500h5.500M4 13a8 8 0 0 0 14.300 4l2.700-2.500M21 20v-5.500h-5.500" /></svg>다른 추천</button>
       <ol class="coupons max-sm:grid max-sm:auto-rows-fr max-sm:grid-cols-1 max-sm:divide-y max-sm:divide-slate-100 max-sm:border-b max-sm:border-slate-200">
         {picks.map(({ item, label }, i) => (
           <li class:list={['coupon group relative min-w-0 max-sm:min-h-10 max-sm:items-center max-sm:gap-2 sm:order-none', i < 3 ? 'max-sm:flex' : 'max-sm:hidden']} data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-pick={item.id}>
@@ -37,7 +36,7 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
             <h3 class="min-w-0 max-sm:flex-1">
               <a href={`/deal/${item.id}/`} class="block outline-none after:absolute after:inset-0 focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
                 <span class="line-clamp-2 break-keep text-balance text-sm font-bold text-slate-900 max-sm:py-1.5 max-sm:leading-snug">{parts[i].name}<i class="not-italic sm:hidden">{parts[i].full.slice(parts[i].name.length)}</i></span>
-                <span class="line-clamp-2 break-keep text-balance text-[13px] font-medium text-slate-700 max-sm:sr-only">{orgAndTitle(item)}</span>
+                <span class="line-clamp-2 break-keep text-balance text-[13px] font-medium text-slate-700 max-sm:sr-only">{item.org || item.title}</span>
               </a>
             </h3>
             <button type="button" class="cp-save max-sm:hidden" data-save-for={item.id} data-short aria-pressed="false" aria-label={`찜: ${parts[i].name}`}>

@@ -95,10 +95,10 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
   const kinds: [string, (list: EventItem[]) => EventItem[]][] = [
     ['많이 봤어요', (l) => l.filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)],
     // 오늘 끝나는 것이 없으면 가장 빨리 끝나는 날의 것
-    ['바로 하세요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => first(a.deadline, b.deadline))],
+    ['빨리 하세요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => first(a.deadline, b.deadline))],
     ['많이 뽑아요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => people(b) - people(a))],
     ['새로 왔어요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => first(b.added ?? '', a.added ?? ''))],
-    ['로그인 없이', (l) => l.filter((it) => has(it, '무로그인'))],
+    ['바로 하세요', (l) => l.filter((it) => has(it, '무로그인'))],
   ];
   for (let round = 0; round < 2; round++) {
     for (const [label, choose] of kinds) {
