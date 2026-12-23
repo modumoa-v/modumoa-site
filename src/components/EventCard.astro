@@ -4,14 +4,16 @@ import type { EventItem } from '../lib/events';
 import { addedDate, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, rewardValue, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
-import { phoneName, picOf } from '../lib/prizePic';
+import { phoneName, phoneOrg, picOf } from '../lib/prizePic';
 
 interface Props {
   item: EventItem;
   /** 첫 화면에서 접혀 있는 카드(더 보기로 펼침) */
   hidden?: boolean;
+  /** 폰 티켓의 할 일 자리에 대신 적을 말 (「오늘의 정리」의 고른 이유) */
+  how?: string;
 }
-const { item, hidden = false } = Astro.props;
+const { item, hidden = false, how } = Astro.props;
 
 const dday = ddayLabel(item.deadline, BUILD_DATE);
 const diff = daysBetween(BUILD_DATE, item.deadline);
@@ -105,7 +107,7 @@ const phoneTag = (t: string) =>
     <a href={`/deal/${item.id}/`} aria-label={shownTitle !== item.title ? item.title : undefined} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
       {shownTitle}
     </a>
-    {(item.org || split.people) && <span class="ec-org">{split.people && <b class="ec-on" aria-hidden="true">{split.people}</b>}{item.org}</span>}
+    {(item.org || split.people) && <span class="ec-org">{split.people && <b class="ec-on" aria-hidden="true">{split.people}</b>}{phoneOrg(item.org) === item.org ? item.org : <><span class="ec-of">{item.org}</span><span class="ec-os" aria-hidden="true">{phoneOrg(item.org)}</span></>}</span>}
   </h3>
 
   <p class="ec-meta mt-1.5 text-xs text-slate-500 max-sm:mt-1">
@@ -124,7 +126,7 @@ const phoneTag = (t: string) =>
     )
   }
 
-  <div class="ec-how"><b>{todoRow}</b>{level && <em data-lv={level}>{level}</em>}<small>{where}</small></div>
+  <div class="ec-how"><b>{how ?? todoRow}</b>{level && <em data-lv={level}>{level}</em>}<small>{where}</small></div>
   <div class="ec-when"><b data-dday="long">{diff === 0 ? '오늘 마감' : dday}</b><small>{formatDateShort(item.deadline)}</small></div>
   <div class="ec-tags mt-3 flex flex-wrap gap-1.5 max-sm:mt-1.5">
     {

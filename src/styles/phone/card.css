@@ -29,8 +29,12 @@
   /* 제목은 상세에서 본다. 글자는 화면 낭독과 카드 전체 링크를 위해 남긴다 */
   .event-card .event-title { grid-area: org; min-width: 0; overflow: hidden; font-size: 0; line-height: 20px; white-space: nowrap; }
   .event-card .event-title a { display: block; height: 0; font-size: 0; line-height: 0; }
+  .ec-of { display: none; }
   .ec-on { margin-right: 7px; color: var(--color-slate-900); font-weight: 680; }
-  .ec-org { display: block; overflow: hidden; color: var(--color-slate-500); font-size: 14px; font-weight: 500; text-overflow: ellipsis; }
+  .ec-org { display: block; overflow: hidden; color: var(--color-slate-500); font-size: 14px; font-weight: 500; }
+  /* 긴 주최는 「…」로 끊지 않고 들어가는 낱말까지만 보인다 */
+  .ec-org { height: 20px; overflow-wrap: anywhere; white-space: normal; word-break: keep-all; }
+  .ec-on { white-space: nowrap; }
 
   /* 오른쪽 조각: 절취선과 위아래 반달 */
   .event-card .ec-foot { grid-area: foot; position: static; align-self: stretch; }

@@ -4,6 +4,7 @@ import Breadcrumb from '../../components/Breadcrumb.astro';
 import DailyRow from '../../components/DailyRow.astro';
 import PickCards from '../../components/PickCards.astro';
 import ShortList from '../../components/ShortList.astro';
+import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, byId, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed, isNewToday, type EventItem } from '../../lib/events';
@@ -12,12 +13,13 @@ import { isEasy, missingInfo } from '../../lib/participation.mjs';
 import { pickThree, realAnswer } from '../../lib/picks';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 import '../../styles/pc/daily.css';
+import '../../styles/phone/daily.css';
 
 /**
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
  * 맨 위에 그날의 대표 글(「○월 ○일 이벤트 정리」)을 크게 두고,
  * 그 아래에 events.json 에서 바로 만든 퀴즈 정답·오늘 마감 목록과 날짜별 글 목록을 둔다.
- * 휴대폰(640px 미만)은 따로 그린다: 추천 세 건(팁) → 마감·새 이벤트·정답 다섯 건씩 → 날짜별 글.
+ * 휴대폰(640px 미만)은 따로 그린다: 숫자 세 칸 → 추천 → 마감·새 이벤트·정답 세 건씩 → 날짜별 글.
  */
 const path = '/daily/';
 const dateLabel = formatMonthDay(BUILD_DATE);
@@ -63,14 +65,16 @@ const appQuizCount = (latestApptech(posts)?.slots ?? []).filter((q) => q.answer.
 // 휴대폰 화면: 추천 세 건과 짧은 목록 셋. 한 이벤트는 한 번만 나온다.
 const picks = pickThree(ACTIVE_ITEMS);
 const used = new Set(picks.map((p) => p.item.id));
-const five = (test: (it: EventItem) => boolean) => {
-  const list = ACTIVE_ITEMS.filter((it) => test(it) && !used.has(it.id)).sort(SORTERS.best).slice(0, 5);
+const three = (test: (it: EventItem) => boolean) => {
+  const list = ACTIVE_ITEMS.filter((it) => test(it) && !used.has(it.id)).sort(SORTERS.best).slice(0, 3);
   for (const it of list) used.add(it.id);
   return list;
 };
-const phoneQuiz = five((it) => realAnswer(it) !== '');
-const phoneClosing = five((it) => it.deadline === BUILD_DATE);
-const phoneFresh = five(isNewToday);
+const phoneQuiz = three((it) => realAnswer(it) !== '');
+const phoneClosing = three((it) => it.deadline === BUILD_DATE);
+const phoneFresh = three(isNewToday);
+// 휴대폰의 날짜별 글은 여기까지만 펼쳐 두고 나머지는 접는다
+const ARCHIVE_FIRST = 6;
 
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
 const title = `${fullDate} 오늘의 정리`;
@@ -92,7 +96,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="daily" ogImage="/og/page/daily.png" jsonLd={jsonLd}>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
-    <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
+    <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} phone="root" />
     <header class="daily-top mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span class="max-sm:sr-only">{fullDate}</span> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>
       <p class="daily-deck mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:contents">
@@ -102,15 +106,18 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
     </header>
 
     <!-- 휴대폰 화면 -->
-    <div class="mt-3 space-y-8 sm:hidden">
+    <div class="daily-phone sm:hidden">
+      <svg class="hidden" aria-hidden="true"><symbol id="dp-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></symbol></svg>
+      <PrizePics items={[...picks.map((p) => p.item), ...phoneClosing, ...phoneFresh]} />
+      <nav class="dp-stamps" aria-label="오늘 한눈에">
+        {HEAD_STATS.map((x) => <a href={x.href}>{x.label}<span><strong>{x.n}</strong>건</span></a>)}
+      </nav>
       <PickCards picks={picks} heading="오늘의 추천" />
       <ShortList id="phone-closing" heading="오늘 끝나는 것" items={phoneClosing} moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
       <ShortList id="phone-fresh" heading="새로 올라온 것" items={phoneFresh} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />
       <div>
         <ShortList id="phone-quiz" heading="퀴즈 정답" items={phoneQuiz} moreHref="/events/quiz/" moreLabel={`${STATS.answers}건 전체`} answers />
-        <a href="/quiz/" class="mt-1 inline-flex min-h-10 items-center text-sm font-semibold text-sky-800 hover:underline" data-track-section="daily-quiz-entry" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기">
-          토스·캐시워크 앱테크 퀴즈 정답{appQuizCount > 0 ? ` ${appQuizCount}개` : ''} →
-        </a>
+        <a href="/quiz/" class="dp-row" data-track-section="daily-quiz-entry" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기">토스·캐시워크 앱테크 퀴즈 정답<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dp-go" /></svg></a>
       </div>
     </div>
 
@@ -210,18 +217,35 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
     <section class="daily-archive mt-10" aria-labelledby="archive-heading">
       <h2 id="archive-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">날짜별 글</h2>
       {posts.length === 0 && <p class="mt-3 text-sm text-slate-500">아직 발행된 글이 없습니다.</p>}
-      <ul class="mt-2 divide-y divide-slate-200 border-t border-slate-200 sm:hidden">
-        {posts.map((p, i) => (
-          <li>
-            <a href={`/daily/${p.id}/`} class="flex min-h-12 items-baseline gap-x-3 py-3">
-              <time datetime={p.data.date} class:list={['w-12 shrink-0 text-[13px] tabular-nums text-slate-500', posts[i - 1]?.data.date === p.data.date && 'invisible']}>{p.data.date.slice(5).replace('-', '.')}</time>
-              <span class="min-w-0 text-[15px] font-semibold text-slate-800">
-                {dailyListTitle(p, { dropDate: true })} <span class="whitespace-nowrap text-xs font-medium text-slate-500">{dailyLabel(p)}</span>
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+      <div class="dp-posts sm:hidden">
+        <ul>
+          {posts.slice(0, ARCHIVE_FIRST).map((p, i) => (
+            <li>
+              <a href={`/daily/${p.id}/`}>
+                <time datetime={p.data.date} class:list={[posts[i - 1]?.data.date === p.data.date && 'invisible']}>{p.data.date.slice(5).replace('-', '.')}</time>
+                <span>{dailyListTitle(p, { dropDate: true })}</span>
+                <small>{dailyLabel(p).replace(/^이벤트 정리 /, '')}</small>
+              </a>
+            </li>
+          ))}
+        </ul>
+        {posts.length > ARCHIVE_FIRST && (
+          <details>
+            <summary>이전 글<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dp-go" /></svg></summary>
+            <ul>
+              {posts.slice(ARCHIVE_FIRST).map((p, i, list) => (
+                <li>
+                  <a href={`/daily/${p.id}/`}>
+                    <time datetime={p.data.date} class:list={[list[i - 1]?.data.date === p.data.date && 'invisible']}>{p.data.date.slice(5).replace('-', '.')}</time>
+                    <span>{dailyListTitle(p, { dropDate: true })}</span>
+                    <small>{dailyLabel(p).replace(/^이벤트 정리 /, '')}</small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
       <ul class="daily-days max-sm:hidden">
         {
           [...byDate.entries()].map(([date, list]) => (

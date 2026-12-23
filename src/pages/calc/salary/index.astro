@@ -4,6 +4,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import Faq from '../../../components/Faq.astro';
+import CalcFold from '../../../components/CalcFold.astro';
 import SupportCards from '../../../components/SupportCards.astro';
 import OfferCards from '../../../components/OfferCards.astro';
 import SalaryCalc from '../../../components/SalaryCalc.astro';
@@ -68,7 +69,8 @@ const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name
 
     <section class="calc-side mt-8" aria-labelledby="table-heading">
       <h2 id="table-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">연봉별 월 실수령액 ({SALARY_YEAR}년)</h2>
-      <p class="calc-note mt-1 text-sm text-slate-600">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다. 연봉을 누르면 그 금액의 공제 내역을 볼 수 있습니다.</p>
+      <p class="calc-note text-sm text-slate-600 sm:hidden">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다.</p>
+      <p class="calc-note mt-1 text-sm text-slate-600 max-sm:hidden">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다. 연봉을 누르면 그 금액의 공제 내역을 볼 수 있습니다.</p>
       <div class="mt-3"><SalaryTable mark={DEFAULT_MAN} /></div>
     </section>
 
@@ -76,7 +78,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name
 
     <SalaryMethod />
 
-    <div class="calc-faq mt-10"><Faq items={FAQ} /></div>
+    <div class="calc-faq mt-10"><CalcFold by="faq-heading" /><Faq items={FAQ} /></div>
     </div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>

@@ -656,89 +656,6 @@ html[data-sort-wait] #event-grid {
   }
 }
 
-/* ── 파킹통장 순위표: 휴대폰 폭에서는 행을 카드처럼 쌓는다 (가로 스크롤 없음) ── */
-@media (max-width: 39.99rem) {
-  .parking-table,
-  .parking-table tbody {
-    display: block;
-  }
-  .parking-table thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-  .parking-table tr {
-    display: grid;
-    grid-template-columns: 2rem repeat(3, minmax(0, 1fr));
-    column-gap: 0.5rem;
-    row-gap: 0.625rem;
-    padding: 0.875rem 0.875rem 1rem;
-    position: relative; /* 오른쪽 위 단추 두 개의 기준 */
-  }
-  .parking-table td,
-  .parking-table th {
-    padding: 0;
-  }
-  .parking-table [data-cell='rank'] {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .parking-table [data-cell='product'] {
-    grid-column: 2 / -1;
-    grid-row: 1;
-    min-height: 4.75rem; /* 단추 두 개(36 + 4 + 36) 높이 */
-  }
-  /* 통장 이름 오른쪽에 「공식 페이지」「조건·유의사항」 단추를 세로로 붙인다. 이름 쪽은 그만큼 자리를 비운다. */
-  .parking-table [data-cell='product'] > span {
-    padding-right: 7.25rem;
-  }
-  .parking-table [data-cell='product'] details {
-    margin-top: 0;
-  }
-  .parking-table [data-cell='product'] details > ul {
-    margin-top: 0.5rem;
-  }
-  .parking-table [data-cell='link'] a,
-  .parking-table [data-cell='product'] summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.2rem;
-    width: 6.75rem;
-    min-height: 2.25rem;
-    padding: 0;
-    font-size: 0.8125rem;
-  }
-  .parking-table [data-cell='product'] summary {
-    position: absolute;
-    top: 3.375rem; /* 위 여백 14 + 단추 36 + 간격 4 */
-    right: 0.875rem;
-  }
-  .parking-table td[data-label] {
-    grid-row: 2;
-    align-self: end;
-    text-align: left;
-  }
-  .parking-table td[data-label]:nth-of-type(2) {
-    grid-column: 1 / span 2;
-  }
-  .parking-table td[data-label]::before {
-    content: attr(data-label);
-    display: block;
-    margin-bottom: 0.125rem;
-    font-size: 0.6875rem;
-    font-weight: 500;
-    color: #64748b;
-  }
-  .parking-table [data-cell='link'] {
-    position: absolute;
-    top: 0.875rem;
-    right: 0.875rem;
-  }
-}
-
 /* 넓은 표의 양끝 흐림 정도 — 위 .prose-mm table 의 mask 가 쓴다 */
 @property --tbl-fade-l {
   syntax: '<length>';
@@ -880,7 +797,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-t { overflow: hidden; text-overflow: ellipsis; }
   .ec-n { flex: none; color: var(--color-slate-500); font-size: 14px; font-weight: 550; letter-spacing: -0.01em; }
   .ec-n i { display: none; }
-  .ec-pic, .ec-s, .ec-on { display: none; }
+  .ec-pic, .ec-s, .ec-on, .ec-os { display: none; }
   .ec-ok, .event-card.is-new .ec-reward::after { flex: none; padding: 1px 6px; border-radius: 4px; background: #e3effb; color: #1d5a91; font-size: 12px; font-weight: 700; letter-spacing: 0; }
   .event-card.is-new .ec-reward::after { content: 'NEW'; background: var(--brand-soft); color: var(--brand-ink); }
   .event-card .event-title {

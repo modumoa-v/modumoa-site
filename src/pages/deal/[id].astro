@@ -1,5 +1,6 @@
 ---
 import '../../styles/pc/deal.css';
+import '../../styles/phone/deal.css';
 import { dealDescription, dealTitle } from '../../lib/deal-seo';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventCard from '../../components/EventCard.astro';
@@ -21,8 +22,12 @@ import {
   parseHint,
   similarItems,
   rewardType,
+  LEVELS,
   type EventItem,
 } from '../../lib/events';
+import { displayTitle } from '../../lib/display';
+import { splitReward } from '../../lib/prize';
+import { phoneName, picOf } from '../../lib/prizePic';
 import { TAG_TO_HUB, hubHref, primaryHub } from '../../lib/hubs';
 import { breadcrumb, webPage } from '../../lib/seo';
 
@@ -62,42 +67,38 @@ const categoryLabel = CATEGORY_LABEL[item.category] ?? item.category;
 const pageTitle = dealTitle(item);
 const metaDescription = dealDescription(item, { answer, method, categoryLabel });
 
-const ddayClass =
-  diff < 0 ? 'bg-slate-200 text-slate-500' : diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
-
 const trail = [{ name: '홈', path: '/' }, ...(hub ? [{ name: hubLabel, path: hubHref(hub.slug) }] : [{ name: '전체 이벤트', path: '/events/all/' }]), { name: item.title, path }];
-/** 폰에서는 바로 아래 경품·방법 칸과 겹치는 딱지를 뺀다 */
-const QUIET = /실물|상품권|기프티콘|포인트|고보상|네이버페이|퀴즈|설문|투표|댓글|구독/;
 const jsonLd = [
   breadcrumb(Astro.site, trail),
   webPage(Astro.site, { name: pageTitle, description: metaDescription, path, dateModified: UPDATED_AT }),
 ];
 
-const TAG_STYLE: Record<string, string> = {
-  고보상: 'bg-amber-100 text-amber-800 ring-1 ring-amber-200',
-  간단: 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200',
-  쉬움: 'bg-sky-50 text-sky-700 ring-1 ring-sky-200',
-  보통: 'bg-amber-50 text-amber-700 ring-1 ring-amber-200',
-  복잡: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-  로그인필요: 'bg-slate-100 text-slate-600',
-  네이버페이: 'bg-lime-50 text-lime-700 ring-1 ring-lime-200',
-  상품권: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-  기프티콘: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-  현금: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
-  실물: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
-};
 // 참여 방법 문구에 그대로 적힌 할 일(댓글·좋아요 …)은 태그로 되풀이하지 않는다. 모아보기로 이어지는 태그는 남긴다
 const shownTags = item.tags.filter((t) => TAG_TO_HUB[t] || !(['폼제출', '캡처'].includes(t) || method.replace(/\s/g, '').includes(t)));
-/** 원문이 있는 곳 (예: instagram.com) — 누르기 전에 어디로 가는지 알려 준다 */
-const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
-/** 제목 아래 「주최사 · 마감 · 발표」 줄의 한 항목 — 왼쪽 여백 안에 구분점을 그린다 */
-const META_ITEM = "relative pl-4 before:absolute before:left-[6px] before:font-normal before:text-slate-300 before:content-['·']";
 const TOGGLE =
   'deal-btn inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 aria-pressed:border-emerald-500 aria-pressed:bg-emerald-50 aria-pressed:text-emerald-700';
 /** PC: 제목에 이미 있는 주최사는 줄을 따로 두지 않는다 (마감 화면에 줄이 하나뿐이면 적는다) */
 const orgRow = (closed && !item.announce) || !item.org || !item.title.replace(/\s/g, '').includes(item.org.replace(/\s/g, ''));
 /** PC 의 분류 딱지 — 분야(설문·퀴즈)와 같은 말인 태그(퀴즈)가 있으면 분야는 뺀다 */
 const pcTags = [...(shownTags.some((t) => item.category.split('·').includes(t)) ? [] : [item.category]), ...shownTags];
+
+// 폰의 티켓: 목록에서 누른 카드와 같은 말(그림·남은 날·경품·인원·주최). 경품이 여럿이면 첫 경품만 크게 적고 전부는 아래 「경품」 줄에 한 줄씩 적는다
+const { name: prizeName, people } = splitReward(item.reward);
+const many = prizeName.length > 34 && phoneName(prizeName) !== prizeName;
+const ticketName = many ? phoneName(prizeName) : prizeName;
+const level = LEVELS.find((l) => item.tags.includes(l));
+/** 자료에서 잘려 온 끝(「…교…」)은 떼고 「외」로 적는다 */
+function prizeLines(text: string): string[] {
+  const lines = text.split(/(?<=명\)?)\s*[·,+]\s*(?=\S)(?![^(]*\))/);
+  const tail = lines.at(-1)!;
+  if (!tail.endsWith('…')) return lines;
+  const kept = tail.replace(/\s*\([^()]*…$/, '').replace(/(?<=\))…$/, '');
+  const rest = kept.endsWith('…') ? lines.slice(0, -1) : [...lines.slice(0, -1), kept];
+  return rest.length ? [...rest.slice(0, -1), `${rest.at(-1)} 외`] : lines;
+}
+// 폰의 제목은 바로 위에 적힌 주최사 이름을 화면에서만 뗀다 (h1 의 글자는 그대로 있다)
+const bareTitle = displayTitle(item.title, item.org);
+const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? bareTitle;
 ---
 
 <BaseLayout
@@ -113,31 +114,20 @@ const pcTags = [...(shownTags.some((t) => item.category.split('·').includes(t))
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/', follow: true }} phone="read" />
 
-    <article class="mt-4" data-deadline={item.deadline}>
+    <article class="deal-page mt-4" data-deadline={item.deadline}>
+      <PrizePics items={[item, ...related]} />
       <!-- 진행 중: 제목 → 경품 → 정답·방법 → 참여 버튼 → 비슷한 이벤트. 마감: 제목 → 원문(발표 확인) → 비슷한 이벤트 → 지난 내용 -->
-      <header class="deal-top page-card max-sm:border max-sm:border-slate-200 max-sm:bg-white">
-        <div class="flex flex-wrap items-center gap-1.5 sm:hidden">
-          <span class:list={['rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums', ddayClass]} data-dday>{dday}</span>
-          {
-            shownTags.map((t) =>
-              TAG_TO_HUB[t] ? (
-                <a href={hubHref(TAG_TO_HUB[t])} class:list={['relative rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight before:absolute before:-inset-x-[3px] before:-inset-y-2 before:content-[\'\']', tagClass(t), QUIET.test(t) && 'hidden']}>{t}</a>
-              ) : (
-                <span class:list={['rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(t), QUIET.test(t) && 'hidden']}>{t}</span>
-              ),
-            )
-          }
+      <header class="deal-top">
+        <div class="deal-ticket sm:hidden">
+          <svg viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(item.reward)}`} /></svg>
+          <div>
+            <p class="deal-when"><b data-dday="long">{closed ? '마감' : diff === 0 ? '오늘 마감' : dday}</b>{level && <span>{level}</span>}</p>
+            <p class="deal-prize">{ticketName || '경품 정보는 원문 공지에서 확인하세요'}</p>
+            {(people || item.org) && <p class="deal-by">{people && <b>{people}</b>}<span>{item.org}</span></p>}
+          </div>
         </div>
 
-        <h1 class="mt-3 font-extrabold tracking-tight text-slate-900 sm:mt-0 sm:text-3xl">{item.title}</h1>
-        <!-- 구분점은 각 항목의 왼쪽 여백에 그린다. 줄의 첫 항목은 그 여백이 바깥(-ml)으로 나가 잘리므로, 줄 끝이나 줄 머리에 점만 남지 않는다 -->
-        <p class="mt-2 overflow-hidden text-sm text-slate-500 sm:hidden">
-          <span class="-ml-4 flex flex-wrap items-center gap-y-1">
-            <span class={`${META_ITEM} font-semibold text-slate-700`}>{item.org || '주최사 미상'}</span>
-            <span class={`${META_ITEM} whitespace-nowrap`}>마감 {formatDateLong(item.deadline)}</span>
-            {item.announce && <span class={`${META_ITEM} whitespace-nowrap`}>발표 {formatDateLong(item.announce)}</span>}
-          </span>
-        </p>
+        <h1 data-short={shownTitle === item.title ? undefined : shownTitle} class="mt-3 font-extrabold tracking-tight text-slate-900 sm:mt-0 sm:text-3xl">{item.title}</h1>
 
         <!-- PC: 왼쪽 쿠폰(마감되면 회색 쿠폰에 안내) | 오른쪽 마감·참여 방법·단추 -->
         <div class="deal-main">
@@ -153,7 +143,8 @@ const pcTags = [...(shownTags.some((t) => item.category.split('·').includes(t))
         }
         <div class="deal-side">
         <div class="deal-rows">
-          <dl class="max-sm:hidden">
+          <dl>
+            {many && <><dt class="deal-all">경품</dt><dd class="deal-all"><span>{prizeLines(item.reward).map((l) => <span>{l}</span>)}</span></dd></>}
             <dt>마감</dt>
             <dd><time datetime={item.deadline}>{formatDateLong(item.deadline)}</time>{!closed && <strong class="deal-dday" data-dday="long">{diff === 0 ? '오늘 마감' : dday}</strong>}</dd>
             {item.announce && <><dt>발표</dt><dd><time datetime={item.announce}>{formatDateLong(item.announce)}</time></dd></>}
@@ -178,11 +169,11 @@ const pcTags = [...(shownTags.some((t) => item.category.split('·').includes(t))
           <div class="flex gap-2">
             <button type="button" data-save-for={item.id} aria-pressed="false" class:list={[TOGGLE, 'flex-1 whitespace-nowrap']}>
               <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" aria-hidden="true"><use href="#i-bookmark" /></svg>
-              <span data-label>찜하기</span>
+              <span data-label class="max-sm:hidden">찜하기</span><span class="sm:hidden">찜</span>
             </button>
             <button type="button" data-done-for={item.id} aria-pressed="false" class:list={[TOGGLE, 'flex-1 whitespace-nowrap']}>
               <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true"><use href="#i-check" /></svg>
-              <span data-label>완료 표시</span>
+              <span data-label class="max-sm:hidden">완료 표시</span><span class="sm:hidden">완료</span>
             </button>
           </div>
         </div>
@@ -195,11 +186,11 @@ const pcTags = [...(shownTags.some((t) => item.category.split('·').includes(t))
         related.length > 0 && (
           <section class="deal-sec mt-5" aria-labelledby="related-heading" data-track-section="similar">
             <div class="deal-head flex items-center justify-between gap-2">
-              <h2 id="related-heading" class="text-lg font-extrabold tracking-tight text-slate-900">{closed ? '지금 참여할 수 있는 비슷한 이벤트' : '비슷한 이벤트'}</h2>
-              <a href={hub ? hubHref(hub.slug) : '/events/all/'} class="shrink-0 inline-flex min-h-8 items-center whitespace-nowrap text-[13px] font-semibold text-emerald-700 hover:underline"><span>{hub ? `${hubLabel} 전체` : '전체'} 보기<span class="sm:hidden"> →</span></span><svg class="deal-arrow max-sm:hidden" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
+              <h2 id="related-heading" class="text-lg font-extrabold tracking-tight text-slate-900">{closed ? <><span class="max-sm:hidden">지금 참여할 수 있는 비슷한 이벤트</span><span class="sm:hidden">비슷한 이벤트</span></> : '비슷한 이벤트'}</h2>
+              <a href={hub ? hubHref(hub.slug) : '/events/all/'} class="shrink-0 inline-flex min-h-8 items-center whitespace-nowrap text-[13px] font-semibold text-emerald-700 hover:underline"><span>{hub ? `${hubLabel} 전체` : '전체'} 보기</span><svg class="deal-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
             </div>
-            <div class="mt-3 grid gap-4 max-sm:[&>:nth-child(4)]:hidden! sm:mt-0">
-              <PrizePics items={related} />{related.map((it) => <EventCard item={it} />)}
+            <div class="deal-list grid gap-4 max-sm:[&>:nth-child(4)]:hidden!">
+              {related.map((it) => <EventCard item={it} />)}
             </div>
           </section>
         )
@@ -207,7 +198,7 @@ const pcTags = [...(shownTags.some((t) => item.category.split('·').includes(t))
 
       {
         closed && (
-          <section class="deal-sec mt-8" aria-labelledby="past-heading">
+          <section class="deal-sec deal-past mt-8" aria-labelledby="past-heading">
             <div class="deal-head"><h2 id="past-heading" class="text-lg font-extrabold tracking-tight text-slate-900">지난 이벤트 내용</h2></div>
             <div class="deal-main">
               <DealInfo item={item} part="prize" />

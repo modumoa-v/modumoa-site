@@ -1,0 +1,22 @@
+---
+/**
+ * 계산기 화면의 폰 전용 접기 단추. 접히는 칸의 첫 자식으로 넣는다 — PC 에서는 나오지 않고 내용이 늘 펼쳐져 있다.
+ * by 를 주면 이미 있는 제목 줄 위에 투명하게 얹히고, 비우면 안에 넣은 글(slot)이 제목이 된다. 모양은 src/styles/phone/calc.css
+ */
+import '../styles/phone/calc.css';
+
+interface Props {
+  /** 제목 요소의 id */
+  by?: string;
+  class?: string;
+}
+const { by, class: className } = Astro.props;
+---
+
+<button type="button" class:list={['calc-fold', by && 'calc-fold-on', className]} aria-expanded="false" aria-labelledby={by}><slot /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+
+<script>
+  for (const b of document.querySelectorAll<HTMLButtonElement>('.calc-fold')) {
+    b.addEventListener('click', () => b.setAttribute('aria-expanded', String(b.getAttribute('aria-expanded') !== 'true')));
+  }
+</script>

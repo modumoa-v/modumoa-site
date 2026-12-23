@@ -4,6 +4,7 @@ import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import Faq from '../../../components/Faq.astro';
+import CalcFold from '../../../components/CalcFold.astro';
 import SupportCards from '../../../components/SupportCards.astro';
 import SalaryCalc from '../../../components/SalaryCalc.astro';
 import SalaryMethod from '../../../components/SalaryMethod.astro';
@@ -59,7 +60,6 @@ const trail = [
   { name: `연봉 ${label}`, path },
 ];
 const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { name, description, path, dateModified: P.checked }), faqPage(FAQ)];
-const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3 transition hover:border-emerald-300';
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
@@ -77,20 +77,20 @@ const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl borde
     <div class="calc-board" data-side="long">
     <SalaryCalc man={man} />
 
-    <nav class="mt-4 flex gap-3 sm:hidden" aria-label="가까운 연봉">
+    <nav class="calc-near mt-4 flex gap-3 sm:hidden" aria-label="가까운 연봉">
       {
         prev && (
-          <a href={`/calc/salary/${prev}/`} class={STEP}>
-            <span class="text-xs text-slate-500">← 낮은 연봉</span>
-            <span class="text-sm font-extrabold text-slate-900">{manLabel(prev)}</span>
+          <a href={`/calc/salary/${prev}/`}>
+            <span>낮은 연봉</span>
+            <b>{manLabel(prev)}</b>
           </a>
         )
       }
       {
         next && (
-          <a href={`/calc/salary/${next}/`} class:list={[STEP, 'text-right']}>
-            <span class="text-xs text-slate-500">높은 연봉 →</span>
-            <span class="text-sm font-extrabold text-slate-900">{manLabel(next)}</span>
+          <a href={`/calc/salary/${next}/`} data-next>
+            <span>높은 연봉</span>
+            <b>{manLabel(next)}</b>
           </a>
         )
       }
@@ -158,7 +158,7 @@ const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl borde
     <SalaryMethod />
     </div>
 
-    <div class="calc-faq mt-10"><Faq items={FAQ} /></div>
+    <div class="calc-faq mt-10"><CalcFold by="faq-heading" /><Faq items={FAQ} /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

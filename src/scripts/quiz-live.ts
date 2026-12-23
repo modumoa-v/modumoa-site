@@ -10,6 +10,7 @@ const box = document.getElementById('quiz-static');
 const tpl = document.getElementById('quiz-row') as HTMLTemplateElement | null;
 const RECHECK_MS = 60_000;
 const kstDay = (iso: string) => new Date(Date.parse(iso) + 9 * 3600_000).toISOString().slice(0, 10);
+const phone = matchMedia('(width < 640px)');
 const $ = (q: string, root: ParentNode = document) => root.querySelector<HTMLElement>(q);
 
 /**
@@ -58,6 +59,21 @@ const text = (q: string, v: string) => {
   const el = $(q);
   if (el) el.textContent = v;
 };
+
+/** 폰: 내려 보던 중에 위쪽에 줄이 늘어도 보고 있던 정답이 같은 자리에 있게 스크롤을 맞춘다 */
+function keepPlace(change: () => void) {
+  const view = document.getElementById('page-scroll');
+  if (!phone.matches || !view?.scrollTop) return change();
+  const top = view.getBoundingClientRect().top;
+  const find = (ok: (el: HTMLElement) => boolean) => [...document.querySelectorAll<HTMLElement>('.quiz-body [data-quiz-row]')].find((el) => el.offsetParent && ok(el));
+  const name = (el: HTMLElement) => `${el.closest('[data-quiz-group]')?.getAttribute('data-quiz-group')} ${$('[data-t]', el)?.textContent}`;
+  const old = find((el) => el.getBoundingClientRect().bottom > top);
+  const key = old && name(old);
+  const y = old?.getBoundingClientRect().top ?? 0;
+  change();
+  const now = key && find((el) => name(el) === key);
+  if (now) view.scrollTop += now.getBoundingClientRect().top - y;
+}
 
 if (box?.textContent && tpl) {
   const base = JSON.parse(box.textContent) as { mode: string; date: string; updatedAt: string; items: QuizSlot[] };
@@ -113,7 +129,11 @@ if (box?.textContent && tpl) {
     if (Date.now() - checkedAt < RECHECK_MS) return;
     checkedAt = Date.now();
     try {
-      const res = await fetch('/api/quiz', { headers: { Accept: 'application/json' } });
+      // 폰은 QuizHead 가 먼저 불러 둔 것을 쓴다
+      const w = window as { quizFeed?: Promise<Response> };
+      const first = w.quizFeed;
+      delete w.quizFeed;
+      const res = await (first ?? fetch('/api/quiz', { headers: { Accept: 'application/json' } }));
       if (!res.ok) return;
       const live = (await res.json()) as QuizFeed;
       if (!Array.isArray(live?.items)) return;
@@ -123,9 +143,11 @@ if (box?.textContent && tpl) {
       const next = merge({ ...base, date: base.date || kstToday().iso }, { updated_at: live.updated_at, items: mine });
       if (!next || JSON.stringify(next.items) === drawn) return;
       drawn = JSON.stringify(next.items);
-      draw(next.date, next.items, live.updated_at!);
+      keepPlace(() => draw(next.date, next.items, live.updated_at!));
     } catch {
       // 받지 못하면 빌드한 화면 그대로
+    } finally {
+      document.documentElement.removeAttribute('data-quiz-wait');
     }
   };
   void check();

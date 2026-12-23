@@ -2,6 +2,7 @@
 import type { GetStaticPaths, Page } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/pc/index.css';
+import '../../../styles/phone/lists.css';
 import EventCard from '../../../components/EventCard.astro';
 import PrizePics from '../../../components/PrizePics.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
@@ -32,11 +33,11 @@ const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
-  <div class="mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
+  <div class="mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <header class="index-top">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total}건</span></h1>
-      <p class="index-note text-[15px] text-slate-600 max-sm:text-[13px] max-sm:leading-8">마감 임박순 · {n}/{page.lastPage}쪽</p>
+      <p data-bar-time class="index-note text-[15px] text-slate-600">마감 임박순<span class="max-sm:hidden"> · {n}/{page.lastPage}쪽</span></p>
     </header>
 
     <div class="index-events grid gap-4 max-sm:mt-3">

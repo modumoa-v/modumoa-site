@@ -11,6 +11,12 @@ export interface Lite {
   reward: string;
   deadline: string;
   announce: string;
+  /** 폰 티켓에 적는 짧은 말: 그림 · 경품 이름 · 인원 · 주최(줄였을 때만) · 할 일 (src/pages/data/events-lite.json.ts) */
+  pic?: string;
+  name?: string;
+  people?: string;
+  by?: string;
+  how?: string;
   /** 마감한 지 오래돼 사이트 목록에서 내려간 이벤트 — 저장해 둔 내용으로만 보여 준다 */
   gone?: true;
 }

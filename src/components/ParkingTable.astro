@@ -60,7 +60,7 @@ const { rows, id = 'parking-table' } = Astro.props;
                 class="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-emerald-300 hover:text-emerald-700"
               >
                 {r.affiliate_url && <span class="rounded bg-amber-200 px-1 text-[10px] text-amber-900">제휴</span>}
-                공식 페이지 <span aria-hidden="true">↗</span>
+                공식 페이지 <span class="max-sm:hidden" aria-hidden="true">↗</span>
               </a>
             </td>
           </tr>

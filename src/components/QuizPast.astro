@@ -1,13 +1,22 @@
 ---
-/** 앱별 퀴즈 화면의 지난 정답: 날짜마다 한 묶음 */
+/** 앱별 퀴즈 화면의 지난 정답: 날짜마다 한 묶음. 폰에서는 날짜만 보이고 누르면 펼친다 (PC 는 늘 펼쳐져 있다) */
 import QuizCard from './QuizCard.astro';
 import { fullRow, groupRows, type QuizSlot } from '../lib/apptech';
 import { formatMonthDay } from '../lib/events';
 interface Props {
   days: { date: string; slots: QuizSlot[] }[];
   label: string;
+  /** 폰에서 가장 최근 날짜를 펼쳐 둔다 (오늘 정답이 아직 없을 때) */
+  open?: boolean;
 }
-const { days, label } = Astro.props;
+const { days, label, open = false } = Astro.props;
 ---
 
-{days.map((d) => <QuizCard label={formatMonthDay(d.date)} app={label} limit={5} rows={groupRows(label, d.slots.map((q) => fullRow(q, d.date, label))).rows} />)}
+{days.map((d, i) => <QuizCard fold={open && i === 0 ? 'open' : 'closed'} label={formatMonthDay(d.date)} app={label} limit={5} rows={groupRows(label, d.slots.map((q) => fullRow(q, d.date, label))).rows} />)}
+
+<script>
+  document.addEventListener('click', (e) => {
+    const fold = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-fold]');
+    if (fold) fold.setAttribute('aria-expanded', String(fold.getAttribute('aria-expanded') !== 'true'));
+  });
+</script>

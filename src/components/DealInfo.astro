@@ -4,7 +4,7 @@ import { PRIZES, prizeOf, splitReward } from '../lib/prize';
 
 /**
  * 상세 화면의 알맹이: 경품 → 정답·참여 방법 → 이 이벤트에만 붙는 조건. 마감된 이벤트에서는 비슷한 이벤트 아래로 내려간다.
- * PC 에서는 경품이 왼쪽 쿠폰, 나머지가 오른쪽 줄이라 따로 부른다 (모양은 src/styles/pc/deal.css). 참여 방법 줄 끝의 딱지는 slot 으로 받는다.
+ * PC 에서는 경품이 왼쪽 쿠폰, 나머지가 오른쪽 줄이라 따로 부른다 (모양은 src/styles/pc/deal.css). 폰은 경품을 위 티켓에 적고 나머지는 PC 와 같은 「이름 | 내용」 줄로 보인다 (src/styles/phone/deal.css). 참여 방법 줄 끝의 딱지는 slot 으로 받는다.
  */
 interface Props {
   item: EventItem;
@@ -23,8 +23,9 @@ const tint = prize === 'other' ? 'pay' : prize;
 const kinds = PRIZES.find((p) => p.key === prize)!.label.split('·');
 /** 이름이 길면 쿠폰 글자를 줄인다 */
 const size = name.length > 60 ? 's' : name.length > 26 ? 'm' : undefined;
-/** 「유튜브 구독 참여 · 로그인 필요」 → 할 일은 굵게, 뒤의 조건은 옅게 (PC). 폰은 글자가 미세하게 밀리지 않게 나누지 않은 글을 따로 둔다 */
+/** 「유튜브 구독 참여 · 로그인 필요」 → 할 일은 굵게, 뒤의 조건은 옅게 (PC). 폰은 조건을 다음 줄에 적고, PC 글자가 미세하게 밀리지 않게 글을 따로 둔다 */
 const cut = method.search(/ [·—] /);
+const conds = cut > 0 ? method.slice(cut + 3).split(' · ') : [];
 ---
 
 {
@@ -33,7 +34,7 @@ const cut = method.search(/ [·—] /);
       <svg class="deal-art" viewBox="0 0 24 24" aria-hidden="true"><use href={`#p-${prize}`} /></svg>
       <div class="deal-copy">
         <p class="text-xs font-bold tracking-wider text-emerald-700"><span>경품·보상</span></p>
-        <p class="mt-1 text-lg font-extrabold leading-snug text-emerald-950">{people ? <><span class="sm:hidden">{reward}</span><span class="max-sm:hidden">{name}</span></> : reward}</p>
+        <p class="mt-1 text-lg font-extrabold leading-snug text-emerald-950">{name}</p>
       </div>
       <div class="deal-stub">
         {people ? <><small>당첨 인원</small><b>{people}</b></> : <span>{kinds.map((k, i) => <>{i > 0 && <>·<wbr /></>}{k}</>)}</span>}
@@ -48,7 +49,7 @@ const cut = method.search(/ [·—] /);
   part === 'how' && (
     <>
       <div class="deal-how mt-2 rounded-xl bg-sky-50/60 p-3">
-        <p class="deal-k text-xs font-bold tracking-wider text-sky-700">{answer ? <><span class="sm:hidden">정답 · 참여 방법</span><span class="max-sm:hidden">참여 방법</span></> : '참여 방법'}</p>
+        <p class="deal-k text-xs font-bold tracking-wider text-sky-700">참여 방법</p>
         {answer && (
           <p class="deal-answer mt-2 flex flex-wrap items-center gap-2">
             <span class="deal-k rounded-md bg-sky-600 px-2 py-0.5 text-xs font-bold text-white">정답</span>
@@ -56,14 +57,14 @@ const cut = method.search(/ [·—] /);
           </p>
         )}
         <p class:list={['deal-v text-lg font-extrabold leading-snug text-sky-950', answer ? 'mt-2' : 'mt-1']}>
-          {cut > 0 ? <><span class="sm:hidden">{method}</span><span class="max-sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{method.slice(cut)}</span></span></> : <span>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</span>}
+          {cut > 0 ? <><span class="sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{conds.map((c) => <span>{c}</span>)}</span></span><span class="max-sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{method.slice(cut)}</span></span></> : <span>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</span>}
           <slot />
         </p>
         {extra.length > 0 && (
-          <p class="deal-pair mt-1.5 text-[15px] font-bold text-sky-900"><span class="sm:hidden">함께 필요한 것: {extra.join(' · ')}</span><span class="deal-k max-sm:hidden">함께 필요</span><span class="deal-v max-sm:hidden">{extra.join(' · ')}</span></p>
+          <p class="deal-pair mt-1.5 text-[15px] font-bold text-sky-900"><span class="deal-k">함께 필요</span><span class="deal-v">{extra.join(' · ')}</span></p>
         )}
         {!answer && item.tags.includes('퀴즈') && (
-          <p class="deal-pair deal-wait mt-2 text-xs text-sky-800"><span class="deal-k max-sm:hidden">정답</span><span class="sm:hidden">정답은 아직 확인되지 않았습니다.</span><span class="deal-v max-sm:hidden">아직 확인되지 않았습니다.</span></p>
+          <p class="deal-pair deal-wait mt-2 text-xs text-sky-800"><span class="deal-k">정답</span><span class="deal-v">아직 확인되지 않았습니다.</span></p>
         )}
       </div>
       {notes.length > 0 && <div class="deal-notes mt-3 text-[13px] font-semibold leading-relaxed text-slate-700">{notes.map((n) => <p class="mb-1">{n}</p>)}</div>}

@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import IndexPics, { type PicName } from '../../components/IndexPics.astro';
 import '../../styles/pc/index.css';
+import '../../styles/phone/lists.css';
 import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay } from '../../lib/events';
 import { HUBS, HUB_COUNTS, hubHref } from '../../lib/hubs';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
@@ -36,8 +37,8 @@ const PIC: Record<string, PicName> = {
   contest: 'trophy',
 };
 const rows = [
-  ...HUBS.map((h) => ({ href: hubHref(h.slug), name: h.heading, n: HUB_COUNTS[h.slug], pic: PIC[h.slug] ?? 'all' })),
-  { href: '/events/all/', name: '전체 이벤트', n: ACTIVE_ITEMS.length, pic: 'all' as PicName },
+  ...HUBS.map((h) => ({ href: hubHref(h.slug), name: h.heading, short: h.label, n: HUB_COUNTS[h.slug], pic: PIC[h.slug] ?? 'all' })),
+  { href: '/events/all/', name: '전체 이벤트', short: '전체 이벤트', n: ACTIVE_ITEMS.length, pic: 'all' as PicName },
 ];
 /** PC 는 두 단을 위에서 아래로 채운다. 투표는 참여 방법끼리 모이게 설문 다음에 놓는다 */
 const at = (pic: PicName, i: number) => (pic === 'vote' ? rows.findIndex((r) => r.pic === 'survey') + 0.5 : i);
@@ -46,7 +47,7 @@ const half = Math.ceil(rows.length / 2);
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
-  <div class="mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
+  <div class="mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">이벤트 모아보기</h1>
 
@@ -57,10 +58,10 @@ const half = Math.ceil(rows.length / 2);
           const place = order.indexOf(r);
           return (
             <li style={`--at:${place}`} class:list={[place % half === 0 && 'index-first']}>
-              <a href={r.href} class:list={['index-row flex h-full items-center rounded-2xl border border-slate-200 px-4 py-3.5 shadow-sm', last ? 'bg-slate-900 text-white' : 'bg-white text-slate-900']}>
+              <a href={r.href} class:list={['index-row tk flex h-full items-center rounded-2xl border border-slate-200 px-4 py-3.5 shadow-sm', last ? 'bg-slate-900 text-white' : 'bg-white text-slate-900']}>
                 <svg class="index-pic" aria-hidden="true"><use href={`#index-${r.pic}`} /></svg>
                 <span class="flex min-w-0 flex-1 items-baseline justify-between gap-2">
-                  <span class="text-base font-extrabold">{r.name}</span>
+                  <span class="text-base font-extrabold"><span class="max-sm:hidden">{r.name}</span><span class="sm:hidden">{r.short}</span></span>
                   <span class:list={['index-n shrink-0 text-sm font-bold tabular-nums', last ? 'text-emerald-300' : 'text-emerald-700']}>{r.n}건</span>
                 </span>
                 <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>

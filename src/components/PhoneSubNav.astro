@@ -18,9 +18,9 @@ const items = (group?.sub ?? []).map(byKey);
 const more = (group?.more ?? []).map(byKey);
 /** 더보기 안의 화면을 보고 있으면 단추에 그 이름을 적는다 */
 const inMore = more.find((t) => t.key === tab);
-const ITEM = 'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] max-sm:min-h-11 sm:relative sm:top-[22px] sm:h-9 sm:flex-none sm:px-4 sm:text-sm';
-const ON = 'bg-emerald-50 font-bold text-emerald-800';
-const OFF = 'bg-slate-100 font-semibold text-slate-600 sm:hover:text-slate-900';
+const ITEM = 'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] max-sm:min-h-11 max-sm:rounded-full max-sm:text-[15px] sm:relative sm:top-[22px] sm:h-9 sm:flex-none sm:px-4 sm:text-sm';
+const ON = 'bg-emerald-50 font-bold text-emerald-800 max-sm:bg-slate-900 max-sm:text-(--paper)';
+const OFF = 'bg-slate-100 max-sm:bg-transparent font-semibold text-slate-600 sm:hover:text-slate-900';
 ---
 
 {

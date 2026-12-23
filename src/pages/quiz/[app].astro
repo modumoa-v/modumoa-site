@@ -7,6 +7,7 @@ import { BUILD_DATE, UPDATED_AT, daysBetween, formatMonthDay } from '../../lib/e
 import { apptechDays, dailyPosts } from '../../lib/content';
 import { APPTECH_APPS, fullRow, groupRows, quizName } from '../../lib/apptech';
 import '../../styles/pc/quiz.css';
+import '../../styles/phone/quiz.css';
 import QuizLive from '../../components/QuizLive.astro';
 import QuizCard from '../../components/QuizCard.astro';
 import QuizPast from '../../components/QuizPast.astro';
@@ -78,7 +79,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
     {past.length > 0 && (
       <section class="quiz-past mt-8" aria-labelledby="past-heading" data-track-section="quiz-past">
         <h2 id="past-heading" class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답</h2>
-        <div class="quiz-full grid gap-3"><QuizPast days={past} label={app.label} /></div>
+        <div class="quiz-full grid gap-3"><QuizPast days={past} label={app.label} open={!today} /></div>
       </section>
     )}
 

@@ -4,6 +4,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import Faq from '../../components/Faq.astro';
+import CalcFold from '../../components/CalcFold.astro';
 import SupportCards from '../../components/SupportCards.astro';
 import OfferCards from '../../components/OfferCards.astro';
 import { PARKING, PARKING_IS_SAMPLE } from '../../lib/finance';
@@ -97,6 +98,12 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
           <label class="inline-flex items-center gap-1.5 whitespace-nowrap"><input type="radio" name="tax" value="low5" class="accent-emerald-600" /> 조합 예탁금 5.9%</label>
           <label class="inline-flex items-center gap-1.5 whitespace-nowrap"><input type="radio" name="tax" value="free" class="accent-emerald-600" /> 비과세</label>
         </div>
+        <select id="f-tax" class="sm:hidden" aria-label="과세 방식">
+          <option value="normal">일반과세 15.4%</option>
+          <option value="low">조합 예탁금 1.4%</option>
+          <option value="low5">조합 예탁금 5.9%</option>
+          <option value="free">비과세</option>
+        </select>
       </fieldset>
       <p id="tax-note" class="mt-2 text-xs leading-relaxed text-slate-500" hidden>선택한 세율을 이자 전체에 적용한 단순 계산입니다. 3천만 원 한도 초과분의 과세 차이는 반영하지 않습니다.</p>
 
@@ -124,9 +131,10 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       </div>
 
       <!-- 결과 직후: 같은 금액으로 볼 수 있는 파킹통장 -->
-      <div class="calc-tbl">
+      <div class="calc-tbl calc-foldable">
+      <CalcFold by="top-heading" />
       <div class="mt-4 max-sm:data-off:hidden sm:data-off:invisible" id="parking-top" hidden={parkingData.length === 0} data-off={initTop.length === 0 ? 'true' : undefined}>
-        <p class="calc-head text-sm font-bold text-slate-800">파킹통장 <span>TOP 3</span></p>
+        <p id="top-heading" class="calc-head text-sm font-bold text-slate-800">파킹통장 <span>TOP 3</span></p>
         <p class="calc-note mt-0.5 text-xs leading-relaxed text-slate-500">
           <span id="pt-amount" class="font-semibold text-slate-700">{wonExact(INIT.amount)}</span>을 30일 동안 둘 때 · <span class="whitespace-nowrap">일반과세 15.4%를 뗀 세후 이자</span>
         </p>
@@ -153,7 +161,8 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
 
     <AdSlot placement="article" class="calc-ad mt-8" />
 
-    <section class="calc-side calc-rule mt-8" aria-labelledby="how-heading">
+    <section class="calc-side calc-rule calc-foldable mt-8" aria-labelledby="how-heading">
+      <CalcFold by="how-heading" />
       <h2 id="how-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">계산 방식</h2>
       <div class="prose-mm mt-3">
         <ul>
@@ -166,7 +175,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
     </section>
     </div>
 
-    <div class="calc-faq mt-10"><Faq items={FAQ} /></div>
+    <div class="calc-faq mt-10"><CalcFold by="faq-heading" /><Faq items={FAQ} /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
@@ -183,6 +192,8 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
     const rateEl = $<HTMLInputElement>('f-rate');
     const periodEl = $<HTMLInputElement>('f-period');
     const limitEl = $('f-amount-limit');
+    /** 폰에서는 라디오 대신 고르는 칸 하나로 보인다. 값은 라디오에 그대로 옮긴다 */
+    const taxEl = $<HTMLSelectElement>('f-tax');
     const modeBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mode]'));
     const parking = JSON.parse(root.dataset.parking || '[]') as { name: string; tiers: Tier[]; max: number }[];
     let mode: Mode = 'deposit';
@@ -207,6 +218,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       const rate = Math.min(Number(rateEl.value) || 0, 100);
       const period = Math.min(digits(periodEl.value), periodMax());
       const kind = taxKind();
+      taxEl.value = kind;
       $('tax-note').hidden = kind !== 'low' && kind !== 'low5';
 
       const principal = mode === 'saving' ? amount * period : amount;
@@ -294,6 +306,10 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
     bindRateInput(rateEl, compute, { max: 100, decimals: 3 });
     bindIntInput(periodEl, compute, { max: periodMax });
     root.querySelectorAll('input[name="tax"]').forEach((el) => el.addEventListener('change', compute));
+    taxEl.addEventListener('change', () => {
+      root.querySelector<HTMLInputElement>(`input[name="tax"][value="${taxEl.value}"]`)!.checked = true;
+      compute();
+    });
     for (const b of modeBtns) b.addEventListener('click', () => setMode(b.dataset.mode as Mode));
 
     compute();

@@ -6,6 +6,9 @@
 import { MEAL_NONTAX, PAYROLL_DATA as P, SALARY_QUICK, manLabel, monthlyNet } from '../lib/salary';
 import { won, wonExact } from '../lib/calc';
 import { fitStyle } from '../scripts/calc-fit';
+import { picSprite } from '../lib/prizePic';
+import CalcFold from './CalcFold.astro';
+import '../styles/phone/salary.css';
 
 interface Props {
   /** 처음에 보여 줄 연봉 (만 원) */
@@ -68,6 +71,9 @@ const DEDUCTIONS = [
     }
   </ul>
 
+  {/* 폰: 비과세액·가족 수는 접어 두고 지금 조건만 한 줄로 보인다 */}
+  <CalcFold class="calc-cond"><span><b>계산 조건</b><small id="s-cond">월 비과세 {wonExact(MEAL_NONTAX)} · 본인 포함 1명</small></span></CalcFold>
+
   <div class="calc-fields mt-4 grid gap-4 sm:grid-cols-2">
     <label class="block">
       <span class="text-xs font-semibold text-slate-500">부양가족 수 (본인 포함)</span>
@@ -103,12 +109,14 @@ const DEDUCTIONS = [
         <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-annual-net" data-fit>{won(r.annualNet)}</span><span class={UNIT_OFF}>원</span></dd>
       </div>
     </dl>
+    <svg class="calc-pic sm:hidden" viewBox="0 0 64 64" aria-hidden="true"><Fragment set:html={picSprite(['cash'])} /><use href="#g-cash" /></svg>
   </div>
 
-  <div class="calc-tbl">
-  <div class="calc-head flex max-sm:hidden">
-    <h2>공제 항목</h2>
-    <div class="calc-split" aria-hidden="true">
+  <div class="calc-tbl calc-foldable">
+  <CalcFold by="deduct-heading" />
+  <div class="calc-head flex">
+    <h2 id="deduct-heading">공제 항목</h2>
+    <div class="calc-split max-sm:hidden" aria-hidden="true">
       {DEDUCTIONS.map((d) => <i data-split={d.id} data-tint={d.tint} style={`flex-grow:${d.value}`} />)}
     </div>
   </div>
@@ -188,6 +196,8 @@ const DEDUCTIONS = [
       const nontaxHint = $('s-nontax-hint');
       nontaxHint.textContent = nontaxHit ? `최대 ${wonExact(MAX_NONTAX)}까지 계산합니다.` : r.monthly > 0 && nontaxAsked > r.monthly ? `비과세는 월급 ${won(r.monthly)}원까지만 적용했습니다.` : '';
       nontaxHint.hidden = nontaxHint.textContent === '';
+      const kids = Number(kidsEl.value) || 0;
+      $('s-cond').textContent = `월 비과세 ${wonExact(nontaxAsked)} · 본인 포함 ${family}명${kids ? ` · 자녀 ${kids}명` : ''}`;
 
       // 4대보험료에는 하한이 있어, 월급이 아주 적으면 공제 합계가 월급보다 커진다. 음수 실수령액 대신 까닭을 알린다
       const short = r.deductions > r.monthly;

@@ -3,6 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import IndexPics, { type PicName } from '../../components/IndexPics.astro';
 import '../../styles/pc/index.css';
+import '../../styles/phone/lists.css';
+import { guidePic } from '../../lib/guidePic';
+import { picSprite } from '../../lib/prizePic';
 import { GUIDE_CATEGORIES, guidesInOrder } from '../../lib/content';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
@@ -29,7 +32,7 @@ const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x)
 
 <!-- 실제 글이 한 편도 없으면(샘플만 있으면) 목록 페이지도 색인에서 뺀다 -->
 <BaseLayout brandFirst title={title} description={description} path={path} tab="guides" ogImage="/og/page/guides.png" noindex={real.length === 0} jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="page-content index-guides mx-auto max-w-site px-4 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">생활 혜택 가이드</h1>
 
@@ -42,13 +45,13 @@ const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x)
             <ol class="divide-y divide-slate-200">
               {list.map(({ g, no, name: short }) => (
                 <li>
-                  <a href={`/guides/${g.id}/`} class="index-row flex min-h-16 items-center gap-4 py-3.5">
+                  <a href={`/guides/${g.id}/`} class="index-row tk tk-go flex min-h-16 items-center gap-4 py-3.5">
                     <span class="index-no w-9 shrink-0 text-2xl font-black tabular-nums leading-none tracking-tighter text-emerald-600" aria-hidden="true">{no}</span>
+                    <svg class="tk-pic sm:hidden" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${guidePic(g.id)}`} /></svg>
                     <span class="min-w-0 flex-1 break-keep text-[16px] font-bold leading-snug text-slate-900">
                       {short}
                       {g.data.sample && <span class="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold text-amber-700">샘플</span>}
                     </span>
-                    <span class="shrink-0 text-slate-400 sm:hidden" aria-hidden="true">→</span>
                     <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>
                   </a>
                 </li>
@@ -58,6 +61,7 @@ const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x)
         ))
       }
     </div>
+    <svg class="hidden" aria-hidden="true" set:html={picSprite(guides.map((g) => guidePic(g.id)))} />
     <IndexPics names={groups.map((x) => PIC[x.name])} />
   </div>
 </BaseLayout>

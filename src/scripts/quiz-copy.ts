@@ -1,4 +1,4 @@
-/** 퀴즈 정답 복사 (PC). 정답이나 복사 그림을 누르면 복사하고 잠깐 체크로 바꾼다. 단추가 안 보이는 폰에서는 아무것도 하지 않는다 */
+/** 퀴즈 정답 복사 — 정답이나 복사 단추를 누르면 복사하고 잠깐 체크로 바꾼다 */
 async function write(cell: HTMLElement): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(cell.textContent ?? '');

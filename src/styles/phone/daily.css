@@ -1,1 +1,53 @@
-/* 폰: daily */
+/* 폰의 「오늘의 정리」 — 우표 세 칸 · 추천 · 마감 · 새 이벤트 · 퀴즈 정답 · 날짜별 글 */
+@media (width < 640px) {
+  .daily-phone { margin-top: 13px; }
+  .daily-phone section { margin-top: 18px; }
+  .dp-top { display: flex; align-items: center; justify-content: space-between; }
+  .dp-head, #archive-heading { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--color-slate-900); font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
+  .dp-more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding-left: 12px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; }
+  :is(.dp-more, .dp-row, .dp-posts summary) svg { flex: none; width: 17px; height: 17px; }
+  .dp-cards { display: grid; gap: 10px; }
+
+  /* 한눈에: 이어진 우표 세 칸 (PC 와 같은 모양). 둘레는 반원으로 파이고 칸 사이는 뜯는 구멍이다 */
+  .dp-stamps {
+    --hole: radial-gradient(circle, var(--color-slate-100) 2.9px, transparent 3.4px);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    height: 72px;
+  }
+  .dp-stamps::after { content: ''; position: absolute; inset: -4.5px; background: var(--hole) top / 9px 9px round no-repeat, var(--hole) bottom / 9px 9px round no-repeat, var(--hole) left / 9px 9px no-repeat round, var(--hole) right / 9px 9px no-repeat round; pointer-events: none; }
+  .dp-stamps a { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; background: #99e5c3; color: var(--color-slate-900); font-size: 14px; font-weight: 650; line-height: 1.3; }
+  .dp-stamps a:nth-child(2) { background: #ffbc9d; }
+  .dp-stamps a:nth-child(3) { background: #ffdb70; }
+  .dp-stamps a + a::before { content: ''; position: absolute; inset: 5px auto 5px -3px; width: 6px; background: radial-gradient(circle, var(--color-slate-100) 1.6px, transparent 2.1px) top / 6px 8px no-repeat round; }
+  .dp-stamps span { display: flex; align-items: baseline; gap: 1px; }
+  .dp-stamps strong { font-size: 25px; font-weight: 820; line-height: 1.1; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+
+  /* 「오늘 끝나는 것」은 모두 오늘 마감이라 날을 다시 적지 않는다 */
+  [data-track-section='daily-phone-closing'] .ec-when,
+  [data-track-section='daily-phone-closing'] .ec-how b::before { display: none; }
+  [data-track-section='daily-phone-closing'] .ec-how { grid-column: 2 / 4; }
+
+  .dp-paper { padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .dp-answer { position: relative; padding: 13px 0; }
+  .dp-answer + .dp-answer { border-top: 1px solid var(--color-slate-200); }
+  .dp-answer h3 { color: var(--color-slate-600); font-size: 14px; font-weight: 550; line-height: 20px; }
+  .dp-answer h3 a::after { content: ''; position: absolute; inset: 0 -16px; }
+  .dp-answer p { margin-top: 2px; color: var(--brand-ink); font-size: 18px; font-weight: 760; line-height: 1.35; letter-spacing: -0.04em; text-wrap: balance; }
+  .dp-row { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 4px; padding: 0 4px; color: var(--color-slate-900); font-size: 15.5px; font-weight: 650; }
+  .dp-row svg, .dp-posts summary svg { color: var(--color-slate-500); }
+
+  .daily-archive { margin-top: 14px; }
+  .page-content:has(> .daily-phone) > div:has(#money-heading) { margin-top: 22px; }
+  .page-content:has(> .daily-phone) #money-heading { padding: 0 4px; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
+  .dp-posts a { display: flex; gap: 10px; padding: 12px 4px; border-bottom: 1px solid var(--color-slate-200); color: var(--color-slate-900); font-size: 15.5px; line-height: 23px; }
+  .dp-posts ul:first-child li:first-child a { border-top: 1px solid var(--color-slate-200); }
+  .dp-posts time { flex: none; width: 42px; color: var(--color-slate-500); font-size: 14px; font-variant-numeric: tabular-nums; }
+  .dp-posts a > span { flex: 1; min-width: 0; font-weight: 640; letter-spacing: -0.035em; text-wrap: balance; }
+  .dp-posts small { flex: none; color: var(--color-slate-500); font-size: 14px; }
+  .dp-posts summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0 4px; font-size: 15.5px; font-weight: 640; list-style: none; cursor: pointer; }
+  .dp-posts summary::-webkit-details-marker { display: none; }
+  .dp-posts summary svg { rotate: 90deg; }
+  .dp-posts [open] summary svg { rotate: -90deg; }
+}

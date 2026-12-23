@@ -15,6 +15,9 @@ import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import { SITE } from '../../lib/site';
 import '../../styles/pc/article.css';
+import '../../styles/phone/read.css';
+import { guidePic } from '../../lib/guidePic';
+import { picSprite } from '../../lib/prizePic';
 import { article, breadcrumb, faqPage, kstIso } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -38,6 +41,8 @@ const { title, description, category, published, updated, faq, event_tags, calc,
 const path = `/guides/${post.id}/`;
 // 검색용 제목·H1: 제목에 연도가 없으면 마지막으로 고친 해를 앞에 붙인다 (예: 2026 출산·육아 지원금 총정리)
 const seoTitle = /\b20\d{2}\b/.test(title) ? title : `${(updated ?? published).slice(0, 4)} ${title}`;
+// 폰에서는 「 — 」 뒤를 작은 글씨로 다음 줄에 둔다
+const [h1Main, h1Tail] = seoTitle.split(' — ');
 const ogImage = `/og/guides/${post.id}.png`;
 const toc = headings.filter((h) => h.depth === 2);
 
@@ -75,12 +80,13 @@ const jsonLd = [
   modified={kstIso(updated ?? published)}
   jsonLd={jsonLd}
 >
-  <div class="article-page page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="article-page article-guide page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <div class="article-layout">
     <article class="article-main min-w-0">
       <Breadcrumb trail={trail} phone="read" />
       <header class="article-head article-head-guide mt-4">
-        <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{seoTitle}</h1>
+        <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{h1Main}{h1Tail && <><span class="article-dash"> — </span><span class="article-tail">{h1Tail}</span></>}</h1>
+        <svg class="article-only-phone article-face" viewBox="0 0 64 64" aria-hidden="true"><Fragment set:html={picSprite([guidePic(post.id), ...others.map((g) => guidePic(g.id))])} /><use href={`#g-${guidePic(post.id)}`} /></svg>
         <p class="article-kind mt-2 text-xs font-bold text-emerald-700">{category}</p>
         <p class="article-desc mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
         <p class="article-by mt-2 text-xs text-slate-400">
@@ -89,33 +95,29 @@ const jsonLd = [
       </header>
 
       {topHub && HUB_COUNTS[topHub.slug] > 0 && (
-        <p class="article-go mt-4"><a href={hubHref(topHub.slug)} class="article-link inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700" data-label={`가이드에서 ${topHub.label} 모아보기로`}><span>지금 참여할 수 있는 {topHub.label} 이벤트 {HUB_COUNTS[topHub.slug]}건<span class="article-off"> →</span></span></a></p>
+        <p class="article-seg article-go mt-4"><a href={hubHref(topHub.slug)} class="article-link inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700" data-label={`가이드에서 ${topHub.label} 모아보기로`}><span>지금 참여할 수 있는 {topHub.label} 이벤트 {HUB_COUNTS[topHub.slug]}건<span class="article-off"> →</span></span></a></p>
       )}
 
       {sample && <div class="mt-4"><SampleNotice what="이 글의 내용" /></div>}
 
       {
         toc.length > 2 && (
-          <nav class="mt-5 rounded-2xl border border-slate-200 bg-white p-4 sm:hidden" aria-label="목차">
-            <p class="text-xs font-bold text-slate-500">목차</p>
-            <ol class="mt-2 space-y-1 text-sm">
-              {toc.map((h) => (
-                <li><a href={`#${h.slug}`} class="text-slate-700 hover:text-emerald-700 hover:underline">{h.text}</a></li>
-              ))}
-            </ol>
+          <nav class="article-seg article-index sm:hidden" aria-label="목차">
+            <details>
+              <summary>목차</summary>
+              <ol>
+                {toc.map((h) => (
+                  <li><a href={`#${h.slug}`}>{h.text}</a></li>
+                ))}
+              </ol>
+            </details>
           </nav>
         )
       }
 
       {
         calcLink && (
-          <a href={calcLink.href} class="group mt-4 flex items-center justify-between gap-3 rounded-2xl border border-violet-200 sm:hidden bg-violet-50/60 px-4 py-3.5 transition hover:border-violet-300">
-            <span>
-              <span class="block text-sm font-extrabold text-violet-900">{calcLink.label}</span>
-              <span class="block text-xs text-violet-800/80">{calcLink.desc}</span>
-            </span>
-            <span class="shrink-0 text-lg text-violet-600 transition group-hover:translate-x-1" aria-hidden="true">→</span>
-          </a>
+          <a href={calcLink.href} class="article-seg article-go sm:hidden"><span class="article-link">{calcLink.label}</span></a>
         )
       }
 
@@ -181,7 +183,8 @@ const jsonLd = [
             {others.map((g) => (
               <li>
                 <a href={`/guides/${g.id}/`} class="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-slate-50">
-                  <span class="font-semibold text-slate-800">{g.data.title}</span>
+                  <svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${guidePic(g.id)}`} /></svg>
+                  <span class="font-semibold text-slate-800">{g.data.title.split(' — ')[0]}{g.data.title.includes(' — ') && <span class="article-cut"> — {g.data.title.split(' — ')[1]}</span>}</span>
                   <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
                 </a>
               </li>

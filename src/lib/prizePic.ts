@@ -6,7 +6,7 @@ const WORDS: [string, RegExp][] = [
   ['coffeemachine', /커피\s?머신|에스프레소\s?머신/],
   ['icecoffee', /아이스\s?(아메리카노|라떼|커피)|아아/],
   ['icecream', /배스킨|베스킨|아이스크림|빙수|설빙|파인트/],
-  ['cake', /(투썸\S*\s)?(스초생|떠먹는|케이크|케익|스트로베리\s?초콜릿)|롤케이크|카페모카롤|티라미수|슈톨렌/],
+  ['cake', /(투썸\S*\s(\S+\s)?)?(스초생|떠먹는|케이크|케익|스트로베리\s?초콜릿)|롤케이크|카페모카롤|티라미수|슈톨렌/],
   ['coffee', /커피|아메리카노|라떼|스타벅스|스벅|투썸|메가\s?MGC|컴포즈|빽다방|이디야|할리스|카페/],
   ['juice', /주스|스무디|에이드/],
   ['tea', /공차|홍차|녹차|밀크티|차\s?세트/],
@@ -98,6 +98,14 @@ export function picSprite(names: Iterable<PicName>): string {
       return `<symbol id="g-${n}"${attrs.replace(/\s(xmlns|width|height|class|role|aria-[a-z]+)="[^"]*"/g, '')}>${body}</symbol>`;
     })
     .join('');
+}
+
+/** 폰 카드에 쓰는 짧은 주최 이름 — 괄호와 「·」 뒤를 뗀다 (「농림축산식품부·농림수산식품교육문화정보원」 → 「농림축산식품부」) */
+export function phoneOrg(org: string): string {
+  if (org.length <= 12) return org;
+  const flat = org.replace(/\s*\([^)]*\)/g, '').trim();
+  const cut = flat.length > 12 ? flat.split(/[·,/]/)[0].trim() : flat;
+  return cut.length >= 2 ? cut : org;
 }
 
 /** 폰 카드에 쓰는 짧은 경품 이름. 뒤에 다른 경품이 더 있으면 첫 경품만 적고 「외」를 붙인다 */

@@ -2,13 +2,15 @@
 /** 연봉 실수령액 계산 방식과 출처 — 계산기 화면과 금액별 페이지가 함께 쓴다. 숫자는 모두 데이터 파일에서 읽는다. */
 import { PAYROLL_DATA as P, SALARY_YEAR, TAX_TABLE_REVISED } from '../lib/salary';
 import { won, wonShort } from '../lib/calc';
+import CalcFold from './CalcFold.astro';
 
 const [ty, tm, td] = TAX_TABLE_REVISED.split('-').map(Number);
 const checked = P.checked.replace(/-/g, '. ') + '.';
 const sources = P.sources;
 ---
 
-<section class="calc-how mt-8" aria-labelledby="how-heading">
+<section class="calc-how calc-foldable mt-8" aria-labelledby="how-heading">
+  <CalcFold by="how-heading" />
   <h2 id="how-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">계산 방식 ({SALARY_YEAR}년 기준)</h2>
   <div class="prose-mm mt-3">
     <ul>

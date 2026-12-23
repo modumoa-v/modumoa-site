@@ -1,1 +1,118 @@
-/* 폰: lists */
+/*
+ * 폰의 목록 화면 — 이벤트 모아보기 · 모음 · 전체 이벤트 · 가이드 목록 · 404
+ * 맨 위의 두 묶음(.tk 티켓 한 줄, data-folds 접는 칸)은 찜·완료(my.css)와 안내 문서(doc.css)도 함께 쓴다.
+ */
+@media (width < 640px) {
+  :root {
+    --go: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d6c66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E");
+    --down: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d6c66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    --up: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236d6c66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 15 6-6 6 6'/%3E%3C/svg%3E");
+  }
+
+  /* 티켓 한 줄: 내용 | 절취선 | 오른쪽 조각 */
+  .tk { --stub: 58px; --tk-cut: repeating-linear-gradient(var(--color-slate-300) 0 4px, transparent 4px 7px) right var(--stub) center / 1.5px calc(100% - 20px) no-repeat; position: relative; border: 0; border-radius: 16px; background: linear-gradient(transparent, transparent), var(--tk-cut), var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .tk::before, .tk::after { content: ''; position: absolute; right: calc(var(--stub) - 7px); width: 12px; height: 12px; border-radius: 50%; background: var(--color-slate-100); pointer-events: none; }
+  .tk::before { top: -6px; }
+  .tk::after { bottom: -6px; }
+  .tk-go { background: var(--go) right 19px center / 20px no-repeat, var(--tk-cut), var(--paper); }
+  .tk-fold { background: var(--down) right 19px center / 20px no-repeat, var(--tk-cut), var(--paper); }
+  .tk-fold[data-open] { background: var(--up) right 19px center / 20px no-repeat, var(--tk-cut), var(--paper); }
+  .tk-pic { flex: none; width: 46px; height: 46px; }
+
+  /* 접는 칸의 소제목은 줄 전체가 단추다 (scripts/fold.ts) */
+  [data-folds] h2:not([data-keep]) { position: relative; cursor: pointer; }
+  .fold-btn { min-width: 0; text-align: left; }
+  .fold-btn::after { content: ''; position: absolute; inset: 0; }
+  .fold-btn:focus-visible { outline: 0; }
+  .fold-btn:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 12px; }
+}
+@media (width < 640px) and (scripting: enabled) {
+  [data-folds] h2:not([data-keep]) ~ :not(h2, [data-keep], [data-open]) { display: none; }
+}
+
+@media (width < 640px) {
+  /* 모아보기 목록: 그림 | 이름 | 건수 */
+  .index-hubs { gap: 8px; margin-top: 13px; }
+  .index-hubs .index-row { --stub: 68px; gap: 14px; min-height: 62px; padding: 0 0 0 16px; color: var(--color-slate-900); }
+  .index-hubs .index-pic { display: block; flex: none; width: 38px; height: 38px; fill: none; stroke: currentColor; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; }
+  .index-hubs .index-row > span { align-items: center; gap: 0; }
+  .index-hubs .index-row > span > span:first-child { font-size: 18px; font-weight: 740; letter-spacing: -0.045em; }
+  .index-hubs .index-n { width: var(--stub); color: var(--brand); font-size: 14px; font-weight: 680; text-align: center; }
+
+  /* 모음: 좁혀 보기 단추는 찜·완료의 단추와 같은 자리(8px 아래, 44px) */
+  .index-hub:has(#hub-narrow) h1 > span { display: none; }
+  .index-hub h1 > span, .index-top h1 > span { color: var(--brand); font-variant-numeric: tabular-nums; }
+  #hub-narrow { flex-wrap: nowrap; justify-content: space-between; gap: 2px; height: 44px; margin: 8px 0; }
+  #hub-narrow > * { flex: auto; justify-content: center; min-height: 44px; padding: 0 6px; border: 0; border-radius: 22px; background: none; color: var(--color-slate-700); font-size: 15px; font-weight: 630; letter-spacing: -0.04em; transition: none; }
+  #hub-narrow > [aria-current] { background: var(--color-slate-900); color: var(--paper); }
+  #hub-narrow span { font-size: 14px; opacity: 1; }
+  .index-events { gap: 10px; margin-top: 13px; }
+  .index-bar:has(#hub-narrow) ~ .index-events { margin-top: 0; }
+  #hub-more { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 680; letter-spacing: -0.03em; }
+  #hub-more span { color: var(--color-slate-500); font-size: 14px; font-weight: 550; }
+  #hub-more::after { content: ''; width: 18px; height: 18px; background: var(--down) center / contain no-repeat; }
+  p:has(> #hub-more) { margin-top: 6px; }
+
+  /* 퀴즈 모음의 정답 티켓: 남은 날·주최 / 제목 / 정답 (경품과 참여 방법은 상세에서) */
+  .index-bar [data-list-search] { margin: 0 0 13px; }
+  .index-bar [data-list-search] input { height: 44px; border-color: var(--color-slate-300); border-radius: 12px; background: var(--paper); box-shadow: none; font-size: 16px; }
+  .index-answers { gap: 10px; margin: 0; overflow: visible; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .index-answers > li:not([hidden], .row-full) { display: block; padding: 13px 16px 14px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .index-answers > li > span:first-child, .index-answers div > div > span:last-child, .index-answers h3 ~ p:not(.cursor-text), .index-answers p.cursor-text > span:first-child { display: none; }
+  .index-answers div > div { flex-direction: row-reverse; justify-content: flex-end; gap: 0 7px; color: var(--color-slate-500); font-size: 14px; line-height: 20px; }
+  .index-answers div > div > span { font-weight: 550; }
+  .index-answers div > div > [data-dday] { padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 760; }
+  .index-answers h3 { margin: 3px 0 0; color: var(--color-slate-700); font-size: 15px; font-weight: 560; line-height: 21px; letter-spacing: -0.03em; text-wrap: pretty; }
+  .index-answers p.cursor-text { display: block; width: fit-content; margin: 3px 0 0; padding: 0; border: 0; background: none; }
+  .index-answers p.cursor-text > span + span { color: var(--brand); font-size: 19px; font-weight: 780; line-height: 26px; letter-spacing: -0.04em; }
+
+  /* 목록을 다 본 뒤: 다른 모음 · 질문 · 큰 혜택은 한 줄씩 접어 둔다 */
+  .index-other { margin-top: 14px; }
+  :is(.index-faq, .index-sec) { margin-top: 0; }
+  :is(.index-other, .index-faq, .index-sec) h2 { display: flex; align-items: center; min-height: 52px; margin: 0; padding: 0 30px 0 4px; border-top: 1px solid var(--color-slate-200); background: var(--down) right 3px center / 20px no-repeat; font-size: 16px; font-weight: 680; letter-spacing: -0.035em; }
+  :is(.index-other, .index-faq, .index-sec) h2[data-open] { background-image: var(--up); }
+  .index-sec { border-bottom: 1px solid var(--color-slate-200); }
+  .index-other > div { margin: 0; padding-bottom: 6px; }
+  .index-other nav { gap: 0 18px; margin: 0; padding: 0 4px; }
+  .index-other nav > a { min-height: 40px; gap: 5px; padding: 0; border: 0; background: none; color: var(--color-slate-700); font-size: 15px; font-weight: 580; }
+  .index-other nav > a > span { color: var(--color-slate-500); font-size: 13px; font-weight: 550; opacity: 1; }
+  .index-other > p { margin: 0; padding: 0 4px 10px; }
+  .index-faq section > div { margin: 0; overflow: visible; border: 0; border-radius: 0; background: none; padding-bottom: 8px; }
+  .index-faq details { border: 0; }
+  .index-faq summary { min-height: 44px; padding: 8px 4px; background: none; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+  .index-faq summary > span > span { display: none; }
+  .index-faq details > p { padding: 0 4px 12px; font-size: 15px; text-wrap: pretty; }
+  .index-sec .deal-money { margin: 0 0 14px; }
+
+  /* 전체 이벤트: 정렬은 제목 오른쪽, 쪽 번호는 목록 아래 */
+  main nav[data-bar='sub'] + .index-top [data-bar-time] { display: block; }
+  .index-pages { gap: 4px; margin-top: 18px; }
+  .index-pages > a { min-width: 42px; height: 42px; border: 0; border-radius: 21px; background: none; color: var(--color-slate-700); font-size: 15px; }
+  .index-pages > a[aria-current] { background: var(--color-slate-900); color: var(--paper); }
+
+  /* 가이드 목록: 그림 | 제목 | 화살표 */
+  .index-guides .index-cols { gap: 14px; margin-top: 0; }
+  .index-guides .index-head { min-height: 32px; padding: 0 3px 6px; border: 0; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
+  .index-guides ol { display: grid; gap: 8px; }
+  .index-guides ol > li { border: 0; }
+  .index-guides .index-row { gap: 14px; min-height: 66px; padding: 9px calc(var(--stub) + 8px) 9px 14px; }
+  .index-guides .index-no { display: none; }
+  .index-guides .index-row > span { font-size: 17px; font-weight: 720; letter-spacing: -0.045em; text-wrap: balance; }
+
+  /* 404: 제목은 다른 화면의 제목 줄과 같은 자리에 */
+  main:has(.index-lost)::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
+  .index-lost { position: relative; align-items: stretch; padding: 63px 14px 0; }
+  .index-lost > h1 { position: absolute; top: 0; left: 14px; margin: 0; font-size: 20px; font-weight: 790; line-height: 50px; letter-spacing: -0.05em; }
+  .index-lost > p:first-child { padding: 18px 16px 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--brand); font-size: 34px; line-height: 1.2; }
+  .index-lost > h1 + p { margin: 0; padding: 4px 16px 18px; border-radius: 0 0 16px 16px; background: var(--paper); font-size: 15px; line-height: 1.5; text-wrap: balance; }
+  .index-lost > .index-main { justify-content: center; min-height: 48px; margin-top: 10px; border-radius: 12px; background: var(--brand); box-shadow: none; font-size: 16px; }
+  .index-ways { display: block; margin-top: 13px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .index-ways > li + li { border-top: 1px solid var(--color-slate-200); }
+  .index-ways a { display: flex; align-items: center; min-height: 52px; padding: 0; border: 0; background: var(--go) right -3px center / 20px no-repeat; color: var(--color-slate-900); font-size: 16px; font-weight: 640; letter-spacing: -0.035em; }
+}
+@media (width < 350px) {
+  #hub-narrow > * { padding: 0 3px; font-size: 14px; }
+  #hub-narrow span { font-size: 13px; }
+  .index-hubs .index-row, .index-guides .index-row { gap: 11px; padding-left: 11px; }
+  .index-guides .index-row > span { font-size: 16px; }
+}

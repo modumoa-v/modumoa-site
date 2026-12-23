@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import IndexPics, { type PicName } from '../../components/IndexPics.astro';
 import '../../styles/pc/index.css';
+import '../../styles/phone/calc.css';
 import { PARKING_AMOUNTS } from '../../lib/finance';
 import { wonShort } from '../../lib/calc';
 import { SALARY_PRESETS, SALARY_YEAR, manLabel } from '../../lib/salary';
@@ -31,7 +32,7 @@ const jsonLd = [
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-index">
     <Breadcrumb trail={trail} />
     <header class="index-top">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">계산기</h1>
@@ -46,7 +47,6 @@ const jsonLd = [
               <a href={t.href} class="index-row page-card flex h-full min-h-14 items-center justify-between rounded-2xl border border-slate-200 bg-white text-slate-500">
                 <svg class="index-pic" aria-hidden="true"><use href={`#index-${t.pic}`} /></svg>
                 <span class="index-copy text-base font-extrabold text-slate-900">{t.name}<small class="max-sm:hidden">{t.desc}</small></span>
-                <span class="inline-flex items-center gap-1 text-sm font-bold sm:hidden"><span class="sr-only">열기</span> <span aria-hidden="true">→</span></span>
                 <span class="index-do max-sm:hidden">열기</span>
                 <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>
               </a>

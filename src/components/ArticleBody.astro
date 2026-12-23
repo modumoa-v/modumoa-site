@@ -1,13 +1,16 @@
 ---
 /**
- * 글 본문 — 마크다운이 만든 HTML 에 PC 모양(styles/pc/article.css)이 쓸 표시만 단다. 글자와 순서는 그대로라 휴대폰 모양은 바뀌지 않는다.
- * - 순위: <ol> 의 모든 줄이 「<a href="/deal/…">경품</a> — 내용」일 때만. 끝의 「, ○월 ○일 마감」은 마감일로 나눈다
+ * 글 본문 — 마크다운이 만든 HTML 에 PC 모양(styles/pc/article.css)과 폰 모양(styles/phone/read.css)이 쓸 표시만 단다. 글자와 순서는 그대로다.
+ * - 순위: <ol> 의 모든 줄이 「<a href="/deal/…">경품</a> — 내용」일 때만. 끝의 「, ○월 ○일 마감」은 마감일로 나눈다.
+ *   폰에서는 이벤트 카드와 같은 티켓이 된다 (그림 · 짧은 경품 이름 · 찜·완료 단추는 article-only-phone)
  * - 두 칸 목록: <ul> 의 모든 줄이 「<strong>이름:</strong> 내용」일 때만
  * - 칸이 둘뿐인 표 (글 오른쪽에 놓는다)
+ * - 칸이 넷 넘는 표: 폰에서 한 줄을 「이름 / 칸 제목 | 내용」으로 쌓도록 칸 제목을 적어 둔다
  * 모양이 다르면 손대지 않으므로 보통 목록으로 보인다.
  */
 import { BUILD_DATE, formatMonthDay } from '../lib/events';
 import { prizeOf, splitReward } from '../lib/prize';
+import { phoneName, picOf, picSprite } from '../lib/prizePic';
 
 interface Props {
   html: string;
@@ -19,16 +22,24 @@ const DUE = /^([\s\S]+)(, )(\d+월 \d+일 마감)$/;
 const PAIR = /^<strong>([^<]+?)(:)<\/strong>(:?) ([\s\S]+)$|^<strong>([^<:]+)<\/strong>(:) ([\s\S]+)$/;
 const today = `${formatMonthDay(BUILD_DATE)} 마감`;
 const off = (s: string) => `<span class="article-off">${s}</span>`;
+const pics: string[] = [];
+const markButton = (attr: string, kind: string, icon: string, label: string) =>
+  `<button type="button" class="mark-btn ${kind}" ${attr} data-short aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg><span data-label>${label}</span></button>`;
 
 function rankItem(li: string): string {
   const [, href, prize, rest] = li.match(RANK)!;
   const { name, people, open, close } = splitReward(prize);
   const kind = prizeOf(prize);
+  const id = href.match(/\d+/)![0];
+  const pic = picOf(prize);
+  pics.push(pic);
   const [, how, comma, due] = rest.match(DUE) ?? [, rest, '', ''];
   return (
     `<li class="article-rank"><span class="article-ticket pz-${kind}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#p-${kind}"/></svg></span>` +
-    `<a href="${href}">${name}${people && `<span class="article-people">${open}${people}${close}</span>`}</a>${off(' — ')}<span class="article-how">${how}</span>` +
-    `${due && `${off(comma)}<span class="article-due"${due === today ? ' data-today' : ''}>${due}</span>`}</li>`
+    `<svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-${pic}"/></svg>` +
+    `<a href="${href}"><span class="article-name">${name}</span><span class="article-only-phone" aria-hidden="true">${phoneName(name)}</span>${people && `<span class="article-people">${open}${people}${close}</span>`}</a>${off(' — ')}<span class="article-how">${how}</span>` +
+    `${due && `${off(comma)}<span class="article-due"${due === today ? ' data-today' : ''}>${due}</span>`}` +
+    `<span class="article-only-phone"><span class="mark-set">${markButton(`data-save-for="${id}"`, 'save-toggle', 'i-bookmark', '찜')}${markButton(`data-done-for="${id}"`, 'done-toggle', 'i-check', '완료')}</span></span></li>`
   );
 }
 
@@ -43,12 +54,24 @@ const list = (tag: 'ol' | 'ul', name: string, shape: RegExp, each: (li: string) 
   return items.length > 0 && items.every((li) => shape.test(li)) ? `<${tag} class="${name}">${inner.replace(ITEM, (_, li: string) => each(li))}</${tag}>` : all;
 };
 
+/** 폰에서 쌓아 보일 넓은 표 — 칸마다 그 칸의 제목을 data-th 로 단다 */
+function wideTable(all: string): string {
+  const heads = [...all.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/"/g, '&quot;'));
+  if (heads.length < 4) return all;
+  return all.replace('<table>', '<table class="article-wide">').replace(/<tr>(?:(?!<\/tr>)[\s\S])*<\/tr>/g, (tr) => {
+    let i = 0;
+    return tr.replace(/<td/g, () => `<td data-th="${heads[i++] ?? ''}"`);
+  });
+}
+
 const body = Astro.props.html
   .replace(/<ol>((?:(?!<[ou]l>)[\s\S])*?)<\/ol>/g, list('ol', 'article-ranks', RANK, rankItem))
   .replace(/<ul>((?:(?!<[ou]l>)[\s\S])*?)<\/ul>/g, list('ul', 'article-pairs', PAIR, pairItem))
   .replace(/<table>(?=\s*<thead>\s*<tr>\s*<th[^>]*>[^<]*<\/th>\s*<th[^>]*>[^<]*<\/th>\s*<\/tr>)/g, '<table class="article-two">')
+  .replace(/<table>[\s\S]*?<\/table>/g, wideTable)
   .replace(/<p><strong>팁<\/strong> /g, '<p class="article-tip"><strong>팁</strong> ')
   .replace(/ (TOP \d+)<\/h2>/g, ' <span class="article-top">$1</span></h2>');
 ---
 
 <Fragment set:html={body} />
+{pics.length > 0 && <svg class="hidden" aria-hidden="true" set:html={picSprite(pics)} />}

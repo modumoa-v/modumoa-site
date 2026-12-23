@@ -1,1 +1,81 @@
-/* 폰: deal */
+/* 폰의 이벤트 상세 — 제목 줄(50) 「‹ 이벤트 목록」 · 티켓 한 장(그림·남은 날·경품 / 절취선 / 할 일·날짜·단추) · 비슷한 이벤트 */
+@media (width >= 640px) {
+  .deal-rows dl .deal-all { display: none; }
+}
+@media (width < 640px) {
+  /* 메인의 「진행 중 ○건」 줄과 같은 자리, 같은 높이 */
+  main:has(.deal-page)::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
+  .page-content:has(> .deal-page) { position: relative; }
+  .page-content nav:has(+ .deal-page) { height: 50px; }
+  .page-content nav:has(+ .deal-page) #way-back { color: var(--color-slate-900); font-size: 18px; font-weight: 740; letter-spacing: -0.045em; }
+  .page-content nav[aria-label] + .deal-page { margin-top: 13px; }
+
+  /* 위 조각 */
+  .deal-top { border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .deal-ticket { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 124px; padding: 18px 18px 18px 16px; }
+  .deal-ticket > svg { width: 72px; height: 72px; }
+  .deal-ticket::before { content: ''; position: absolute; inset: auto 12px 0; border-bottom: 1.5px dashed var(--color-slate-300); }
+  .deal-ticket::after { content: ''; position: absolute; inset: auto 0 -6px; height: 12px; background: radial-gradient(circle at 0 50%, var(--color-slate-100) 6px, transparent 6.5px), radial-gradient(circle at 100% 50%, var(--color-slate-100) 6px, transparent 6.5px); }
+  .deal-when { display: flex; align-items: center; color: var(--color-slate-500); font-size: 15px; font-weight: 600; line-height: 20px; }
+  .deal-when b { background: none; color: var(--brand); font-weight: 760; font-variant-numeric: tabular-nums; }
+  .deal-when b.bg-slate-200 { color: var(--color-slate-500); }
+  .deal-when span::before { content: ''; display: inline-block; width: 3px; height: 3px; margin: 0 7px; border-radius: 50%; background: var(--color-slate-400); vertical-align: middle; }
+  .deal-prize { margin: 4px 0 5px; color: var(--color-slate-900); font-size: 21px; font-weight: 780; line-height: 1.3; letter-spacing: -0.045em; text-wrap: balance; }
+  .deal-by { color: var(--color-slate-500); font-size: 15px; font-weight: 500; line-height: 21px; text-wrap: balance; }
+  .deal-by b { margin-right: 7px; color: var(--color-slate-900); font-weight: 680; }
+
+  /* 아래 조각: 제목 · 이름 | 내용 줄 */
+  .page-content .deal-page h1 { margin: 0; padding: 18px 18px 0; font-size: 17px; font-weight: 740; line-height: 1.45; letter-spacing: -0.04em; }
+  .page-content .deal-page h1[data-short] { font-size: 0; line-height: 0; }
+  .deal-page h1[data-short]::before { content: attr(data-short); content: attr(data-short) / ''; font-size: 17px; line-height: 1.45; }
+  .deal-coupon { display: none; }
+  .deal-rows { display: grid; grid-template-columns: 66px minmax(0, 1fr); gap: 11px 10px; padding: 14px 18px 18px; }
+  .deal-rows :is(dl, .deal-how, .deal-answer, .deal-pair) { display: contents; }
+  .deal-rows :is(dt, dd, .deal-k, .deal-v) { margin: 0; padding: 0; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 640; line-height: 23px; letter-spacing: -0.035em; text-wrap: pretty; }
+  .deal-rows :is(dt, .deal-k) { color: var(--color-slate-500); font-size: 15px; font-weight: 520; }
+  .deal-rows :is(dt, dd) { order: 1; }
+  .deal-rows .deal-all { order: 0; }
+  .deal-rows .deal-all span > span { display: block; }
+  .deal-rows .deal-all span > span + span { margin-top: 3px; }
+  .deal-rows :is(.deal-org, .deal-dday) { display: none; }
+  .deal-rows :is(.deal-answer, .deal-wait) > * { order: -1; }
+  .deal-rows .deal-answer > .deal-k { line-height: 28px; }
+  .deal-rows .deal-answer > .deal-v { color: var(--brand); font-size: 20px; font-weight: 790; line-height: 28px; user-select: all; }
+  .deal-rows .deal-wait > .deal-v, .deal-cond { color: var(--color-slate-500); font-weight: 540; }
+  /* 뒤에 붙는 조건은 다음 줄에. 구분점은 각 조건의 왼쪽 여백에 그리고 줄 머리의 것은 잘라, 점만 남지 않는다 */
+  .deal-cond { display: flex; flex-wrap: wrap; margin-left: -12px; clip-path: inset(0 0 0 12px); }
+  .deal-cond > span { position: relative; padding-left: 12px; }
+  .deal-cond > span::before { content: '·'; position: absolute; left: 4px; }
+  .deal-notes { grid-column: 1 / -1; order: 2; margin: 0; color: var(--color-slate-600); font-size: 14px; font-weight: 500; line-height: 1.5; text-wrap: pretty; }
+  .deal-notes > p { margin: 0; }
+
+  /* 단추: 카드 오른쪽 조각과 같은 찜·완료. 누르면 색만 바뀐다 */
+  .deal-acts { flex-direction: row; gap: 4px; margin: 0; padding: 0 8px 16px 18px; }
+  .deal-acts > div { gap: 0; }
+  .deal-acts > .deal-btn { height: 52px; padding: 0 8px; border: 0; border-radius: 12px; background: var(--brand-soft); box-shadow: none; color: var(--brand); font-size: 17px; font-weight: 740; letter-spacing: -0.04em; white-space: nowrap; }
+  .deal-acts > .deal-join { background: var(--brand); color: var(--paper); }
+  .deal-acts > .deal-btn svg { display: none; }
+  .deal-acts button { flex: none; flex-direction: column; gap: 2px; width: 54px; height: 52px; padding: 0; border: 0; background: none; color: var(--color-slate-600); font-size: 13px; font-weight: 600; line-height: 1.3; }
+  .deal-acts button svg { width: 23px; height: 23px; }
+  .deal-acts [data-done-for] svg { padding: 3.5px; border: 1.7px solid; border-radius: 50%; }
+  .deal-acts button[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
+  .deal-acts [data-save-for][aria-pressed='true'] svg { fill: currentColor; }
+
+  /* 비슷한 이벤트 */
+  .deal-page :is(.deal-sec, div:has(> section > .deal-money)) { margin-top: 26px; }
+  .deal-page :is(.deal-head > h2, h2.deal-head) { padding-inline: 4px; font-size: 18px; font-weight: 760; letter-spacing: -0.045em; }
+  .deal-page .deal-head > a { gap: 2px; min-height: 40px; padding-right: 2px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; }
+  .deal-page .deal-arrow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .deal-page .deal-arrow path { d: path('m9 5 7 7-7 7'); }
+  .deal-list { gap: 10px; margin-top: 6px; }
+  .deal-past .deal-rows { margin-top: 10px; padding-block: 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+}
+@media (width < 350px) {
+  .deal-ticket { grid-template-columns: 58px minmax(0, 1fr); gap: 12px; padding-inline: 13px; }
+  .deal-ticket > svg { width: 58px; height: 58px; }
+  .deal-prize { font-size: 19px; }
+  .page-content .deal-page h1 { padding-inline: 14px; }
+  .deal-rows { grid-template-columns: 60px minmax(0, 1fr); padding-inline: 14px; }
+  .deal-acts { padding: 0 6px 14px 14px; }
+  .deal-acts button { width: 48px; }
+}

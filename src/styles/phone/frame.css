@@ -42,3 +42,24 @@
 @media (width < 640px) {
   .page-content { padding-top: 0; }
 }
+@media (width < 640px) and (pointer: coarse) {
+  body > header { position: relative; }
+}
+
+/* 여러 화면 아래에 함께 쓰는 칸: 큰 혜택 세 줄 (MoneyLinks) */
+@media (width < 640px) {
+  .deal-money { padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .deal-money > a { padding: 13px 0; border-color: var(--color-slate-200); }
+  .deal-money > a:first-child { border-top: 0; }
+  .deal-money > a > span:first-child { color: var(--color-slate-500); font-size: 13.5px; font-weight: 600; }
+  .deal-money > a > span:nth-child(2) { font-size: 17px; font-weight: 740; letter-spacing: -0.04em; }
+}
+
+/* 자주 묻는 질문: 상자 없이 줄만 (Faq) */
+@media (width < 640px) {
+  .faq > h2 { padding: 0 4px; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
+  .faq > div { margin-top: 8px; overflow: visible; border: 0; border-top: 1px solid var(--color-slate-200); border-radius: 0; background: none; }
+  .faq summary { padding: 12px 4px; background: none; font-weight: 600; line-height: 1.45; text-wrap: balance; }
+  .faq summary > span > span { display: none; }
+  .faq details > p { padding: 0 4px 14px; font-size: 15px; }
+}

@@ -16,10 +16,12 @@ interface Props {
   limit?: number;
   /** 앱별 화면 주소 (PC 전체 화면의 제목에 건다) */
   href?: string;
+  /** 폰에서 제목만 남기고 접는 묶음 (지난 정답) */
+  fold?: 'open' | 'closed';
   /** PC 전체 화면에서 놓일 자리 */
   place?: Place;
 }
-const { label, rows, color, group, hidden = false, limit = Infinity, href, place, app } = Astro.props;
+const { label, rows, color, group, hidden = false, limit = Infinity, href, place, app, fold } = Astro.props;
 ---
 
 <section data-quiz-group={group} hidden={hidden} aria-label={label} data-wide={place?.wide ? '' : undefined} style={place && `--col:${place.col};--row:${place.row}`} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
@@ -31,6 +33,11 @@ const { label, rows, color, group, hidden = false, limit = Infinity, href, place
       <a href={href} class="hidden" aria-label="문제와 지난 정답 보기" data-label={`퀴즈 제목 ${label}`}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
       </a>
+    )}
+    {fold && (
+      <button type="button" data-quiz-fold class="hidden" aria-expanded={fold === 'open' ? 'true' : 'false'} aria-label={`${label} 정답 펼치기`} data-label="지난 정답 날짜">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+      </button>
     )}
   </h2>
   <slot />

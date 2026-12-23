@@ -1,1 +1,35 @@
-/* 폰: doc */
+/* 폰의 안내 문서(소개 · 문의 · 이용 안내 · 개인정보) — 소제목마다 티켓 한 줄로 접어 둔다. 접고 펴는 일은 lists.css 의 data-folds */
+@media (width < 640px) {
+  .article-doc .prose-mm { margin-top: 13px; color: var(--color-slate-700); font-size: 16px; line-height: 1.65; }
+  .article-doc .prose-mm > * { margin-top: 0; }
+  .article-doc .prose-mm > h2 { min-height: 60px; margin: 10px 0 0; padding: 18px calc(var(--stub) + 8px) 18px 17px; line-height: 24px; color: var(--color-slate-900); font-size: 18px; font-weight: 720; letter-spacing: -0.045em; }
+  .article-doc .prose-mm > h2:first-child { margin-top: 0; }
+  /* 조항 번호만 주홍 (스크립트가 단추로 감싸기 전과 후) */
+  .doc-no::first-letter, .doc-no > .fold-btn::first-letter { color: var(--brand); }
+
+  /* 펼친 내용은 티켓에 이어 붙인다 */
+  .article-doc .prose-mm > h2[data-open] { border-radius: 16px 16px 0 0; box-shadow: none; }
+  .article-doc .prose-mm > h2[data-open]::after { display: none; }
+  .article-doc .prose-mm > [data-open]:not(h2) { padding: 4px 17px 6px; background: var(--paper); text-wrap: pretty; }
+  .article-doc .prose-mm > ul[data-open] { padding-left: 34px; }
+  .article-doc .prose-mm > [data-open]:not(h2, :has(+ [data-open]:not(h2))) { padding-bottom: 17px; border-radius: 0 0 16px 16px; }
+  .article-doc .prose-mm a { color: var(--brand-ink); }
+
+  /* 머리 칸: 소개 글, 문의 메일 */
+  .article-doc .prose-mm > p:first-child { padding: 16px 17px; border-radius: 16px; background: var(--paper); text-wrap: pretty; }
+  .article-doc .prose-mm > p:has(+ .article-only-phone) { padding-bottom: 12px; border-radius: 16px 16px 0 0; }
+  .article-only-phone { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 4px 10px 8px; border-radius: 0 0 16px 16px; background: linear-gradient(90deg, var(--color-slate-300) 0 4px, transparent 4px 7px) 0 0 / 7px 1.5px repeat-x, var(--paper); }
+  .article-doc .article-only-phone a { display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--color-slate-900); font-size: 15px; font-weight: 650; text-decoration: none; }
+  .article-doc .prose-mm > h2[data-keep] { min-height: 0; padding: 15px 17px 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--color-slate-500); font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: -0.03em; }
+  .article-doc .prose-mm > h2[data-keep] + p { padding: 0 17px 10px; border-radius: 0 0 16px 16px; background: var(--paper); }
+  .article-doc .prose-mm > h2[data-keep] + p a { display: flex; align-items: center; min-height: 44px; color: var(--brand); font-size: 19px; font-weight: 740; letter-spacing: -0.03em; text-decoration: none; }
+  .article-doc .prose-mm > p[data-keep] { margin-top: 8px; text-align: center; }
+  .article-doc .article-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-slate-700); font-size: 15px; font-weight: 630; text-decoration: none; }
+
+  /* 소개의 「무엇을 정리하나요」: 이름 / 설명 */
+  .article-doc .prose-mm > .article-services[data-open] { padding-left: 17px; list-style: none; }
+  .article-services a { display: block; }
+  .article-services .article-off { display: none; }
+  #optout-btn { min-height: 44px; margin: 8px 0 0; border-radius: 10px; }
+  #optout-state { display: block; margin: 4px 0 0; }
+}

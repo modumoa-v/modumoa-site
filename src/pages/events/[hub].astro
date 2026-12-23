@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/pc/index.css';
+import '../../styles/phone/lists.css';
 import EventCard from '../../components/EventCard.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import DealRow from '../../components/DealRow.astro';
@@ -89,7 +90,7 @@ const jsonLd = [
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="deals" ogImage={`/og/hub/${hub.slug}.png`} noindex={count === 0} jsonLd={jsonLd}>
-  <div class="index-hub mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
+  <div class="index-hub mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
 
     <header class="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 max-sm:mt-0.5">
@@ -112,7 +113,7 @@ const jsonLd = [
           {narrow.map((x) => (
             <a href={x.href} class:list={[CHIP, CHIP_OFF]} data-narrow={x.value} data-label={`${hub.label} + ${x.label}`}>{x.label} <span class="tabular-nums opacity-70">{x.n}</span></a>
           ))}
-          {asRows && <a href="/quiz/" class:list={[CHIP, 'index-link border-slate-200 bg-white text-sky-800 transition hover:border-sky-300']} data-label="오늘의 퀴즈 정답(앱테크)으로"><span class="max-sm:hidden">토스·캐시워크</span> 앱테크 정답 →</a>}
+          {asRows && <a href="/quiz/" class:list={[CHIP, 'index-link border-slate-200 bg-white text-sky-800 transition hover:border-sky-300']} data-label="오늘의 퀴즈 정답(앱테크)으로"><span class="max-sm:hidden">토스·캐시워크</span> 앱테크 정답 <i class="not-italic max-sm:hidden">→</i></a>}
         </nav>
       )
     }
@@ -160,20 +161,21 @@ const jsonLd = [
     <AdSlot placement="infeed" class="mt-6" />
 
     <!-- 다 본 사람이 다음에 갈 곳: 다른 모음과 전체 -->
-    <section class="index-other mt-10" aria-labelledby="other-hubs-heading" data-track-section="other-hubs">
+    <section data-folds class="index-other mt-10" aria-labelledby="other-hubs-heading" data-track-section="other-hubs">
       <h2 id="other-hubs-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">다른 모음도 보세요</h2>
       <div class="mt-3"><HubChips except={hub.slug} /></div>
       <p class="mt-4"><a href="/" class="inline-flex min-h-10 items-center text-[15px] font-bold text-emerald-700 hover:underline" data-label="전체 이벤트 보기">전체 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
       {RULE[hub.slug] && <p class="mt-2 text-sm text-slate-500">{RULE[hub.slug]}</p>}
     </section>
 
-    <div class="index-faq mt-12"><Faq items={hub.faq} /></div>
-    <div class="index-sec mt-12"><MoneyLinks placement="event" /></div>
+    <div data-folds class="index-faq mt-12"><Faq items={hub.faq} /></div>
+    <div data-folds class="index-sec mt-12"><MoneyLinks placement="event" /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
 
 <script>
+  import '../../scripts/fold';
   import { refreshDdays, syncMarks } from '../../scripts/cards';
 
   /** 「더 보기」와 좁혀 보기를 이 화면 안에서 처리한다. 상세를 보고 돌아오면 펼친 만큼과 보던 자리를 되살린다 */
