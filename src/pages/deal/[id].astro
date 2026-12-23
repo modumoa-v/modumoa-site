@@ -92,7 +92,7 @@ function prizeLines(text: string): string[] {
   const lines = text.split(/(?<=명\)?)\s*[·,+]\s*(?=\S)(?![^(]*\))/);
   const tail = lines.at(-1)!;
   if (!tail.endsWith('…')) return lines;
-  const kept = tail.replace(/\s*\([^()]*…$/, '').replace(/(?<=\))…$/, '');
+  const kept = tail.replace(/\s*\([^()]*…$/, '').replace(/(?<=\)|\d명)…$/, '');
   const rest = kept.endsWith('…') ? lines.slice(0, -1) : [...lines.slice(0, -1), kept];
   return rest.length ? [...rest.slice(0, -1), `${rest.at(-1)} 외`] : lines;
 }

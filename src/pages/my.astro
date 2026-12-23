@@ -163,7 +163,11 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             }
           };
           tabs.forEach((t, i) => {
-            t.addEventListener('click', () => open(t.id.slice(4)));
+            t.addEventListener('click', () => {
+              open(t.id.slice(4));
+              // 주소도 맞춰 둔다 — 알림의 「찜·완료 보기」(#done)를 다시 눌러도 그 탭이 열리게
+              history.replaceState(history.state, '', t.id === 'tab-done' ? '#done' : location.pathname + location.search);
+            });
             t.addEventListener('keydown', (e) => {
               if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
               const next = tabs[1 - i];

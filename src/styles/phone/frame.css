@@ -35,7 +35,7 @@
   main [data-subnav='top'] { top: 58px; }
   main [data-subnav='top'] ~ * nav[data-bar] + :is(h1, header) { margin-bottom: 60px; }
 }
-@media (width < 375px) {
+@media (width < 390px) {
   main nav[data-bar='sub'] + header [data-bar-time] { display: none; }
   main nav[data-bar='sub'] + header:has([data-bar-time]) h1 { padding-right: 0; }
 }
@@ -67,7 +67,8 @@
 /* 스크립트를 쓸 수 없는 폰: 눌러도 펼쳐지지 않으므로 모두 펼쳐 두고, 할 일이 없는 단추는 감춘다 */
 @media (width < 640px) and (scripting: none) {
   h2:has(#picks-open) + .coupons { display: grid !important; }
-  :is(.calc-foldable, .calc-faq) > :not(.calc-fold, .calc-head, #parking-top, .faq), #parking-top > :not(.calc-head), .calc-faq .faq > div, .calc-in label { display: block !important; }
+  :is(.calc-foldable, .calc-faq) > :not(.calc-fold, .calc-head, #parking-top, .faq, script), #parking-top > :not(.calc-head, script), .calc-faq .faq > div { display: block !important; }
+  .calc-in > label { display: flex !important; }
   .quiz-past .quiz-app > :is(dl, details) { display: block !important; }
-  :is(.calc-fold, .pk-go) > svg, .quiz-app [data-quiz-copy], .quiz-past [data-quiz-fold] { display: none !important; }
+  :is(.calc-fold, .pk-go) > svg, #phone-search, .quiz-app [data-quiz-copy], .quiz-past [data-quiz-fold] { display: none !important; }
 }

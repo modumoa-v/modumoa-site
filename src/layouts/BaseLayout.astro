@@ -95,7 +95,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
     {naverVerification && <meta name="naver-site-verification" content={naverVerification} />}
     {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
-    <meta name="theme-color" content="#10b981" />
+    <meta name="theme-color" content="#fffefa" />
     <!-- 검색 결과에 쓰이는 아이콘은 48px 배수의 정사각형이어야 한다 (ico = 16·32·48) -->
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
@@ -114,6 +114,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         if (today <= built) return;
         var css = '';
         for (var d = Date.parse(built), n = 0; day(d) < today && n < 60; d += 864e5, n++) css += ':is(#event-grid > .event-card, #home-picks .coupon)[data-deadline="' + day(d) + '"] { display: none; }';
+        css += 'section[aria-labelledby="phone-closing-heading"] { display: none; }'; // 폰 「오늘의 정리」의 「오늘 끝나는 것」은 어제 것이 됐다
         document.head.appendChild(document.createElement('style')).textContent = css;
         window.fixDays = function () {
           document.querySelectorAll('[data-deadline] [data-dday]').forEach(function (el) {

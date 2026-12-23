@@ -109,7 +109,7 @@ const phoneTag = (t: string) =>
     <a href={`/deal/${item.id}/`} aria-label={shownTitle !== item.title ? item.title : undefined} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
       {shownTitle}
     </a>
-    {(item.org || phonePeople) && <span class="ec-org">{phonePeople && <b class="ec-on" aria-hidden="true">{phonePeople}</b>}{phoneOrg(item.org) === item.org ? item.org : <><span class="ec-of">{item.org}</span><span class="ec-os" aria-hidden="true">{phoneOrg(item.org)}</span></>}</span>}
+    {(item.org || phonePeople) && <span class:list={['ec-org', !item.org && 'sm:hidden!']}>{phonePeople && <b class="ec-on" aria-hidden="true">{phonePeople}</b>}{phoneOrg(item.org) === item.org ? item.org : <><span class="ec-of">{item.org}</span><span class="ec-os" aria-hidden="true">{phoneOrg(item.org)}</span></>}</span>}
   </h3>
 
   <p class="ec-meta mt-1.5 text-xs text-slate-500 max-sm:mt-1">

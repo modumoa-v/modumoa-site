@@ -40,12 +40,14 @@ export function syncMarks(root: ParentNode = document): void {
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
     if (label) label.textContent = btn.hasAttribute('data-short') ? '완료' : on ? '참여 완료' : '완료 표시';
+    if (label) btn.dataset.track = label.textContent!; // 폰용 글자까지 합쳐 기록되지 않게
   });
   root.querySelectorAll<HTMLElement>('[data-save-for]').forEach((btn) => {
     const on = saved.has(Number(btn.dataset.saveFor));
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
     if (label) label.textContent = btn.hasAttribute('data-short') ? '찜' : on ? '찜함' : '찜하기'; // 카드에서는 색만 바뀐다
+    if (label) btn.dataset.track = label.textContent!;
   });
 
   // 홈 탭 줄의 「찜」 — 찜한 것이 있을 때만 보인다

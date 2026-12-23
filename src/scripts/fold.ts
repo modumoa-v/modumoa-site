@@ -47,7 +47,10 @@ function openHash(): void {
 }
 setup();
 openHash();
-phone.addEventListener('change', setup);
+phone.addEventListener('change', () => {
+  setup();
+  openHash(); // 돌려서 폰 폭이 되면 보고 있던 칸을 접지 않는다
+});
 window.addEventListener('hashchange', openHash);
 
 export {};

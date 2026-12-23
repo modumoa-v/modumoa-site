@@ -125,9 +125,11 @@ if (box?.textContent && tpl) {
     $('#quiz-no-main')!.hidden = name === app.main;
   };
 
+  let turn = 0;
   const check = async () => {
     if (Date.now() - checkedAt < RECHECK_MS) return;
     checkedAt = Date.now();
+    const mineTurn = ++turn;
     try {
       // 폰은 QuizHead 가 먼저 불러 둔 것을 쓴다
       const w = window as { quizFeed?: Promise<Response> };
@@ -136,7 +138,7 @@ if (box?.textContent && tpl) {
       const res = await (first ?? fetch('/api/quiz', { headers: { Accept: 'application/json' } }));
       if (!res.ok) return;
       const live = (await res.json()) as QuizFeed;
-      if (!Array.isArray(live?.items)) return;
+      if (!Array.isArray(live?.items) || mineTurn !== turn) return; // 늦게 온 옛 답은 버린다
       // 앱별 화면은 그 앱의 정답만 본다
       const mine = base.mode === 'all' ? live.items : (groupApptech(live.items).apps.find((a) => a.key === base.mode)?.slots ?? []);
       // 오늘 정답이 없는 앱별 화면에는 오늘 받은 것만 넣는다 (지난 정답은 아래에 따로 있다)

@@ -769,8 +769,12 @@ const LEVEL_HELP: Record<string, string> = {
             tpl.innerHTML = html;
             const fresh = Array.from(tpl.content.querySelectorAll<HTMLElement>('.event-card'));
             // 문서에는 붙이지 않는다 — 보여 줄 차례가 된 카드만 apply() 가 붙인다
-            prepare(fresh);
-            cards = cards.concat(fresh);
+            const had = new Set(cards.map((c) => c.dataset.id));
+            const added = fresh.filter((c) => !had.has(c.dataset.id));
+            prepare(added);
+            cards = cards.concat(added);
+            // 배포가 바뀌는 사이에 받아 수가 다르면 받은 것을 전부로 본다 (「불러오는 중」으로 멈추지 않게)
+            delete grid!.dataset.restUrl;
           })
           .catch(() => {
             // 불러오지 못하면 첫 화면 카드만으로 동작하고, 다음 조작 때 다시 시도한다
@@ -1049,12 +1053,12 @@ const LEVEL_HELP: Record<string, string> = {
      * 조작이 들어오면 지금 있는 카드에 바로 적용해 화면을 먼저 바꾸고,
      * 나머지 카드를 아직 못 불러왔으면 불러온 뒤 한 번 더 적용한다.
      */
-    async function update(resetLimit = true) {
+    async function update(resetLimit = true, stay = false) {
       if (resetLimit) limit = pageSize;
       syncChips();
       syncUrl();
       apply();
-      toFirst(resetLimit);
+      toFirst(resetLimit && !stay);
       if (cards.length < total && grid!.dataset.restUrl) {
         await ensureAll();
         apply();
@@ -1082,7 +1086,8 @@ const LEVEL_HELP: Record<string, string> = {
         // 켜져 있는 칩을 다시 누르면 해제한다
         if (sel[f] === v) delete sel[f];
         else sel[f] = v;
-        update();
+        // 폰에서 펼친 필터 안의 조건을 고르는 중이면 그 자리에 둔다 (아래쪽 조건을 누를 때마다 맨 위로 튀지 않게)
+        update(true, narrow.matches && Boolean(detailBox?.contains(b)));
       });
     }
     detailToggle?.addEventListener('click', () => {
@@ -1125,7 +1130,7 @@ const LEVEL_HELP: Record<string, string> = {
       syncChips();
       apply();
     });
-    narrow.addEventListener('change', () => {
+    const onNarrow = () => {
       if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
       const first = limit === pageSize; // 「더 보기」를 누르지 않았으면 그 화면의 처음 개수로
@@ -1133,7 +1138,10 @@ const LEVEL_HELP: Record<string, string> = {
       if (first) limit = pageSize;
       syncChips(); // 앞줄에 보이는 칸이 달라지므로 조건 줄도 다시 맞춘다
       apply();
-    });
+    };
+    narrow.addEventListener('change', onNarrow);
+    // 이 스크립트가 오기 전에 화면을 돌렸으면 여기서 맞춘다
+    if (detailBox && (detailBox.previousElementSibling?.id === 'result-bar') !== narrow.matches) onNarrow();
     sortSelect?.addEventListener('change', () => {
       sortKey = pickSort(sortSelect.value) || SERVER_SORT;
       writeText(SORT_KEY, sortKey);
@@ -1235,6 +1243,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (!e.persisted) return;
       done = readSet(DONE_KEY);
       apply();
+      syncAll(grid!); // 자정을 넘겼으면 남은 날도 다시 적는다
     });
     window.addEventListener('storage', (e) => {
       if (e.key === DONE_KEY) {

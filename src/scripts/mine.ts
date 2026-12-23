@@ -63,12 +63,15 @@ export async function refreshMine(started: Promise<Lite[]> | null = null): Promi
     throw e;
   }
 }
+/** 이 화면을 연 뒤로 본 것 — 표시를 지웠다가 「되돌리기」를 눌러도 내려간 이벤트의 내용이 남게 */
+const held = new Map<number, Lite>();
 function storeMine(all: Lite[]): void {
   const mine = myIds();
   const items = all.filter((it) => mine.has(it.id));
   const have = new Set(items.map((it) => it.id));
   // 목록에서 내려갔어도 내가 표시한 것은 계속 볼 수 있게 저장해 둔 내용을 남긴다
-  const old = (readCache()?.items ?? []).filter((it) => mine.has(it.id) && !have.has(it.id)).map((it) => ({ ...it, gone: true as const }));
+  for (const it of readCache()?.items ?? []) held.set(it.id, it);
+  const old = [...held.values()].filter((it) => mine.has(it.id) && !have.has(it.id)).map((it) => ({ ...it, gone: true as const }));
   writeText(CACHE_KEY, JSON.stringify({ ids: [...mine], items: [...items, ...old] } satisfies Cache));
 }
 
