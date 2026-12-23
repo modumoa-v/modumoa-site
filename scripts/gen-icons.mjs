@@ -4,7 +4,8 @@
  *   node scripts/gen-icons.mjs
  * 모양: 가운데를 V로 찢은 티켓(M). 왼쪽은 흰색, 오른쪽 절반은 노랑.
  */
-import { writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
@@ -56,4 +57,8 @@ sizes.forEach((s, i) => {
   at += imgs[i].length;
 });
 writeFileSync(resolve(pub, 'favicon.ico'), Buffer.concat([head, ...imgs]));
+// 홈 화면 아이콘 주소에도 새 번호를 붙인다 (탭 아이콘은 BaseLayout 이 빌드할 때 붙인다)
+const v = createHash('md5').update(ROUND).digest('hex').slice(0, 6);
+const manifest = resolve(pub, 'manifest.webmanifest');
+writeFileSync(manifest, readFileSync(manifest, 'utf8').replace(/(\/icon-[a-z0-9-]+\.png)(\?v=\w+)?/g, `$1?v=${v}`));
 console.log(`[gen-icons] ${jobs.length + 2}개 완료`);

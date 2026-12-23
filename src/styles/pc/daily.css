@@ -174,12 +174,12 @@
     outline-offset:-5px;
   }
   .daily-tickets { gap:16px var(--gutter); margin-top:18px }
-  .daily-quiz:nth-child(1) { --coupon: var(--t1); }
-  .daily-quiz:nth-child(2) { --coupon: var(--t2); }
-  .daily-quiz:nth-child(3) { --coupon: var(--t3); }
-  .daily-quiz:nth-child(4) { --coupon: var(--t1); }
-  .daily-quiz:nth-child(5) { --coupon: var(--t2); }
-  .daily-quiz:nth-child(6) { --coupon: var(--t3); }
+  .daily-quiz:nth-child(1) { --coupon: var(--q1, var(--t1)); }
+  .daily-quiz:nth-child(2) { --coupon: var(--q2, var(--t2)); }
+  .daily-quiz:nth-child(3) { --coupon: var(--q3, var(--t3)); }
+  .daily-quiz:nth-child(4) { --coupon: var(--q4, var(--m1)); }
+  .daily-quiz:nth-child(5) { --coupon: var(--q5, var(--m2)); }
+  .daily-quiz:nth-child(6) { --coupon: var(--q6, var(--m3)); }
   .daily-row.daily-quiz {
     grid-template-columns:minmax(0,1fr) 28%;
     align-items:stretch;
