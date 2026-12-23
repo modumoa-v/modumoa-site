@@ -30,12 +30,12 @@ const cut = method.search(/ [·—] /);
 {
   part === 'prize' && (
     <div class="deal-coupon mt-3 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50/60 p-3" data-tint={tint} data-size={size}>
+      <svg class="deal-art" viewBox="0 0 24 24" aria-hidden="true"><use href={`#p-${prize}`} /></svg>
       <div class="deal-copy">
         <p class="text-xs font-bold tracking-wider text-emerald-700"><span>경품·보상</span></p>
         <p class="mt-1 text-lg font-extrabold leading-snug text-emerald-950">{people ? <><span class="sm:hidden">{reward}</span><span class="max-sm:hidden">{name}</span></> : reward}</p>
       </div>
       <div class="deal-stub">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#p-${prize}`} /></svg>
         {people ? <><small>당첨 인원</small><b>{people}</b></> : <span>{kinds.map((k, i) => <>{i > 0 && <>·<wbr /></>}{k}</>)}</span>}
         <i aria-hidden="true"></i>
       </div>

@@ -1087,6 +1087,31 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .cp-stub i { display: none; }
 }
 
+/* 추천 티켓의 찜과 바로 참여 */
+@media (width >= 640px) {
+  .cp-save { position: absolute; z-index: 1; top: 12px; right: calc(var(--stub) + 8px); display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #232320; }
+  .cp-save svg { width: 24px; height: 24px; fill: none; }
+  .cp-save:hover svg { fill: #23232022; }
+  .cp-save[aria-pressed='true'] svg { fill: var(--paper); stroke: var(--paper); }
+  .coupon > p:first-child { padding-right: 44px; }
+  .cp-stub a { position: relative; z-index: 1; display: block; margin: -7px 0 9px; padding: 3px 6px; border-radius: 5px; font-size: 13.5px; font-weight: 740; letter-spacing: -0.03em; white-space: nowrap; }
+  .cp-stub a::before { content: ''; position: absolute; inset: -5px -6px; }
+  .cp-stub a:hover { background: #232320; color: var(--tint); }
+}
+/* 좁은 창은 본문 칸이 좁아 하트를 오른쪽 조각 아래에 둔다 (바코드 자리) */
+@media (640px <= width < 1024px) {
+  .coupon > p:first-child { padding-right: 8px; }
+  .coupon > p:first-child span { white-space: nowrap; }
+  .cp-stub { padding-bottom: 34px; }
+  .cp-stub i { display: none; }
+  .cp-stub a { margin-bottom: 0; }
+  .cp-save { top: auto; right: calc(var(--stub) / 2 - 20px); bottom: 10px; }
+}
+@media (640px <= width < 760px) {
+  .coupon > p:first-child > span:first-child, .cp-stub a span { display: none; }
+  .cp-stub a { padding-inline: 0; font-size: 13px; }
+}
+
 /* 태블릿·좁은 창의 메인: 상자 없이 종이 위에 바로 */
 @media (640px <= width < 1024px) {
   #top-panel { width: 100%; max-width: var(--container-site); margin-top: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
