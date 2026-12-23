@@ -57,7 +57,7 @@ const dateLabel = formatMonthDay(BUILD_DATE);
 
 const [buildYear, buildMonth] = BUILD_DATE.split('-').map(Number);
 // 홈은 탭·검색 결과에서 사이트 이름이 먼저 보이게 이름을 앞에 둔다
-const title = `${buildYear}년 ${buildMonth}월 무료 경품 이벤트`;
+const title = `${buildYear}년 ${buildMonth}월 무료 경품 이벤트 ${ACTIVE_ITEMS.length}건 · 오늘 마감·퀴즈 정답`;
 const description = `${buildYear}년 ${dateLabel} 기준 무료 경품 이벤트 모음 ${STATS.total}건. 기프티콘 이벤트·공모전 모음과 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건을 난이도·플랫폼·경품별로 골라 보세요.`;
 
 const FAQ = [
@@ -409,7 +409,14 @@ const LEVEL_HELP: Record<string, string> = {
           var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
           var live = [].filter.call(grid.children, function (c) { return c.dataset.deadline >= today; });
           if (window.fixDays) fixDays();
-          if (matchMedia('(width >= 640px)').matches) last && live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
+          if (matchMedia('(width >= 640px)').matches) {
+            if (!last) return me.remove();
+            // 「완료 숨기기」를 켜 둔 방문자: 완료한 줄이 잠깐 보였다 빠지지 않게 여기서 미리 뺀다
+            var gone = [];
+            try { if (localStorage.getItem('modumoa:hideDone:v1') === '1') gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
+            live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
+            live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
+          }
           else if (picks && picks.parentNode !== grid && (live.length >= 4 || last)) me.before(picks);
           me.remove();
         };

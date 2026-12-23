@@ -42,6 +42,9 @@ const QUIZ_FIRST = 5;
 const seoTitle = /20\d{2}/.test(title) ? title : `${date.slice(0, 4)}년 ${title}`;
 const [dy, dm, dd] = date.split('-').map(Number);
 const dateLabel = `${dy}년 ${dm}월 ${dd}일`;
+// 검색 결과에 나오는 제목(<title>)만: 「이벤트 정리 N차 — 내용」은 회차를 빼고 내용을 앞에 둔다. 화면의 제목은 그대로
+const round = seoTitle.match(/^(.*?이벤트 정리)\s*\d+차\s*[—–-]\s*(.+)$/);
+const searchTitle = round ? `${round[2]} · ${round[1]}` : seoTitle;
 // 칸 위에 날짜가 있으므로 덧붙인 말에서 같은 날짜는 뺀다
 const noteOf = (note?: string) => (note ?? '').replace(new RegExp(`^${dm}월 ${dd}일\\s*·?\\s*`), '');
 // 앱테크 퀴즈는 「○○ 오늘 정답은?」 형태로 많이 찾으므로 질문·답으로도 내보낸다
@@ -92,7 +95,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={seoTitle} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
+<BaseLayout title={searchTitle} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
   <div class="article-page article-daily page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <div class="article-layout">
     <article class="article-main min-w-0">
