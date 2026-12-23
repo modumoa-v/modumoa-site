@@ -95,7 +95,7 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
   const soonest = rest().reduce((d, it) => (it.deadline < d ? it.deadline : d), '9999');
   const last = rest().filter((it) => it.deadline === soonest);
   take('바로 하세요', last.find((it) => isEasy(it)) ?? last[0]);
-  const many = rest().filter((it) => winnersOf(it) >= 30).sort((a, b) => winnersOf(b) - winnersOf(a));
-  take('많이 뽑아요', many.find((it) => isEasy(it)) ?? many[0]);
+  const many = rest().filter((it) => winnersOf(it) >= 30 && !/전원/.test(it.reward)).sort((a, b) => winnersOf(b) - winnersOf(a));
+  take('많이 뽑아요', many.find((it) => has(it, '간단')) ?? many.find((it) => isEasy(it)) ?? many[0]);
   return out;
 }

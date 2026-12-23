@@ -16,7 +16,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { answerOf, isEasy, missingInfo } from '../src/lib/participation.mjs';
+import { answerOf, isEasy, isRecruit, missingInfo } from '../src/lib/participation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -57,7 +57,7 @@ function write(name, frontmatter, body) {
 
 /* ---------- 1) 오늘 마감 무로그인 TOP 10 ---------- */
 const closing = items
-  .filter((it) => it.deadline === date && it.tags.includes('무로그인'))
+  .filter((it) => it.deadline === date && it.tags.includes('무로그인') && !isRecruit(it))
   .sort(
     (a, b) =>
       missingInfo(a) - missingInfo(b) ||

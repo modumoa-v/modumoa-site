@@ -136,12 +136,6 @@ export function ddayLabel(deadline: string, today: string = BUILD_DATE): string 
   return `D-${diff}`;
 }
 
-/** 홈 추천의 남은 날 — 배지 대신 글로 (src/scripts/cards.ts 의 refreshDdays 와 같은 말) */
-export function leftLabel(deadline: string, today: string = BUILD_DATE): string {
-  const diff = daysBetween(today, deadline);
-  return diff < 0 ? '마감' : diff === 0 ? '오늘 마감' : diff === 1 ? '내일 마감' : `${diff}일 남음`;
-}
-
 const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** YYYY-MM-DD → "12.24 (목)" */
@@ -464,27 +458,20 @@ const KNOWN_REWARD =
 export const winnersOf = (it: EventItem): number =>
   /전원/.test(it.reward) ? 9999 : Math.max(0, ...[...it.reward.matchAll(/(\d[\d,]*)\s*명/g)].map((m) => Number(m[1].replace(/,/g, ''))));
 /**
- * 「추천순」의 순서 — 작을수록 앞. 백의 자리 묶음 → 나머지는 점수가 높을수록 작다.
- *   묶음 0  첫 화면 자리: 간단·쉬움이면서 D-10 이내이고 경품·방법이 분명한 것만
- *   묶음 1  그 밖
- *   묶음 2  복잡하거나 AI·자동화를 금지한 것
- * 점수는 2026-12-23 방문 기록에서 많이 눌린 것의 공통점으로 정했다.
- *   난이도 간단 5 · 쉬움 3 / 마감 D-2 이내 3 · D-5 이내 2
- *   당첨 300명 이상 3 · 100명 이상 2 · 30명 이상 1 / 이름을 아는 경품 2 / 빠진 정보마다 -3
- * 날짜는 빌드한 날 기준이다.
+ * 「추천순」의 순서 — 작을수록 앞. 백의 자리가 묶음이고, 묶음 안에서는 점수가 높을수록 앞이다.
+ *   0 간단 D-5 이내 → 1 간단 D-10 이내 → 2 쉬움 D-5 이내 → 3 쉬움 D-10 이내 → 4 그 밖 → 5 복잡하거나 AI·자동화를 금지한 것
+ * 간단 D-5 가 첫 화면(12~16개)을 못 채우는 날에는 다음 묶음이 저절로 이어서 채운다. 경품·방법이 빠진 것은 0~3 에 넣지 않는다.
+ * 점수: 마감 D-2 이내 2 / 당첨 300명 이상 3 · 100명 이상 2 · 30명 이상 1 / 이름을 아는 경품 2 / 빠진 정보마다 -3
+ * (2026-12-23 방문 기록에서 많이 눌린 것의 공통점). 날짜는 빌드한 날 기준이다.
  */
 export function bestRank(it: EventItem): number {
   const has = (t: string) => it.tags.includes(t);
   const left = daysBetween(BUILD_DATE, it.deadline);
   const n = winnersOf(it);
   const missing = missingInfo(it);
-  const score =
-    (has('간단') ? 5 : has('쉬움') ? 3 : 0) +
-    (left <= 2 ? 3 : left <= 5 ? 2 : 0) +
-    (n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0) +
-    (KNOWN_REWARD.test(it.reward) ? 2 : 0) -
-    missing * 3;
-  const group = has('복잡') || bansAutomation(it) ? 2 : (has('간단') || has('쉬움')) && left <= 10 && !missing ? 0 : 1;
+  const score = (left <= 2 ? 2 : 0) + (n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0) + (KNOWN_REWARD.test(it.reward) ? 2 : 0) - missing * 3;
+  const easy = has('간단') ? 0 : has('쉬움') ? 2 : -1;
+  const group = has('복잡') || bansAutomation(it) ? 5 : easy < 0 || missing || left > 10 ? 4 : easy + (left <= 5 ? 0 : 1);
   return group * 100 + (30 - score);
 }
 

@@ -30,7 +30,6 @@ const QUICK = [
   { label: '오늘 마감', phoneLabel: '오늘마감', facet: 'st', value: 'today', count: STATS.today, phone: true, color: 'text-rose-600' },
   { label: '오늘 신규', facet: 'st', value: 'new', count: STATS.newToday },
   { label: '간단', phoneLabel: '간단참여', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
-  { label: '무로그인', facet: 'lv', value: '무로그인', count: STATS.noLogin },
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
@@ -38,7 +37,7 @@ const QUICK = [
 const COMMON = ['insta', 'youtube', 'form', 'high'];
 /** 상세필터의 난이도 칩. 「복잡」은 골라 찾는 사람이 거의 없어 두지 않는다 (카드의 표시는 남는다) */
 const LEVEL_CHIPS = LEVELS.filter((l) => l !== '복잡');
-// 목록은 기본 정렬(LIST.defaultSort — 추천순: 마감이 가깝고 쉬운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
+// 목록은 기본 정렬(LIST.defaultSort — 추천순: 쉽고 마감이 가까운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
 const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.label ?? '';
 const quizTotal = ACTIVE_ITEMS.filter(isQuiz).length;
@@ -61,8 +60,8 @@ const FAQ = [
     a: '공공기관·지자체·기업의 공식 홈페이지, SNS, 블로그, 응모 폼 등 공개된 원문 공지를 주기적으로 수집해 정리합니다. 각 이벤트의 "원문에서 참여하기" 버튼으로 실제 공지를 확인할 수 있습니다.',
   },
   {
-    q: "'무로그인'과 난이도 4단계는 어떻게 나뉘나요?",
-    a: '무로그인은 로그인 없이 웹퀴즈·설문·단순 투표로 바로 참여하는 이벤트입니다. 간단은 댓글만, 설문만처럼 할 일이 한 가지뿐인 이벤트, 보통은 팔로우·좋아요·댓글처럼 할 일이 두 가지 이상이거나 캡처·본인인증·회원가입이 필요한 이벤트, 복잡은 블로그 후기·공모전·창작, 스토리 공유·리그램·글쓰기, 친구 태그 2명 이상에 추가 미션이 필요한 이벤트입니다.',
+    q: '난이도 4단계는 어떻게 나뉘나요?',
+    a: '간단은 네이버폼·구글폼이나 로그인이 필요 없는 화면에서 설문·투표·정답을 아는 퀴즈만 하면 끝나는 이벤트입니다. 쉬움은 그 밖의 설문·투표, 답을 직접 찾는 퀴즈, 구독이나 팔로우 하나만 하면 되는 이벤트입니다. 보통은 댓글을 쓰거나 할 일이 두 가지인 이벤트, 회원 가입이 필요한 이벤트이고, 복잡은 할 일이 세 가지 이상이거나 캡처·후기·공모·좌담회처럼 손이 많이 가는 이벤트입니다.',
   },
   {
     q: '퀴즈 정답은 믿어도 되나요?',
@@ -105,11 +104,11 @@ const ROW_LABEL = 'w-10 shrink-0 whitespace-nowrap text-xs font-semibold text-sl
 const COUNT = 'inline-block text-center text-[11px] font-bold tabular-nums opacity-70';
 /** 칩 숫자 칸의 폭을 전체 기준 자릿수로 고정한다 — 조건을 눌러 숫자가 줄어도 칩 폭이 변하지 않아 줄이 흔들리지 않는다 */
 const cw = (n: number | undefined) => `min-width:${String(n ?? 0).length}ch`;
-const LEVEL_DOT: Record<string, string> = { 무로그인: 'bg-sky-500', 간단: 'bg-emerald-500', 보통: 'bg-amber-500' };
+const LEVEL_DOT: Record<string, string> = { 간단: 'bg-emerald-500', 쉬움: 'bg-sky-500', 보통: 'bg-amber-500' };
 const LEVEL_HELP: Record<string, string> = {
-  무로그인: '로그인 없이 바로 참여',
-  간단: '댓글만, 설문만처럼 한 가지만 하면 되는 것',
-  보통: '할 일이 두 가지 이상이거나 캡처·인증·가입이 필요한 것',
+  간단: '폼 설문·투표·정답을 아는 퀴즈처럼 고르거나 적어 내면 끝나는 것',
+  쉬움: '그 밖의 설문·투표·퀴즈, 구독이나 팔로우 하나만 하면 되는 것',
+  보통: '댓글을 쓰거나 할 일이 두 가지인 것, 가입이 필요한 것',
 };
 ---
 
@@ -135,7 +134,7 @@ const LEVEL_HELP: Record<string, string> = {
       )}
     </div>
     <p id="top-intro" class="mx-auto mt-1.5 max-w-site px-4 text-[15px] leading-relaxed text-slate-600 max-sm:sr-only sm:px-6">
-      공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 로그인 없이 끝나는 것부터 골라 보세요.
+      공공기관·기업 이벤트의 마감일·경품·참여 방법과 퀴즈 정답을 정리했습니다. 간단히 끝나는 것부터 골라 보세요.
     </p>
   </section>
 
@@ -246,7 +245,7 @@ const LEVEL_HELP: Record<string, string> = {
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
           {LEVEL_CHIPS.map((lv) => (
-            <button type="button" class={FACET_CHIP} data-common={lv === '무로그인' || undefined} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
+            <button type="button" class={FACET_CHIP} data-common={lv === '쉬움' || undefined} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
               <span class:list={['h-2 w-2 rounded-full', LEVEL_DOT[lv]]} aria-hidden="true" />
               {lv}<span class={COUNT} data-count style={cw(STATS.levels[lv])}>{STATS.levels[lv]}</span>
             </button>
@@ -412,7 +411,7 @@ const LEVEL_HELP: Record<string, string> = {
         }
       } catch (e) {}
     </script>
-    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-soon-days={LIST.soonDays} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3 sm:grid-cols-2 @5xl:grid-cols-3 @site:grid-cols-4" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       {firstItems.slice(0, 4).map((item) => <EventCard item={item} />)}
       <script is:inline>
         // 휴대폰: 추천 세 줄을 네 번째 카드 뒤로. 다음 카드를 읽기 전에 옮겨서 그려진 카드가 밀리지 않게 한다
@@ -628,7 +627,7 @@ const LEVEL_HELP: Record<string, string> = {
   /**
    * 정렬 함수 — src/lib/events.ts 의 SORTERS 와 같은 순서를 내야 한다 (서버가 그린 첫 화면과 어긋나지 않게).
    * deadline 마감 임박순: 마감 날짜 → 같은 날 안에서 정보가 다 있고 쉬운 것(data-ease 작은 것) → 가산점(data-bonus) 큰 것 → 새로 올라온 것
-   * best     추천순: data-best 작은 것(묶음 → 난이도 → 참여 창구) → 마감 가까운 것 → 정보가 다 있는 것(data-ease 의 천의 자리) → 새로 올라온 것
+   * best     추천순: data-best 작은 것(묶음 → 점수) → 마감 가까운 것 → 정보가 다 있는 것(data-ease 의 천의 자리) → 새로 올라온 것
    */
   /** 카드에서 한 번만 읽어 두는 값 — 정렬·필터·검색 때마다 data-* 를 다시 읽지 않는다 */
   type Info = { id: number; deadline: string; ease: number; bonus: number; best: number; added: string; answer: boolean; hay: string; facets: Set<string> };
@@ -639,12 +638,9 @@ const LEVEL_HELP: Record<string, string> = {
     const y = info(b).deadline;
     return x < y ? -1 : x > y ? 1 : 0;
   };
-  /** 빌드한 날이 지나도 추천순이 맞게 — 그사이 D-5 안으로 들어온 것은 「마감이 가까운」 묶음(200 작은 값)으로 읽는다. 기준일은 apply() 가 정한다 */
-  let soonLimit = '';
-  const bestOf = (i: Info) => (i.best >= 200 && i.best < 400 && i.deadline <= soonLimit ? i.best - 200 : i.best);
   const SORTERS: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
     deadline: (a, b) => byDate(a, b) || info(a).ease - info(b).ease || info(b).bonus - info(a).bonus || info(b).id - info(a).id,
-    best: (a, b) => bestOf(info(a)) - bestOf(info(b)) || byDate(a, b) || Math.floor(info(a).ease / 1000) - Math.floor(info(b).ease / 1000) || info(b).id - info(a).id,
+    best: (a, b) => info(a).best - info(b).best || byDate(a, b) || Math.floor(info(a).ease / 1000) - Math.floor(info(b).ease / 1000) || info(b).id - info(a).id,
   };
 
   const grid = document.getElementById('event-grid');
@@ -713,8 +709,8 @@ const LEVEL_HELP: Record<string, string> = {
     if (params.get('f') === 'high' && usable('rw', 'high')) sel.rw = 'high';
     // 「쉬운 것」(?lv=easy)은 「간단」으로 합쳤다
     if (params.get('lv') === 'easy' && usable('lv', '간단')) sel.lv = '간단';
-    // 「복잡」은 고르는 칩이 없지만 예전 주소로 들어오면 그대로 보여 준다
-    if (params.get('lv') === '복잡') sel.lv = '복잡';
+    // 「복잡」과 「무로그인」은 고르는 칩이 없지만 예전 주소로 들어오면 그대로 보여 준다
+    if (['복잡', '무로그인'].includes(params.get('lv') || '')) sel.lv = params.get('lv')!;
     // 검색어는 주소에 남기지 않고 방문 기록 항목(history.state)에만 둔다 — 상세를 보고 돌아오면 되살아난다
     let query = params.get('q') ?? (history.state?.q as string | undefined) ?? searchInput?.value ?? '';
     let hideDone = readFlag(HIDE_DONE_KEY);
@@ -960,7 +956,6 @@ const LEVEL_HELP: Record<string, string> = {
     function apply() {
       const { iso: today, dow } = kstToday();
       weekEnd = addDays(today, (7 - dow) % 7);
-      soonLimit = addDays(today, Number(grid!.dataset.soonDays || 5));
       const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const loaded = cards.length >= total || !grid!.dataset.restUrl;
       const picked = FACETS.filter((f) => sel[f]);

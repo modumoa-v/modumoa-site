@@ -4,7 +4,7 @@
  *
  * 걸리는 시간은 재 본 적이 없으므로 시간으로 부르지 않는다. 데이터에 남아 있는 「10초컷」 태그는 읽을 때 버린다(RETIRED_TAGS).
  *
- * @typedef {{ tags: string[], hint: string, reward: string, category?: string }} Item
+ * @typedef {{ tags: string[], hint: string, reward: string, category?: string, url?: string, title?: string }} Item
  */
 
 /** 더는 쓰지 않는 태그 — 원본 데이터에 다시 들어와도 화면·필터·검색·정렬에 나오지 않는다 */
@@ -43,45 +43,53 @@ export const methodUnclear = (it) => !steps(it).length && /^$|원문 공지에�
 export const missingInfo = (it) => Number(rewardUnclear(it)) + Number(methodUnclear(it));
 
 /** 태그에는 없지만 참여 방법에 적힌 손이 가는 조건 */
-const DEMANDING = /서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|후기/;
+const DEMANDING = /서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|후기|셋 다|모두 해야/;
 /** @param {string} hint */
 const manyQuestions = (hint) => [...methodOf(hint).matchAll(/(\d+)\s*문항/g)].some((m) => Number(m[1]) >= 8);
-/** 계정으로 활동을 남겨야 하는 곳 */
-const SNS_PLACE = ['인스타', '유튜브', '네이버블로그', '카카오', '카페', '페이스북'];
+/** 답을 댓글로 남기는 곳 */
+const SNS_PLACE = ['인스타', '유튜브', '네이버블로그', '카페', '페이스북'];
 const FORMS = ['네이버폼', '구글폼'];
+/** 회원 가입이나 본인 인증을 해야 참여되는 곳 */
+const MEMBER_PLACE = ['모두의광장', '국민생각함'];
+const MEMBER_HOST = /love\.seoul\.go\.kr/;
+/** 태그에는 로그인필요로 되어 있어도 로그인 없이 참여되는 곳 (2026-12-23 원문에서 확인) */
+const OPEN_HOST = /mvoting\.seoul\.go\.kr/;
 /** 고르거나 적어 내면 끝나는 일 */
 const TAP_STEPS = ['설문', '퀴즈', '투표'];
+/** 한 번 누르면 끝나는 일 */
+const ONE_TAP = ['팔로우', '구독', '이웃추가', '출석 체크', '폼 작성'];
+/** 할 일 태그가 하나뿐이어도 제목에 다른 일이 드러나는 것 */
+const MORE_TO_DO = /맞히기|챌린지|인증|퀴즈|숨은|숨겨진|걷기/;
 
 /** 신청 → 선발 → 직접 참석을 거쳐 사례비를 받는 것 (좌담회 · 제품 테스트 · 조사 참여자 모집) @param {Item} it */
 export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(비|금)/.test(String(it.reward ?? ''));
 
 export const LEVELS = /** @type {const} */ (['간단', '쉬움', '보통', '복잡']);
 /**
- * 난이도 — 할 일의 개수가 아니라 사람이 귀찮아하는 정도로 나눈다. 원본의 난이도 태그는 「복잡」만 그대로 믿는다.
+ * 난이도 — 할 일의 개수만이 아니라 사람이 귀찮아하는 정도로 나눈다. 원본의 난이도 태그는 「복잡」만 그대로 믿는다.
  *   간단  폼(네이버폼·구글폼)이나 로그인 없는 화면에서 설문·투표·정답을 아는 퀴즈로 끝나는 것, 로그인 없이 이름·연락처만 적는 것
- *   쉬움  같은 곳에서 하지만 답을 직접 찾는 퀴즈, 짧은 글쓰기
- *   보통  댓글·구독·팔로우·캡처, 회원 로그인이 필요한 사이트, 서술형·8문항 이상, 무엇을 하는지 모르는 것
- *   복잡  후기·공모·창작, 뽑힌 뒤 직접 참석하는 좌담회·제품 테스트
+ *   쉬움  그 밖의 설문·투표, 답을 직접 찾는 퀴즈, 구독만·팔로우만처럼 한 번 누르면 끝나는 것
+ *   보통  댓글, 할 일 두 가지, 댓글로 답하는 SNS 퀴즈, 회원 가입·본인 인증이 필요한 곳, 서술형·8문항 이상, 무엇을 하는지 모르는 것
+ *   복잡  할 일 세 가지 이상, 캡처 첨부, 후기·공모·창작, 뽑힌 뒤 직접 참석하는 좌담회·제품 테스트
  * @param {Item} it @returns {'간단' | '쉬움' | '보통' | '복잡'}
  */
 export function levelOf(it) {
   const has = (/** @type {string} */ t) => it.tags.includes(t);
-  if (has('복잡') || isRecruit(it)) return '복잡';
-  const method = methodOf(it.hint);
-  const open = has('무로그인') || FORMS.some(has);
-  if (!open || SNS_PLACE.some(has) || SNS_TAGS.some(has) || has('공모') || DEMANDING.test(method) || manyQuestions(it.hint)) return '보통';
   const list = steps(it);
+  const tapOnly = list.length > 0 && list.every((s) => TAP_STEPS.includes(s));
+  if (has('복잡') || isRecruit(it) || has('공모') || has('캡처') || (list.length >= 3 && !tapOnly)) return '복잡';
+  const method = methodOf(it.hint);
+  const url = String(it.url ?? '');
+  if (MEMBER_PLACE.some(has) || MEMBER_HOST.test(url) || DEMANDING.test(method) || manyQuestions(it.hint)) return '보통';
+  const sns = SNS_PLACE.some(has);
+  const open = has('무로그인') || OPEN_HOST.test(url) || (FORMS.some(has) && !sns);
   if (!list.length) return !has('무로그인') ? '보통' : /작성|서명/.test(method) ? '쉬움' : /이름|성명|연락처/.test(method) ? '간단' : '보통';
-  if (!list.every((s) => TAP_STEPS.includes(s))) return '쉬움';
-  return list.includes('퀴즈') && !answerOf(it.hint) ? '쉬움' : '간단';
+  if (!tapOnly) return list.length === 1 && ONE_TAP.includes(list[0]) && (open || !MORE_TO_DO.test(String(it.title ?? ''))) ? '쉬움' : '보통';
+  if (list.includes('퀴즈') && !(open && answerOf(it.hint))) return sns && !FORMS.some(has) ? '보통' : '쉬움';
+  return open ? '간단' : '쉬움';
 }
 /** 간단·쉬움 (첫 화면과 추천에 먼저 올리는 것) @param {Item} it */
 export const isEasy = (it) => ['간단', '쉬움'].includes(levelOf(it));
-
-/** 신청 → 선발 → 직접 참석을 거쳐 사례비를 받는 것 (좌담회 · 제품 테스트 · 조사 참여자 모집) @param {Item} it */
-export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(비|금)/.test(String(it.reward ?? ''));
-/** 모집 글에 붙은 「무로그인」·「실물」은 맞지 않아 바꾼다. 복잡으로 읽어 추천순의 맨 뒤로 간다 @param {string} t */
-const recruitTag = (t) => (/^(무로그인|간단|보통)$/.test(t) ? '복잡' : t === '실물' ? '현금' : t);
 
 /**
  * 화면에서 쓰는 태그 — 원본의 난이도 태그를 떼고 levelOf 로 정한 하나를 붙인다.
