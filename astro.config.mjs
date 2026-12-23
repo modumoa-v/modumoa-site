@@ -71,7 +71,7 @@ function lastmodFor(pathname) {
   if (pathname.startsWith('/parking/')) return parking.updated_at;
   if (pathname.startsWith('/cards/')) return cards.updated_at;
   // 목록성 페이지는 이벤트 데이터 갱신 시각을 따른다. 개별 /deal/ 은 항목별 수정 시각이 없어 생략.
-  if (pathname === '/' || pathname.startsWith('/events/') || pathname === '/daily/' || pathname === '/quiz/') return events.updated_at;
+  if (pathname === '/' || pathname.startsWith('/events/') || pathname === '/daily/' || pathname.startsWith('/quiz/')) return events.updated_at;
   return undefined;
 }
 

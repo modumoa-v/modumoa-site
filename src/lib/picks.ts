@@ -1,4 +1,5 @@
-import { SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, parseHint, rewardValue, winnersOf, type EventItem } from './events';
+import { ACTIVE_ITEMS, HOME_ITEMS, SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, parseHint, rewardValue, winnersOf, type EventItem } from './events';
+import { POPULAR_IDS } from './popular';
 import { bansAutomation, isEasy, missingInfo, steps } from './participation.mjs';
 
 /**
@@ -99,3 +100,6 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
   take('많이 뽑아요', many.find((it) => has(it, '간단')) ?? many.find((it) => isEasy(it)) ?? many[0]);
   return out;
 }
+
+/** 홈에 나오는 것과 똑같은 세 가지 — 퀴즈 화면처럼 다른 곳에서도 같은 추천을 보여 준다 */
+export const homePicks = (): Pick[] => pickHome(ACTIVE_ITEMS, HOME_ITEMS.slice(0, 8), POPULAR_IDS);

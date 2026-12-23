@@ -87,15 +87,29 @@ export function latestApptech(posts: DailyPost[]): { date: string; slots: Apptec
   return { date, slots: [...byName.values()] };
 }
 
+/** 앱 하나의 정답을 날짜별로 (최신 날짜부터) — /quiz/<앱>/ 용. 같은 날 같은 이름은 정답이 있는 것 하나만 남긴다 */
+export function apptechDays(posts: DailyPost[], key: string, max = 7): { date: string; slots: ApptechSlot[] }[] {
+  const dates = [...new Set(posts.map((p) => p.data.date))].sort().reverse();
+  const out: { date: string; slots: ApptechSlot[] }[] = [];
+  for (const date of dates) {
+    const day = latestApptech(posts.filter((p) => p.data.date === date));
+    const slots = day ? (groupApptech(day.slots).apps.find((a) => a.key === key)?.slots ?? []) : [];
+    if (slots.length) out.push({ date, slots });
+    if (out.length >= max) break;
+  }
+  return out;
+}
+
 /**
  * /quiz/ 에서 항상 칸을 보여 주는 앱. apptech 의 name 에 match 가 들어 있으면 그 앱 칸에 들어가고,
  * 어디에도 안 맞는 줄은 「그 밖의 퀴즈」로 간다. 정답이 없는 앱은 「아직 올라오지 않았습니다」로 표시된다.
  */
-export const APPTECH_APPS: { key: string; label: string; hint: string; match: RegExp }[] = [
-  { key: 'toss', label: '토스', hint: '행운퀴즈', match: /토스|toss/i },
-  { key: 'cashwalk', label: '캐시워크', hint: '돈버는퀴즈', match: /캐시워크|cashwalk/i },
-  { key: 'shinhan', label: '신한 쏠', hint: '쏠퀴즈', match: /신한|쏠(?:퀴즈|야구|페이|뱅크)|\bSOL/i },
-  { key: 'kb', label: 'KB', hint: 'KB Pay 오늘의 퀴즈 · 스타퀴즈', match: /KB(?!S)|국민은행|국민카드/i },
+/** main 은 사람들이 가장 많이 찾는 퀴즈 이름 — 그날 그 정답이 실제로 있을 때만 화면 제목에 쓴다 (없는 날은 「토스 퀴즈」처럼 넓게 적는다) */
+export const APPTECH_APPS: { key: string; label: string; hint: string; main: string; match: RegExp }[] = [
+  { key: 'toss', label: '토스', hint: '행운퀴즈', main: '토스 행운퀴즈', match: /토스|toss/i },
+  { key: 'cashwalk', label: '캐시워크', hint: '돈버는퀴즈', main: '캐시워크 돈버는퀴즈', match: /캐시워크|cashwalk/i },
+  { key: 'shinhan', label: '신한 쏠', hint: '쏠퀴즈', main: '신한 쏠퀴즈', match: /신한|쏠(?:퀴즈|야구|페이|뱅크)|\bSOL/i },
+  { key: 'kb', label: 'KB', hint: 'KB Pay 오늘의 퀴즈 · 스타퀴즈', main: 'KB Pay 오늘의 퀴즈', match: /KB(?!S)|국민은행|국민카드/i },
 ];
 /** 앱테크 자리를 앱별로 나눈다 (정답이 채워진 줄만). rest 는 어느 앱에도 안 맞는 줄 */
 export function groupApptech(slots: ApptechSlot[]): { apps: { key: string; label: string; hint: string; slots: ApptechSlot[] }[]; rest: ApptechSlot[] } {

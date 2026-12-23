@@ -8,8 +8,7 @@ import Faq from '../components/Faq.astro';
 import { ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz } from '../lib/events';
 import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts } from '../lib/content';
-import { pickHome } from '../lib/picks';
-import { POPULAR_IDS } from '../lib/popular';
+import { homePicks } from '../lib/picks';
 import { HUB_COUNTS } from '../lib/hubs';
 import { webSite, faqPage, itemList } from '../lib/seo';
 
@@ -42,7 +41,7 @@ const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
 const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.label ?? '';
 const quizTotal = ACTIVE_ITEMS.filter(isQuiz).length;
 /** 목록 위의 추천 세 줄 — 목록 앞쪽 여덟 장과 겹치지 않게 고른다 */
-const picks = pickHome(ACTIVE_ITEMS, HOME_ITEMS.slice(0, 8), POPULAR_IDS);
+const picks = homePicks();
 const restCount = ACTIVE_ITEMS.length - firstItems.length;
 
 const daily = (await dailyPosts()).slice(0, HOME.dailyCount);

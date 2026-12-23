@@ -1,0 +1,20 @@
+---
+/** 퀴즈 화면끼리 오가는 줄: 전체 · 앱별 전용 화면 (src/pages/quiz.astro · quiz/[app].astro) */
+import { APPTECH_APPS } from '../lib/content';
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+const tabs = [{ key: undefined as string | undefined, label: '전체', href: '/quiz/' }, ...APPTECH_APPS.map((a) => ({ key: a.key as string | undefined, label: a.label, href: `/quiz/${a.key}/` }))];
+---
+
+<nav class="mt-3 flex flex-wrap gap-1.5" aria-label="앱별 퀴즈 정답">
+  {tabs.map((t) => (
+    <a
+      href={t.href}
+      aria-current={t.key === current ? 'page' : undefined}
+      class:list={['inline-flex min-h-10 items-center rounded-full border px-3.5 text-[15px] font-bold transition max-sm:px-3', t.key === current ? 'border-sky-700 bg-sky-700 text-white' : 'border-slate-200 bg-white text-slate-700 hover:border-sky-300 hover:text-sky-800']}
+      data-label={`퀴즈 ${t.label}`}
+    >{t.label}</a>
+  ))}
+</nav>
