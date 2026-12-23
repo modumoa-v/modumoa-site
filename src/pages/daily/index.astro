@@ -39,9 +39,9 @@ const summary = roundup?.data.description.split(/(?<=[.!?])\s+/) ?? [];
 const roundupIsToday = roundup?.data.date === BUILD_DATE;
 // 대표 글 옆 칸: 오늘 숫자(현황판의 해당 조건으로 이동)와 같은 날 나온 다른 글
 const HEAD_STATS = [
-  { label: '오늘 신규', n: STATS.newToday, href: '/?f=new#filters' },
-  { label: '오늘 마감', n: STATS.today, href: '/?f=today#filters' },
-  { label: '이벤트 정답', n: STATS.answers, href: '/?f=answer#filters' },
+  { label: '신규', n: STATS.newToday, href: '/?f=new#filters' },
+  { label: '마감', n: STATS.today, href: '/?f=today#filters' },
+  { label: '정답', n: STATS.answers, href: '/?f=answer#filters' },
 ];
 const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
 
