@@ -1,0 +1,14 @@
+---
+/** 모아보기에서 「더 보기」를 누르면 이어 붙이는 카드 조각 (레이아웃 없는 HTML, 검색 색인 대상이 아니다 — public/_headers) */
+import EventCard from '../../../components/EventCard.astro';
+import { HUBS, hubBySlug, hubFirst, hubItems, type Hub } from '../../../lib/hubs';
+
+export const partial = true;
+export function getStaticPaths() {
+  return HUBS.filter((h) => h.slug !== 'quiz').map((h) => ({ params: { hub: h.slug } }));
+}
+const items = hubItems(hubBySlug(Astro.params.hub as string) as Hub);
+const rest = items.slice(hubFirst(items.length));
+---
+
+{rest.map((item) => <EventCard item={item} hidden />)}

@@ -220,6 +220,13 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         } catch (e) {}
         window.addEventListener('pagehide', function () {
           try {
+            // 마지막으로 보던 목록 — 상세의 「‹ 뒤로」 단추가 여기로 돌아간다 (Breadcrumb.astro)
+            var p = location.pathname;
+            var mark = document.querySelector('[data-list-name]');
+            var name = mark ? mark.getAttribute('data-list-name') : p === '/' ? '이벤트 목록' : p === '/my/' ? '찜·완료' : p === '/quiz/' ? '퀴즈 정답' : /^\/daily\//.test(p) ? '오늘의 정리' : /^\/events\//.test(p) ? '이벤트 모아보기' : '';
+            if (name) sessionStorage.setItem('modumoa:list', JSON.stringify({ url: p + location.search, name: name }));
+          } catch (e) {}
+          try {
             if (inner()) sessionStorage.setItem(key, String(Math.round(box.scrollTop)));
           } catch (e) {}
         });

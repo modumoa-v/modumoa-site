@@ -1,5 +1,5 @@
 import { missingInfo } from './participation.mjs';
-import { ACTIVE_ITEMS, BUILD_DATE, addDaysISO, hasAnswer, isQuiz, rewardValue, type EventItem } from './events';
+import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, addDaysISO, hasAnswer, isQuiz, rewardValue, type EventItem } from './events';
 
 /** 검색 유입용 모아보기(허브) 페이지 정의 — /events/<slug>/ */
 export interface Hub {
@@ -15,7 +15,7 @@ export interface Hub {
   filter: (it: EventItem) => boolean;
   /** 전체를 이어서 볼 홈 주소의 조건 (예: 'rw=gift') — 홈의 필터 이름은 src/pages/index.astro 의 URL_KEY */
   home: string;
-  /** 기본은 마감 임박순 */
+  /** 기본은 홈과 같은 추천순 */
   sort?: (a: EventItem, b: EventItem) => number;
   faq: { q: string; a: string }[];
 }
@@ -54,7 +54,7 @@ export const HUBS: Hub[] = [
     label: '이번 주 마감',
     heading: '이번 주 마감 이벤트',
     keyword: '이번 주 마감 이벤트',
-    intro: '오늘부터 이번 주 일요일까지 마감되는 이벤트를 마감 임박순으로 정리했습니다.',
+    intro: '오늘부터 이번 주 일요일까지 마감되는 이벤트를 쉬운 것부터 정리했습니다.',
     filter: (it) => it.deadline >= BUILD_DATE && it.deadline <= WEEK_END,
     faq: [COMMON_FAQ],
   },
@@ -178,6 +178,7 @@ export const HUBS: Hub[] = [
     keyword: '공모전',
     intro: '공공기관·기업이 연 공모전을 마감 임박순으로 정리했습니다.',
     filter: (it) => it.category === '공모전' || it.tags.includes('공모'),
+    sort: (a, b) => byDeadline(a, b),
     faq: [COMMON_FAQ],
   },
   {
@@ -193,11 +194,15 @@ export const HUBS: Hub[] = [
 ];
 
 /** 마감 임박순 — 같은 날 안에서는 경품·참여 방법이 불명확한 것을 뒤로 */
-const defaultSort = (a: EventItem, b: EventItem) => a.deadline.localeCompare(b.deadline) || missingInfo(a) - missingInfo(b) || b.id - a.id;
+const byDeadline = (a: EventItem, b: EventItem) => a.deadline.localeCompare(b.deadline) || missingInfo(a) - missingInfo(b) || b.id - a.id;
 
 export function hubItems(hub: Hub): EventItem[] {
-  return ACTIVE_ITEMS.filter(hub.filter).sort(hub.sort ?? defaultSort);
+  return ACTIVE_ITEMS.filter(hub.filter).sort(hub.sort ?? SORTERS.best);
 }
+
+/** 처음 보여 주는 카드 수 — 이 수의 한 배 반까지는 나누지 않고 모두 보여 준다. 나머지는 「더 보기」가 /partials/hub/<slug>/ 에서 가져온다 */
+const HUB_FIRST = 8;
+export const hubFirst = (count: number) => (count <= HUB_FIRST * 1.5 ? count : HUB_FIRST);
 
 /** 칩·목록에 보여 줄 건수. 퀴즈 정답 모아보기는 정답이 확인된 건수만 센다 */
 export const HUB_COUNTS: Record<string, number> = Object.fromEntries(

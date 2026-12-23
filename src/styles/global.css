@@ -197,6 +197,7 @@ body {
     min-width: 0;
     justify-content: flex-start;
   }
+  .page-content nav[aria-label='현재 위치'] #way-back { min-height: 2.75rem; }
   .page-content nav[aria-label='현재 위치'] + * { margin-top: 0.25rem; }
   .page-content h1 {
     font-size: 1.25rem;

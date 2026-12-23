@@ -93,7 +93,7 @@ const jsonLd = [
   <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-8">
     <div class="@5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
     <article class="min-w-0">
-      <Breadcrumb trail={trail} />
+      <Breadcrumb trail={trail} back={{ name: '오늘의 정리', path: '/daily/' }} />
       {date < BUILD_DATE && (
         <p class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-slate-800 max-sm:mt-3" role="note">
           <strong class="font-bold">{formatMonthDay(date)}에 쓴 글입니다.</strong> 글 속 「오늘」은 {formatMonthDay(date)}입니다.{' '}

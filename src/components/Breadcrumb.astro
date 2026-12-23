@@ -1,25 +1,65 @@
 ---
-/** 화면용 브레드크럼. 마지막 항목은 현재 페이지(링크 없음). */
+/**
+ * 화면용 브레드크럼. 마지막 항목은 현재 페이지(링크 없음).
+ * back 을 주면 왼쪽에 「‹ 이벤트 목록」 단추를 크게 두고, 경로는 PC 에서만 오른쪽에 작게 보여 준다.
+ * 상세처럼 여러 목록에서 들어오는 화면은 back.follow 를 켠다 — 마지막으로 보던 목록으로 단추가 바뀐다 (목록 기억은 BaseLayout).
+ */
 interface Props {
   trail: { name: string; path?: string }[];
+  back?: { name: string; path: string; follow?: boolean };
 }
-const { trail } = Astro.props;
+const { trail, back } = Astro.props;
 ---
 
-<nav aria-label="현재 위치" class="flex items-center gap-1.5 overflow-hidden text-xs text-slate-500">
+<nav aria-label="현재 위치" class:list={['flex items-center text-xs text-slate-500', back ? 'justify-between gap-4' : 'gap-1.5 overflow-hidden']}>
   {
-    trail.map((t, i) => {
-      const last = i === trail.length - 1;
-      return (
-        <>
-          {i > 0 && <span aria-hidden="true" class:list={[last && trail.length > 2 && 'max-sm:hidden']}>/</span>}
-          {last || !t.path ? (
-            <span class:list={['truncate text-slate-400', last && trail.length > 2 && 'max-sm:hidden']} aria-current={last ? 'page' : undefined}>{t.name}</span>
-          ) : (
-            <a href={t.path} class="shrink-0 font-medium hover:text-emerald-700">{t.name}</a>
-          )}
-        </>
-      );
-    })
+    back && (
+      <a id="way-back" href={back.path} data-follow={back.follow ? '' : undefined} data-label="뒤로 단추" class="-ml-2 inline-flex min-h-11 shrink-0 items-center gap-0.5 rounded-lg pl-1 pr-3 text-[15px] font-bold text-slate-800 transition hover:bg-slate-100 hover:text-emerald-700">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
+        <span>{back.name}</span>
+      </a>
+    )
   }
+  <span class:list={['flex min-w-0 items-center gap-1.5 overflow-hidden', back && 'max-sm:hidden']}>
+    {
+      trail.map((t, i) => {
+        const last = i === trail.length - 1;
+        return (
+          <>
+            {i > 0 && <span aria-hidden="true" class:list={[last && trail.length > 2 && 'max-sm:hidden']}>/</span>}
+            {last || !t.path ? (
+              <span class:list={['truncate text-slate-400', last && trail.length > 2 && 'max-sm:hidden']} aria-current={last ? 'page' : undefined}>{t.name}</span>
+            ) : (
+              <a href={t.path} class="shrink-0 font-medium hover:text-emerald-700">{t.name}</a>
+            )}
+          </>
+        );
+      })
+    }
+  </span>
 </nav>
+{
+  back && (
+    <script is:inline>
+      // 그려지기 전에 단추를 정한다. 바로 앞 화면이 그 목록이면 브라우저의 뒤로 가기를 써서 보던 자리로 돌아간다
+      (function () {
+        var a = document.getElementById('way-back');
+        try {
+          var from = JSON.parse(sessionStorage.getItem('modumoa:list') || 'null');
+          if (a.hasAttribute('data-follow') && from && from.url && from.url.charAt(0) === '/' && from.url.charAt(1) !== '/') {
+            a.href = from.url;
+            a.querySelector('span').textContent = from.name;
+          }
+        } catch (e) {}
+        a.addEventListener('click', function (e) {
+          if (e.button || e.ctrlKey || e.metaKey || e.shiftKey || !document.referrer || history.length < 2) return;
+          var prev = new URL(document.referrer);
+          if (prev.origin === location.origin && prev.pathname + prev.search === a.pathname + a.search) {
+            e.preventDefault();
+            history.back();
+          }
+        });
+      })();
+    </script>
+  )
+}
