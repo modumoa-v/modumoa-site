@@ -147,7 +147,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
           <div class="daily-glance">
             <h2 id="glance-heading">오늘 한눈에</h2>
             <div class="daily-stats">
-              {HEAD_STATS.map((x) => <a href={x.href}>{x.label}<span><strong>{x.n}</strong>건</span></a>)}
+              {HEAD_STATS.map((x) => <a href={x.href}>{x.label}<span><strong>{x.n}</strong><i class="not-italic sm:sr-only">건</i></span></a>)}
             </div>
             <!-- 오늘의 퀴즈 정답으로 바로 가기 -->
             <a href="/quiz/" class="daily-apptech" data-track-section="daily-quiz-entry" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기">

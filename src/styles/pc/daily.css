@@ -228,38 +228,31 @@
   .daily-row:not(.daily-quiz) { word-break:keep-all; overflow-wrap:anywhere }
   .daily-end b.bg-rose-500 { color:var(--brand) }
   .daily-glance { border-left:none; padding-left:0 }
+  /* 한눈에: 이어진 우표 세 칸. 둘레는 반원으로 파이고, 칸 사이는 뜯는 구멍이다 */
   .daily-stats {
-    background:var(--yellow);
-    border-radius:12px;
-    margin:11px 0 14px;
+    --hole: radial-gradient(circle, var(--paper) 3.2px, transparent 3.7px);
+    position: relative;
+    height: 108px;
+    margin: 12px 0 16px;
+    background: none;
   }
-  .daily-stats a {
-    position:relative;
-    padding-block:16px;
-    color:var(--ink);
-    gap:4px;
-    font-weight:650;
+  .daily-stats::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    background: var(--hole) top / 10px 10px round no-repeat, var(--hole) bottom / 10px 10px round no-repeat, var(--hole) left / 10px 10px no-repeat round, var(--hole) right / 10px 10px no-repeat round;
+    pointer-events: none;
   }
-  .daily-stats a:first-child { border-radius:12px 0 0 12px }
-  .daily-stats a:last-child { border-radius:0 12px 12px 0 }
-  .daily-stats a:nth-child(2) span,.daily-stats a:hover { color:var(--ink) }
-  .daily-stats a+a { border-left:var(--cut) }
-  .daily-stats a+a::before, .daily-stats a+a::after {
-    content:"";
-    position:absolute;
-    width:14px;
-    height:7px;
-    left:-7.5px;
-    background:var(--paper);
-    pointer-events:none;
-  }
-  .daily-stats a+a::before { top:0; border-radius:0 0 7px 7px }
-  .daily-stats a+a::after { bottom:0; border-radius:7px 7px 0 0 }
+  .daily-stats a { position: relative; justify-content: center; gap: 2px; padding: 0; background: var(--stock); color: var(--ink); font-size: 15px; font-weight: 700; }
+  .daily-stats a + a { border: 0; }
+  .daily-stats a + a::before { content: ''; position: absolute; inset: 5px auto 5px -3px; width: 6px; background: radial-gradient(circle, var(--paper) 1.7px, transparent 2.2px) top / 6px 8px no-repeat round; }
+  .daily-stats strong { font-size: 34px; font-weight: 840; }
+  .daily-stats a:nth-child(1) { --stock: var(--t1); }
+  .daily-stats a:nth-child(2) { --stock: var(--t2); }
+  .daily-stats a:nth-child(3) { --stock: var(--t3); }
+  .daily-stats a:nth-child(2) span, .daily-stats a:hover { color: var(--ink); }
+  .daily-stats a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .daily-apptech { border:0; padding:0 }
-  .daily-stats { background:transparent }
-  .daily-stats a:first-child { background: var(--t1); }
-  .daily-stats a:nth-child(2) { background: var(--t2); }
-  .daily-stats a:last-child { background: var(--t3); }
   .daily-row.daily-quiz { background:var(--paper) }
   .daily-quiz .daily-text {
     border:1px solid var(--gray);
@@ -282,7 +275,6 @@
   }
   @media (width <= 940px) {
     .daily-quiz .daily-answer { padding-inline:14px }
-    .daily-stats a { padding-block:14px; font-size:13px }
     .daily-apptech { word-break:keep-all }
   }
 }
