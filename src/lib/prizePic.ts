@@ -27,7 +27,7 @@ const WORDS: [string, RegExp][] = [
   ['ramen', /라면|컵라면/],
   ['rice', /쌀|햇반|도시락/],
   ['fruit', /과일|사과|딸기|감귤|귤|한라봉/],
-  ['cosmetics', /올리브영|화장품|크림|세럼|에센스|선크림|스킨케어/],
+  ['cosmetics', /올리브영|달바|화장품|크림|세럼|에센스|선크림|스킨케어/],
   ['perfume', /퍼퓸|향수|디퓨저|캔들/],
   ['lipstick', /립밤|립스틱|틴트/],
   ['convenience', /CU|GS\s?25|세븐일레븐|이마트24|편의점/],
@@ -44,11 +44,11 @@ const WORDS: [string, RegExp][] = [
   ['headphone', /헤드폰|헤드셋/],
   ['tablet', /아이패드|태블릿|갤럭시\s*탭/],
   ['laptop', /맥북|노트북/],
-  ['phone', /아이폰|갤럭시(?!\s*(?:워치|버즈|탭|북))|스마트폰/],
+  ['phone', /아이폰|iPhone|갤럭시(?!\s*(?:워치|버즈|탭|북))|스마트폰/],
   ['keyboard', /키보드/],
-  ['monitor', /모니터|TV/],
-  ['speaker', /스피커/],
-  ['handheld', /닌텐도|스위치/],
+  ['monitor', /모니터|TV|스탠바이미/],
+  ['speaker', /스피커|JBL/],
+  ['handheld', /닌텐도|스위치|PS5|플레이스테이션/],
   ['powerbank', /보조배터리|충전기/],
   ['camera', /카메라/],
   ['vacuum', /청소기|다이슨/],
@@ -66,7 +66,7 @@ const WORDS: [string, RegExp][] = [
   ['clothes', /티셔츠|후드|의류|자켓|카디건/],
   ['socks', /양말/],
   ['toothbrush', /치약|칫솔/],
-  ['shampoo', /샴푸|바디워시/],
+  ['shampoo', /샴푸|바디워시|샤워젤/],
   ['tissue', /휴지|티슈|물티슈/],
   ['vitamin', /비타민|영양제|유산균|효소|홍삼|건강식품/],
   ['pet', /사료|반려|강아지|고양이|펫/],
@@ -77,11 +77,13 @@ const WORDS: [string, RegExp][] = [
 ];
 export type PicName = string;
 
+/** 카드에 크게 적히는 첫 경품으로 고른다 — 뒤에 딸린 경품의 그림이 나오지 않게 */
 export function picOf(reward: string): PicName {
+  const shown = phoneName(reward);
   let best = 'giftset';
   let at = Infinity;
   for (const [name, re] of WORDS) {
-    const i = reward.search(re);
+    const i = shown.search(re);
     if (i >= 0 && i < at) [best, at] = [name, i];
   }
   return best;
