@@ -32,7 +32,7 @@ import { DurableObject } from 'cloudflare:workers';
 
 // ── 기준값 ─────────────────────────────────────────────────────────────────
 const LOG_KEEP_DAYS = 35; // 로그 보관 기간
-const DAILY_CAP = 40000; // 하루에 저장하는 최대 건수 (무료 요금제 쓰기 한도 보호)
+const DAILY_CAP = 32000; // 하루에 저장하는 최대 건수. 무료 요금제의 쓰기 한도(하루 10만 행) 보호 — 한 건에 많으면 세 행(로그·색인·건수)을 쓴다
 const IP_DAILY_CAP = 4000; // 한 접속 IP 가 하루에 남길 수 있는 최대 건수 — 한 곳에서 하루 한도를 다 써 버리지 못하게 (휴대폰은 여러 사람이 IP 를 같이 쓰므로 넉넉히 둔다)
 const MAX_BODY = 16 * 1024; // 한 번에 받는 본문 크기
 const MAX_BATCH = 40; // 한 번에 받는 로그 건수
@@ -45,6 +45,7 @@ const POPULAR_DAYS = 7; // 많이 본 이벤트를 고르는 기간
 const POPULAR_MIN = 3; // 서로 다른 접속이 이만큼은 있어야 「많이 본 것」으로 친다
 const POPULAR_LIMIT = 60;
 const POPULAR_CACHE_S = 60 * 60; // 같은 답을 돌려주는 시간 — 누가 자주 불러도 기록을 다시 세지 않게
+const POPULAR_KEY = 'POPULAR_IDS'; // 많이 본 이벤트를 담는 KV 이름 (QUIZ_KV 를 같이 쓴다)
 const QUIZ_KEY = 'QUIZ_TODAY'; // 퀴즈 정답을 담는 KV 이름
 const QUIZ_MAX_ITEMS = 80;
 const QUIZ_MAX_BODY = 64 * 1024;
@@ -306,7 +307,7 @@ export default {
       if (request.method !== 'POST') return new Response('허용하지 않는 요청입니다.', { status: 405, headers: { Allow: 'POST', 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
       return handleLog(request, env, url);
     }
-    if (url.pathname === '/api/popular' && request.method === 'GET') return handlePopular(env, url);
+    if (url.pathname === '/api/popular' && request.method === 'GET') return handlePopular(env);
     if (url.pathname === '/api/quiz') {
       const res = await handleQuiz(request, env);
       if (res) return res;
@@ -381,21 +382,26 @@ async function handleQuiz(request, env) {
 }
 
 // ── 많이 본 이벤트 ───────────────────────────────────────────────────────
-async function handlePopular(env, url) {
-  const key = new Request(`${url.origin}/api/popular`);
-  const hit = await caches.default.match(key);
-  if (hit) return hit;
-  let ids = [];
+/**
+ * 1시간 안에 센 답이 KV 에 있으면 저장소(Durable Object)를 깨우지 않고 그대로 준다.
+ * 저장소에 닿지 못하면(읽기 한도 초과 등) 오래된 답이라도 준다.
+ */
+async function handlePopular(env) {
+  const kept = await env.QUIZ_KV?.get(POPULAR_KEY, { type: 'json', cacheTtl: 60 }).catch(() => null);
+  const saved = Array.isArray(kept?.ids) ? kept : null;
+  const reply = (ids, cache) =>
+    new Response(JSON.stringify({ ids }), {
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, 'X-Robots-Tag': 'noindex' },
+    });
+  const fresh = `public, max-age=${POPULAR_CACHE_S}`;
+  if (saved && Date.parse(saved.updated_at) > Date.now() - POPULAR_CACHE_S * 1000) return reply(saved.ids, fresh);
   try {
-    ids = await store(env).popular();
+    const { at, ids } = await store(env).popular();
+    await env.QUIZ_KV?.put(POPULAR_KEY, JSON.stringify({ updated_at: new Date(at).toISOString(), ids })).catch(() => {});
+    return reply(ids, fresh);
   } catch {
-    return new Response('{"ids":[]}', { headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+    return reply(saved?.ids ?? [], 'no-store');
   }
-  const res = new Response(JSON.stringify({ ids }), {
-    headers: { 'Content-Type': 'application/json', 'Cache-Control': `public, max-age=${POPULAR_CACHE_S}`, 'X-Robots-Tag': 'noindex' },
-  });
-  await caches.default.put(key, res.clone()).catch(() => {});
-  return res;
 }
 
 // ── 저장소 (Durable Object + SQLite) ───────────────────────────────────────
@@ -436,19 +442,34 @@ export class LogStore extends DurableObject {
         // 다른 요청이 먼저 만들었으면 지나간다
       }
     }
+    // 많이 본 이벤트를 셀 때 화면 조회만 읽게 한다. 만들지 못해도(하루 한도 초과 등) 로그 수신은 계속돼야 하므로 지나가고, 다음에 깰 때 다시 시도한다
+    try {
+      this.sql.exec('CREATE INDEX IF NOT EXISTS idx_ev_n_id ON ev(n, id)');
+    } catch {}
     this.today = '';
     this.todayCount = 0;
     this.ipCount = new Map(); // 오늘 IP 별로 저장한 건수 (메모리에만 둔다)
-    this.popularAt = 0;
-    this.popularIds = [];
   }
 
-  /** 날짜가 바뀌면 그날의 시작 번호를 적고, 보관 기간이 지난 로그를 지운다 */
+  /** kv 표의 값 하나 (없으면 undefined) */
+  kvGet(k) {
+    return this.sql.exec('SELECT v FROM kv WHERE k = ?', k).toArray()[0]?.v;
+  }
+
+  kvSet(k, v) {
+    this.sql.exec('INSERT INTO kv (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v', k, v);
+  }
+
+  /**
+   * 날짜가 바뀌면 그날의 시작 번호를 적고, 보관 기간이 지난 로그를 지운다.
+   * 오늘 쌓은 건수는 kv 의 count:날짜 에서 읽는다 — 저장소는 잠들었다 깰 때마다 메모리를 잃으므로, 여기서 로그를 세면 깰 때마다 하루치를 전부 읽게 된다.
+   */
   rollDay(day) {
     if (this.today === day) return;
     const known = this.sql.exec('SELECT first_id FROM day WHERE d = ?', day).toArray()[0];
     if (known) {
-      this.todayCount = this.sql.exec('SELECT COUNT(*) AS c FROM ev WHERE id >= ?', known.first_id).one().c;
+      // 세어 둔 값이 없을 때(이 방식으로 바꾼 날)만 번호 차이로 어림한다. 번호는 빠짐없이 이어진다
+      this.todayCount = this.kvGet(`count:${day}`) ?? Math.max(0, (this.sql.exec('SELECT MAX(id) AS id FROM ev').one().id ?? 0) - known.first_id + 1);
     } else {
       this.sql.exec('INSERT INTO day (d, first_id) VALUES (?, (SELECT COALESCE(MAX(id), 0) + 1 FROM ev))', day);
       this.todayCount = 0;
@@ -456,6 +477,7 @@ export class LogStore extends DurableObject {
       const keep = this.sql.exec('SELECT MIN(first_id) AS id FROM day WHERE d >= ?', cutoff).one().id;
       if (keep) this.sql.exec('DELETE FROM ev WHERE id < ?', keep);
       this.sql.exec('DELETE FROM day WHERE d < ?', cutoff);
+      this.sql.exec("DELETE FROM kv WHERE k LIKE 'count:%'"); // 지난 날의 건수
     }
     this.today = day;
     this.ipCount.clear();
@@ -466,11 +488,15 @@ export class LogStore extends DurableObject {
     this.rollDay(kstDay(now));
     let saved = 0;
     const mine = this.ipCount.get(ip) ?? 0;
-    for (const e of events) {
-      if (this.todayCount >= DAILY_CAP || mine + saved >= IP_DAILY_CAP) break;
-      this.sql.exec('INSERT INTO ev (ts, n, p, r, dv, d, s, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', now - (e.a || 0), e.n, e.p, e.r, device, JSON.stringify(e.d), e.s || '', ip || '');
-      this.todayCount += 1;
-      saved += 1;
+    try {
+      for (const e of events) {
+        if (this.todayCount >= DAILY_CAP || mine + saved >= IP_DAILY_CAP) break;
+        this.sql.exec('INSERT INTO ev (ts, n, p, r, dv, d, s, ip) VALUES (?, ?, ?, ?, ?, ?, ?, ?)', now - (e.a || 0), e.n, e.p, e.r, device, JSON.stringify(e.d), e.s || '', ip || '');
+        this.todayCount += 1;
+        saved += 1;
+      }
+    } finally {
+      if (saved) this.kvSet(`count:${this.today}`, this.todayCount); // 한 묶음에 한 번만 쓴다
     }
     this.ipCount.set(ip, mine + saved);
     return saved;
@@ -510,12 +536,16 @@ export class LogStore extends DurableObject {
    */
   popular() {
     const now = Date.now();
-    if (this.popularAt > now - POPULAR_CACHE_S * 1000) return this.popularIds;
+    // 센 답은 저장소에도 남긴다 — 여러 곳에서 한꺼번에 불러도, 잠들었다 깨도 1시간에 한 번만 센다
+    try {
+      const kept = JSON.parse(this.kvGet('popular') ?? 'null');
+      if (Array.isArray(kept?.ids) && kept.at > now - POPULAR_CACHE_S * 1000) return kept;
+    } catch {}
     const from = this.sql.exec('SELECT MIN(first_id) AS id FROM day WHERE d > ?', addDays(kstDay(now), -POPULAR_DAYS)).one().id ?? 0;
     const rows = this.sql.exec(POPULAR_SQL, from, POPULAR_MIN, POPULAR_LIMIT).toArray();
-    this.popularIds = rows.map((r) => Number(r.p.split('/')[2])).filter((id) => Number.isSafeInteger(id) && id > 0);
-    this.popularAt = now;
-    return this.popularIds;
+    const out = { at: now, ids: rows.map((r) => Number(r.p.split('/')[2])).filter((id) => Number.isSafeInteger(id) && id > 0) };
+    this.kvSet('popular', JSON.stringify(out));
+    return out;
   }
 
   /** after 번 다음 로그부터 limit 건 (번호 오름차순) */
