@@ -632,9 +632,6 @@ html[data-sort-wait] #event-grid {
   font-weight: 700;
   cursor: pointer;
 }
-@media (prefers-reduced-motion: reduce) {
-  .mark-toast { transition: none; }
-}
 
 /* 휴대폰: 「오늘의 추천」은 카드 목록 안(네 번째 카드 뒤)으로 옮긴 뒤에만 보인다. 목록 위에 잠깐 그려졌다 옮겨지면 화면이 밀린다 */
 @media (width < 640px) and (scripting: enabled) {
