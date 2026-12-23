@@ -6,6 +6,7 @@ import NextPicks from '../../components/NextPicks.astro';
 import { BUILD_DATE, UPDATED_AT, daysBetween, formatMonthDay } from '../../lib/events';
 import { apptechDays, dailyPosts } from '../../lib/content';
 import { APPTECH_APPS, fullRow, groupRows, quizName } from '../../lib/apptech';
+import '../../styles/pc/quiz.css';
 import QuizLive from '../../components/QuizLive.astro';
 import QuizCard from '../../components/QuizCard.astro';
 import QuizPast from '../../components/QuizPast.astro';
@@ -57,12 +58,12 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" noindex={stale} jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
+  <div class="page-content quiz-page mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
 
-    <section class="mt-3" aria-label="오늘 정답">
-      <div class="quiz-sheet">
-        <QuizCard group={app.key} label="오늘 정답" color={app.color} rows={groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))).rows}>
+    <section class="quiz-body mt-3" aria-label="오늘 정답">
+      <div class="quiz-full grid gap-3">
+        <QuizCard group={app.key} app={app.label} label="오늘 정답" color={app.color} rows={groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))).rows}>
           <p id="quiz-none" hidden={Boolean(today)} class="px-4 py-4 text-[15px] leading-relaxed text-slate-700 max-sm:px-3.5">
             <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
           </p>
@@ -75,9 +76,9 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
     <NextPicks />
 
     {past.length > 0 && (
-      <section class="mt-8" aria-labelledby="past-heading" data-track-section="quiz-past">
+      <section class="quiz-past mt-8" aria-labelledby="past-heading" data-track-section="quiz-past">
         <h2 id="past-heading" class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답</h2>
-        <div class="quiz-sheet"><QuizPast days={past} label={app.label} /></div>
+        <div class="quiz-full grid gap-3"><QuizPast days={past} label={app.label} /></div>
       </section>
     )}
 

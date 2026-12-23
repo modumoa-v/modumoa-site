@@ -7,11 +7,13 @@ import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import MoneyLinks from '../../components/MoneyLinks.astro';
 import ArticleAside from '../../components/ArticleAside.astro';
+import ArticleBody from '../../components/ArticleBody.astro';
 import Faq from '../../components/Faq.astro';
 import { BUILD_DATE, byId, formatDateLong, formatMonthDay, isClosed, parseHint, type EventItem } from '../../lib/events';
 import { dailyPosts, dailyOgPath, dailyLabel, dailyListTitle, type DailyPost } from '../../lib/content';
 import { missingInfo } from '../../lib/participation.mjs';
 import { SITE } from '../../lib/site';
+import '../../styles/pc/article.css';
 import { article, breadcrumb, faqPage, itemList, kstIso } from '../../lib/seo';
 
 export async function getStaticPaths() {
@@ -91,37 +93,37 @@ const jsonLd = [
 ---
 
 <BaseLayout title={seoTitle} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
-    <div class="@5xl:grid @5xl:grid-cols-[minmax(0,1fr)_20rem] @5xl:items-start @5xl:gap-10">
-    <article class="min-w-0">
+  <div class="article-page article-daily page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+    <div class="article-layout">
+    <article class="article-main min-w-0">
       <Breadcrumb trail={trail} back={{ name: '오늘의 정리', path: '/daily/' }} phone="read" />
-      <header class="mt-4">
+      <header class="article-head mt-4">
         <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{seoTitle}</h1>
-        <p class="mt-2 flex max-sm:flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
+        <p class="article-meta mt-2 flex max-sm:flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
           <span class="rounded bg-emerald-50 px-1.5 py-0.5">{dailyLabel(post)}</span>
           <time datetime={date} class="font-medium text-slate-500">{formatDateLong(date)}</time>
-          <span class="font-medium text-slate-400">· {SITE.author}</span>
+          <span class="font-medium text-slate-400"><span class="article-off">· </span>{SITE.author}</span>
         </p>
-        <p class="mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
+        <p class="article-desc mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
       </header>
       {date < BUILD_DATE && (
-        <p class="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-slate-800 max-sm:mt-3" role="note">
+        <p class="article-old mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm leading-relaxed text-slate-800 max-sm:mt-3" role="note">
           <strong class="font-bold">{formatMonthDay(date)}에 쓴 글입니다.</strong> 글 속 「오늘」은 {formatMonthDay(date)}입니다.{' '}
           <a href="/daily/" class="whitespace-nowrap font-bold text-emerald-700 underline" data-label="지난 글에서 오늘의 정리로">{formatMonthDay(BUILD_DATE)} 정리 보기 →</a>
         </p>
       )}
 
       {(kind === 'quiz-answers' || kind === 'app-quiz' || apptech.length > 0) && (
-        <p class="mt-4 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-2.5 text-[13px] sm:w-fit leading-relaxed text-slate-700">
-          <a href="/quiz/" class="whitespace-nowrap font-bold text-sky-800 underline" data-label="오늘의 퀴즈 정답(앱테크)으로">오늘의 퀴즈 정답 보기 →</a>
+        <p class="article-go mt-4 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-2.5 text-[13px] leading-relaxed text-slate-700">
+          <a href="/quiz/" class="article-link whitespace-nowrap font-bold text-sky-800 underline" data-label="오늘의 퀴즈 정답(앱테크)으로">오늘의 퀴즈 정답 보기<span class="article-off"> →</span></a>
         </p>
       )}
 
-      <div class="prose-mm mt-6 max-sm:mt-4"><Content /></div>
+      <div class="prose-mm mt-6 max-sm:mt-4">{post.rendered?.html ? <ArticleBody html={post.rendered.html} /> : <Content />}</div>
 
       {
         apptech.length > 0 && (
-          <section id="app-quiz" class="mt-8 scroll-mt-20" aria-labelledby="app-quiz-heading">
+          <section id="app-quiz" class="article-quiz mt-8 scroll-mt-20" aria-labelledby="app-quiz-heading">
             <h2 id="app-quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">앱테크·오늘의 퀴즈 정답</h2>
             <dl class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white shadow-sm">
               {apptech.slice(0, QUIZ_FIRST).map((q) => (
@@ -168,11 +170,11 @@ const jsonLd = [
 
       {
         events.length > 0 && (
-          <section class="mt-8 scroll-mt-20" aria-labelledby="list-heading">
+          <section class="article-deals mt-8 scroll-mt-20" aria-labelledby="list-heading">
             <h2 id="list-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
               {listLabel} {events.length}건
             </h2>
-            {closedCount > 0 && <p class="mt-1 text-xs text-slate-500">이 글이 나온 뒤 {closedCount}건이 마감되었습니다. 마감된 이벤트는 「마감」으로 표시됩니다.</p>}
+            {closedCount > 0 && <p class="article-note mt-1 text-xs text-slate-500">이 글이 나온 뒤 {closedCount}건이 마감되었습니다. 마감된 이벤트는 「마감」으로 표시됩니다.</p>}
             <ol class="row-grid mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
               {events.map((it, i) => (
                 <>
@@ -187,9 +189,9 @@ const jsonLd = [
         )
       }
       {kind === 'quiz-answers' && apptech.length === 0 && <NextPicks />}
-      {faq.length > 0 && <div class="mt-10"><Faq items={faq} /></div>}
+      {faq.length > 0 && <div class="article-faq mt-10"><Faq items={faq} /></div>}
       {(older || newer) && (
-        <nav class="mt-8 grid gap-3 sm:grid-cols-2" aria-label="이전·다음 글">
+        <nav class="article-turn mt-8 grid gap-3 sm:grid-cols-2" aria-label="이전·다음 글">
           {older && (
             <a href={`/daily/${older.id}/`} class:list={['rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300', !newer && 'sm:col-span-2']}>
               <span class="block whitespace-nowrap text-xs font-semibold text-slate-400">← 이전 글 · {dailyLabel(older)}</span>
@@ -206,7 +208,7 @@ const jsonLd = [
       )}
     </article>
 
-    <!-- 넓은 화면에서 본문 옆을 채우는 안내 칸: 이 글의 이벤트 수, 목차, 다른 글 -->
+    <!-- 안내 칸: 이 글의 이벤트 수, 목차, 다른 글 -->
     <ArticleAside
       toc={toc}
       tocExtra={[
@@ -214,17 +216,19 @@ const jsonLd = [
         ...(events.length > 0 ? [{ href: '#list-heading', text: `${listLabel} ${events.length}건` }] : []),
       ]}
       linksHeading="다른 정리 글"
-      links={others.map((p) => ({ href: `/daily/${p.id}/`, label: dailyListTitle(p, { dropDate: true }), sub: `${dailyLabel(p)} · ${formatDateLong(p.data.date)}` }))}
+      links={others.map((p) => ({ href: `/daily/${p.id}/`, label: dailyListTitle(p, { dropDate: true }), sub: dailyLabel(p), date: formatDateLong(p.data.date) }))}
       moreHref="/daily/"
       moreLabel="오늘의 정리 전체"
     >
       {
         events.length > 0 && (
-          <a slot="top" href="#list-heading" class="block rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 transition hover:border-emerald-300">
-            <span class="block text-xs font-bold text-emerald-800">이 글에 나온 이벤트</span>
-            <span class="mt-0.5 block whitespace-nowrap text-2xl font-extrabold tabular-nums text-slate-900">{openCount}<span class="ml-0.5 text-sm font-bold text-slate-500">건 진행 중</span></span>
-            {closedCount > 0 && <span class="block text-xs text-slate-500">마감 {closedCount}건 포함 전체 {events.length}건</span>}
-            <span class="mt-1.5 inline-block whitespace-nowrap text-xs font-bold text-emerald-700">목록으로 내려가기 ↓</span>
+          <a slot="top" href="#list-heading" class="article-sum">
+            <span>
+              이 글에 나온 이벤트
+              <span class="article-count"><strong>{openCount}</strong>건 진행 중</span>
+              {closedCount > 0 && <small>마감 {closedCount}건 포함 전체 {events.length}건</small>}
+            </span>
+            <span class="article-link" data-to="down">목록으로 내려가기</span>
           </a>
         )
       }
@@ -232,8 +236,8 @@ const jsonLd = [
     </div>
 
 
-    <p class="mt-6 text-center">
-      <a href="/daily/" class="text-sm font-semibold text-emerald-700 underline">오늘 기준 최신 정리 보기</a>
+    <p class="article-latest mt-6 text-center">
+      <a href="/daily/" class="article-link text-sm font-semibold text-emerald-700 underline">오늘 기준 최신 정리 보기</a>
     </p>
 
     <div class="mt-12"><MoneyLinks placement="event" /></div>

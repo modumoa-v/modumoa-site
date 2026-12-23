@@ -1,4 +1,5 @@
 ---
+import '../../styles/pc/calc.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -9,6 +10,8 @@ import SampleNotice from '../../components/SampleNotice.astro';
 import { BENEFITS, BENEFITS_IS_SAMPLE } from '../../lib/finance';
 import { guidePosts } from '../../lib/content';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
+import { won } from '../../lib/calc';
+import { fitStyle } from '../../scripts/calc-fit';
 
 const path = '/calc/childbirth/';
 const title = `${BENEFITS.base_year}년 출산·육아 지원금 계산기`;
@@ -32,19 +35,31 @@ const onceNames = BENEFITS.items
   .filter((b) => b.type === 'once')
   .map((b) => b.name)
   .join('·');
+/** 처음 화면(첫째 · 0개월)의 값 — 아래 스크립트의 compute 와 같은 셈. 미리 그려 두어야 불러오는 동안 아래가 밀리지 않는다 */
+const initRows = BENEFITS.items.map((b) => {
+  const plan = b.schedule ?? [];
+  return b.type === 'once'
+    ? { name: b.name, once: true, now: 0, future: b.amount_by_order?.[0] ?? 0, last: 0 }
+    : { name: b.name, once: false, now: plan.find((s) => s.from_month === 0)?.amount ?? 0, future: plan.reduce((sum, s) => sum + (s.to_month - s.from_month + 1) * s.amount, 0), last: Math.max(0, ...plan.map((s) => s.to_month)) };
+});
+const sum = (list: typeof initRows, key: 'now' | 'future') => list.reduce((n, r) => n + r[key], 0);
+const init = { total: sum(initRows, 'future'), once: sum(initRows.filter((r) => r.once), 'future'), now: sum(initRows, 'now'), last: Math.max(0, ...initRows.map((r) => r.last)) };
+const onceNote = onceNames && `한 번 받는 지원금(${onceNames})은 0개월(출생 예정 또는 출생 직후)일 때만 합계에 넣습니다.`;
 const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-page">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">출산·육아 지원금 계산기</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:hidden">출생 순위와 아이 개월 수를 넣으면 앞으로 받을 전국 공통 지원금을 항목별로 계산합니다. ({BENEFITS.base_year}년 기준)</p>
 
     {BENEFITS_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 계산기의 지원 금액" /></div>}
 
-    <section id="benefit-calc" class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-benefits={JSON.stringify(BENEFITS.items)}>
-      <div class="grid gap-4 sm:grid-cols-2">
+    <div class="calc-board">
+    <section id="benefit-calc" class="calc-box mt-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-benefits={JSON.stringify(BENEFITS.items)}>
+      <div class="calc-in">
+      <div class="calc-fields calc-one grid gap-4 sm:grid-cols-2">
         <label class="block">
           <span class="text-xs font-semibold text-slate-500">출생 순위</span>
           <select id="b-order" class:list={[FIELD, 'mt-1']}>
@@ -62,19 +77,23 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
         </label>
       </div>
 
-      <div id="b-box" class="group mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite" data-empty="false">
-        <p class="text-xs font-bold tracking-wider text-violet-700">앞으로 받을 금액</p>
-        <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="b-total">0</span><span class="ml-1 text-lg group-data-[empty=true]:hidden">원</span></p>
-        <p id="b-summary" class="mt-1 text-sm text-violet-900/80"></p>
-        <p id="b-split" class="mt-1 text-sm font-semibold text-violet-950" hidden>
-          {/* 한 줄로 둔다 — 줄을 바꾸면 빌드할 때 두 덩어리 사이의 띄어쓰기가 사라진다 */}
-          <span class="whitespace-nowrap">매달 받는 돈 <span id="b-split-monthly" class="tabular-nums">0</span>원 ·</span> <span class="whitespace-nowrap">바우처·이용권 <span id="b-split-once" class="tabular-nums">0</span>원</span>
-        </p>
-        {onceNames && <p class="mt-2 text-xs leading-relaxed text-violet-900/70">한 번 받는 지원금({onceNames})은 0개월(출생 예정 또는 출생 직후)일 때만 합계에 넣습니다.</p>}
+      {onceNote && <p class="calc-note max-sm:hidden">{onceNote}</p>}
       </div>
 
-      <div id="b-table" class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
-        <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+      <div id="b-box" class="calc-res group mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite" data-empty="false" data-tint="pay" style={fitStyle(won(init.total), [won(init.total - init.once), won(init.once)])}>
+        <p class="text-xs font-bold tracking-wider text-violet-700">앞으로 받을 금액</p>
+        <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="b-total">{won(init.total)}</span><span class="ml-1 text-lg group-data-[empty=true]:hidden">원</span></p>
+        <p id="b-summary" class="mt-1 text-sm text-violet-900/80">이번 달 {won(init.now)}원 · {init.last}개월(만 {Math.floor(init.last / 12)}세 {init.last % 12}개월)까지 받는 금액의 합계</p>
+        <p id="b-split" class="mt-1 text-sm font-semibold text-violet-950 max-sm:data-off:hidden sm:data-off:invisible">
+          {/* 한 줄로 둔다 — 줄을 바꾸면 빌드할 때 두 덩어리 사이의 띄어쓰기가 사라진다 */}
+          <span class="whitespace-nowrap">매달 받는 돈 <span><span id="b-split-monthly" class="tabular-nums" data-fit>{won(init.total - init.once)}</span><span class="sm:hidden">원 ·</span><span class="max-sm:hidden">원</span></span></span> <span class="whitespace-nowrap">바우처·이용권 <span><span id="b-split-once" class="tabular-nums" data-fit>{won(init.once)}</span>원</span></span>
+        </p>
+        {onceNote && <p class="mt-2 text-xs leading-relaxed text-violet-900/70 sm:hidden">{onceNote}</p>}
+      </div>
+
+      <div class="calc-tbl">
+      <div id="b-table" class="calc-scroll relative mt-4 max-sm:data-off:hidden sm:data-off:invisible overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="calc-lead-table calc-grants w-full border-collapse text-left text-[13px] sm:text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
               <th scope="col" class="py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">지원금</th>
@@ -83,15 +102,27 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
               <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">앞으로 합계</th>
             </tr>
           </thead>
-          <tbody id="b-rows"></tbody>
+          <tbody id="b-rows">
+            {
+              initRows.map((r) => (
+                <tr class="border-b border-slate-100 last:border-0">
+                  <td class="py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3">{r.name}<span class="mt-0.5 block text-[11px] font-normal text-slate-500 sm:hidden">{r.once ? '한 번' : '매달'}</span></td>
+                  <td class="hidden py-3 pr-3 text-xs text-slate-500 sm:table-cell whitespace-nowrap">{r.once ? '한 번' : '매달'}</td>
+                  <td class="whitespace-nowrap py-3 pr-2 text-right tabular-nums text-slate-700 sm:pr-3">{r.once ? '—' : `${won(r.now)}원`}</td>
+                  <td class="whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4">{won(r.future)}원</td>
+                </tr>
+              ))
+            }
+          </tbody>
         </table>
       </div>
-      <p class="mt-2 text-xs leading-relaxed text-slate-400">
+      <p class="calc-note mt-2 text-xs leading-relaxed text-slate-400">
         전국 공통 지원금만 더한 참고용 계산입니다. 실제 지급액은 소득·보육 형태·제도 변경에 따라 달라질 수 있으니 신청 전 복지로·주민센터에서 확인하세요.
       </p>
+      </div>
     </section>
 
-    <a href="/calc/parental-leave/" class="group mt-6 flex items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50/60 px-4 py-3.5 transition hover:border-violet-300">
+    <a href="/calc/parental-leave/" class="group mt-6 flex sm:hidden items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-violet-50/60 px-4 py-3.5 transition hover:border-violet-300">
       <span>
         <span class="block text-sm font-extrabold text-violet-900">육아휴직 급여 계산기</span>
         <span class="block text-xs text-violet-800/80">통상임금과 휴직 개월 수로 달마다 받는 급여를 계산합니다.</span>
@@ -99,14 +130,14 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       <span class="shrink-0 text-lg text-violet-600 transition group-hover:translate-x-1" aria-hidden="true">→</span>
     </a>
 
-    <OfferCards placement="calc" class="mt-6" />
+    <OfferCards placement="calc" class="calc-off mt-6" />
 
-    <SupportCards class="mt-5 side:hidden" />
+    <SupportCards class="calc-sup mt-5 side:hidden" />
 
-    <AdSlot placement="article" class="mt-8" />
+    <AdSlot placement="article" class="calc-ad mt-8" />
 
-    <section class="mt-8" aria-labelledby="items-heading">
-      <h2 id="items-heading" class="text-lg font-extrabold tracking-tight text-slate-900">계산에 포함한 지원금</h2>
+    <section class="calc-side calc-items mt-8" aria-labelledby="items-heading">
+      <h2 id="items-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">계산에 포함한 지원금</h2>
       <ul class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
         {
           BENEFITS.items.map((b) => (
@@ -119,20 +150,28 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       </ul>
       {
         guides.length > 0 && (
-          <p class="mt-3 text-sm text-slate-600">
+          <p class="calc-note mt-3 text-sm text-slate-600">
             신청 순서는 {guides.map((g, i) => <>{i > 0 && ', '}<a href={`/guides/${g.id}/`} class="font-semibold text-emerald-700 underline">{g.data.title}</a></>)}에서 확인하세요.
           </p>
         )
       }
+      <p class="calc-link max-sm:hidden">
+        <a href="/calc/parental-leave/">
+          <span><span>육아휴직 급여 계산기</span><span>통상임금과 휴직 개월 수로 달마다 받는 급여를 계산합니다.</span></span>
+          <span aria-hidden="true">→</span>
+        </a>
+      </p>
     </section>
 
-    <div class="mt-10"><Faq items={FAQ} /></div>
+    <div class="calc-faq mt-10"><Faq items={FAQ} /></div>
+    </div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
 
 <script>
   import { won } from '../../lib/calc';
+  import { fitResult } from '../../scripts/calc-fit';
 
   interface Benefit {
     name: string;
@@ -162,12 +201,13 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       const raw = ageEl.value.trim();
       const valid = /^\d+$/.test(raw) && Number(raw) <= 120;
       byId('b-box').dataset.empty = String(!valid);
-      byId('b-table').hidden = !valid;
+      byId('b-table').toggleAttribute('data-off', !valid);
       if (!valid) {
-        rowsEl.textContent = '';
+        // 줄은 지우지 않고 표만 감춘다 — PC 에서 아래 내용이 튀어 오르지 않게
         byId('b-total').textContent = '—';
         byId('b-summary').textContent = '아이 개월 수를 0~120 사이로 입력해 주세요.';
-        byId('b-split').hidden = true;
+        byId('b-split').setAttribute('data-off', '');
+        fitResult(byId('b-box'), 'b-total');
         return;
       }
       const age = Number(raw);
@@ -220,9 +260,10 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       byId('b-summary').textContent =
         total > 0 ? `이번 달 ${won(monthlyNow)}원 · ${lastMonth}개월(만 ${Math.floor(lastMonth / 12)}세 ${lastMonth % 12}개월)까지 받는 금액의 합계` : '이 계산기에 등록된 지원금 중 앞으로 받을 것은 없습니다.';
       // 합계 안에서 현금으로 매달 받는 돈과, 쓸 곳이 정해진 바우처·이용권을 나눠 보여 준다
-      byId('b-split').hidden = total <= 0;
+      byId('b-split').toggleAttribute('data-off', total <= 0);
       byId('b-split-monthly').textContent = won(total - onceTotal);
       byId('b-split-once').textContent = won(onceTotal);
+      fitResult(byId('b-box'), 'b-total');
     }
 
     orderEl.addEventListener('change', compute);

@@ -1,4 +1,5 @@
 ---
+import '../../../styles/pc/calc.css';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import AdSlot from '../../../components/AdSlot.astro';
@@ -62,20 +63,21 @@ const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl borde
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-page">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
       <span class="whitespace-nowrap">{SALARY_YEAR} 연봉 {label}</span> <span class="whitespace-nowrap">실수령액</span>
     </h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
+    <p class="calc-lead mt-2 text-[15px] leading-relaxed text-slate-600">
       연봉 {label}이면 세전 월급은 <span class="whitespace-nowrap">{won(r.monthly)}원</span>, 4대보험과 세금 <span class="whitespace-nowrap">{won(r.deductions)}원</span>을 떼고{' '}
       <strong class="whitespace-nowrap font-extrabold text-emerald-700">월 {won(r.net)}원</strong>을 받습니다.{' '}
       <span class="text-slate-500">(식대 {wonShort(MEAL_NONTAX)} 비과세 · 부양가족 1명 기준)</span>
     </p>
 
+    <div class="calc-board" data-side="long">
     <SalaryCalc man={man} />
 
-    <nav class="mt-4 flex gap-3" aria-label="가까운 연봉">
+    <nav class="mt-4 flex gap-3 sm:hidden" aria-label="가까운 연봉">
       {
         prev && (
           <a href={`/calc/salary/${prev}/`} class={STEP}>
@@ -94,13 +96,14 @@ const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl borde
       }
     </nav>
 
-    <SupportCards class="mt-5 side:hidden" />
+    <SupportCards class="calc-sup mt-5 side:hidden" />
 
+    <div class="calc-side">
     <section class="mt-8" aria-labelledby="family-heading">
-      <h2 id="family-heading" class="text-lg font-extrabold tracking-tight text-slate-900">부양가족 수에 따른 실수령액</h2>
-      <p class="mt-1 text-sm text-slate-600">가족 수가 늘면 매달 떼는 소득세가 줄어듭니다. 4대보험료는 같습니다.</p>
-      <div class="relative mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
-        <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+      <h2 id="family-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">부양가족 수에 따른 실수령액</h2>
+      <p class="calc-note mt-1 text-sm text-slate-600">가족 수가 늘면 매달 떼는 소득세가 줄어듭니다. 4대보험료는 같습니다.</p>
+      <div class="calc-scroll relative mt-3 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="calc-family w-full border-collapse text-left text-[13px] sm:text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
               <th scope="col" class="whitespace-nowrap py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">부양가족</th>
@@ -111,7 +114,7 @@ const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl borde
           <tbody>
             {
               byFamily.map((f) => (
-                <tr class="border-b border-slate-100 last:border-0">
+                <tr class="border-b border-slate-100 last:border-0" data-net={f.r.net} data-family={f.family} data-on={f.family === 1 ? '' : undefined}>
                   <th scope="row" class="whitespace-nowrap py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3">{f.family}명{f.family === 1 && <span class="font-normal text-slate-500"> (본인)</span>}</th>
                   <td class="whitespace-nowrap py-3 pr-2 text-right tabular-nums text-slate-600 sm:pr-3">{won(f.r.incomeTax)}원</td>
                   <td class="whitespace-nowrap py-3 pr-3 text-right font-bold tabular-nums text-slate-900 sm:pr-4">{won(f.r.net)}원</td>
@@ -124,18 +127,38 @@ const STEP = 'flex min-h-[64px] flex-1 flex-col justify-center rounded-2xl borde
     </section>
 
     <section class="mt-8" aria-labelledby="table-heading">
-      <h2 id="table-heading" class="text-lg font-extrabold tracking-tight text-slate-900">다른 연봉의 실수령액</h2>
+      <h2 id="table-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">다른 연봉의 실수령액</h2>
+      <nav class="calc-step flex max-sm:hidden" aria-label="가까운 연봉">
+        {
+          prev && (
+            <a href={`/calc/salary/${prev}/`}>
+              <span>← 낮은 연봉</span>
+              <b>{manLabel(prev)}</b>
+            </a>
+          )
+        }
+        {
+          next && (
+            <a href={`/calc/salary/${next}/`}>
+              <span>높은 연봉 →</span>
+              <b>{manLabel(next)}</b>
+            </a>
+          )
+        }
+      </nav>
       <div class="mt-3"><SalaryTable current={man} /></div>
-      <p class="mt-3 text-sm text-slate-600">
+      <p class="calc-note mt-3 text-sm text-slate-600">
         표에 없는 금액은 <a href="/calc/salary/" class="font-semibold text-emerald-700 underline">연봉 실수령액 계산기</a>에서 직접 넣어 계산할 수 있습니다.
       </p>
     </section>
+    </div>
 
-    <AdSlot placement="article" class="mt-8" />
+    <AdSlot placement="article" class="calc-ad mt-8" />
 
     <SalaryMethod />
+    </div>
 
-    <div class="mt-10"><Faq items={FAQ} /></div>
+    <div class="calc-faq mt-10"><Faq items={FAQ} /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

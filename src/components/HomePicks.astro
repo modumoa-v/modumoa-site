@@ -53,9 +53,10 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
           var on = ['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) {
             return q.get(k);
           });
-          if (on || (history.state && history.state.q)) document.getElementById('home-picks').hidden = true;
+          if (matchMedia('(width < 1024px)').matches && (on || (history.state && history.state.q))) document.getElementById('home-picks').hidden = true;
         })();
       </script>
     </section>
   )
 }
+{picks.length === 0 && <i id="no-picks" hidden></i>}

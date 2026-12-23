@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import IndexPics, { type PicName } from '../../components/IndexPics.astro';
+import '../../styles/pc/index.css';
 import { GUIDE_CATEGORIES, guidesInOrder } from '../../lib/content';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
@@ -21,6 +23,7 @@ const jsonLd = [
 
 // 번호표는 묶음이 바뀌어도 이어진다 (01, 02, …). 목록에는 「 — 」 앞의 짧은 제목만 쓴다
 const numbered = guides.map((g, i) => ({ g, no: String(i + 1).padStart(2, '0'), name: g.data.title.split(' — ')[0] }));
+const PIC: Record<(typeof GUIDE_CATEGORIES)[number], PicName> = { '이벤트 참여': 'survey', '당첨된 뒤': 'trophy', '지원금·환급': 'refund', '돈 관리': 'wallet' };
 const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x) => x.g.data.category === name) })).filter((x) => x.list.length);
 ---
 
@@ -31,21 +34,22 @@ const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x)
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">생활 혜택 가이드</h1>
 
     {guides.length === 0 && <p class="mt-6 text-sm text-slate-500">준비 중입니다.</p>}
-    <div class="mt-6 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+    <div class="index-cols mt-6 grid gap-y-10">
       {
         groups.map(({ name, list }) => (
           <section aria-label={name}>
-            <h2 class="border-b-2 border-slate-900 pb-2.5 text-base font-extrabold tracking-tight text-slate-900">{name}</h2>
+            <h2 class="index-head border-b-2 border-slate-900 pb-2.5 text-base font-extrabold tracking-tight text-slate-900"><svg class="index-pic" aria-hidden="true"><use href={`#index-${PIC[name]}`} /></svg>{name}</h2>
             <ol class="divide-y divide-slate-200">
               {list.map(({ g, no, name: short }) => (
                 <li>
-                  <a href={`/guides/${g.id}/`} class="group flex min-h-16 items-center gap-4 py-3.5">
-                    <span class="w-9 shrink-0 text-2xl font-black tabular-nums leading-none tracking-tighter text-emerald-600" aria-hidden="true">{no}</span>
-                    <span class="min-w-0 flex-1 break-keep text-[16px] font-bold leading-snug text-slate-900 transition group-hover:text-emerald-700">
+                  <a href={`/guides/${g.id}/`} class="index-row flex min-h-16 items-center gap-4 py-3.5">
+                    <span class="index-no w-9 shrink-0 text-2xl font-black tabular-nums leading-none tracking-tighter text-emerald-600" aria-hidden="true">{no}</span>
+                    <span class="min-w-0 flex-1 break-keep text-[16px] font-bold leading-snug text-slate-900">
                       {short}
                       {g.data.sample && <span class="ml-1.5 rounded-full bg-amber-100 px-1.5 py-0.5 align-middle text-[10px] font-semibold text-amber-700">샘플</span>}
                     </span>
-                    <span class="shrink-0 text-slate-400 transition group-hover:translate-x-1 group-hover:text-emerald-600" aria-hidden="true">→</span>
+                    <span class="shrink-0 text-slate-400 sm:hidden" aria-hidden="true">→</span>
+                    <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>
                   </a>
                 </li>
               ))}
@@ -54,5 +58,6 @@ const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x)
         ))
       }
     </div>
+    <IndexPics names={groups.map((x) => PIC[x.name])} />
   </div>
 </BaseLayout>

@@ -1,0 +1,49 @@
+---
+/**
+ * 골라 들어가는 목록 화면(가이드 · 계산기 · 모아보기 · 찜·완료 · 404)의 색 그림. 모양은 src/styles/pc/index.css 의 .index-pic
+ * 쓰는 화면에서 이름을 골라 한 번 넣고, 자리마다 <svg class="index-pic"><use href="#index-이름" /></svg> 로 부른다. 휴대폰에는 나오지 않는다.
+ */
+const PICS = {
+  // 할 일 목록 — 이벤트 참여, 설문
+  survey: '<rect x="6" y="6" width="24" height="28" rx="3" data-tint="tech"/><rect x="12" y="3" width="12" height="6" rx="2" fill="var(--paper)"/><path d="m11 17 2 2 4-5m-6 11 2 2 4-5m3-5h5m-5 8h5"/>',
+  // 트로피 — 당첨, 공모전
+  trophy: '<path d="M9 8H3q0 12 10 12M27 8h6q0 12-10 12M18 24v6"/><path data-tint="coffee" d="M9 5h18c0 11-2 19-9 19S9 16 9 5Zm3 25h12v3H12z"/><path d="m18 10 1.2 2.6 2.8.4-2 2 .5 2.8-2.5-1.3-2.5 1.3.5-2.8-2-2 2.8-.4z" fill="var(--paper)" stroke-width="1.5"/>',
+  // 돈을 받는 손 — 지원금·환급
+  refund: '<circle cx="20" cy="11" r="8" data-tint="pay"/><path d="m16 9 2 5 2-5 2 5 2-5m-9 2h10" stroke-width="1.4"/><path fill="var(--paper)" d="M8 23q5-4 10 0h4q3 0 2 3l6-3q4-1 3 3l-11 6a7 7 0 0 1-4 0L8 30z"/><path d="M17 27h5l2-1"/><rect x="3" y="21" width="6" height="12" rx="1" data-tint="pay"/>',
+  // 지갑 — 돈 관리, 네이버페이
+  wallet: '<path d="M4 11q0-4 4-4L26 4v8" fill="var(--paper)"/><path d="M4 10q1 2 4 2h22v19H7q-3 0-3-3z" data-tint="voucher"/><path d="M33 18h-9a4 4 0 0 0 0 8h9z" fill="var(--paper)"/><circle cx="25" cy="22" r=".7" fill="currentColor"/>',
+  // 서류 가방 — 연봉
+  work: '<rect x="4" y="9" width="28" height="22" rx="3" data-tint="pay"/><path d="M13 9V6q0-2 2-2h6q2 0 2 2v3M4 16q14 6 28 0"/><rect x="15" y="17" width="6" height="6" rx="1" fill="var(--paper)"/>',
+  percent: '<circle cx="18" cy="18" r="14" data-tint="coffee"/><path d="m12 25 12-14"/><circle cx="13" cy="13" r="2.6" fill="var(--paper)"/><circle cx="23" cy="23" r="2.6" fill="var(--paper)"/>',
+  calendar: '<rect x="4" y="7" width="28" height="25" rx="3" data-tint="coffee"/><path d="M4 14h28M11 4v6m14-6v6m-13 12 4 4 8-8"/>',
+  baby: '<path d="M7 16a11 11 0 0 1 22 0c6 0 5 8 0 8-4 10-18 10-22 0-5 0-6-8 0-8Z" data-tint="food"/><path d="M19 5c-6 1-5 8 0 7 3 0 3-4 1-4M13 18v1m10-1v1m-8 5q3 3 6 0"/>',
+  rank: '<path data-tint="tech" d="M4 22h7v9H4zm11-6h7v15h-7zm11-6h7v21h-7z"/><path d="m4 15 7-7 5 3 8-8m-6 0h6v6"/>',
+  money: '<rect x="3" y="8" width="30" height="21" rx="3" data-tint="pay"/><circle cx="18" cy="18.5" r="6.4" fill="var(--paper)"/><path d="M7 18h1m20 0h1m-14-1.5 1.5 4 1.5-4 1.5 4 1.5-4" stroke-width="1.6"/>',
+  bank: '<path data-tint="tech" d="m3 12 15-9 15 9v2H3zm1 16h28v4H4zM7 14h4v14H7zm9 0h4v14h-4zm9 0h4v14h-4z"/><circle cx="18" cy="9.5" r="1"/>',
+  clock: '<path d="m4 9 5-5m18 0 5 5M9 29l-3 3m21-3 3 3"/><circle cx="18" cy="19" r="12.5" data-tint="food"/><path d="M18 12v8l5 2"/>',
+  unlock: '<path d="M11 16V11a7 7 0 0 1 14 0"/><rect data-tint="pay" x="6" y="15" width="24" height="17" rx="3"/><path d="M18 22v4"/><circle cx="18" cy="22" r="1.2"/>',
+  quick: '<path data-tint="coffee" d="m20 3-15 18h11l-2 12 17-20H19z"/>',
+  quiz: '<path data-tint="voucher" d="M4 9a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H16l-8 6v-6a4 4 0 0 1-4-4z"/><path d="M14 13c0-5 8-5 8 0 0 3-4 3-4 6m0 3v.3" stroke-width="2.4"/>',
+  vote: '<path data-tint="pay" d="M4 20h28v12H4zm0 0 4-6h20l4 6"/><path d="m8 9 12-7 8 14-12 7z" fill="var(--paper)"/><path d="m14 12 4 1 2-6M11 24h14"/>',
+  gift: '<path d="M18 12C5 12 7 1 13 4q3 1 5 8c13 0 11-11 5-8q-3 1-5 8Z" data-tint="coffee"/><path data-tint="voucher" d="M6 18h24v14H6zm-2-6h28v7H4z"/><path d="M15 12h6v20h-6z" fill="var(--paper)"/>',
+  camera: '<rect data-tint="food" x="5" y="5" width="26" height="26" rx="7"/><circle cx="18" cy="18" r="6.2" fill="var(--paper)"/><circle cx="25.5" cy="10.5" r=".8" fill="currentColor"/>',
+  video: '<rect x="3" y="8" width="30" height="21" rx="6" data-tint="food"/><path d="m15 13 9 5.5-9 5.5z" fill="var(--paper)"/>',
+  all: '<path d="M5 5h10v10H5z" data-tint="coffee"/><path d="M21 5h10v10H21z" data-tint="pay"/><path d="M5 21h10v10H5z" data-tint="voucher"/><path d="M21 21h10v10H21z" data-tint="food"/>',
+  // 노트북에서 휴대폰으로 — 다른 기기로 옮기기
+  devices: '<path data-tint="tech" d="M5 8q0-2 2-2h18q2 0 2 2v16H5zM2 24h18v5H5q-3 0-3-3z"/><rect x="20" y="13" width="13" height="20" rx="2.5" fill="var(--paper)"/><path d="M25.5 29.5h2M10 15h6m-2.5-3 3 3-3 3"/>',
+  // 신문 — 오늘의 정리
+  news: '<path data-tint="tech" d="M4 6h22v24q0 2 2 2H7q-3 0-3-3z"/><path d="M26 13h6v16q0 3-3 3t-3-3" fill="var(--paper)"/><path d="M9 12h12M9 26h12M18 18h3m-3 4h3"/><path d="M9 17h5v5H9z" fill="var(--paper)"/>',
+};
+/** data-tint 의 색(--tint)은 global.css 에 있다 */
+export type PicName = keyof typeof PICS;
+interface Props {
+  names: PicName[];
+}
+const names = [...new Set(Astro.props.names)];
+---
+
+<svg class="index-defs" width="0" height="0" aria-hidden="true">
+  {names.map((n) => <symbol id={`index-${n}`} viewBox="0 0 36 36" set:html={PICS[n].replace(/data-tint="\w+"/g, '$& fill="var(--tint)"')} />)}
+  <symbol id="index-go" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+  <symbol id="index-open" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13" /></symbol>
+</svg>

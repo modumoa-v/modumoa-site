@@ -5,6 +5,7 @@
  */
 import { MEAL_NONTAX, PAYROLL_DATA as P, SALARY_QUICK, manLabel, monthlyNet } from '../lib/salary';
 import { won, wonExact } from '../lib/calc';
+import { fitStyle } from '../scripts/calc-fit';
 
 interface Props {
   /** 처음에 보여 줄 연봉 (만 원) */
@@ -24,17 +25,18 @@ const UNIT = 'pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text
 const CHIP = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 transition hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white';
 
 const DEDUCTIONS = [
-  { id: 'pension', name: '국민연금', how: `${P.pension.employee_rate}%`, value: r.pension },
-  { id: 'health', name: '건강보험', how: `${P.health.employee_rate}%`, value: r.health },
-  { id: 'care', name: '장기요양보험', how: `건강보험료의 ${P.care.ratio_to_health}%`, value: r.care },
-  { id: 'employment', name: '고용보험', how: `${P.employment.employee_rate}%`, value: r.employment },
-  { id: 'tax', name: '소득세', how: '간이세액표', value: r.incomeTax },
-  { id: 'local', name: '지방소득세', how: `소득세의 ${P.local_tax_ratio}%`, value: r.localTax },
+  { id: 'pension', name: '국민연금', tint: 'tech', how: `${P.pension.employee_rate}%`, value: r.pension },
+  { id: 'health', name: '건강보험', tint: 'pay', how: `${P.health.employee_rate}%`, value: r.health },
+  { id: 'care', name: '장기요양보험', tint: 'coffee', how: `건강보험료의 ${P.care.ratio_to_health}%`, value: r.care },
+  { id: 'employment', name: '고용보험', tint: 'voucher', how: `${P.employment.employee_rate}%`, value: r.employment },
+  { id: 'tax', name: '소득세', tint: 'food', how: '간이세액표', value: r.incomeTax },
+  { id: 'local', name: '지방소득세', tint: 'other', how: `소득세의 ${P.local_tax_ratio}%`, value: r.localTax },
 ];
 ---
 
-<section id="salary-calc" class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-track-section="salary-calc">
-  <div class="grid gap-4 sm:grid-cols-2">
+<section id="salary-calc" class="calc-box mt-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-track-section="salary-calc">
+  <div class="calc-in">
+  <div class="calc-fields grid gap-4 sm:grid-cols-2">
     <label class="block">
       <span class="text-xs font-semibold text-slate-500">연봉 (세전)</span>
       <span class="relative mt-1 block">
@@ -54,7 +56,7 @@ const DEDUCTIONS = [
     </label>
   </div>
 
-  <ul class="mt-3 flex flex-wrap gap-2" aria-label="연봉 빠른 선택">
+  <ul class="calc-quick mt-3 flex flex-wrap gap-2" aria-label="연봉 빠른 선택">
     {
       SALARY_QUICK.map((q) => (
         <li>
@@ -66,7 +68,7 @@ const DEDUCTIONS = [
     }
   </ul>
 
-  <div class="mt-4 grid gap-4 sm:grid-cols-2">
+  <div class="calc-fields mt-4 grid gap-4 sm:grid-cols-2">
     <label class="block">
       <span class="text-xs font-semibold text-slate-500">부양가족 수 (본인 포함)</span>
       <select id="s-family" class={SELECT}>
@@ -81,32 +83,41 @@ const DEDUCTIONS = [
     </label>
   </div>
 
-  <div id="r-box" class="group mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite" data-empty="false">
+  </div>
+
+  <div id="r-box" class="calc-res group mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite" data-empty="false" data-tint="pay" style={fitStyle(won(r.net), [won(r.monthly), won(r.deductions), won(r.annualNet)])}>
     <p class="text-xs font-bold tracking-wider text-emerald-700">월 실수령액</p>
     <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">{won(r.net)}</span><span class:list={['ml-1 text-lg', UNIT_OFF]}>원</span></p>
     <p id="r-warn" class="mt-1 text-sm leading-relaxed text-emerald-950" hidden><strong class="font-bold">예상 실수령액을 계산하기 어렵습니다.</strong> <span class="text-emerald-900/80">{LOW_REASON}</span></p>
     <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
       <div class="flex items-baseline justify-between gap-3 sm:block">
         <dt class="whitespace-nowrap text-xs text-slate-500">세전 월급</dt>
-        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-monthly">{won(r.monthly)}</span>원</dd>
+        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-monthly" data-fit>{won(r.monthly)}</span>원</dd>
       </div>
       <div class="flex items-baseline justify-between gap-3 sm:block">
         <dt class="whitespace-nowrap text-xs text-slate-500">공제 합계</dt>
-        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-deduct">{won(r.deductions)}</span>원</dd>
+        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-deduct" data-fit>{won(r.deductions)}</span>원</dd>
       </div>
       <div class="flex items-baseline justify-between gap-3 sm:block">
         <dt class="whitespace-nowrap text-xs text-slate-500">연 실수령액</dt>
-        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-annual-net">{won(r.annualNet)}</span><span class={UNIT_OFF}>원</span></dd>
+        <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-annual-net" data-fit>{won(r.annualNet)}</span><span class={UNIT_OFF}>원</span></dd>
       </div>
     </dl>
   </div>
 
-  <div class="relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
-    <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
+  <div class="calc-tbl">
+  <div class="calc-head flex max-sm:hidden">
+    <h2>공제 항목</h2>
+    <div class="calc-split" aria-hidden="true">
+      {DEDUCTIONS.map((d) => <i data-split={d.id} data-tint={d.tint} style={`flex-grow:${d.value}`} />)}
+    </div>
+  </div>
+  <div class="calc-scroll relative mt-4 overflow-x-auto rounded-2xl border border-slate-200">
+    <table class="calc-deduct w-full border-collapse text-left text-[13px] sm:text-sm">
       <thead>
         <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
-          <th scope="col" class="py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">공제 항목</th>
-          <th scope="col" class="hidden whitespace-nowrap py-2.5 pr-3 font-semibold sm:table-cell">근로자 부담</th>
+          <th scope="col" class="py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3"><span class="sm:sr-only">공제 항목</span></th>
+          <th scope="col" class="hidden whitespace-nowrap py-2.5 pr-3 font-semibold sm:table-cell"><span>근로자 부담</span></th>
           <th scope="col" class="whitespace-nowrap py-2.5 pr-3 text-right font-semibold sm:pr-4">매달 떼는 금액</th>
         </tr>
       </thead>
@@ -115,7 +126,7 @@ const DEDUCTIONS = [
           DEDUCTIONS.map((d) => (
             <tr class="border-b border-slate-100 last:border-0">
               <th scope="row" class="py-3 pl-3 pr-2 font-bold text-slate-900 sm:pl-4 sm:pr-3">
-                {d.name}
+                <i class="calc-dot max-sm:hidden" data-tint={d.tint} aria-hidden="true"></i>{d.name}
                 <span class="mt-0.5 block text-[11px] font-normal text-slate-500 sm:hidden">{d.how}</span>
               </th>
               <td class="hidden whitespace-nowrap py-3 pr-3 text-xs text-slate-500 sm:table-cell">{d.how}</td>
@@ -126,14 +137,16 @@ const DEDUCTIONS = [
       </tbody>
     </table>
   </div>
-  <p id="s-note" class="mt-2 text-xs leading-relaxed text-slate-400">
+  <p id="s-note" class="calc-note mt-2 text-xs leading-relaxed text-slate-400">
     연봉을 12로 나눠 매달 같은 금액을 받는 경우의 참고용 계산입니다. 실제 급여는 회사의 비과세 항목·공제·상여금 지급 방식에 따라 다를 수 있습니다.
   </p>
+  </div>
 </section>
 
 <script>
   import { monthlyNet } from '../lib/salary';
   import { bindAmountInput, won, wonExact } from '../lib/calc';
+  import { fitResult } from '../scripts/calc-fit';
 
   const root = document.getElementById('salary-calc');
   if (root) {
@@ -151,6 +164,9 @@ const DEDUCTIONS = [
     const MAX_NONTAX = 10_000_000_000;
     /** 이보다 크면(10억 원 초과) 원 단위로 넣은 것일 수 있어 한 번 물어본다 */
     const ASK_MAN = 100_000;
+    const splits = Array.from(root.querySelectorAll<HTMLElement>('[data-split]'));
+    /** 지금 결과와 같은 줄을 표에서 표시한다 (PC) */
+    const netRows = Array.from(document.querySelectorAll<HTMLElement>('tr[data-net]'));
     let annualHit = false;
     let nontaxHit = false;
 
@@ -187,6 +203,10 @@ const DEDUCTIONS = [
       $('d-employment').textContent = won(r.employment);
       $('d-tax').textContent = won(r.incomeTax);
       $('d-local').textContent = won(r.localTax);
+      fitResult($('r-box'), 'r-net');
+      const parts: Record<string, number> = { pension: r.pension, health: r.health, care: r.care, employment: r.employment, tax: r.incomeTax, local: r.localTax };
+      for (const i of splits) i.style.flexGrow = String(parts[i.dataset.split!]);
+      for (const tr of netRows) tr.toggleAttribute('data-on', !short && Number(tr.dataset.net) === r.net && (!tr.dataset.family || Number(tr.dataset.family) === family));
       for (const b of quick) {
         const on = Number(b.dataset.amount) === man;
         b.dataset.active = String(on);

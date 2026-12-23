@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import IndexPics, { type PicName } from '../../components/IndexPics.astro';
+import '../../styles/pc/index.css';
 import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay } from '../../lib/events';
 import { HUBS, HUB_COUNTS, hubHref } from '../../lib/hubs';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
@@ -17,6 +19,30 @@ const jsonLd = [
   webPage(Astro.site, { type: 'CollectionPage', name: '이벤트 모아보기', description, path, dateModified: UPDATED_AT }),
   itemList(Astro.site, '이벤트 모아보기', HUBS.map((h) => ({ name: h.heading, path: hubHref(h.slug) }))),
 ];
+
+const PIC: Record<string, PicName> = {
+  today: 'clock',
+  'this-week': 'calendar',
+  'no-login': 'unlock',
+  '10sec': 'quick',
+  quiz: 'quiz',
+  survey: 'survey',
+  vote: 'vote',
+  'high-reward': 'money',
+  naverpay: 'wallet',
+  gifticon: 'gift',
+  instagram: 'camera',
+  youtube: 'video',
+  contest: 'trophy',
+};
+const rows = [
+  ...HUBS.map((h) => ({ href: hubHref(h.slug), name: h.heading, n: HUB_COUNTS[h.slug], pic: PIC[h.slug] ?? 'all' })),
+  { href: '/events/all/', name: '전체 이벤트', n: ACTIVE_ITEMS.length, pic: 'all' as PicName },
+];
+/** PC 는 두 단을 위에서 아래로 채운다. 투표는 참여 방법끼리 모이게 설문 다음에 놓는다 */
+const at = (pic: PicName, i: number) => (pic === 'vote' ? rows.findIndex((r) => r.pic === 'survey') + 0.5 : i);
+const order = rows.map((r, i) => ({ r, k: at(r.pic, i) })).sort((a, b) => a.k - b.k).map((x) => x.r);
+const half = Math.ceil(rows.length / 2);
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
@@ -24,28 +50,26 @@ const jsonLd = [
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">이벤트 모아보기</h1>
 
-    <ul class="mt-5 grid gap-2 max-sm:mt-3 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
+    <ul class="index-hubs mt-5 grid gap-2 max-sm:mt-3" style={`--rows:${half}`}>
       {
-        HUBS.map((h) => (
-          <li>
-            <a href={hubHref(h.slug)} class="group flex h-full flex-col justify-center rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-sm sm:py-5 transition hover:border-emerald-300 hover:shadow-md">
-              <span class="flex items-baseline justify-between gap-2">
-                <span class="text-base font-extrabold text-slate-900 group-hover:text-emerald-700">{h.heading}</span>
-                <span class="shrink-0 text-sm font-bold tabular-nums text-emerald-700">{HUB_COUNTS[h.slug]}건</span>
-              </span>
-            </a>
-          </li>
-        ))
+        rows.map((r, i) => {
+          const last = i === rows.length - 1;
+          const place = order.indexOf(r);
+          return (
+            <li style={`--at:${place}`} class:list={[place % half === 0 && 'index-first']}>
+              <a href={r.href} class:list={['index-row flex h-full items-center rounded-2xl border border-slate-200 px-4 py-3.5 shadow-sm', last ? 'bg-slate-900 text-white' : 'bg-white text-slate-900']}>
+                <svg class="index-pic" aria-hidden="true"><use href={`#index-${r.pic}`} /></svg>
+                <span class="flex min-w-0 flex-1 items-baseline justify-between gap-2">
+                  <span class="text-base font-extrabold">{r.name}</span>
+                  <span class:list={['index-n shrink-0 text-sm font-bold tabular-nums', last ? 'text-emerald-300' : 'text-emerald-700']}>{r.n}건</span>
+                </span>
+                <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>
+              </a>
+            </li>
+          );
+        })
       }
-      {/* 마지막 줄이 비지 않게 남는 칸까지 넓힌다 */}
-      <li class:list={[HUBS.length % 2 === 0 && 'sm:max-lg:col-span-2', HUBS.length % 3 === 1 && 'lg:col-span-2', HUBS.length % 3 === 0 && 'lg:col-span-3']}>
-        <a href="/events/all/" class="group flex h-full flex-col justify-center rounded-2xl border border-slate-200 bg-slate-900 px-4 py-3.5 text-white sm:py-5 shadow-sm transition hover:bg-slate-800">
-          <span class="flex items-baseline justify-between gap-2">
-            <span class="text-base font-extrabold">전체 이벤트</span>
-            <span class="shrink-0 text-sm font-bold tabular-nums text-emerald-300">{ACTIVE_ITEMS.length}건</span>
-          </span>
-        </a>
-      </li>
     </ul>
+    <IndexPics names={rows.map((r) => r.pic)} />
   </div>
 </BaseLayout>

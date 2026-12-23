@@ -1,23 +1,25 @@
 ---
 /**
  * 퀴즈 정답 한 줄. row 가 없으면 빈 틀(<template> 안에 두고 scripts/quiz-live.ts 가 채운다).
- * 상자 없이 글자만 둔다. PC 에서는 이름 | 문제 | 정답이 한 줄이다 (칸 너비는 global.css 의 .quiz-sheet).
+ * 상자 없이 글자만 둔다. PC 에서는 이름 | 문제 | 정답 | 복사가 한 줄이고, 회차만 다른 줄은 이름과 문제를 한 번만 보인다 (모양은 styles/pc/quiz.css).
  */
-import type { QuizRow } from '../lib/apptech';
+import type { RunRow } from '../scripts/quiz-split';
 interface Props {
-  row?: QuizRow;
+  row?: RunRow;
 }
 const { row } = Astro.props;
 ---
 
-<div data-quiz-row class="px-4 py-3 max-sm:px-3.5">
+<div data-quiz-row data-run={row?.run ?? 1} style={row && row.run > 1 ? `--run:${row.run}` : undefined} class="px-4 py-3 max-sm:px-3.5">
   <dt>
-    <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row?.title}</span>
+    <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row?.title}</span><span data-p class="hidden">{row?.short}</span>
     <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span></span>
     <span data-q hidden={!row?.question} class="mt-1 block break-keep text-sm font-normal leading-relaxed text-slate-600 text-pretty max-sm:mt-0.5">{row?.question}</span>
   </dt>
-  <dd class="mt-1 flex items-baseline gap-2 lg:mt-0">
-    <span class="shrink-0 whitespace-nowrap text-[13px] font-bold text-sky-700 lg:sr-only">정답</span>
-    <strong data-a class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty lg:text-[17px]">{row?.answer}</strong>
+  <dd class="mt-1 flex items-baseline gap-2">
+    <span data-r class="hidden">{row && row.run !== 1 && <>{row.round}<small>{row.sub}</small></>}</span>
+    <span data-k class="shrink-0 whitespace-nowrap text-[13px] font-bold text-sky-700">정답</span>
+    <strong data-a class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{row?.answer}</strong>
+    <button type="button" data-quiz-copy aria-label="정답 복사" data-label="정답 복사" class="hidden"></button>
   </dd>
 </div>

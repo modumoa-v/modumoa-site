@@ -1,7 +1,9 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
+import ArticleAside from '../components/ArticleAside.astro';
 import { breadcrumb, webPage } from '../lib/seo';
+import '../styles/pc/article.css';
 
 /** 소개·약관·개인정보처리방침 같은 안내 문서용 레이아웃 */
 interface Props {
@@ -17,14 +19,26 @@ const trail = [
   { name: '홈', path: '/' },
   { name: heading, path },
 ];
+// 소제목마다 주소(id)를 달아 옆 칸의 목차로 쓴다
+const toc: { slug: string; text: string }[] = [];
+const body = (await Astro.slots.render('default')).replace(/<h2([^>]*)>([^<]+)<\/h2>/g, (_, attrs: string, text: string) => {
+  const slug = text.trim().replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  toc.push({ slug, text: text.trim() });
+  return `<h2 id="${slug}"${attrs}>${text}</h2>`;
+});
 const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { name: title, description, path })];
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
-  <div class="mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
-    <Breadcrumb trail={trail} />
-    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{heading}</h1>
-    {updated && <p class="mt-1 text-xs text-slate-400">최종 수정 {updated.replace(/-/g, '.')}</p>}
-    <div class="prose-mm mt-5"><slot /></div>
+  <div class="article-page article-doc mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
+    <div class="article-layout">
+      <div class="article-main">
+        <Breadcrumb trail={trail} />
+        <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{heading}</h1>
+        {updated && <p class="article-by mt-1 text-xs text-slate-400">최종 수정 {updated.replace(/-/g, '.')}</p>}
+        <div class="prose-mm mt-5" set:html={body} />
+      </div>
+      <ArticleAside toc={toc}><slot name="aside" /></ArticleAside>
+    </div>
   </div>
 </BaseLayout>

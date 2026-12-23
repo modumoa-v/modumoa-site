@@ -1,0 +1,345 @@
+/* 계산기 화면(연봉 · 이자 · 육아휴직 · 출산) — PC 전용. 왼쪽 입력, 오른쪽 결과 판, 그 아래 표 두 단 */
+@media (width >= 640px) {
+  .calc-board {
+    display: grid;
+    grid-template:
+      'in' auto
+      'res' auto
+      'tbl' auto
+      'side' auto
+      'link' auto
+      'off' auto
+      'sup' auto
+      'ad' auto
+      'how' auto
+      'faq' auto / minmax(0, 1fr);
+    margin-top: 29px;
+  }
+  .calc-box { display: contents; }
+  .calc-in { grid-area: in; }
+  .calc-res { grid-area: res; }
+  .calc-tbl { grid-area: tbl; }
+  .calc-side { grid-area: side; }
+  .calc-link { grid-area: link; }
+  .calc-off { grid-area: off; }
+  .calc-sup { grid-area: sup; }
+  .calc-ad { grid-area: ad; }
+  .calc-how { grid-area: how; }
+  .calc-board > .calc-faq { grid-area: faq; }
+  .calc-board > :is(.calc-side, .calc-link, .calc-how, .calc-faq), .calc-tbl { min-width: 0; margin-top: 40px; }
+  .calc-side > section:first-child { margin-top: 0; }
+  .calc-page { letter-spacing: -0.02em; }
+
+  /* 입력 */
+  .calc-in { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; }
+  .calc-in > * { margin: 0; }
+  .calc-fields { gap: 16px; }
+  .calc-three { grid-template-columns: 1.45fr 1fr 1fr; }
+  .calc-one { grid-template-columns: minmax(0, 1fr); }
+  .calc-fields > label { position: relative; min-width: 0; }
+  .calc-fields > label > span:first-child, .calc-tax > legend { display: block; color: var(--color-slate-900); font-size: 15px; font-weight: 695; line-height: 21px; }
+  .calc-fields > label > .relative { container-type: inline-size; margin-top: 8px; }
+  .calc-fields :is(input, select) {
+    height: 50px;
+    margin: 0;
+    padding-block: 0;
+    border-color: var(--color-slate-200);
+    border-radius: 8px;
+    background-color: transparent;
+    letter-spacing: -0.025em;
+    font-variant-numeric: normal;
+  }
+  .calc-fields :is(input, select):hover { border-color: var(--color-slate-300); }
+  .calc-fields :is(input, select):focus { border-color: var(--brand); outline: 0; box-shadow: none; }
+  .calc-fields input { --max: 23px; padding-inline: 12px 38px; font-size: min(var(--max), (100cqw - 52px) / (var(--len, 3) * 0.6)); font-weight: 760; }
+  #s-annual { padding-right: 54px; }
+  :is(#f-period, #b-age) { padding-right: 51px; }
+  .calc-fields input + span { right: 15px; color: var(--color-slate-500); font-size: 16px; font-weight: 550; }
+  .calc-fields select {
+    display: block;
+    margin-top: 8px;
+    padding-inline: 15px 34px;
+    appearance: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23232320' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 13px center / 17px no-repeat;
+    font-size: 17px;
+    font-weight: 650;
+  }
+  /* 되짚어 주는 말과 한도 안내는 자리를 따로 차지하지 않는다 — 나타날 때 아래가 밀리지 않게 */
+  #s-annual-read { position: absolute; top: 0; right: 0; margin: 0; font-size: 13px; line-height: 21px; white-space: nowrap; }
+  :is(#s-annual-hint, #s-nontax-hint, #f-amount-limit, #l-wage-limit) { position: absolute; top: 100%; left: 0; right: 0; margin: 1px 0 0; font-size: 12px; line-height: 17px; letter-spacing: -0.04em; }
+
+  .calc-quick { gap: 6px; }
+  .calc-quick li { flex: auto; }
+  .calc-quick button {
+    justify-content: center;
+    width: 100%;
+    height: 35px;
+    min-height: 0;
+    padding: 0 5px;
+    border: 0;
+    border-radius: 7px;
+    background: var(--color-slate-100);
+    color: var(--color-slate-900);
+    font-size: 14px;
+    font-weight: 630;
+    letter-spacing: -0.035em;
+  }
+  .calc-quick button:hover { color: var(--brand); }
+  .calc-quick button[aria-pressed='true'] { background: var(--brand); color: var(--paper); font-weight: 750; }
+
+  .calc-tabs { gap: 30px; padding: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; }
+  .calc-tabs button { position: relative; flex: none; padding: 2px 0 11px; border-radius: 0; color: var(--color-slate-900); font-size: 18px; font-weight: 670; line-height: 26px; letter-spacing: -0.025em; }
+  .calc-tabs button:hover { color: var(--brand); }
+  .calc-tabs button[aria-pressed='true'] { background: none; box-shadow: none; color: var(--brand); font-weight: 785; }
+  .calc-tabs button[aria-pressed='true']::after { content: ''; position: absolute; inset: auto 0 -1px; height: 3px; background: currentColor; }
+  /* 유형마다 글 길이가 달라도 아래 칸이 움직이지 않게 두 줄 자리를 비워 둔다 */
+  .calc-mode { min-height: 40px; font-size: 14px; line-height: 20px; }
+
+  .calc-tax > div { gap: 6px 18px; margin-top: 9px; }
+  .calc-tax label { color: var(--color-slate-900); font-size: 15px; line-height: 22px; }
+  .calc-tax input { width: 16px; height: 16px; margin: 0; accent-color: var(--brand); }
+  .calc-tax label:has(:checked) { font-weight: 700; }
+  .calc-in:has(> #tax-note) { position: relative; }
+  #tax-note { position: absolute; top: 100%; left: 0; right: 0; margin: 2px 0 0; font-size: 12.5px; line-height: 17px; }
+
+  /* 결과 판 — 높이가 숫자 길이에 따라 변하지 않는다 (글자 크기만 줄인다. --n · --m 은 src/scripts/calc-fit.ts) */
+  .calc-res {
+    container-type: inline-size;
+    display: grid;
+    grid-template: 'lab note' 28px 'amt amt' 88px 'more more' auto / auto minmax(0, 1fr);
+    align-content: center;
+    column-gap: 12px;
+    margin: 0;
+    padding: 24px 29px;
+    border: 0;
+    border-radius: 13px;
+    background: var(--tint);
+  }
+  .calc-res, .calc-res :is(p, dt, dd, span, strong) { color: #232320; }
+  .calc-res > p { margin: 0; }
+  .calc-res > p:first-child { grid-area: lab; align-self: center; justify-self: start; padding: 4px 9px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 15px; font-weight: 750; line-height: 20px; letter-spacing: -0.02em; white-space: nowrap; }
+  .calc-res > p:nth-child(2) {
+    grid-area: amt;
+    align-self: start;
+    margin-top: 10px;
+    font-size: min(50px, 100cqw / (var(--n) * 0.64 + 0.8));
+    font-weight: 845;
+    line-height: 58px;
+    letter-spacing: -0.046em;
+    font-variant-numeric: normal;
+    white-space: nowrap;
+  }
+  .calc-res > p:nth-child(2) > span + span { margin-left: 5px; font-size: 0.55em; font-weight: 765; letter-spacing: -0.04em; }
+  :is(#r-note, #b-summary) { grid-area: note; align-self: center; margin-block: -6px; font-size: 14px; font-weight: 560; line-height: 18px; }
+  #r-note { font-size: 14px; }
+  .calc-res dl, #b-split { grid-area: more; display: flex; justify-content: space-between; gap: 0 20px; margin: 0; padding-top: 16px; border-top: 1px solid #23232040; }
+  .calc-res dt, #b-split > span { font-size: 14px; font-weight: 580; line-height: 20px; }
+  .calc-res dd, #b-split > span > span { margin-top: 3px; font-size: min(19px, (100cqw - 40px) / (var(--m) * 0.56 + 1.7)); font-weight: 765; line-height: 27px; letter-spacing: -0.035em; font-variant-numeric: normal; }
+  #b-split > span > span { display: block; }
+  /* 계산할 수 없을 때의 까닭은 숫자 자리에 놓는다 */
+  .calc-res[data-empty='true'] > p:nth-child(2) { font-size: 28px; }
+  :is(#r-warn, #l-empty) { grid-area: amt; align-self: start; margin: 12px 0 0 42px; font-size: 13.5px; font-weight: 560; line-height: 18px; }
+  #l-empty { margin-top: 10px; font-size: 17px; font-weight: 700; line-height: 58px; }
+
+  /* 제목 줄과 표 */
+  .calc-head, .calc-faq h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 13px;
+    border-bottom: 2px solid var(--color-slate-900);
+    color: var(--color-slate-900);
+    font-size: 23px;
+    font-weight: 805;
+    line-height: 30px;
+    letter-spacing: -0.045em;
+  }
+  p.calc-head { justify-content: start; gap: 6px; }
+  p.calc-head span { color: var(--brand); }
+  .calc-split { display: flex; width: 46%; height: 12px; gap: 2px; overflow: hidden; border-radius: 4px; }
+  .calc-split i { flex: 0 1 0; background: var(--tint); }
+  .calc-dot { display: inline-block; width: 11px; height: 11px; margin-right: 10px; border-radius: 3px; background: var(--tint); }
+  .calc-note { margin-top: 13px; color: var(--color-slate-500); font-size: 14px; line-height: 1.6; }
+
+  .calc-scroll { margin: 0; border: 0; border-radius: 0; background: none; }
+  .calc-side > section, section.calc-side { display: flex; flex-direction: column; }
+  :is(.calc-side > section, section.calc-side) > .calc-note { order: 1; }
+  .calc-side > section > div, section.calc-side > div { margin: 0; }
+  .calc-scroll table { font-size: 16px; letter-spacing: -0.02em; font-variant-numeric: normal; white-space: nowrap; }
+  .calc-scroll thead tr { background: none; }
+  .calc-scroll thead th { height: 42px; padding-block: 0; color: var(--color-slate-500); font-size: 14px; font-weight: 560; }
+  .calc-scroll :is(th, td) { padding-inline: 5px; }
+  .calc-scroll tr > :first-child { padding-left: 2px; }
+  .calc-scroll tr > :last-child { padding-right: 2px; }
+  .calc-scroll tbody tr { height: 48px; border-bottom: 1px solid var(--color-slate-200); background: none; }
+  .calc-scroll tbody :is(th, td) { padding-block: 0; font-variant-numeric: normal; }
+  .calc-scroll tbody :is(th, td):first-child { font-weight: 670; }
+  .calc-scroll tbody td { color: var(--color-slate-900); font-weight: 500; }
+  .calc-scroll tbody td:last-child { font-weight: 740; }
+  .calc-scroll tr[data-on] :is(th, td, a) { color: var(--brand); }
+  .calc-scroll tr[data-on] :is(th, td:last-child) { font-weight: 800; }
+  .calc-scroll tbody tr:has(a):hover { background: var(--color-slate-50); }
+  .calc-scroll tbody a { display: inline-flex; align-items: center; gap: 3px; min-height: 40px; text-decoration: none; }
+  .calc-go { width: 15px; height: 15px; margin-bottom: -1px; opacity: 0.68; }
+  :is(.calc-deduct, .calc-family, .calc-grants) tbody tr { height: 56px; }
+  .calc-deduct th:first-child { width: 34%; }
+  .calc-deduct td:nth-child(2) { color: var(--color-slate-500); font-size: 15px; }
+  .calc-deduct thead tr { position: relative; }
+  .calc-deduct thead th:nth-child(2) span { position: absolute; left: 2px; top: 0; line-height: 42px; }
+
+  /* 제목이 따로 없는 표는 머리줄이 제목 줄 노릇을 한다 — 옆 칸의 제목 밑줄과 같은 높이 */
+  .calc-lead-table thead tr { border-bottom: 2px solid var(--color-slate-900); }
+  .calc-lead-table thead th { height: 45px; padding-bottom: 6px; vertical-align: bottom; color: var(--color-slate-900); font-size: 15px; font-weight: 695; }
+  .calc-months tbody tr { height: 44px; }
+  .calc-months td:nth-child(2) { color: var(--color-slate-500); font-size: 15px; }
+  .calc-months td:nth-child(2) .ml-1 { background: var(--color-slate-100); font-size: 12.5px; }
+  .calc-grants td:nth-child(2) { color: var(--color-slate-500); font-size: 14px; line-height: 19px; white-space: normal; }
+
+  /* 가까운 연봉 */
+  .calc-step { padding: 18px 0; border-bottom: 1px solid var(--color-slate-200); }
+  .calc-step a { flex: 1; display: flex; align-items: center; gap: 12px; color: var(--color-slate-500); font-size: 14px; line-height: 26px; }
+  .calc-step b { color: var(--color-slate-900); font-size: 18px; font-weight: 760; }
+  .calc-step a + a { flex-direction: row-reverse; border-left: 1px solid var(--color-slate-200); }
+  .calc-step a:hover b { color: var(--brand); }
+  .calc-lead strong { color: var(--brand); }
+  .calc-side > section + section { margin-top: 33px; }
+
+  /* 파킹통장 TOP 3 */
+  #parking-top { margin: 0; }
+  #parking-top > .calc-note { margin-top: 13px; font-size: 14px; }
+  #pt-amount { color: inherit; font-weight: inherit; }
+  #pt-list { margin: 0; border: 0; border-radius: 0; font-size: 17px; }
+  #pt-list li { min-height: 58px; padding: 0; border: 0; border-bottom: 1px solid var(--color-slate-200); line-height: 23px; }
+  #pt-list li > span:first-child { font-weight: 650; }
+  #pt-list li > span:first-child::first-letter { margin-right: 6px; color: var(--color-slate-500); font-size: 16px; font-weight: 680; }
+  #pt-list li > span:last-child {
+    padding: 5px 13px;
+    border-radius: 5px;
+    background: var(--tint);
+    color: #232320;
+    font-weight: 760;
+    line-height: 24px;
+    font-variant-numeric: normal;
+    mask: radial-gradient(circle at left, transparent 3.7px, #000 4.4px) left / 52% 100% no-repeat, radial-gradient(circle at right, transparent 3.7px, #000 4.4px) right / 52% 100% no-repeat;
+  }
+  .calc-next { margin-top: 14px; font-size: 15px; }
+  .calc-next a { color: var(--brand); font-weight: 700; text-decoration: none; }
+  .calc-next a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* 계산 방식 */
+  .calc-page .prose-mm { margin: 0; color: var(--color-slate-600); font-size: 15px; line-height: 1.65; }
+  .calc-page .prose-mm ul { max-width: none; }
+  .calc-page .prose-mm strong { color: var(--color-slate-900); }
+  .calc-how .prose-mm { padding-top: 14px; }
+  .calc-how .prose-mm li + li { margin-top: 0; }
+  .calc-how .prose-mm li { padding-bottom: 7px; break-inside: avoid; }
+  .calc-rule .prose-mm ul { padding: 0; list-style: none; }
+  .calc-rule li { display: grid; grid-template-columns: 90px minmax(0, 1fr); align-items: center; gap: 12px; min-height: 58px; margin: 0; padding: 9px 0; border-bottom: 1px solid var(--color-slate-200); font-size: 16px; line-height: 23px; }
+  .calc-page .calc-rule .prose-mm li + li { margin: 0; }
+  .calc-rule strong { font-weight: 720; }
+  .calc-src { margin-top: 6px; border: 0; border-block: 1px solid var(--color-slate-200); border-radius: 0; background: none; }
+  .calc-src > summary, .calc-src > :not(summary) { padding-inline: 2px; }
+  .calc-src > :not(summary) { border-color: var(--color-slate-200); }
+
+  /* 계산에 포함한 지원금 */
+  .calc-items > ul { margin: 0; border: 0; border-radius: 0; background: none; }
+  .calc-items > ul > li { padding: 13px 2px; border: 0; border-bottom: 1px solid var(--color-slate-200); }
+  .calc-items > ul p:first-child { font-size: 16px; font-weight: 700; }
+  .calc-items > ul p:first-child span { color: var(--color-slate-500); font-size: 13.5px; }
+  .calc-items > ul p + p { margin-top: 3px; line-height: 1.55; }
+
+  /* 이어 보는 화면 */
+  .calc-link { display: block; order: 2; }
+  .calc-link a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 9px 2px; border: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; }
+  .calc-link a:first-child { border-top: 1px solid var(--color-slate-200); }
+  .calc-link a > span:first-child > span { display: block; color: var(--color-slate-500); font-size: 14px; line-height: 21px; }
+  .calc-link a > span:first-child > span:first-child { color: var(--color-slate-900); font-size: 17px; font-weight: 720; line-height: 24px; }
+  .calc-link a > span:last-child { color: var(--color-slate-500); font-size: 18px; }
+  .calc-link a:hover span { color: var(--brand); }
+  .calc-items > .calc-link { margin-top: 20px; }
+
+  /* 자주 묻는 질문 */
+  .calc-faq section > div { margin: 0; border: 0; border-radius: 0; background: none; }
+  .calc-faq details { border: 0; border-bottom: 1px solid var(--color-slate-200); }
+  .calc-faq summary { min-height: 59px; padding: 12px 2px; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 635; line-height: 25px; }
+  .calc-board .calc-faq summary { min-height: 49px; padding-block: 8px; }
+  .calc-faq summary:hover { background: none; color: var(--brand); }
+  .calc-faq summary > span > span { margin-right: 12px; color: var(--brand); font-weight: 760; }
+  .calc-faq summary svg { width: 20px; height: 20px; color: var(--color-slate-500); }
+  .calc-faq details > p { max-width: var(--prose-w); padding: 0 2px 18px 31px; font-size: 15px; }
+}
+
+/* 입력과 결과를 나란히 */
+@media (width >= 768px) {
+  .calc-board {
+    grid-template:
+      'in res' auto
+      'tbl tbl' auto
+      'side side' auto
+      'link link' auto
+      'off off' auto
+      'sup sup' auto
+      'ad ad' auto
+      'how how' auto
+      'faq faq' auto / minmax(0, 1.16fr) minmax(0, 1fr);
+    column-gap: 21px;
+  }
+}
+/* 표도 두 단으로 */
+@media (width >= 931px) {
+  .calc-board {
+    grid-template:
+      'in res' auto
+      'tbl side' auto
+      'faq side' 1fr
+      'off off' auto
+      'sup sup' auto
+      'ad ad' auto
+      'how how' auto / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 25px;
+  }
+  /* 오른쪽이 길면 계산 방식을 왼쪽 표 아래에 */
+  .calc-board[data-side='long'] { grid-template-areas: 'in res' 'tbl side' 'how side' 'off off' 'sup sup' 'ad ad' '. .'; }
+  .calc-board[data-side='link'] { grid-template-areas: 'in res' 'tbl side' 'tbl link' 'off off' 'sup sup' 'ad ad' 'how how'; }
+  .calc-board:not([data-side='long']) > .calc-how .prose-mm ul { columns: 2; column-gap: 48px; }
+}
+@media (width >= 1051px) { .calc-board { column-gap: 32px; } }
+@media (width >= 1221px) { .calc-board { column-gap: 48px; } }
+
+/* 좁은 칸 */
+@media (640px <= width <= 1220px) {
+  .calc-in { gap: 22px; }
+  .calc-in > .calc-fields:has(+ .calc-quick) { margin-bottom: 14px; }
+  .calc-quick { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .calc-quick:has(> :nth-child(6):last-child) { grid-template-columns: repeat(3, 1fr); }
+  .calc-res { padding-inline: 23px; }
+  .calc-tax > div { gap: 6px 12px; }
+  .calc-grants td:nth-child(2) { font-size: 12.5px; line-height: 17px; }
+}
+@media (640px <= width <= 1050px) {
+  .calc-fields { gap: 10px; }
+  .calc-fields > label > span:first-child, .calc-tax > legend { font-size: 14px; }
+  .calc-fields input { --max: 19px; }
+  .calc-fields input + span { right: 10px; }
+  .calc-fields select { font-size: 16px; }
+  .calc-tax > div { display: grid; grid-template-columns: 1fr 1fr; }
+  .calc-res { padding-inline: 20px; }
+}
+/* 결과 판이 좁으면 조건 글은 이름표 아래 줄에(자리를 미리 비워 둔다), 숫자 셋은 한 줄씩 */
+@media (768px <= width <= 1220px) {
+  .calc-res:has(#r-note, #b-summary) { grid-template: 'lab lab' 28px 'note note' 44px 'amt amt' 82px 'more more' auto / auto minmax(0, 1fr); }
+  .calc-res :is(#r-note, #b-summary) { align-self: start; margin: 8px 0 0; }
+  .calc-res:has(#r-note, #b-summary) > p:nth-child(2) { margin-top: 4px; }
+}
+@media (768px <= width <= 1050px) {
+  .calc-res dl, #b-split { flex-direction: column; gap: 4px; padding-top: 12px; }
+  .calc-res dl > div, #b-split > span { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .calc-res dd, #b-split > span > span { margin: 0; font-size: min(17px, (100cqw - 84px) / (var(--n) * 0.6)); }
+}
+@media (640px <= width <= 930px) {
+  .calc-mode { min-height: 60px; }
+}
+@media (768px <= width <= 930px) {
+  .calc-res:has(#r-note) { grid-template-rows: 28px 62px 82px auto; }
+}

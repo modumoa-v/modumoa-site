@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import DealRow from '../../components/DealRow.astro';
+import DailyRow from '../../components/DailyRow.astro';
 import PickCards from '../../components/PickCards.astro';
 import ShortList from '../../components/ShortList.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -11,6 +11,7 @@ import { dailyPosts, dailyLabel, dailyListTitle, isRoundup, latestApptech } from
 import { isEasy, missingInfo } from '../../lib/participation.mjs';
 import { pickThree, realAnswer } from '../../lib/picks';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
+import '../../styles/pc/daily.css';
 
 /**
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
@@ -33,12 +34,14 @@ const roundupEvents = roundup
       .sort((a, b) => missingInfo(a) - missingInfo(b))
   : [];
 const ROUNDUP_PREVIEW = 6;
+// 소개 글은 첫 문장만 한 줄로 끊는다
+const summary = roundup?.data.description.split(/(?<=[.!?])\s+/) ?? [];
 const roundupIsToday = roundup?.data.date === BUILD_DATE;
 // 대표 글 옆 칸: 오늘 숫자(현황판의 해당 조건으로 이동)와 같은 날 나온 다른 글
 const HEAD_STATS = [
-  { label: '오늘 신규', n: STATS.newToday, href: '/?f=new#filters', tone: 'text-slate-900' },
-  { label: '오늘 마감', n: STATS.today, href: '/?f=today#filters', tone: 'text-rose-600' },
-  { label: '이벤트 정답', n: STATS.answers, href: '/?f=answer#filters', tone: 'text-slate-900' },
+  { label: '오늘 신규', n: STATS.newToday, href: '/?f=new#filters' },
+  { label: '오늘 마감', n: STATS.today, href: '/?f=today#filters' },
+  { label: '이벤트 정답', n: STATS.answers, href: '/?f=answer#filters' },
 ];
 const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
 
@@ -90,9 +93,9 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
 <BaseLayout brandFirst title={title} description={description} path={path} tab="daily" ogImage="/og/page/daily.png" jsonLd={jsonLd}>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
-    <header class="mt-4">
+    <header class="daily-top mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span class="max-sm:sr-only">{fullDate}</span> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>
-      <p class="mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:contents">
+      <p class="daily-deck mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:contents">
         <span class="max-sm:hidden">그날 새로 올라온 이벤트와 마감 임박 이벤트, 퀴즈 정답을 매일 정리합니다.</span>{' '}
         <time data-bar-time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
       </p>
@@ -112,118 +115,99 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
     </div>
 
     <!-- 넓은 화면: 여기부터 오늘 마감 목록까지 -->
-    <div class="max-sm:hidden">
-    <!-- 오늘의 퀴즈 정답으로 바로 가기 -->
-    <a
-      href="/quiz/"
-      class="page-card group mt-4 flex items-center gap-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-white px-4 py-3 shadow-sm transition hover:border-sky-400 max-sm:gap-2 sm:px-5"
-      data-track-section="daily-quiz-entry"
-      data-label="오늘의 퀴즈 정답(앱테크) 바로 가기"
-    >
-      <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-base font-extrabold text-white" aria-hidden="true">Q</span>
-      <span class="min-w-0 flex-1">
-        <span class="block text-[15px] font-extrabold text-slate-900 group-hover:text-sky-800">앱테크 퀴즈 정답</span>
-        <span class="block text-[13px] text-slate-600">
-          {appQuizCount > 0 ? `토스·캐시워크 등 ${appQuizCount}개` : '토스·캐시워크·신한 쏠·KB'}
-        </span>
-      </span>
-      <span class="shrink-0 whitespace-nowrap rounded-xl bg-sky-600 px-3 py-2 text-[13px] font-bold text-white transition group-hover:bg-sky-700">바로 보기 <span aria-hidden="true">→</span></span>
-    </a>
-
-    <!-- 대표 글: ○월 ○일 이벤트 정리 -->
-    {
-      roundup && (
-        <section class="mt-6 overflow-hidden rounded-3xl border border-emerald-200 bg-white shadow-sm max-sm:mt-3 max-sm:rounded-2xl max-sm:shadow-none" aria-labelledby="roundup-heading" data-track-section="roundup">
-          <div class="grid bg-gradient-to-br from-emerald-50 via-white to-sky-50/60 @5xl:grid-cols-[minmax(0,1fr)_23rem]">
-          <a href={`/daily/${roundup.id}/`} class="group block p-5 transition hover:bg-emerald-50/70 max-sm:p-3.5 sm:p-7">
-            <p class="flex flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
-              <span class="rounded-full bg-emerald-600 px-2.5 py-1 text-white">{roundupIsToday ? '오늘의 이벤트 정리' : '최근 이벤트 정리'}</span>
-              <time datetime={roundup.data.date} class="font-medium text-slate-500">{roundup.data.date.replace(/-/g, '.')}</time>
-            </p>
-            <h2 id="roundup-heading" class="mt-3 text-xl font-extrabold leading-snug tracking-tight text-slate-900 group-hover:text-emerald-700 sm:text-2xl">{roundup.data.title}</h2>
-            <p class="mt-2 text-[15px] leading-relaxed text-slate-600">{roundup.data.description}</p>
-            <span class="mt-4 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white shadow-sm transition group-hover:bg-emerald-700">
-              정리 글 읽기 <span aria-hidden="true" class="transition group-hover:translate-x-0.5">→</span>
-            </span>
-          </a>
-          <div class="border-t border-emerald-100 p-5 max-sm:p-3 sm:p-6 @5xl:border-l @5xl:border-t-0">
-            <p class="text-xs font-bold text-slate-500">오늘 한눈에</p>
-            <div class="mt-2 grid grid-cols-3 divide-x divide-slate-200/70 @5xl:grid-cols-1 @5xl:divide-x-0 @5xl:divide-y">
-              {HEAD_STATS.map((x) => (
-                <a href={x.href} class="group/s flex min-h-11 items-center justify-between gap-2 px-4 first:pl-0 last:pr-0 @5xl:px-0">
-                  <span class="whitespace-nowrap text-sm font-semibold text-slate-700 group-hover/s:text-emerald-700">{x.label}</span>
-                  <span class="whitespace-nowrap"><span class:list={['text-lg font-extrabold tabular-nums', x.tone]}>{x.n}</span><span class="ml-0.5 text-xs font-semibold text-slate-500">건</span><span class="ml-2 text-slate-300 group-hover/s:text-emerald-700" aria-hidden="true">›</span></span>
-                </a>
-              ))}
-            </div>
-            {sameDay.length > 0 && (
-              <>
-                <p class="mt-4 text-xs font-bold text-slate-500">같은 날 올라온 글</p>
-                <ul class="mt-1.5 space-y-1">
-                  {sameDay.map((p) => (
-                    <li>
-                      <a href={`/daily/${p.id}/`} class="group/p flex items-start gap-2 rounded-lg px-2 py-1.5 transition hover:bg-white">
-                        <span class="mt-px shrink-0 whitespace-nowrap rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">{dailyLabel(p)}</span>
-                        <span class="min-w-0 text-[13px] font-semibold leading-snug text-slate-800 group-hover/p:text-emerald-700">{dailyListTitle(p, { dropDate: true })}</span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </div>
-          </div>
+    <div class="daily-pc max-sm:hidden">
+      <section aria-labelledby={roundup ? 'roundup-heading' : 'glance-heading'} data-track-section="roundup">
+        <div class="daily-lead">
+          <!-- 대표 글: ○월 ○일 이벤트 정리 -->
           {
-            roundupEvents.length > 0 && (
-              <>
-                <ol class="row-grid overflow-hidden border-t border-slate-100">
-                  {roundupEvents.slice(0, ROUNDUP_PREVIEW).map((it, i) => <DealRow item={it} rank={i + 1} />)}
-                </ol>
-                {roundupEvents.length > ROUNDUP_PREVIEW && (
-                  <a href={`/daily/${roundup.id}/`} class="flex items-center justify-center gap-1 border-t border-slate-100 px-4 py-3.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50">
-                    이 글의 이벤트 {roundupEvents.length}건 모두 보기 <span aria-hidden="true">→</span>
-                  </a>
-                )}
-              </>
+            roundup && (
+              <article class="daily-story">
+                <p class="daily-edition">
+                  {dailyLabel(roundup)}
+                  {!roundupIsToday && <time datetime={roundup.data.date}>{roundup.data.date.replace(/-/g, '.')}</time>}
+                </p>
+                <h2 id="roundup-heading">{dailyListTitle(roundup, { dropDate: true })}</h2>
+                <p class="daily-summary"><span>{summary[0]}</span> {summary.slice(1).join(' ')}</p>
+                <div class="daily-actions">
+                  <a href={`/daily/${roundup.id}/`} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+                  {sameDay.length > 0 && (
+                    <div class="daily-same">
+                      <p>같은 날 올라온 글</p>
+                      <ul>
+                        {sameDay.map((p) => (
+                          <li><a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> {dailyListTitle(p, { dropDate: true })}</a></li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </article>
             )
           }
-        </section>
-      )
-    }
-
-    {
-      quiz.length > 0 && (
-        <section class="mt-9" aria-labelledby="quiz-heading">
-          <div class="flex items-end justify-between gap-3">
-            <h2 id="quiz-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">이벤트 퀴즈 정답 — 마감 임박 {quiz.length}건</h2>
-            <a href="/events/quiz/" class="shrink-0 text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap">정답 {quizAll.length}건 전체 →</a>
+          <div class="daily-glance">
+            <h2 id="glance-heading">오늘 한눈에</h2>
+            <div class="daily-stats">
+              {HEAD_STATS.map((x) => <a href={x.href}>{x.label}<span><strong>{x.n}</strong>건</span></a>)}
+            </div>
+            <!-- 오늘의 퀴즈 정답으로 바로 가기 -->
+            <a href="/quiz/" class="daily-apptech" data-track-section="daily-quiz-entry" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기">
+              <i aria-hidden="true">Q</i>
+              <strong>앱테크 퀴즈 정답</strong>
+              <small>{appQuizCount > 0 ? `토스·캐시워크 등 ${appQuizCount}개` : '토스·캐시워크·신한 쏠·KB'}</small>
+              <span class="daily-more">바로 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></span>
+            </a>
           </div>
-          <ol class="row-grid mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            {quiz.map((it, i) => <DealRow item={it} rank={i + 1} />)}
-          </ol>
-        </section>
-      )
-    }
+        </div>
+        {
+          roundup && roundupEvents.length > 0 && (
+            <>
+              <div class="daily-head">
+                <h2>이 글의 이벤트 <em>{roundupEvents.length}건</em></h2>
+                {roundupEvents.length > ROUNDUP_PREVIEW && (
+                  <a href={`/daily/${roundup.id}/`} class="daily-more" aria-label={`이 글의 이벤트 ${roundupEvents.length}건 모두 보기`}>모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+                )}
+              </div>
+              <ol class="daily-list">
+                {roundupEvents.slice(0, ROUNDUP_PREVIEW).map((it) => <DailyRow item={it} />)}
+              </ol>
+            </>
+          )
+        }
+      </section>
 
+      {
+        quiz.length > 0 && (
+          <section aria-labelledby="quiz-heading">
+            <div class="daily-head">
+              <h2 id="quiz-heading">이벤트 퀴즈 정답 <small>마감 임박 <em>{quiz.length}건</em></small></h2>
+              <a href="/events/quiz/" class="daily-more">정답 {quizAll.length}건 전체<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+            </div>
+            <ol class="daily-list">
+              {quiz.map((it) => <DailyRow item={it} quiz />)}
+            </ol>
+          </section>
+        )
+      }
+      <svg class="hidden" aria-hidden="true"><symbol id="daily-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol></svg>
     </div>
 
     <AdSlot placement="article" class="mt-8" />
 
     {
       closing.length > 0 && (
-        <section class="mt-8 max-sm:hidden" aria-labelledby="closing-heading">
-          <div class="flex items-end justify-between gap-3">
-            <h2 id="closing-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">오늘 마감 TOP {closing.length}</h2>
-            <a href="/events/today/" class="shrink-0 text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap">오늘 마감 전체 →</a>
+        <section class="daily-pc max-sm:hidden" aria-labelledby="closing-heading">
+          <div class="daily-head">
+            <h2 id="closing-heading">오늘 마감 <em>TOP {closing.length}</em></h2>
+            <a href="/events/today/" class="daily-more">오늘 마감 전체<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
           </div>
-          <ol class="row-grid mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" data-today-list>
-            {closing.map((it, i) => <DealRow item={it} rank={i + 1} />)}
+          <ol class="daily-list" data-today-list>
+            {closing.map((it) => <DailyRow item={it} />)}
           </ol>
         </section>
       )
     }
 
-    <section class="mt-10" aria-labelledby="archive-heading">
+    <section class="daily-archive mt-10" aria-labelledby="archive-heading">
       <h2 id="archive-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">날짜별 글</h2>
       {posts.length === 0 && <p class="mt-3 text-sm text-slate-500">아직 발행된 글이 없습니다.</p>}
       <ul class="mt-2 divide-y divide-slate-200 border-t border-slate-200 sm:hidden">
@@ -238,30 +222,20 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
           </li>
         ))}
       </ul>
-      <div class="mt-3 space-y-4 max-sm:hidden">
+      <ul class="daily-days max-sm:hidden">
         {
           [...byDate.entries()].map(([date, list]) => (
-            <div class="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-              <p class="border-b border-slate-100 px-4 py-2 text-xs font-bold text-slate-500">
-                <time datetime={date}>{date.replace(/-/g, '.')}</time>
-              </p>
-              <ul class="row-grid overflow-hidden">
+            <li>
+              <time datetime={date}>{date.replace(/-/g, '.')}</time>
+              <ul>
                 {list.map((p) => (
-                  <li>
-                    <a href={`/daily/${p.id}/`} class="flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-slate-50">
-                      <span class="min-w-0">
-                        <span class:list={['mr-2 rounded px-1.5 py-0.5 text-[11px] font-bold', isRoundup(p) ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-700']}>{dailyLabel(p)}</span>
-                        <span class="text-[15px] font-semibold text-slate-800">{dailyListTitle(p, { dropDate: true })}</span>
-                      </span>
-                      <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
-                    </a>
-                  </li>
+                  <li><a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> <span>{dailyListTitle(p, { dropDate: true })}</span></a></li>
                 ))}
               </ul>
-            </div>
+            </li>
           ))
         }
-      </div>
+      </ul>
     </section>
 
     <div class="mt-12"><MoneyLinks placement="event" /></div>

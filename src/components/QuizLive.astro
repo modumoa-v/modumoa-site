@@ -14,4 +14,5 @@ const { feed } = Astro.props;
 <script is:inline type="application/json" id="quiz-static" set:html={JSON.stringify(feed).replace(/</g, '\\u003c')} />
 <script>
   import '../scripts/quiz-live';
+  import '../scripts/quiz-copy';
 </script>

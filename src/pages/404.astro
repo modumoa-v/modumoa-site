@@ -1,6 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import IndexPics, { type PicName } from '../components/IndexPics.astro';
+import '../styles/pc/index.css';
 import { SITE } from '../lib/site';
+
+const LINKS: { href: string; name: string; pic: PicName }[] = [
+  { href: '/events/today/', name: '오늘 마감', pic: 'clock' },
+  { href: '/events/quiz/', name: '퀴즈 정답', pic: 'quiz' },
+  { href: '/daily/', name: '오늘의 정리', pic: 'news' },
+  { href: '/guides/', name: '혜택 가이드', pic: 'survey' },
+];
 ---
 
 <BaseLayout
@@ -10,21 +19,23 @@ import { SITE } from '../lib/site';
   tab="deals"
   noindex={true}
 >
-  <div class="mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center sm:px-6">
+  <div class="index-lost mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center sm:px-6">
     <p class="text-6xl font-extrabold tracking-tight text-emerald-600">404</p>
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">페이지를 찾을 수 없습니다</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
       주소가 바뀌었거나, 마감일이 지나 목록에서 제외된 이벤트일 수 있습니다.<br />
       {SITE.name} 홈에서 진행 중인 혜택·이벤트를 확인해 보세요.
     </p>
-    <a href="/" class="mt-6 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
+    <a href="/" class="index-main mt-6 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
       혜택·이벤트 목록 보기 <span aria-hidden="true">→</span>
     </a>
-    <ul class="mt-6 flex flex-wrap justify-center gap-2 text-sm">
-      <li><a href="/events/today/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">오늘 마감</a></li>
-      <li><a href="/events/quiz/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">퀴즈 정답</a></li>
-      <li><a href="/daily/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">오늘의 정리</a></li>
-      <li><a href="/guides/" class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">혜택 가이드</a></li>
+    <ul class="index-ways mt-6 flex flex-wrap justify-center gap-2 text-sm">
+      {
+        LINKS.map((l) => (
+          <li><a href={l.href} class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600"><svg class="index-pic" aria-hidden="true"><use href={`#index-${l.pic}`} /></svg>{l.name}<svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg></a></li>
+        ))
+      }
     </ul>
+    <IndexPics names={LINKS.map((l) => l.pic)} />
   </div>
 </BaseLayout>

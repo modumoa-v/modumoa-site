@@ -1,7 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/pc/index.css';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import EventCard from '../components/EventCard.astro';
+import IndexPics from '../components/IndexPics.astro';
 import { ACTIVE_ITEMS, SORTERS } from '../lib/events';
 import { pickThree } from '../lib/picks';
 
@@ -12,45 +14,47 @@ const trail = [
 ];
 /** 기록이 없을 때 보여 줄 이벤트 */
 const picks = pickThree([...ACTIVE_ITEMS].sort(SORTERS.best)).map((p) => p.item);
-const TAB = 'min-h-10 flex-1 rounded-full px-6 text-[15px] font-bold text-slate-600 transition aria-selected:bg-white aria-selected:text-emerald-700 aria-selected:shadow-sm sm:min-w-32';
-const HEAD = 'mb-3 text-xl font-extrabold tracking-tight text-slate-900 max-lg:hidden';
-const LIST = 'divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white';
-const BTN = 'inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700';
+const TAB = 'index-tab min-h-10 flex-1 rounded-full px-6 text-[15px] font-bold text-slate-600 transition aria-selected:bg-white aria-selected:text-emerald-700 aria-selected:shadow-sm sm:min-w-32';
+const HEAD = 'index-head max-lg:hidden';
+const LIST = 'index-mine divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white';
+const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700';
 ---
 
 <BaseLayout brandFirst title="찜·완료" description="찜한 이벤트와 참여를 마친 이벤트를 발표일과 함께 모아 봅니다. 기록은 이 브라우저에만 저장됩니다." path={path} tab="deals" noindex>
   <noscript><style is:inline>#my-root[data-wait] { visibility: visible; }</style></noscript>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
-    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">찜·완료</h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:hidden">
-      <span id="store-note">기록은 <strong class="text-slate-800">이 브라우저에만</strong> 저장되고 서버로 보내지 않습니다.</span>
-    </p>
+    <header class="index-top">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">찜·완료</h1>
+      <p class="index-note max-sm:hidden">
+        <span id="store-note">기록은 <strong class="text-slate-800">이 브라우저에만</strong> 저장되고 서버로 보내지 않습니다.</span>
+      </p>
+    </header>
 
     <!-- 숫자와 목록이 준비되면 data-wait 를 떼어 한꺼번에 보여 준다 -->
     <!-- 기록이 하나도 없으면(data-empty) 빈 칸 대신 안내와 이벤트 세 건을 보여 준다 -->
     <div id="my-root" data-wait class="group/my data-wait:invisible">
-      <section class="mt-5 hidden group-data-empty/my:block max-sm:mt-3" aria-labelledby="empty-heading" data-track-section="my-empty">
-        <h2 id="empty-heading" class="text-lg font-extrabold tracking-tight text-slate-900">아직 저장한 이벤트가 없습니다</h2>
-        <div class="mt-4 grid gap-4 max-sm:gap-1.5 sm:grid-cols-2 @5xl:grid-cols-3">{picks.map((it) => <EventCard item={it} />)}</div>
-        <p class="mt-4"><a href="/" class="inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700">진행 중인 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
+      <section class="index-none mt-5 hidden group-data-empty/my:block max-sm:mt-3" aria-labelledby="empty-heading" data-track-section="my-empty">
+        <h2 id="empty-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900">아직 저장한 이벤트가 없습니다</h2>
+        <div class="mt-4 grid max-sm:gap-1.5">{picks.map((it) => <EventCard item={it} />)}</div>
+        <p class="mt-4"><a href="/" class="index-main inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700">진행 중인 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
       </section>
 
       <div class="group-data-empty/my:hidden">
-      <div class="mt-5 flex rounded-full bg-slate-100 p-1 max-sm:mt-0 sm:inline-flex lg:hidden" role="tablist" aria-label="찜·완료">
+      <div class="index-seg mt-5 flex rounded-full bg-slate-100 p-1 max-sm:mt-0 lg:hidden" role="tablist" aria-label="찜·완료">
         <button type="button" role="tab" id="tab-saved" aria-controls="panel-saved" aria-selected="true" class={TAB}>찜 <span id="n-saved" class="tabular-nums">0</span></button>
         <button type="button" role="tab" id="tab-done" aria-controls="panel-done" aria-selected="false" tabindex="-1" class={TAB}>완료 <span id="n-done" class="tabular-nums">0</span></button>
       </div>
 
       <!-- 넓은 화면은 찜과 완료를 나란히, 좁은 화면은 탭으로 고른 것만 (data-off) -->
-      <div class="lg:mt-6 lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+      <div class="index-pair">
       <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" class="mt-4 max-lg:data-off:hidden" data-track-section="my-saved">
-        <h2 class={HEAD}>찜 <span data-n="n-saved" class="tabular-nums text-amber-700">0</span> <span class="text-sm font-medium tracking-normal text-slate-500">마감 빠른 순</span></h2>
+        <h2 class={HEAD}>찜 <b data-n="n-saved">0</b> <small>마감 빠른 순</small></h2>
         <ul id="list-saved" class={LIST}></ul>
       </section>
 
       <section id="panel-done" role="tabpanel" aria-labelledby="tab-done" class="mt-4 max-lg:data-off:hidden" data-track-section="my-done" data-off>
-        <h2 class={HEAD}>완료 <span data-n="n-done" class="tabular-nums text-emerald-700">0</span> <span class="text-sm font-medium tracking-normal text-slate-500">발표 빠른 순</span></h2>
+        <h2 class={HEAD}>완료 <b data-n="n-done">0</b> <small>발표 빠른 순</small></h2>
         <ul id="list-done" class={LIST}></ul>
       </section>
       </div>
@@ -98,23 +102,24 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
           };
           const row = (it, isSaved, isDone) => {
             const d = days(it.deadline);
-            const li = el('li', `group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-slate-50${!isDone && d < 0 ? ' opacity-60' : ''}`);
-            const meta = el('p', 'col-span-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 sm:col-span-1');
-            meta.append(el('span', 'font-semibold text-slate-600', it.org || '주최사 미상'));
-            meta.append(el('span', d === 0 && !isDone ? 'font-bold text-rose-600' : '', d < 0 ? `마감 ${fmt(it.deadline)} (종료)` : d === 0 ? '오늘 마감' : `마감 ${fmt(it.deadline)} (D-${d})`));
+            const li = el('li', `index-item group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-slate-50${!isDone && d < 0 ? ' opacity-60' : ''}`);
+            const meta = el('p', 'index-meta col-span-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 sm:col-span-1');
+            // 제목에 이미 나온 주최사는 PC 에서 되풀이하지 않는다
+            meta.append(el('span', `font-semibold text-slate-600${it.org && it.title?.startsWith(it.org) ? ' index-dup' : ''}`, it.org || '주최사 미상'));
+            meta.append(el('span', d === 0 && !isDone ? 'index-now font-bold text-rose-600' : '', d < 0 ? `마감 ${fmt(it.deadline)} (종료)` : d === 0 ? '오늘 마감' : `마감 ${fmt(it.deadline)} (D-${d})`));
             if (it.announce) {
               const n = days(it.announce);
-              meta.append(el('span', 'font-semibold text-sky-700', n < 0 ? `발표 ${fmt(it.announce)} (지남)` : n === 0 ? '오늘 발표' : `발표 ${fmt(it.announce)} (D-${n})`));
+              meta.append(el('span', 'index-ann font-semibold text-sky-700', n < 0 ? `발표 ${fmt(it.announce)} (지남)` : n === 0 ? '오늘 발표' : `발표 ${fmt(it.announce)} (D-${n})`));
             }
             // 사이트에서 내려간 지 오래된 이벤트는 상세 화면이 없으니 제목만 보여 준다
-            const a = el(it.gone ? 'p' : 'a', it.gone ? 'col-span-2 mt-0.5 text-[15px] font-bold leading-snug text-slate-900 sm:col-span-1' : 'col-span-2 mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500 sm:col-span-1', it.title);
+            const a = el(it.gone ? 'p' : 'a', it.gone ? 'index-t col-span-2 mt-0.5 text-[15px] font-bold leading-snug text-slate-900 sm:col-span-1' : 'index-t col-span-2 mt-0.5 block text-[15px] font-bold leading-snug text-slate-900 outline-none after:absolute after:inset-0 group-hover:text-emerald-700 focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-emerald-500 sm:col-span-1', it.title);
             if (!it.gone) a.href = `/deal/${it.id}/`;
             const marks = el('span', 'mark-set col-start-2 max-sm:mt-1.5 sm:row-span-3 sm:row-start-1');
             marks.append(mark(it.id, 'save', isSaved), mark(it.id, 'done', isDone));
-            li.append(meta, a, el('p', 'col-start-1 mt-0.5 text-[13px] text-emerald-800 max-sm:mt-1.5', it.reward || ''), marks);
+            li.append(meta, a, el('p', 'index-r col-start-1 mt-0.5 text-[13px] text-emerald-800 max-sm:mt-1.5', it.reward || ''), marks);
             return li;
           };
-          const fill = (id, rows, empty) => document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'px-4 py-8 text-center text-sm text-slate-500', empty)]));
+          const fill = (id, rows, empty) => document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'index-blank px-4 py-8 text-center text-sm text-slate-500', empty)]));
 
           const tabs = ['saved', 'done'].map((k) => document.getElementById(`tab-${k}`));
           let tab = '';
@@ -179,9 +184,10 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
         })();
       </script>
 
+      <div class="index-care">
       <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="backup-heading">
-        <h2 id="backup-heading" class="text-base font-extrabold text-slate-900">다른 기기로 옮기기</h2>
-        <p class="mt-1 text-sm text-slate-600">백업 코드를 복사해 다른 기기의 이 화면에 붙여 넣으면 기록이 합쳐집니다.<span class="sm:hidden"> 기록은 이 브라우저에만 저장됩니다.</span></p>
+        <h2 id="backup-heading" class="index-head text-base font-extrabold text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-devices" /></svg>다른 기기로 옮기기</h2>
+        <p class="mt-1 text-sm text-slate-600">백업 코드를 복사해 다른 기기의 이 화면에 붙여 넣으면 기록이 합쳐집니다.<span id="store-note-m" class="sm:hidden"> 기록은 이 브라우저에만 저장됩니다.</span></p>
         <textarea id="backup-text" rows="3" class="mt-3 w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-700 focus:border-emerald-500 focus:outline-none" placeholder="백업 코드를 여기에 붙여 넣으세요" spellcheck="false"></textarea>
         <div class="mt-2 flex flex-wrap gap-2">
           <button id="backup-make" type="button" class:list={[BTN, 'group-data-empty/my:hidden']}>백업 코드 만들기</button>
@@ -193,7 +199,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
 
       <!-- 기록 연동(운영자용): /my/#owner 로 열었거나 이미 켜 둔 브라우저에서만 보인다 -->
       <section id="owner-box" hidden class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="owner-heading">
-        <h2 id="owner-heading" class="text-base font-extrabold text-slate-900">기록 연동 <span class="text-sm font-medium text-slate-400">운영자용</span></h2>
+        <h2 id="owner-heading" class="index-head text-base font-extrabold text-slate-900">기록 연동 <span class="text-sm font-medium text-slate-400">운영자용</span></h2>
         <p class="mt-1 text-sm text-slate-600">연동 문구를 저장하면 이 브라우저의 완료·찜 번호 목록을 사이트 서버로 보냅니다. 완료·찜을 바꿀 때마다 다시 보냅니다. 문구는 영문·숫자·-·_ 로 12~40자입니다.</p>
         <div class="mt-3 flex flex-wrap gap-2">
           <input id="owner-mark" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="연동 문구" aria-label="연동 문구" class="w-full rounded-xl sm:w-auto sm:min-w-0 sm:flex-1 border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-800 focus:border-emerald-500 focus:outline-none" />
@@ -205,13 +211,15 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
       </section>
 
       <section class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="sub-heading">
-        <h2 id="sub-heading" class="text-base font-extrabold text-slate-900">마감일 놓치지 않기</h2>
+        <h2 id="sub-heading" class="index-head text-base font-extrabold text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-calendar" /></svg>마감일 놓치지 않기</h2>
         <p class="mt-1 text-sm text-slate-600">달력 앱에 구독 주소를 추가하면 날짜별 마감 건수와 주요 이벤트가 표시됩니다.<span class="max-sm:hidden"> RSS 리더로는 「오늘의 정리」 새 글을 받을 수 있습니다.</span></p>
-        <div class="mt-3 flex flex-wrap gap-2">
-          <a href="/calendar.ics" class={BTN}>마감 달력 구독 (.ics)</a>
-          <a href="/rss.xml" class={BTN}>RSS</a>
+        <div class="index-subs mt-3 flex flex-wrap gap-2">
+          <a href="/calendar.ics" class={BTN}>마감 달력 구독 (.ics)<svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg></a>
+          <a href="/rss.xml" class={BTN}>RSS<svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg></a>
         </div>
       </section>
+      </div>
+      <IndexPics names={['devices', 'calendar']} />
     </div>
   </div>
 </BaseLayout>
@@ -318,6 +326,8 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
           if (on) storeNote.textContent = '기록 연동이 켜져 있어 완료·찜 번호 목록을 사이트 서버로 보냅니다.';
           else storeNote.innerHTML = storeNoteHtml;
         }
+        const phoneNote = document.getElementById('store-note-m');
+        if (phoneNote) phoneNote.textContent = on ? ' 기록 연동이 켜져 있습니다.' : ' 기록은 이 브라우저에만 저장됩니다.';
         ownerMsg.textContent = text ?? (on ? `연동 켜짐 · 완료 ${readSet(DONE_KEY).size}건 · 찜 ${readSet(SAVED_KEY).size}건${sentLabel() ? ` · 마지막 전송 ${sentLabel()}` : ''}` : '연동 꺼짐');
       };
       const send = () => status(syncMine() ? undefined : '보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.');

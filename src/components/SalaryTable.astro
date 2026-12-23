@@ -6,12 +6,14 @@ import { won } from '../lib/calc';
 interface Props {
   /** 지금 보고 있는 연봉 (만 원) — 그 줄을 강조한다 */
   current?: number;
+  /** 처음에 계산기가 보여 주는 연봉 (만 원) — PC 에서만 글자색으로 표시하고, 값을 바꾸면 SalaryCalc 가 옮긴다 */
+  mark?: number;
 }
-const { current } = Astro.props;
+const { current, mark = current } = Astro.props;
 const rows = SALARY_PRESETS.map((man) => ({ man, r: monthlyNet({ annual: man * 10000 }) }));
 ---
 
-<div class="relative overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+<div class="calc-scroll relative overflow-x-auto rounded-2xl border border-slate-200 bg-white">
   <table class="w-full border-collapse text-left text-[13px] sm:text-sm">
     <thead>
       <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
@@ -24,10 +26,10 @@ const rows = SALARY_PRESETS.map((man) => ({ man, r: monthlyNet({ annual: man * 1
     <tbody>
       {
         rows.map(({ man, r }) => (
-          <tr class:list={['border-b border-slate-100 last:border-0', man === current && 'bg-emerald-50/70']}>
+          <tr class:list={['border-b border-slate-100 last:border-0', man === current && 'bg-emerald-50/70']} data-net={r.net} data-on={man === mark ? '' : undefined}>
             <th scope="row" class="whitespace-nowrap py-3 pl-3 pr-2 font-bold sm:pl-4 sm:pr-3">
               <a href={`/calc/salary/${man}/`} aria-current={man === current ? 'page' : undefined} class="text-slate-900 underline decoration-slate-300 underline-offset-2 hover:text-emerald-700">
-                {manLabel(man)}
+                {manLabel(man)}<svg viewBox="0 0 24 24" class="calc-go max-sm:hidden" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
               </a>
             </th>
             <td class="hidden whitespace-nowrap py-3 pr-3 text-right tabular-nums text-slate-600 sm:table-cell">{won(r.monthly)}원</td>

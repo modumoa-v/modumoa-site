@@ -1,4 +1,5 @@
 ---
+import '../../styles/pc/calc.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -8,6 +9,7 @@ import OfferCards from '../../components/OfferCards.astro';
 import { PARKING, PARKING_IS_SAMPLE } from '../../lib/finance';
 import { depositInterest, parkingInterest, won, wonExact } from '../../lib/calc';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
+import { fitStyle } from '../../scripts/calc-fit';
 
 const path = '/calc/interest/';
 const title = '예금·적금 세후 이자 계산기';
@@ -48,23 +50,25 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-page">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">세후 이자 계산기</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:hidden">예금·적금·파킹통장 이자를 세금을 뺀 실수령액으로 계산합니다.</p>
 
-    <section id="calc" class="mt-5 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-parking={JSON.stringify(parkingData)}>
-      <div class="flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="상품 종류">
+    <div class="calc-board">
+    <section id="calc" class="calc-box mt-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-parking={JSON.stringify(parkingData)}>
+      <div class="calc-in">
+      <div class="calc-tabs flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="상품 종류">
         <button type="button" class={SEG} data-mode="deposit" data-active="true" aria-pressed="true">예금</button>
         <button type="button" class={SEG} data-mode="saving" data-active="false" aria-pressed="false">적금</button>
         <button type="button" class={SEG} data-mode="parking" data-active="false" aria-pressed="false">파킹통장</button>
       </div>
 
-      <div class="mt-5 grid gap-4 sm:grid-cols-3">
+      <div class="calc-fields calc-three mt-5 grid gap-4 sm:grid-cols-3">
         <label class="block">
           <span id="amount-caption" class="text-xs font-semibold text-slate-500">맡길 금액</span>
           <span class="relative mt-1 block">
-            <input id="f-amount" type="text" inputmode="numeric" autocomplete="off" value="10,000,000" class={FIELD} />
+            <input id="f-amount" type="text" inputmode="numeric" autocomplete="off" value="10,000,000" style="--len:10" class={FIELD} />
             <span class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">원</span>
           </span>
           <span id="f-amount-limit" class="mt-1 block text-xs text-amber-700" hidden>최대 1조 원까지 계산합니다.</span>
@@ -85,7 +89,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
         </label>
       </div>
 
-      <fieldset class="mt-4">
+      <fieldset class="calc-tax mt-4">
         <legend class="text-xs font-semibold text-slate-500">과세 방식</legend>
         <div class="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-700">
           <label class="inline-flex items-center gap-1.5 whitespace-nowrap"><input type="radio" name="tax" value="normal" checked class="accent-emerald-600" /> 일반과세 15.4%</label>
@@ -96,34 +100,37 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       </fieldset>
       <p id="tax-note" class="mt-2 text-xs leading-relaxed text-slate-500" hidden>선택한 세율을 이자 전체에 적용한 단순 계산입니다. 3천만 원 한도 초과분의 과세 차이는 반영하지 않습니다.</p>
 
+      </div>
+
       <!-- 결과 -->
-      <div id="r-box" class="group mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite" data-empty="false">
+      <div id="r-box" class="calc-res group mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite" data-empty="false" data-tint="pay" style={fitStyle(won(initRes.net), [won(initRes.gross), won(initRes.tax), won(INIT.amount + initRes.net)])}>
         <p class="text-xs font-bold tracking-wider text-emerald-700">세후 이자</p>
         <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">{won(initRes.net)}</span><span class:list={['ml-1 text-lg', UNIT]}>원</span></p>
         <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
           <div class="flex items-baseline justify-between gap-3 sm:block">
             <dt class="whitespace-nowrap text-xs text-slate-500">세전 이자</dt>
-            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-gross">{won(initRes.gross)}</span><span class={UNIT}>원</span></dd>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-gross" data-fit>{won(initRes.gross)}</span><span class={UNIT}>원</span></dd>
           </div>
           <div class="flex items-baseline justify-between gap-3 sm:block">
             <dt class="whitespace-nowrap text-xs text-slate-500">세금</dt>
-            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-tax">{won(initRes.tax)}</span><span class={UNIT}>원</span></dd>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-tax" data-fit>{won(initRes.tax)}</span><span class={UNIT}>원</span></dd>
           </div>
           <div class="flex items-baseline justify-between gap-3 sm:block">
             <dt id="r-total-label" class="whitespace-nowrap text-xs text-slate-500">만기 수령액</dt>
-            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-total">{won(INIT.amount + initRes.net)}</span><span class={UNIT}>원</span></dd>
+            <dd class="whitespace-nowrap font-bold tabular-nums text-slate-800"><span id="r-total" data-fit>{won(INIT.amount + initRes.net)}</span><span class={UNIT}>원</span></dd>
           </div>
         </dl>
         <p id="r-note" class="mt-3 text-xs text-emerald-900/70">{initNote}</p>
       </div>
 
       <!-- 결과 직후: 같은 금액으로 볼 수 있는 파킹통장 -->
-      <div class="mt-4" id="parking-top" hidden={initTop.length === 0}>
-        <p class="text-sm font-bold text-slate-800">파킹통장 TOP 3</p>
-        <p class="mt-0.5 text-xs leading-relaxed text-slate-500">
+      <div class="calc-tbl">
+      <div class="mt-4 max-sm:data-off:hidden sm:data-off:invisible" id="parking-top" hidden={parkingData.length === 0} data-off={initTop.length === 0 ? 'true' : undefined}>
+        <p class="calc-head text-sm font-bold text-slate-800">파킹통장 <span>TOP 3</span></p>
+        <p class="calc-note mt-0.5 text-xs leading-relaxed text-slate-500">
           <span id="pt-amount" class="font-semibold text-slate-700">{wonExact(INIT.amount)}</span>을 30일 동안 둘 때 · <span class="whitespace-nowrap">일반과세 15.4%를 뗀 세후 이자</span>
         </p>
-        <ol id="pt-list" class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">
+        <ol id="pt-list" data-tint="pay" class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">
           {
             initTop.map((p, i) => (
               <li class="flex items-center justify-between gap-3 px-3 py-2">
@@ -134,36 +141,39 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
           }
         </ol>
       </div>
-      <p class="mt-3 text-sm">
+      <p class="calc-next mt-3 text-sm">
         <a id="parking-link" href={`/parking/?amount=${INIT.amount}`} class="font-semibold text-emerald-700 underline">이 금액으로 파킹통장 금리 순위 보기 →</a>
       </p>
-    </section>
-
-    <OfferCards placement="calc" class="mt-6" />
-
-    <SupportCards class="mt-5 side:hidden" />
-
-    <AdSlot placement="article" class="mt-8" />
-
-    <section class="mt-8" aria-labelledby="how-heading">
-      <h2 id="how-heading" class="text-lg font-extrabold tracking-tight text-slate-900">계산 방식</h2>
-      <div class="prose-mm mt-3">
-        <ul>
-          <li><strong>예금</strong>: 원금 × 연 금리 × (개월 수 ÷ 12)</li>
-          <li><strong>적금</strong>: 월 납입액 × 연 금리 ÷ 12 × 개월 수 × (개월 수 + 1) ÷ 2</li>
-          <li><strong>파킹통장</strong>: 잔액 × 연 금리 ÷ 365 × 일수</li>
-          <li><strong>세후 이자</strong>: 세전 이자 − 세전 이자 × 세율 (원 단위 미만 버림)</li>
-        </ul>
       </div>
     </section>
 
-    <div class="mt-10"><Faq items={FAQ} /></div>
+    <OfferCards placement="calc" class="calc-off mt-6" />
+
+    <SupportCards class="calc-sup mt-5 side:hidden" />
+
+    <AdSlot placement="article" class="calc-ad mt-8" />
+
+    <section class="calc-side calc-rule mt-8" aria-labelledby="how-heading">
+      <h2 id="how-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">계산 방식</h2>
+      <div class="prose-mm mt-3">
+        <ul>
+          <li><strong>예금</strong><span class="sm:hidden">: </span><span>원금 × 연 금리 × (개월 수 ÷ 12)</span></li>
+          <li><strong>적금</strong><span class="sm:hidden">: </span><span>월 납입액 × 연 금리 ÷ 12 × 개월 수 × (개월 수 + 1) ÷ 2</span></li>
+          <li><strong>파킹통장</strong><span class="sm:hidden">: </span><span>잔액 × 연 금리 ÷ 365 × 일수</span></li>
+          <li><strong>세후 이자</strong><span class="sm:hidden">: </span><span>세전 이자 − 세전 이자 × 세율 (원 단위 미만 버림)</span></li>
+        </ul>
+      </div>
+    </section>
+    </div>
+
+    <div class="calc-faq mt-10"><Faq items={FAQ} /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
 
 <script>
   import { bindAmountInput, bindIntInput, bindRateInput, depositInterest, parkingInterest, savingInterest, won, wonExact, type InterestResult, type TaxKind, type Tier } from '../../lib/calc';
+  import { fitResult } from '../../scripts/calc-fit';
 
   type Mode = 'deposit' | 'saving' | 'parking';
   const root = document.getElementById('calc');
@@ -226,6 +236,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
         $('r-total').textContent = won(BigInt(principal) + res.exact.net);
         $('r-note').textContent = note;
       }
+      fitResult($('r-box'), 'r-net');
 
       const base = principal;
       ($('parking-link') as HTMLAnchorElement).href = base > 0 ? `/parking/?amount=${Math.min(Math.round(base), PARKING_PAGE_MAX)}` : '/parking/';
@@ -250,8 +261,8 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
           li.append(name, val);
           list.appendChild(li);
         });
-        box.hidden = false;
-      } else box.hidden = true;
+        box.removeAttribute('data-off');
+      } else box.setAttribute('data-off', 'true');
     }
 
     function setMode(next: Mode) {

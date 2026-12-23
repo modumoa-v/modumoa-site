@@ -8,8 +8,8 @@ const checked = P.checked.replace(/-/g, '. ') + '.';
 const sources = P.sources;
 ---
 
-<section class="mt-8" aria-labelledby="how-heading">
-  <h2 id="how-heading" class="text-lg font-extrabold tracking-tight text-slate-900">계산 방식 ({SALARY_YEAR}년 기준)</h2>
+<section class="calc-how mt-8" aria-labelledby="how-heading">
+  <h2 id="how-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">계산 방식 ({SALARY_YEAR}년 기준)</h2>
   <div class="prose-mm mt-3">
     <ul>
       <li>세전 월급은 연봉을 12로 나눈 금액입니다. 퇴직금이 연봉에 들어 있는 계약(13분의 1)이면 실제 월급은 더 적습니다.</li>
@@ -22,7 +22,7 @@ const sources = P.sources;
       <li>매달 떼는 소득세는 미리 내는 금액이라, 다음 해 연말정산에서 실제 세금과의 차이를 돌려받거나 더 냅니다.</li>
     </ul>
   </div>
-  <details class="group mt-3 rounded-2xl border border-slate-200 bg-white">
+  <details class="calc-src group mt-3 rounded-2xl border border-slate-200 bg-white">
     <summary class="flex min-h-[48px] cursor-pointer items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-700">
       <span>기준 자료와 출처 <span class="font-normal text-slate-500">(확인일 {checked})</span></span>
       <span class="shrink-0 text-slate-400 transition-transform group-open:rotate-180" aria-hidden="true">▾</span>

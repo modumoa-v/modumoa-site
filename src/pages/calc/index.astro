@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import IndexPics, { type PicName } from '../../components/IndexPics.astro';
+import '../../styles/pc/index.css';
 import { PARKING_AMOUNTS } from '../../lib/finance';
 import { wonShort } from '../../lib/calc';
 import { SALARY_PRESETS, SALARY_YEAR, manLabel } from '../../lib/salary';
@@ -10,20 +12,13 @@ import { breadcrumb, itemList, webPage } from '../../lib/seo';
 const path = '/calc/';
 const title = '연봉·이자·육아휴직 계산기';
 const description = '연봉 실수령액, 예금·적금·파킹통장 세후 이자, 육아휴직 급여, 출산·육아 지원금 계산기. 금액과 기간만 넣으면 실제로 받는 돈을 바로 계산합니다.';
-const TOOLS = [
-  { href: '/calc/salary/', name: `${SALARY_YEAR} 연봉 실수령액 계산기`, desc: '연봉에서 4대보험과 소득세를 떼고 실제로 받는 월급을 계산합니다.', tone: 'amber' },
-  { href: '/calc/interest/', name: '세후 이자 계산기', desc: '예금·적금·파킹통장 이자를 세금 15.4%를 뺀 실수령액으로 계산합니다.', tone: 'emerald' },
-  { href: '/calc/parental-leave/', name: `${LEAVE_YEAR} 육아휴직 급여 계산기`, desc: '통상임금과 휴직 개월 수로 달마다 받는 급여와 총액을 계산합니다.', tone: 'rose' },
-  { href: '/calc/childbirth/', name: '출산·육아 지원금 계산기', desc: '출생 순위와 아이 개월 수로 앞으로 받을 지원금 총액을 계산합니다.', tone: 'violet' },
-  { href: '/parking/', name: '파킹통장 금액별 순위', desc: '맡길 금액을 넣으면 실효 금리순으로 다시 정렬합니다.', tone: 'sky' },
+const TOOLS: { href: string; name: string; desc: string; pic: PicName }[] = [
+  { href: '/calc/salary/', name: `${SALARY_YEAR} 연봉 실수령액 계산기`, desc: '연봉에서 4대보험과 소득세를 떼고 실제로 받는 월급을 계산합니다.', pic: 'work' },
+  { href: '/calc/interest/', name: '세후 이자 계산기', desc: '예금·적금·파킹통장 이자를 세금 15.4%를 뺀 실수령액으로 계산합니다.', pic: 'percent' },
+  { href: '/calc/parental-leave/', name: `${LEAVE_YEAR} 육아휴직 급여 계산기`, desc: '통상임금과 휴직 개월 수로 달마다 받는 급여와 총액을 계산합니다.', pic: 'calendar' },
+  { href: '/calc/childbirth/', name: '출산·육아 지원금 계산기', desc: '출생 순위와 아이 개월 수로 앞으로 받을 지원금 총액을 계산합니다.', pic: 'baby' },
+  { href: '/parking/', name: '파킹통장 금액별 순위', desc: '맡길 금액을 넣으면 실효 금리순으로 다시 정렬합니다.', pic: 'rank' },
 ];
-const TONE: Record<string, string> = {
-  emerald: 'from-emerald-50 hover:border-emerald-300 text-emerald-700',
-  violet: 'from-violet-50 hover:border-violet-300 text-violet-700',
-  sky: 'from-sky-50 hover:border-sky-300 text-sky-700',
-  amber: 'from-amber-50 hover:border-amber-300 text-amber-700',
-  rose: 'from-rose-50 hover:border-rose-300 text-rose-700',
-};
 const trail = [
   { name: '홈', path: '/' },
   { name: '계산기', path },
@@ -38,47 +33,56 @@ const jsonLd = [
 <BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd}>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
-    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">계산기</h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:hidden">입력한 값은 어디에도 전송되지 않습니다.</p>
+    <header class="index-top">
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">계산기</h1>
+      <p class="index-note max-sm:hidden"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3M12 15v2" /></svg>입력한 값은 어디에도 전송되지 않습니다.</p>
+    </header>
 
-    <ul class="mt-5 grid gap-3 max-sm:mt-3 max-sm:gap-2 sm:grid-cols-3">
-      {
-        TOOLS.map((t) => (
-          <li>
-            <a href={t.href} class:list={['page-card group flex h-full flex-col rounded-2xl border border-slate-200 bg-gradient-to-br to-white p-5 shadow-sm transition hover:shadow-md max-sm:min-h-14 max-sm:flex-row max-sm:items-center max-sm:justify-between max-sm:border-slate-200 max-sm:bg-white max-sm:bg-none max-sm:text-slate-500', TONE[t.tone]]}>
-              <span class="text-base font-extrabold text-slate-900">{t.name}</span>
-              <span class="mt-1 text-sm leading-relaxed text-slate-600 max-sm:hidden">{t.desc}</span>
-              <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold transition group-hover:gap-2 max-sm:mt-0"><span class="max-sm:sr-only">열기</span> <span aria-hidden="true">→</span></span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-
-    <section class="mt-10" aria-labelledby="salary-heading">
-      <h2 id="salary-heading" class="text-lg font-extrabold tracking-tight text-slate-900">연봉별 실수령액</h2>
-      <ul class="mt-3 flex flex-wrap gap-2">
+    <div class="index-calc">
+      <ul class="index-tools grid gap-3 max-sm:mt-3 max-sm:gap-2">
         {
-          SALARY_PRESETS.map((man) => (
+          TOOLS.map((t) => (
             <li>
-              <a href={`/calc/salary/${man}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">{manLabel(man)}</a>
+              <a href={t.href} class="index-row page-card flex h-full min-h-14 items-center justify-between rounded-2xl border border-slate-200 bg-white text-slate-500">
+                <svg class="index-pic" aria-hidden="true"><use href={`#index-${t.pic}`} /></svg>
+                <span class="index-copy text-base font-extrabold text-slate-900">{t.name}<small class="max-sm:hidden">{t.desc}</small></span>
+                <span class="inline-flex items-center gap-1 text-sm font-bold sm:hidden"><span class="sr-only">열기</span> <span aria-hidden="true">→</span></span>
+                <span class="index-do max-sm:hidden">열기</span>
+                <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>
+              </a>
             </li>
           ))
         }
       </ul>
-    </section>
 
-    <section class="mt-8" aria-labelledby="amount-heading">
-      <h2 id="amount-heading" class="text-lg font-extrabold tracking-tight text-slate-900">금액별 파킹통장 이자</h2>
-      <ul class="mt-3 flex flex-wrap gap-2">
-        {
-          PARKING_AMOUNTS.map((a) => (
-            <li>
-              <a href={`/parking/amount/${a.slug}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">{wonShort(a.amount)}</a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
+      <div class="index-side">
+        <section class="mt-10" aria-labelledby="salary-heading">
+          <h2 id="salary-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-money" /></svg>연봉별 실수령액</h2>
+          <ul class="index-sums mt-3 flex flex-wrap gap-2">
+            {
+              SALARY_PRESETS.map((man) => (
+                <li>
+                  <a href={`/calc/salary/${man}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600">{manLabel(man)}<svg aria-hidden="true"><use href="#index-open" /></svg></a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section class="mt-8" aria-labelledby="amount-heading">
+          <h2 id="amount-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-bank" /></svg>금액별 파킹통장 이자</h2>
+          <ul class="index-sums mt-3 flex flex-wrap gap-2">
+            {
+              PARKING_AMOUNTS.map((a) => (
+                <li>
+                  <a href={`/parking/amount/${a.slug}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600">{wonShort(a.amount)}<svg aria-hidden="true"><use href="#index-open" /></svg></a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+      </div>
+    </div>
+    <IndexPics names={[...TOOLS.map((t) => t.pic), 'money', 'bank']} />
   </div>
 </BaseLayout>

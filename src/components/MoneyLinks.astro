@@ -1,4 +1,5 @@
 ---
+import '../styles/pc/deal.css';
 import OfferCards from './OfferCards.astro';
 import { issuerAndName } from '../lib/display';
 import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE, CARDS, rankParking, activeCards } from '../lib/finance';
@@ -25,14 +26,14 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
 ---
 
 <section aria-labelledby="money-heading">
-  <h2 id="money-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">{heading}</h2>
+  <h2 id="money-heading" class="deal-head text-lg font-extrabold tracking-tight text-slate-900">{heading}</h2>
 
   <OfferCards placement={placement} tags={tags} class="mt-3" />
 
-  <div class="mt-3 grid gap-3 max-sm:mt-1.5 max-sm:gap-0 max-sm:divide-y max-sm:divide-slate-200 sm:grid-cols-3">
-    <a href="/parking/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-emerald-50 to-white p-5 shadow-sm max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-none max-sm:px-0 max-sm:py-3 max-sm:shadow-none transition hover:border-emerald-300 hover:shadow-md">
-      <span class="text-xs font-bold text-emerald-700">파킹통장 금리 비교</span>
-      <span class="mt-1.5 block text-base max-sm:mt-0.5 max-sm:text-[15px] font-extrabold text-slate-900">
+  <div class="deal-money mt-1.5 grid">
+    <a href="/parking/" class="max-sm:border-t max-sm:border-slate-200 max-sm:py-3 max-sm:transition max-sm:hover:border-emerald-300">
+      <span class="text-xs font-bold text-emerald-700 sm:text-slate-900">파킹통장 금리 비교</span>
+      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900">
         {topParking ? (
           <>
             <span class="whitespace-nowrap">1,000만 원 맡기면</span> <span class="whitespace-nowrap">하루 {won(topParking.perDay)}원</span>
@@ -41,20 +42,20 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
           '내 금액으로 금리 순위 보기'
         )}
       </span>
-      <span class="mt-1 block text-sm text-slate-600 max-sm:hidden">{topParking ? `${topParking.bank} ${topParking.product} 기준 · 세후` : '금액 구간·한도까지 반영한 실효 금리순'}</span>
-      <span class="mt-3 inline-flex max-sm:hidden items-center gap-1 text-sm font-bold text-emerald-700 transition group-hover:gap-2">비교표 보기 <span aria-hidden="true">→</span></span>
+      <span class="deal-sub max-sm:hidden">{topParking ? `${topParking.bank} ${topParking.product} 기준 · 세후` : '금액 구간·한도까지 반영한 실효 금리순'}</span>
+      <span class="deal-go max-sm:hidden">비교표 보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></span>
     </a>
-    <a href="/cards/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-sky-50 to-white p-5 shadow-sm max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-none max-sm:px-0 max-sm:py-3 max-sm:shadow-none transition hover:border-sky-300 hover:shadow-md">
-      <span class="text-xs font-bold text-sky-700">{cardMonth}월 카드 캐시백</span>
-      <span class="mt-1.5 block text-base max-sm:mt-0.5 max-sm:text-[15px] font-extrabold text-slate-900">{topCard ? `최대 ${won(topCard.cashback)}원 캐시백` : '신규 발급 캐시백 한눈에'}</span>
-      <span class="mt-1 block text-sm text-slate-600 max-sm:hidden">{topCard ? `${issuerAndName(topCard.issuer, topCard.name)} · ${won(topCard.spend_required)}원 이용 조건` : '이용 조건·연회비·마감일 비교'}</span>
-      <span class="mt-3 inline-flex max-sm:hidden items-center gap-1 text-sm font-bold text-sky-700 transition group-hover:gap-2">캐시백 표 보기 <span aria-hidden="true">→</span></span>
+    <a href="/cards/" class="max-sm:border-t max-sm:border-slate-200 max-sm:py-3 max-sm:transition max-sm:hover:border-sky-300">
+      <span class="text-xs font-bold text-sky-700 sm:text-slate-900">{cardMonth}월 카드 캐시백</span>
+      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900">{topCard ? `최대 ${won(topCard.cashback)}원 캐시백` : '신규 발급 캐시백 한눈에'}</span>
+      <span class="deal-sub max-sm:hidden">{topCard ? `${issuerAndName(topCard.issuer, topCard.name)} · ${won(topCard.spend_required)}원 이용 조건` : '이용 조건·연회비·마감일 비교'}</span>
+      <span class="deal-go max-sm:hidden">캐시백 표 보기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></span>
     </a>
-    <a href="/calc/" class="group rounded-2xl border border-slate-200 bg-gradient-to-br from-violet-50 to-white p-5 shadow-sm max-sm:rounded-none max-sm:border-x-0 max-sm:border-b-0 max-sm:bg-none max-sm:px-0 max-sm:py-3 max-sm:shadow-none transition hover:border-violet-300 hover:shadow-md">
-      <span class="text-xs font-bold text-violet-700">계산기</span>
-      <span class="mt-1.5 block text-base max-sm:mt-0.5 max-sm:text-[15px] font-extrabold text-slate-900">세후 이자·지원금 바로 계산</span>
-      <span class="mt-1 block text-sm text-slate-600 max-sm:hidden">예금·적금·파킹통장 이자, 출산·육아 지원금</span>
-      <span class="mt-3 inline-flex max-sm:hidden items-center gap-1 text-sm font-bold text-violet-700 transition group-hover:gap-2">계산기 열기 <span aria-hidden="true">→</span></span>
+    <a href="/calc/" class="max-sm:border-t max-sm:border-slate-200 max-sm:py-3 max-sm:transition max-sm:hover:border-violet-300">
+      <span class="text-xs font-bold text-violet-700 sm:text-slate-900">계산기</span>
+      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900">세후 이자·지원금 바로 계산</span>
+      <span class="deal-sub max-sm:hidden">예금·적금·파킹통장 이자, 출산·육아 지원금</span>
+      <span class="deal-go max-sm:hidden">계산기 열기<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></span>
     </a>
   </div>
 </section>

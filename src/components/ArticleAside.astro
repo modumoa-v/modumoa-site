@@ -1,13 +1,15 @@
 ---
+import '../styles/pc/article.css';
+
 /**
- * 글 화면의 오른쪽 안내 칸 — 넓은 화면(본문 칸 64rem 이상)에서만 보이고 스크롤을 따라온다.
- * 고정 위치(6.5625rem)는 헤더 73px + 화면 위 여백 32px — 처음 놓이는 자리와 같아서 스크롤을 시작해도 움직이지 않는다. 위 여백을 바꾸면 함께 바꾼다.
- * 목차와 관련 링크를 두어 본문 옆이 비지 않게 한다. 좁은 화면에서는 나오지 않는다.
+ * 글 화면의 안내 칸 (목차, 관련 링크) — 모양과 자리는 styles/pc/article.css. 휴대폰에서는 나오지 않는다.
+ * 950px 이상은 본문 오른쪽에서 스크롤을 따라오고, 그보다 좁으면 목차가 본문 머리로, 나머지가 본문 아래로 간다.
  */
 interface LinkItem {
   href: string;
   label: string;
   sub?: string;
+  date?: string;
 }
 interface Props {
   toc?: { slug: string; text: string }[];
@@ -20,46 +22,70 @@ interface Props {
 }
 const { toc = [], tocExtra = [], linksHeading = '', links = [], moreHref, moreLabel } = Astro.props;
 const tocItems = [...toc.map((h) => ({ href: `#${h.slug}`, text: h.text })), ...tocExtra];
-const BOX = 'rounded-2xl border border-slate-200 bg-white p-4 shadow-sm';
 ---
 
-<aside class="hidden @5xl:sticky @5xl:top-[6.5625rem] @5xl:block @5xl:max-h-[calc(100vh-7.5rem)] @5xl:overflow-y-auto" aria-label="이 글 안내" data-track-section="article-aside">
-  <div class="flex flex-col gap-3">
-    <slot name="top" />
-    {
-      tocItems.length > 1 && (
-        <nav class={BOX} aria-label="목차">
-          <p class="text-xs font-bold text-slate-500">목차</p>
-          <ol class="mt-2 space-y-1.5 text-sm">
-            {tocItems.map((t) => (
-              <li>
-                <a href={t.href} class="block text-slate-700 hover:text-emerald-700 hover:underline">{t.text}</a>
-              </li>
-            ))}
-          </ol>
-        </nav>
-      )
-    }
-    {
-      links.length > 0 && (
-        <nav class={BOX} aria-label={linksHeading}>
-          <p class="text-xs font-bold text-slate-500">{linksHeading}</p>
-          <ul class="mt-2 divide-y divide-slate-100">
-            {links.map((l) => (
-              <li>
-                <a href={l.href} class="group block py-2">
-                  {l.sub && <span class="block text-[11px] font-semibold text-emerald-700">{l.sub}</span>}
-                  <span class="block text-sm font-semibold leading-snug text-slate-800 group-hover:text-emerald-700">{l.label}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          {moreHref && (
-            <a href={moreHref} class="mt-1 inline-block whitespace-nowrap text-xs font-bold text-emerald-700 hover:underline">{moreLabel} →</a>
-          )}
-        </nav>
-      )
-    }
-    <slot />
-  </div>
+<aside class="article-aside hidden" aria-label="이 글 안내" data-track-section="article-aside">
+  <slot name="top" />
+  {
+    tocItems.length > 1 && (
+      <nav class="article-toc" aria-label="목차">
+        <p class="article-side-head">목차</p>
+        <ol>
+          {tocItems.map((t, i) => (
+            <li>
+              <a href={t.href} aria-current={i === 0 ? 'location' : undefined}>{t.text}</a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+    )
+  }
+  {
+    links.length > 0 && (
+      <nav class="article-others" aria-label={linksHeading}>
+        <p class="article-side-head">{linksHeading}</p>
+        <ul>
+          {links.map((l) => (
+            <li>
+              <a href={l.href}>
+                {l.sub && <small><b>{l.sub}</b>{l.date && ` · ${l.date}`}</small>}
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        {moreHref && <a href={moreHref} class="article-link">{moreLabel}</a>}
+      </nav>
+    )
+  }
+  <slot />
 </aside>
+
+<script>
+  // 목차에서 지금 읽는 곳을 표시한다. 바로 앞에 누른 항목이 화면에 있고 더 내릴 수 없으면 그 항목
+  const toc = [...document.querySelectorAll<HTMLAnchorElement>('.article-toc a')];
+  const spots = toc.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+  if (toc.length) {
+    let waiting = false;
+    const mark = () => {
+      waiting = false;
+      const tops = spots.map((el) => el?.getBoundingClientRect().top ?? Infinity);
+      let now = Math.max(0, tops.findLastIndex((y) => y <= 130));
+      const picked = toc.findIndex((a) => a.hash === location.hash);
+      const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      if (atEnd && picked > now && tops[picked] < innerHeight) now = picked;
+      toc.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
+    };
+    // 목차는 PC 에만 있다. 창을 넓히면 바로 맞도록 폭은 그때그때 본다
+    const wide = matchMedia('(width >= 640px)');
+    const later = () => {
+      if (!wide.matches) return;
+      if (!waiting) requestAnimationFrame(mark);
+      waiting = true;
+    };
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('resize', later);
+    addEventListener('hashchange', later);
+    later();
+  }
+</script>

@@ -1,0 +1,152 @@
+/* 「오늘의 정리」 목록 화면의 PC 모양 (휴대폰은 원래 그대로) */
+@media (width >= 640px) {
+  .daily-top { padding-bottom: 21px; border-bottom: 1px solid var(--color-slate-200); }
+  .daily-deck { display: flex; justify-content: space-between; align-items: center; gap: 14px; color: var(--color-slate-500); letter-spacing: -0.025em; }
+  .daily-deck time { margin: 0; color: var(--color-slate-500); font-size: 13.5px; letter-spacing: -0.01em; }
+
+  .daily-pc, .daily-archive { --gutter: 40px; font-weight: 500; line-height: 1.45; letter-spacing: -0.025em; }
+  .daily-pc :is(em, i) { font-style: normal; }
+  .daily-pc svg { flex: none; }
+  .daily-pc > section + section, section.daily-pc { margin-top: 34px; }
+
+  /* 오늘 글 | 오늘 한눈에 */
+  .daily-lead { display: grid; grid-template-columns: minmax(0, 1fr) 41%; align-items: center; margin: 27px 0 36px; }
+  .daily-lead:not(:has(.daily-story)) { grid-template-columns: minmax(0, 1fr); }
+  .daily-story { position: relative; padding-right: var(--gutter); }
+  .daily-edition { color: var(--brand); font-size: 16px; font-weight: 780; }
+  .daily-edition time { margin-left: 8px; color: var(--color-slate-500); font-size: 14px; font-weight: 535; }
+  .daily-story h2 { margin: 5px 0 9px; color: var(--color-slate-900); font-size: 28px; font-weight: 810; line-height: 1.3; letter-spacing: -0.04em; }
+  .daily-summary { color: var(--color-slate-500); font-size: 16px; font-weight: 485; line-height: 1.65; text-wrap: pretty; }
+  .daily-summary span { display: block; }
+  .daily-actions { display: flex; align-items: center; gap: 24px; margin-top: 19px; }
+  .daily-read { display: flex; flex: none; align-items: center; gap: 9px; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--brand); color: var(--paper); font-size: 15px; font-weight: 700; }
+  .daily-read:hover { background: var(--color-slate-900); }
+  /* 글 소개 어디를 눌러도 글로 간다 */
+  .daily-read::after { content: ''; position: absolute; inset: 0; }
+  .daily-read svg, .daily-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
+  .daily-same { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 12px; min-width: 0; color: var(--color-slate-500); font-size: 14px; }
+  .daily-same p { flex: none; }
+  .daily-same a { display: block; padding-block: 2px; color: var(--color-slate-900); font-weight: 630; }
+  .daily-same b { margin-right: 4px; font-weight: 740; }
+  .daily-pc a:is(.daily-more, .daily-apptech):hover, .daily-same a:hover, .daily-days a:hover { color: var(--brand); }
+
+  .daily-glance { padding-left: var(--gutter); border-left: 1px solid var(--color-slate-200); }
+  .daily-lead:not(:has(.daily-story)) .daily-glance { padding-left: 0; border: 0; }
+  .daily-glance h2 { color: var(--color-slate-900); font-size: 20px; font-weight: 790; letter-spacing: -0.04em; }
+  .daily-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 21px; }
+  .daily-stats a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .daily-stats a + a { border-left: 1px solid var(--color-slate-200); }
+  .daily-stats span { display: flex; align-items: baseline; gap: 3px; font-size: 16px; font-weight: 650; line-height: 1.15; }
+  .daily-stats strong { font-size: 36px; font-weight: 815; letter-spacing: -0.045em; }
+  .daily-stats a:hover, .daily-stats a:nth-child(2) span { color: var(--brand); }
+  .daily-apptech { display: flex; align-items: center; gap: 10px; padding-top: 17px; border-top: 1px solid var(--color-slate-200); }
+  .daily-apptech i { color: var(--brand); font-size: 22px; font-weight: 850; line-height: 1; }
+  .daily-apptech strong { font-size: 16.5px; font-weight: 750; letter-spacing: -0.035em; }
+  .daily-apptech small { color: var(--color-slate-500); font-size: 14px; }
+  .daily-more { display: flex; flex: none; align-items: center; gap: 5px; font-size: 14.5px; font-weight: 640; white-space: nowrap; }
+  .daily-apptech .daily-more { margin-left: auto; font-size: 14px; }
+
+  /* 구역 제목 */
+  .daily-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .daily-head, .daily-archive h2 { padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
+  :is(.daily-head, .daily-archive) h2 { color: var(--color-slate-900); font-size: 23px; font-weight: 805; line-height: 1.45; letter-spacing: -0.045em; }
+  .daily-head em { color: var(--brand); letter-spacing: -0.03em; }
+  .daily-head h2 small { margin-left: 9px; font-size: 17px; font-weight: 675; letter-spacing: -0.025em; }
+  .daily-head .daily-more { color: var(--color-slate-500); }
+
+  /* 이벤트 줄 */
+  .daily-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+  .daily-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 17px 4px; border-bottom: 1px solid var(--color-slate-200); }
+  .daily-row:hover { background: #f8f6ee; }
+  .daily-row .ec-tile { grid-area: auto; width: 60px; height: 52px; border-radius: 8px; }
+  .daily-row .ec-tile svg { width: 29px; height: 29px; }
+  .daily-text { display: flex; flex-direction: column; min-width: 0; }
+  .daily-row h3 { margin-top: 4px; font-size: 15px; font-weight: 535; line-height: 1.4; }
+  .daily-row h3 a { outline: none; }
+  .daily-row h3 a::after { content: ''; position: absolute; inset: 0; }
+  .daily-row h3 a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; }
+  .daily-prize, .daily-quiz h3, .daily-text:not(:has(.daily-prize, .daily-sub)) h3 { margin: 0; color: var(--color-slate-900); font-size: 18.5px; font-weight: 765; line-height: 1.35; letter-spacing: -0.035em; text-wrap: balance; }
+  .daily-prize { order: -1; }
+  .daily-prize.is-long { font-size: 17px; letter-spacing: -0.045em; }
+  .daily-prize small { margin-left: 8px; color: var(--color-slate-500); font-size: 14px; font-weight: 535; letter-spacing: -0.02em; white-space: nowrap; }
+  .daily-row:hover .daily-prize, .daily-quiz:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .daily-by { display: flex; flex-wrap: wrap; align-items: center; margin-top: 4px; color: var(--color-slate-500); font-size: 14px; line-height: 1.4; }
+  .daily-by b { font-weight: 590; }
+  .daily-row:not(.daily-quiz) .daily-by { display: block; }
+  .daily-row:not(.daily-quiz) .daily-by span::before { content: ''; display: inline-block; height: 12px; margin: 0 8px; border-left: 1px solid var(--color-slate-300); vertical-align: -1px; }
+  .daily-end { min-width: 74px; text-align: center; font-size: 15.5px; white-space: nowrap; }
+  .daily-end b { background: none; color: var(--color-slate-900); font-weight: 720; }
+  .daily-end b.bg-rose-500 { color: var(--brand-ink); }
+  .daily-end small { display: block; margin-top: 4px; color: var(--color-slate-500); font-size: 13.5px; font-weight: 495; letter-spacing: -0.01em; }
+
+  /* 정답 줄 */
+  .daily-quiz { grid-template-columns: minmax(0, 1fr) 118px; padding-block: 20px; }
+  .daily-quiz .daily-by { gap: 0 9px; margin: 0 0 6px; }
+  .daily-quiz .daily-by b { color: var(--color-slate-900); }
+  .daily-quiz .daily-by strong { background: none; color: var(--color-slate-900); font-weight: 760; }
+  .daily-quiz .daily-by strong.bg-rose-500 { color: var(--brand); }
+  .daily-sub { margin-top: 4px; font-size: 15px; font-weight: 535; line-height: 1.4; }
+  .daily-how { margin-top: 4px; color: var(--color-slate-500); font-size: 14px; }
+  .daily-answer { position: relative; z-index: 1; padding-left: 14px; border-left: 1px solid var(--color-slate-200); color: var(--color-slate-900); font-size: 21px; font-weight: 805; letter-spacing: -0.04em; text-align: center; cursor: text; }
+  .daily-answer.is-long { font-size: 16px; line-height: 1.35; text-wrap: balance; }
+  .daily-answer small { display: block; margin-bottom: 3px; color: var(--brand); font-size: 14px; font-weight: 730; line-height: 1.45; }
+
+  /* 날짜별 글 */
+  .daily-days > li { display: grid; grid-template-columns: 124px minmax(0, 1fr); padding: 12px 4px; border-bottom: 1px solid var(--color-slate-200); }
+  .daily-days time { padding-block: 6px; color: var(--color-slate-500); font-size: 14px; line-height: 24px; letter-spacing: -0.01em; }
+  .daily-days ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+  .daily-days a { display: flex; align-items: baseline; gap: 10px; padding-block: 6px; font-size: 16px; font-weight: 640; line-height: 24px; }
+  .daily-days b { flex: none; min-width: 84px; color: var(--brand-ink); font-size: 14px; font-weight: 730; }
+}
+
+@media (640px <= width <= 1250px) {
+  .daily-pc, .daily-archive { --gutter: 30px; }
+  .daily-row { gap: 13px; padding-inline: 1px; }
+  .daily-actions { gap: 16px; }
+  .daily-same { gap: 8px; }
+  .daily-row .ec-tile { width: 54px; height: 46px; }
+  .daily-prize, .daily-quiz h3 { font-size: 17.5px; }
+}
+@media (640px <= width <= 1100px) {
+  .daily-pc, .daily-archive { --gutter: 24px; }
+  .daily-summary span { display: inline; }
+  .daily-same { display: block; font-size: 13.5px; }
+  .daily-apptech { gap: 6px; }
+  .daily-apptech strong { font-size: 15px; }
+  .daily-apptech small { font-size: 13px; }
+  .daily-row:not(.daily-quiz) { grid-template-columns: auto minmax(0, 1fr); gap: 5px 13px; align-content: center; }
+  .daily-row .ec-tile { grid-row: 1 / 3; }
+  .daily-end { grid-column: 2; display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .daily-end small { margin: 0; }
+  .daily-quiz { grid-template-columns: minmax(0, 1fr) 96px; }
+  .daily-answer { padding-left: 8px; font-size: 18px; }
+  .daily-answer.is-long { font-size: 15px; }
+  .daily-days > li { grid-template-columns: 96px minmax(0, 1fr); }
+}
+@media (640px <= width <= 940px) {
+  .daily-lead { margin: 22px 0 28px; }
+  .daily-stats a { font-size: 14px; }
+  .daily-stats strong { font-size: 29px; }
+  .daily-story h2 { font-size: 22px; }
+  .daily-summary { font-size: 14px; }
+  .daily-read { gap: 5px; padding: 0 11px; font-size: 14px; }
+  .daily-same { font-size: 12.5px; }
+  .daily-actions { gap: 12px; margin-top: 14px; }
+  .daily-apptech { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; }
+  .daily-apptech :is(i, .daily-more) { grid-row: 1 / 3; }
+  .daily-apptech .daily-more { grid-column: 3; }
+  .daily-list, .daily-days ul { grid-template-columns: minmax(0, 1fr); }
+  .daily-row:not(.daily-quiz) { grid-template-columns: auto minmax(0, 1fr) auto; gap: 17px; padding-block: 14px; }
+  .daily-row .ec-tile { grid-row: auto; }
+  .daily-end { grid-column: auto; display: block; font-size: 15.5px; }
+  .daily-end small { margin-top: 4px; }
+  .daily-quiz { grid-template-columns: minmax(0, 1fr) 130px; }
+  .daily-answer { font-size: 20px; }
+  .daily-answer.is-long { font-size: 16px; }
+}
+/* 태블릿보다 좁으면 오늘 글 아래에 오늘 한눈에를 놓는다 */
+@media (640px <= width < 768px) {
+  .daily-lead { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .daily-story { padding-right: 0; }
+  .daily-glance { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--color-slate-200); }
+}

@@ -1,4 +1,5 @@
 ---
+import '../styles/pc/cards.css';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import SampleNotice from '../components/SampleNotice.astro';
@@ -15,6 +16,19 @@ const path = '/cards/';
 const cards = activeCards(BUILD_DATE);
 const [year, month] = CARDS.month.split('-').map(Number);
 const top = cards[0];
+
+// PC 비교표: 한 단에 3~4장. 마지막 단에 빈칸이 적게 남는 쪽을 고른다
+const gap = (n: number) => (n - (cards.length % n)) % n;
+const cols = cards.length <= 4 ? cards.length : gap(3) < gap(4) ? 3 : 4;
+const blocks = [...Array(Math.ceil(cards.length / (cols || 1))).keys()];
+/** 마감일이 모두 같으면 PC 에서는 제목 옆에 한 번만 적는다 */
+const oneDeadline = top && cards.every((c) => c.deadline === top.deadline) ? top.deadline : '';
+/** 쿠폰 색 — 카드사마다 하나 (색은 global.css 의 data-tint) */
+const TINTS = ['pay', 'food', 'coffee', 'voucher', 'tech', 'other'];
+const issuers = [...new Set(cards.map((c) => c.issuer))];
+const tintOf = (issuer: string) => TINTS[issuers.indexOf(issuer) % TINTS.length];
+/** 「대상」 끝의 괄호 설명을 따로 뗀다 */
+const splitTarget = (text = '') => text.match(/^(.*[^\s(])(\([^()]*\))$/)?.slice(1) ?? [text, ''];
 
 const title = `${year}년 ${month}월 신용카드 캐시백 비교`;
 const description =
@@ -42,7 +56,7 @@ const jsonLd = [
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="cards" ogImage="/og/page/cards.png" noindex={CARDS_IS_SAMPLE} jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="cards-page page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
 
     <header class="mt-4">
@@ -51,20 +65,39 @@ const jsonLd = [
         <span class="max-sm:hidden">신규 발급 캐시백을 금액이 큰 순서로 정리했습니다.</span>{' '}
         <time data-bar-time datetime={CARDS.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt(CARDS.updated_at)} 갱신</time>
       </p>
+      {oneDeadline && <p class="cards-closing max-sm:hidden" data-deadline={oneDeadline}><span>마감</span> <strong>{formatDateShort(oneDeadline)}</strong> <b data-dday>{ddayLabel(oneDeadline, BUILD_DATE)}</b></p>}
     </header>
 
     {CARDS_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 표의 카드와 금액" /></div>}
 
     {cards.length === 0 && <p class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">진행 중인 캐시백 이벤트가 없습니다.</p>}
 
-    <ol class="mt-5 space-y-3 max-sm:mt-3">
+    <ol class="cards-table mt-5 space-y-3 max-sm:mt-3" data-one-deadline={oneDeadline ? '' : undefined} style={`--cols:${cols}`}>
+      {/* PC 비교표의 왼쪽 항목 이름과 단 사이 간격. 카드마다 같은 이름이 들어 있어 읽어 주는 기기에는 감춘다 */}
+      {
+        blocks.map((b) => (
+          <>
+            <li class="cards-labels max-sm:hidden" aria-hidden="true" style={`--row:${b * 10 + 1}`}>
+              <span class="cards-sort">캐시백 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v17m-7-7 7 7 7-7" /></svg></span>
+              <span>신용카드</span>
+              <span>이용 조건</span>
+              <span>연회비</span>
+              <span>실수령<small>(연회비 차감)</small></span>
+              <span>마감</span>
+              <span>대상</span>
+              <span>신청 경로</span>
+            </li>
+            <li class="cards-gap max-sm:hidden" aria-hidden="true" style={`--row:${b * 10 + 10}`} />
+          </>
+        ))
+      }
       {
         cards.map((c, i) => {
           const diff = daysBetween(BUILD_DATE, c.deadline);
           return (
             <>
-              <li class="page-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" data-deadline={c.deadline}>
-                <div class="flex flex-wrap items-start justify-between gap-3">
+              <li class="cards-item page-card rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5" data-deadline={c.deadline} data-tint={tintOf(c.issuer)}>
+                <div class="cards-top flex flex-wrap items-start justify-between gap-3">
                   <div class="min-w-0">
                     <p class="flex flex-wrap items-center gap-2 text-slate-500">
                       <span class="flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-xs font-bold text-white">{i + 1}</span>
@@ -73,7 +106,7 @@ const jsonLd = [
                     </p>
                     <h2 class="mt-1 text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-xl">{c.name}</h2>
                   </div>
-                  <p class="text-right">
+                  <p class="cards-cash text-right">
                     <span class="block text-[13px] font-semibold text-slate-500">캐시백</span>
                     <span class="block whitespace-nowrap text-[28px] font-extrabold leading-tight tabular-nums tracking-tight text-emerald-700 sm:text-3xl">{won(c.cashback)}<span class="text-base">원</span></span>
                   </p>
@@ -85,7 +118,7 @@ const jsonLd = [
                   <div><dt class="text-[13px] text-slate-500">실수령 (연회비 차감)</dt><dd class="font-bold tabular-nums text-slate-900">{won(c.cashback - c.annual_fee)}원</dd></div>
                   <div><dt class="text-[13px] text-slate-500">마감</dt><dd class="font-bold text-slate-900">{formatDateShort(c.deadline)}</dd></div>
                 </dl>
-                <p class="mt-3.5 text-[15px] leading-relaxed text-slate-700"><span class="mr-1 text-[13px] font-semibold text-slate-500">대상</span>{c.target}</p>
+                <p class="cards-target mt-3.5 text-[15px] leading-relaxed text-slate-700"><span class="cards-key mr-1 text-[13px] font-semibold text-slate-500">대상</span><span class="sm:hidden">{c.target}</span><span class="max-sm:hidden">{splitTarget(c.target)[0]}{splitTarget(c.target)[1] && <span class="cards-sub">{splitTarget(c.target)[1]}</span>}</span></p>
                 {(c.conditions.length > 0 || c.note) && (
                   <details class="group/cond mt-2.5">
                     <summary class="inline-flex min-h-9 cursor-pointer select-none items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 text-[13px] font-bold text-slate-600 hover:border-emerald-300 hover:text-emerald-700">
@@ -99,9 +132,9 @@ const jsonLd = [
                   </details>
                 )}
 
-                <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
-                  <span class="text-[13px] text-slate-500">신청 경로: {c.channel}{c.review_no && ` · ${c.review_no}`}</span>
-                  <a
+                <div class="cards-foot mt-3 flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[13px] text-slate-500"><span class="sm:hidden">신청 경로: {c.channel}</span><span class="max-sm:hidden"><span class="cards-key">신청 경로: </span>{c.channel}</span>{c.review_no && ` · ${c.review_no}`}</span>
+                  {(c.affiliate_url || c.url) && <a
                     href={c.affiliate_url || c.url}
                     target="_blank"
                     rel={c.affiliate_url ? 'sponsored nofollow noopener' : 'nofollow noopener'}
@@ -109,10 +142,10 @@ const jsonLd = [
                   >
                     {c.affiliate_url && <span class="rounded bg-amber-200 px-1 text-[10px] text-amber-900">제휴</span>}
                     이벤트 안내 보기 <span aria-hidden="true">↗</span>
-                  </a>
+                  </a>}
                 </div>
               </li>
-              {i === 2 && cards.length > 4 && <li class="empty:hidden"><AdSlot placement="infeed" /></li>}
+              {i === 2 && cards.length > 4 && <li class="cards-ad empty:hidden"><AdSlot placement="infeed" /></li>}
             </>
           );
         })

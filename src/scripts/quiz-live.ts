@@ -3,6 +3,7 @@
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
 import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
+import { markRuns, placeGroups, unitsOf } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -27,16 +28,23 @@ function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, liv
   return { date: day, items: uniqueQuiz([...base.items, ...(newer ? fresh : fresh.filter((q) => !have.has(appOf(q))))]) };
 }
 
-function fill(group: HTMLElement, rows: QuizRow[], label?: string) {
+function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) {
   const list = $('[data-quiz-rows]', group);
   if (!list || !tpl) return;
   list.replaceChildren(
-    ...rows.map((r) => {
+    ...markRuns(rows, app).map((r) => {
       const el = (tpl.content.cloneNode(true) as DocumentFragment).querySelector<HTMLElement>('[data-quiz-row]')!;
-      for (const [k, v] of [['t', r.title], ['s', r.sub], ['q', r.question], ['a', r.answer]]) {
+      for (const [k, v] of [['t', r.title], ['p', r.short], ['s', r.sub], ['q', r.question], ['a', r.answer]]) {
         const cell = $(`[data-${k}]`, el)!;
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
+      }
+      el.dataset.run = String(r.run);
+      if (r.run > 1) el.style.setProperty('--run', String(r.run));
+      if (r.run !== 1) {
+        const sub = document.createElement('small');
+        sub.textContent = r.sub;
+        $('[data-r]', el)!.replaceChildren(r.round, sub);
       }
       return el;
     }),
@@ -68,15 +76,23 @@ if (box?.textContent && tpl) {
     }
     text('[data-quiz-basis]', basisText(date, today));
     if (base.mode === 'all') {
+      const units: { key: string; units: number }[] = [];
+      const now: Record<string, string> = {};
       for (const a of [...apps, { ...REST, slots: rest }]) {
         const el = $(`[data-quiz-group="${a.key}"]`);
         if (!el) continue;
-        if (a.key === REST.key) fill(el, a.slots.map((q) => fullRow(q, date)));
-        else {
-          const g = groupRows(a.label, a.slots.map((q) => briefRow(q, a.label)));
-          fill(el, g.rows, g.label);
-        }
+        const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, a.slots.map((q) => briefRow(q, a.label)));
+        fill(el, g.rows, a.key === REST.key ? '' : a.label, g.label);
+        units.push({ key: a.key, units: unitsOf(g.rows) });
+        now[a.key] = el.hidden ? '' : el.style.getPropertyValue('--col').trim();
         el.hidden = a.slots.length === 0;
+      }
+      // PC 두 단의 자리를 새 개수에 맞춘다
+      for (const [key, p] of Object.entries(placeGroups(units, now))) {
+        const el = $(`[data-quiz-group="${key}"]`)!;
+        el.style.setProperty('--col', p.col);
+        el.style.setProperty('--row', p.row);
+        el.toggleAttribute('data-wide', p.wide);
       }
       const waiting = apps.filter((a) => !a.slots.length);
       text('#quiz-waiting [data-names]', waiting.map((a) => `${a.label}(${a.hint})`).join(' · '));
@@ -86,7 +102,7 @@ if (box?.textContent && tpl) {
     }
     const app = APPTECH_APPS.find((a) => a.key === base.mode)!;
     const el = $(`[data-quiz-group="${app.key}"]`)!;
-    fill(el, groupRows(app.label, items.map((q) => fullRow(q, date, app.label))).rows);
+    fill(el, groupRows(app.label, items.map((q) => fullRow(q, date, app.label))).rows, app.label);
     $('#quiz-none')!.hidden = true;
     const name = quizName(app, items);
     text('[data-quiz-name]', name);

@@ -1,35 +1,72 @@
 ---
 import { dealNotes, extraNeeds, parseHint, type EventItem } from '../lib/events';
+import { PRIZES, prizeOf, splitReward } from '../lib/prize';
 
-/** 상세 화면의 알맹이: 경품 → 정답·참여 방법 → 이 이벤트에만 붙는 조건. 마감된 이벤트에서는 비슷한 이벤트 아래로 내려간다 */
+/**
+ * 상세 화면의 알맹이: 경품 → 정답·참여 방법 → 이 이벤트에만 붙는 조건. 마감된 이벤트에서는 비슷한 이벤트 아래로 내려간다.
+ * PC 에서는 경품이 왼쪽 쿠폰, 나머지가 오른쪽 줄이라 따로 부른다 (모양은 src/styles/pc/deal.css). 참여 방법 줄 끝의 딱지는 slot 으로 받는다.
+ */
 interface Props {
   item: EventItem;
+  part: 'prize' | 'how';
 }
-const { item } = Astro.props;
+const { item, part } = Astro.props;
 const { method, answer } = parseHint(item);
 const extra = extraNeeds(item);
 const notes = dealNotes(item);
+
+const reward = item.reward || '경품 정보는 원문 공지에서 확인하세요';
+const { name, people } = splitReward(reward);
+/** 쿠폰 색은 경품 종류를 따른다. 회색은 마감된 쿠폰에만 쓰므로 기타 경품은 민트 */
+const prize = prizeOf(item.reward);
+const tint = prize === 'other' ? 'pay' : prize;
+const kinds = PRIZES.find((p) => p.key === prize)!.label.split('·');
+/** 이름이 길면 쿠폰 글자를 줄인다 */
+const size = name.length > 60 ? 's' : name.length > 26 ? 'm' : undefined;
+/** 「유튜브 구독 참여 · 로그인 필요」 → 할 일은 굵게, 뒤의 조건은 옅게 (PC). 폰은 글자가 미세하게 밀리지 않게 나누지 않은 글을 따로 둔다 */
+const cut = method.search(/ [·—] /);
 ---
 
-<div class="mt-5 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-4 max-sm:mt-3 max-sm:rounded-xl max-sm:border-0 max-sm:p-3 sm:p-5">
-  <p class="text-xs font-bold tracking-wider text-emerald-700">경품·보상</p>
-  <p class="mt-1 text-lg font-extrabold leading-snug text-emerald-950 sm:text-xl">{item.reward || '경품 정보는 원문 공지에서 확인하세요'}</p>
-</div>
+{
+  part === 'prize' && (
+    <div class="deal-coupon mt-3 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-50/60 p-3" data-tint={tint} data-size={size}>
+      <div class="deal-copy">
+        <p class="text-xs font-bold tracking-wider text-emerald-700"><span>경품·보상</span></p>
+        <p class="mt-1 text-lg font-extrabold leading-snug text-emerald-950">{people ? <><span class="sm:hidden">{reward}</span><span class="max-sm:hidden">{name}</span></> : reward}</p>
+      </div>
+      <div class="deal-stub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#p-${prize}`} /></svg>
+        {people ? <><small>당첨 인원</small><b>{people}</b></> : <span>{kinds.map((k, i) => <>{i > 0 && <>·<wbr /></>}{k}</>)}</span>}
+        <i aria-hidden="true"></i>
+      </div>
+    </div>
+  )
+}
 
-<!-- 정답·참여 방법: 방문자가 가장 먼저 찾는 정보 -->
-<div class="mt-3 rounded-2xl border border-sky-200 bg-sky-50/60 p-4 max-sm:mt-2 max-sm:rounded-xl max-sm:border-0 max-sm:p-3 sm:p-5">
-  <p class="text-xs font-bold tracking-wider text-sky-700">{answer ? '정답 · 참여 방법' : '참여 방법'}</p>
-  {
-    answer && (
-      <p class="mt-2 flex flex-wrap items-center gap-2">
-        <span class="rounded-md bg-sky-600 px-2 py-0.5 text-xs font-bold text-white">정답</span>
-        <span class="text-xl font-extrabold text-sky-950 sm:text-2xl">{answer}</span>
-      </p>
-    )
-  }
-  <p class:list={['text-lg font-extrabold leading-snug text-sky-950 sm:text-xl', answer ? 'mt-2' : 'mt-1']}>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</p>
-  {extra.length > 0 && <p class="mt-1.5 text-[15px] font-bold text-sky-900">함께 필요한 것: {extra.join(' · ')}</p>}
-  {!answer && item.tags.includes('퀴즈') && <p class="mt-2 text-xs text-sky-800">정답은 아직 확인되지 않았습니다.</p>}
-</div>
-
-{notes.length > 0 && <div class="mt-3 text-[13px] font-semibold leading-relaxed text-slate-700">{notes.map((n) => <p class="mb-1">{n}</p>)}</div>}
+<!-- 정답·참여 방법: 방문자가 가장 먼저 찾는 정보. 앞의 deal-k 가 PC 줄의 이름 칸, deal-v 가 내용 칸 -->
+{
+  part === 'how' && (
+    <>
+      <div class="deal-how mt-2 rounded-xl bg-sky-50/60 p-3">
+        <p class="deal-k text-xs font-bold tracking-wider text-sky-700">{answer ? <><span class="sm:hidden">정답 · 참여 방법</span><span class="max-sm:hidden">참여 방법</span></> : '참여 방법'}</p>
+        {answer && (
+          <p class="deal-answer mt-2 flex flex-wrap items-center gap-2">
+            <span class="deal-k rounded-md bg-sky-600 px-2 py-0.5 text-xs font-bold text-white">정답</span>
+            <span class="deal-v text-xl font-extrabold text-sky-950">{answer}</span>
+          </p>
+        )}
+        <p class:list={['deal-v text-lg font-extrabold leading-snug text-sky-950', answer ? 'mt-2' : 'mt-1']}>
+          {cut > 0 ? <><span class="sm:hidden">{method}</span><span class="max-sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{method.slice(cut)}</span></span></> : <span>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</span>}
+          <slot />
+        </p>
+        {extra.length > 0 && (
+          <p class="deal-pair mt-1.5 text-[15px] font-bold text-sky-900"><span class="sm:hidden">함께 필요한 것: {extra.join(' · ')}</span><span class="deal-k max-sm:hidden">함께 필요</span><span class="deal-v max-sm:hidden">{extra.join(' · ')}</span></p>
+        )}
+        {!answer && item.tags.includes('퀴즈') && (
+          <p class="deal-pair deal-wait mt-2 text-xs text-sky-800"><span class="deal-k max-sm:hidden">정답</span><span class="sm:hidden">정답은 아직 확인되지 않았습니다.</span><span class="deal-v max-sm:hidden">아직 확인되지 않았습니다.</span></p>
+        )}
+      </div>
+      {notes.length > 0 && <div class="deal-notes mt-3 text-[13px] font-semibold leading-relaxed text-slate-700">{notes.map((n) => <p class="mb-1">{n}</p>)}</div>}
+    </>
+  )
+}

@@ -43,8 +43,6 @@ const QUICK_ICON: Record<string, string> = {
 };
 /** 휴대폰에서 상세필터를 열면 먼저 보이는 플랫폼·경품 조건 (방문 기록에서 많이 눌린 것). 나머지는 「전체 필터」로 편다 */
 const COMMON = ['insta', 'youtube', 'form', 'high'];
-/** 상세필터의 난이도 칩. 「복잡」은 골라 찾는 사람이 거의 없어 두지 않는다 (카드의 표시는 남는다) */
-const LEVEL_CHIPS = LEVELS.filter((l) => l !== '복잡');
 // 목록은 기본 정렬(LIST.defaultSort — 추천순: 쉽고 마감이 가까운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
 const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
 const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.label ?? '';
@@ -112,11 +110,12 @@ const ROW_LABEL = 'w-10 shrink-0 whitespace-nowrap text-xs font-semibold text-sl
 const COUNT = 'inline-block text-center text-[11px] font-bold tabular-nums opacity-70';
 /** 칩 숫자 칸의 폭을 전체 기준 자릿수로 고정한다 — 조건을 눌러 숫자가 줄어도 칩 폭이 변하지 않아 줄이 흔들리지 않는다 */
 const cw = (n: number | undefined) => `min-width:${String(n ?? 0).length}ch`;
-const LEVEL_DOT: Record<string, string> = { 간단: 'bg-emerald-500', 쉬움: 'bg-sky-500', 보통: 'bg-amber-500' };
+const LEVEL_DOT: Record<string, string> = { 간단: 'bg-emerald-500', 쉬움: 'bg-sky-500', 보통: 'bg-amber-500', 복잡: 'bg-rose-400' };
 const LEVEL_HELP: Record<string, string> = {
   간단: '폼 설문·투표·정답을 아는 퀴즈처럼 고르거나 적어 내면 끝나는 것',
   쉬움: '그 밖의 설문·투표·퀴즈, 구독이나 팔로우 하나만 하면 되는 것',
   보통: '댓글을 쓰거나 할 일이 두 가지인 것, 가입이 필요한 것',
+  복잡: '할 일이 세 가지 이상인 것, 캡처나 작품을 내는 것, 뽑힌 뒤 직접 참석하는 것',
 };
 ---
 
@@ -129,7 +128,7 @@ const LEVEL_HELP: Record<string, string> = {
     <div id="title-line" class="mx-auto flex max-w-site items-center px-4 max-sm:min-h-12 max-sm:gap-1 max-sm:px-3.5 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-7">
       <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:text-[32px]">
         <span class="whitespace-nowrap max-sm:sr-only">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
-        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden"><span class="lg:hidden">오늘 </span><span data-live-total>{STATS.total}</span>건</span>
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden"><span class="lg:hidden">오늘 </span><span id="title-count" data-live-total>{STATS.total}</span>건</span>
       </h1>
       <!-- 오른쪽 끝: 새 이벤트 알림 · 갱신 시각 · 오늘의 정리. 휴대폰은 오늘의 정리만 -->
       <p id="stamp" class="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-slate-500 max-sm:hidden">
@@ -260,8 +259,8 @@ const LEVEL_HELP: Record<string, string> = {
         </div>
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
-          {LEVEL_CHIPS.map((lv) => (
-            <button type="button" class={FACET_CHIP} data-common={lv === '쉬움' || undefined} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
+          {LEVELS.map((lv) => (
+            <button type="button" class:list={[FACET_CHIP, lv === '복잡' && 'max-sm:hidden']} data-common={lv === '쉬움' || undefined} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
               <span class:list={['h-2 w-2 rounded-full', LEVEL_DOT[lv]]} aria-hidden="true" />
               {lv}<span class={COUNT} data-count style={cw(STATS.levels[lv])}>{STATS.levels[lv]}</span>
             </button>
@@ -426,7 +425,7 @@ const LEVEL_HELP: Record<string, string> = {
     </div>
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <p class="text-2xl" aria-hidden="true">🔍</p>
+      <p class="text-2xl sm:hidden" aria-hidden="true">🔍</p>
       <p id="empty-title" class="mt-2 text-base font-bold text-slate-800">조건에 맞는 이벤트가 없습니다</p>
       <p id="empty-hint" class="mt-1 text-sm text-slate-500">필터를 바꾸거나 검색어를 지워 보세요.</p>
       <button id="keep-query" type="button" hidden class="mr-1 mt-4 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">조건 없이 다시 찾기</button>
@@ -453,7 +452,7 @@ const LEVEL_HELP: Record<string, string> = {
   <!-- 가이드 -->
   {
     guides.length > 0 && (
-      <section class="mx-auto mt-12 max-w-site px-4 sm:px-6" aria-labelledby="guide-heading">
+      <section class="home-guides mx-auto mt-12 max-w-site px-4 sm:px-6" aria-labelledby="guide-heading">
         <div class="flex items-end justify-between gap-3">
           <h2 id="guide-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">놓치기 쉬운 생활 혜택</h2>
           <a href="/guides/" class="shrink-0 text-xs font-semibold text-emerald-700 hover:underline whitespace-nowrap">가이드 전체 →</a>
@@ -671,6 +670,8 @@ const LEVEL_HELP: Record<string, string> = {
     const quickRow = document.getElementById('quick-chips');
     /** 빠른 줄에 있는 조건 칩 (휴대폰은 보이는 두 개만) */
     const narrow = window.matchMedia('(max-width: 639.98px)');
+    /** 왼쪽 칸이 있는 넓은 화면 */
+    const wide = window.matchMedia('(width >= 1024px)');
     const PHONE = narrow.matches;
     const prizeRow = document.getElementById('prize-chips');
     const isQuick = (b: HTMLElement) => Boolean(quickRow?.contains(b) || (prizeRow?.contains(b) && prizeRow.offsetParent)) && !b.classList.contains(narrow.matches ? 'max-sm:hidden' : 'sm:hidden');
@@ -682,6 +683,7 @@ const LEVEL_HELP: Record<string, string> = {
     const searchClear = document.getElementById('search-clear') as HTMLButtonElement | null;
     const countEl = document.getElementById('result-shown');
     const totalEl = document.getElementById('result-total');
+    const titleCount = document.getElementById('title-count');
     const emptyEl = document.getElementById('empty-state');
     const picksEl = document.getElementById('home-picks');
     const resetBtn = document.getElementById('reset-filters') as HTMLButtonElement | null;
@@ -705,7 +707,7 @@ const LEVEL_HELP: Record<string, string> = {
     if (params.get('f') === 'high' && usable('rw', 'high')) sel.rw = 'high';
     // 「쉬운 것」(?lv=easy)은 「간단」으로 합쳤다
     if (params.get('lv') === 'easy' && usable('lv', '간단')) sel.lv = '간단';
-    // 「복잡」과 「무로그인」은 고르는 칩이 없지만 예전 주소로 들어오면 그대로 보여 준다
+    // 「복잡」(폰)과 「무로그인」은 고르는 칩이 없지만 예전 주소로 들어오면 그대로 보여 준다
     if (['복잡', '무로그인'].includes(params.get('lv') || '')) sel.lv = params.get('lv')!;
     // 검색어는 주소에 남기지 않고 방문 기록 항목(history.state)에만 둔다 — 상세를 보고 돌아오면 되살아난다
     let query = params.get('q') ?? (history.state?.q as string | undefined) ?? searchInput?.value ?? '';
@@ -853,7 +855,7 @@ const LEVEL_HELP: Record<string, string> = {
         // 이름은 상세필터 칩의 것을 먼저 쓴다 (휴대폰 빠른 칩은 「신규」처럼 줄여 적는다)
         const chipsOf = (f: Facet) => chipEls.filter((b) => b.dataset.facet === f && b.dataset.value === sel[f]);
         const labelOf = (f: Facet) => (chipsOf(f).find((b) => detailBox?.contains(b)) || chipsOf(f)[0])?.dataset.label || sel[f] || '';
-        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : []), ...(hideDone ? [{ key: 'done', text: '완료 숨김' }] : [])];
+        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : []), ...(hideDone && !wide.matches ? [{ key: 'done', text: '완료 숨김' }] : [])];
         // 빠른 단추만 켰을 때는 칸 자체가 켜져 보이므로 이 줄을 띄우지 않는다 (목록이 밀려 내려가지 않게)
         // 휴대폰에서 상세필터(검색창)를 열어 둔 동안에는 검색어를 되풀이하지 않는다 (입력 중인 검색창이 밀려 내려가지 않게)
         const typing = narrow.matches && detailBox?.dataset.open === 'true';
@@ -956,11 +958,12 @@ const LEVEL_HELP: Record<string, string> = {
       // 나머지 카드를 다 불러온 뒤에만 숫자를 바꾼다 (그 전에는 서버가 센 전체 기준 숫자)
       // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
       document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
-      // 추천 세 줄은 조건 없이 볼 때만. 마감이 지났거나 「완료 숨김」으로 가린 이벤트의 줄은 뺀다
+      // 마감이 지난 추천은 뺀다. 좁은 화면에서는 조건 없이 볼 때만 두고, 「완료 숨김」으로 가린 이벤트의 줄도 뺀다
       if (picksEl) {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];
-        for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || (hideDone && done.has(Number(li.dataset.pick)));
-        picksEl.hidden = picked.length > 0 || terms.length > 0 || lines.every((li) => li.hidden);
+        for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || (!wide.matches && hideDone && done.has(Number(li.dataset.pick)));
+        // 넓은 화면에서는 늘 둔다 — 사라지면 누른 단추와 목록이 위로 튄다
+        picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || lines.every((li) => li.hidden));
       }
       if (loaded) {
         const live = String(cards.filter((c) => info(c).deadline >= today).length);
@@ -1026,6 +1029,8 @@ const LEVEL_HELP: Record<string, string> = {
       grid!.toggleAttribute('data-loading', loading);
       // PC 는 조건이 없을 때의 전체 건수가 제목에 있으므로 비워 둔다. 휴대폰은 여기에만 건수가 나온다
       if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? (PHONE ? `${knownTotal}개` : '') : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
+      // PC 제목의 큰 숫자는 지금 보이는 목록의 건수다
+      if (titleCount && !loading) titleCount.textContent = String(knownTotal);
       if (doneCount) doneCount.textContent = loading ? '…' : String(knownTotal);
       if (totalEl) totalEl.hidden = !filtering;
       if (!loading && (loaded || restFailed || limit <= cards.length)) delete document.documentElement.dataset.filterWait;
@@ -1045,6 +1050,15 @@ const LEVEL_HELP: Record<string, string> = {
       }
     }
 
+    /** 넓은 화면: 목록을 내려 보다 왼쪽 칸이나 검색으로 조건을 바꾸면 결과의 첫 줄부터 보인다 */
+    function toFirst(on: boolean) {
+      const head = document.getElementById('title-line')?.querySelector('h1');
+      if (!on || !wide.matches || !head) return;
+      const gap = 85; // 머리글(73px) 아래로 조금 띄운 자리 — 따라오는 왼쪽 칸의 top 과 같다
+      const top = head.getBoundingClientRect().top;
+      if (top < gap - 1) window.scrollTo({ top: window.scrollY + top - gap, behavior: 'instant' });
+    }
+
     /**
      * 조작이 들어오면 지금 있는 카드에 바로 적용해 화면을 먼저 바꾸고,
      * 나머지 카드를 아직 못 불러왔으면 불러온 뒤 한 번 더 적용한다.
@@ -1054,6 +1068,7 @@ const LEVEL_HELP: Record<string, string> = {
       syncChips();
       syncUrl();
       apply();
+      toFirst(resetLimit);
       if (cards.length < total && grid!.dataset.restUrl) {
         await ensureAll();
         apply();
@@ -1099,7 +1114,7 @@ const LEVEL_HELP: Record<string, string> = {
       syncDetailProxy();
       if (narrow.matches) syncChips(); // 접으면 검색어가 「적용된 조건」으로 보인다
       // PC: 펼친 자리에 나오는 검색창으로 바로 간다 (손가락으로 쓰는 화면은 키보드가 튀어나오지 않게 그대로 둔다)
-      if (open && !narrow.matches && window.matchMedia('(pointer: fine)').matches) searchInput?.focus({ preventScroll: true });
+      if (open && !narrow.matches && window.matchMedia('(pointer: fine)').matches) (searchInput?.offsetParent ? searchInput : detailBox?.querySelector<HTMLElement>('button:not(:disabled)'))?.focus({ preventScroll: true });
     });
     syncDetailProxy();
     // 휴대폰을 돌리거나 창 폭을 바꾸면 펼침 상자를 그 화면의 자리로 옮긴다 (처음 자리는 위의 인라인 스크립트가 정한다)
@@ -1118,6 +1133,11 @@ const LEVEL_HELP: Record<string, string> = {
         searchForm?.requestSubmit();
       });
     }
+    // 경품 단추는 1024px 부터 보인다 — 폭이 바뀌면 켜 둔 조건을 어디에 보일지 다시 정한다
+    wide.addEventListener('change', () => {
+      syncChips();
+      apply();
+    });
     narrow.addEventListener('change', () => {
       if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);

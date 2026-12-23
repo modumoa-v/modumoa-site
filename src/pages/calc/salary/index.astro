@@ -1,4 +1,5 @@
 ---
+import '../../../styles/pc/calc.css';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import AdSlot from '../../../components/AdSlot.astro';
@@ -51,30 +52,32 @@ const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
-  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
+  <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-page">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>
     <p class="mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:hidden">
       연봉을 넣으면 국민연금·건강보험·고용보험과 소득세를 떼고 실제로 받는 월급을 계산합니다.
     </p>
 
+    <div class="calc-board">
     <SalaryCalc man={DEFAULT_MAN} />
 
-    <OfferCards placement="calc" class="mt-6" />
+    <OfferCards placement="calc" class="calc-off mt-6" />
 
-    <SupportCards class="mt-5 side:hidden" />
+    <SupportCards class="calc-sup mt-5 side:hidden" />
 
-    <section class="mt-8" aria-labelledby="table-heading">
-      <h2 id="table-heading" class="text-lg font-extrabold tracking-tight text-slate-900">연봉별 월 실수령액 ({SALARY_YEAR}년)</h2>
-      <p class="mt-1 text-sm text-slate-600">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다. 연봉을 누르면 그 금액의 공제 내역을 볼 수 있습니다.</p>
-      <div class="mt-3"><SalaryTable /></div>
+    <section class="calc-side mt-8" aria-labelledby="table-heading">
+      <h2 id="table-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">연봉별 월 실수령액 ({SALARY_YEAR}년)</h2>
+      <p class="calc-note mt-1 text-sm text-slate-600">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다. 연봉을 누르면 그 금액의 공제 내역을 볼 수 있습니다.</p>
+      <div class="mt-3"><SalaryTable mark={DEFAULT_MAN} /></div>
     </section>
 
-    <AdSlot placement="article" class="mt-8" />
+    <AdSlot placement="article" class="calc-ad mt-8" />
 
     <SalaryMethod />
 
-    <div class="mt-10"><Faq items={FAQ} /></div>
+    <div class="calc-faq mt-10"><Faq items={FAQ} /></div>
+    </div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

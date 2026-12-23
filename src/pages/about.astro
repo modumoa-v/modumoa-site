@@ -11,19 +11,19 @@ import { STATS } from '../lib/events';
   path="/about/"
 >
   <p>
-    {SITE.name}는 공공기관·지자체·기업이 공개한 <strong>이벤트와 생활 혜택 정보를 한곳에 정리해 보여 주는 비공식 정보 사이트</strong>입니다. 지금 진행 중인 이벤트 {STATS.total}건을 마감일·경품·참여 방법 기준으로 정리하고 있습니다.
+    {SITE.name}는 공공기관·지자체·기업이 공개한 <strong>이벤트와 생활 혜택 정보를 한곳에 정리해 보여 주는 비공식 정보 사이트</strong>입니다. 지금 진행 중인 이벤트 <span class="article-num">{STATS.total}건</span>을 마감일·경품·참여 방법 기준으로 정리하고 있습니다.
   </p>
 
-  <p>
+  <p class="article-only-phone">
     <a href="/">진행 중인 이벤트 {STATS.total}건 보기</a> · <a href="/events/today/">오늘 마감 {STATS.today}건</a> · <a href="/quiz/">앱테크 퀴즈 정답</a> · <a href="/calc/">계산기</a>
   </p>
 
   <h2>무엇을 정리하나요</h2>
-  <ul>
-    <li><a href="/"><strong>이벤트</strong></a> — 공개된 원문 공지에서 주최 기관, 경품, 마감일, 발표일, 참여 방법을 뽑아 정리합니다. 퀴즈 이벤트는 확인된 정답을 함께 적습니다.</li>
-    <li><a href="/daily/"><strong>오늘의 정리</strong></a> — 그날 마감되는 이벤트와 퀴즈 정답을 매일 글로 묶습니다.</li>
-    <li><a href="/parking/"><strong>금융 비교</strong></a> — 파킹통장 금리와 신용카드 신규 캐시백을 표로 비교하고, 세후 이자를 계산합니다.</li>
-    <li><a href="/guides/"><strong>혜택 가이드</strong></a> — 신청해야 받을 수 있는 지원금·환급금을 받는 순서와 공식 창구 중심으로 설명합니다.</li>
+  <ul class="article-pairs article-services">
+    <li><a href="/"><strong>이벤트</strong></a><span class="article-off"> — </span><span>공개된 원문 공지에서 주최 기관, 경품, 마감일, 발표일, 참여 방법을 뽑아 정리합니다. 퀴즈 이벤트는 확인된 정답을 함께 적습니다.</span></li>
+    <li><a href="/daily/"><strong>오늘의 정리</strong></a><span class="article-off"> — </span><span>그날 마감되는 이벤트와 퀴즈 정답을 매일 글로 묶습니다.</span></li>
+    <li><a href="/parking/"><strong>금융 비교</strong></a><span class="article-off"> — </span><span>파킹통장 금리와 신용카드 신규 캐시백을 표로 비교하고, 세후 이자를 계산합니다.</span></li>
+    <li><a href="/guides/"><strong>혜택 가이드</strong></a><span class="article-off"> — </span><span>신청해야 받을 수 있는 지원금·환급금을 받는 순서와 공식 창구 중심으로 설명합니다.</span></li>
   </ul>
 
   <h2>정리하는 기준</h2>
@@ -42,4 +42,11 @@ import { STATS } from '../lib/events';
 
   <h2>틀린 내용을 발견했다면</h2>
   <p>마감일이나 정답이 원문과 다르면 <a href="/contact/">문의</a>로 알려 주세요. 확인하는 대로 고칩니다.</p>
+
+  <nav slot="aside" class="article-short" aria-label="바로 가기">
+    <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20v4H2zM4 12v9h16v-9m-8-4v13m0-13c-9 0-7-8-3-5q2 1 3 5c9 0 7-8 3-5q-2 1-3 5" /></svg><span>진행 중인 이벤트 <b>{STATS.total}건</b> 보기</span></a>
+    <a href="/events/today/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 8v5l3 1.5M2 5l3-3m14 0 3 3M6.5 20 5 22m12.5-2 1.5 2" /></svg><span>오늘 마감 <b>{STATS.today}건</b></span></a>
+    <a href="/quiz/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5.4 3c-1.3.8-1.9 1.4-1.9 2.5M12 18h.01M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z" /></svg><span>앱테크 퀴즈 정답</span></a>
+    <a href="/calc/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h14v19H5zM9 7h6M9 12h.1M12 12h.1M15 12h.1M9 16h.1M12 16h.1M15 16h.1" /></svg><span>계산기</span></a>
+  </nav>
 </DocLayout>

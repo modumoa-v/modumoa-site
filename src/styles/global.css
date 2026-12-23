@@ -707,7 +707,7 @@ html[data-sort-wait] #event-grid {
     background: none;
   }
   .event-card .ec-reward svg { width: 0.9375rem; height: 0.9375rem; margin-top: 0.0625rem; }
-  .event-card .ec-reward > span {
+  .event-card .ec-reward > .ec-name {
     display: -webkit-box;
     overflow: hidden;
     -webkit-box-orient: vertical;
@@ -1000,7 +1000,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .event-title > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .event-title > a { min-width: 0; }
   .ec-org { flex: 0 0 auto; max-width: 40%; padding-left: 9px; border-left: 1px solid var(--color-slate-300); color: var(--color-slate-500); line-height: 1.15; }
-  .event-card:hover .ec-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .event-card:hover .ec-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .event-card:not(:has(.ec-reward)) .event-title { grid-row: 1 / -1; color: var(--color-slate-900); font-size: 17px; font-weight: 700; }
   .ec-how, .ec-when { align-self: center; text-align: center; font-size: 15px; white-space: nowrap; }
   .ec-how { grid-area: how; }
@@ -1026,8 +1026,41 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #title-line h1 > span { background: none; color: inherit; }
   #title-line h1 > span:last-of-type { color: var(--brand); }
 
+  /* 조건을 켜면 추천이 사라지므로 그 옆의 갱신 시각도 함께 감춘다. 건수는 제목에만 적는다 */
+  #home-board:has(#home-picks[hidden]) #stamp { display: none; }
+
+  /* 목록 아래: 더 보기, 결과 없음, 생활 혜택 */
+  #more-btn { height: 46px; padding-inline: 26px; border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; font-size: 15px; }
+  #empty-state { margin-top: 0; border: 0; border-radius: 0; background: none; padding-block: 64px; }
+  #empty-title { font-size: 20px; }
+  #empty-state button { border-radius: 8px; }
+  #reset-filters { background: var(--brand); }
+  .home-guides > div:first-child { align-items: center; padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); }
+  #guide-heading { font-size: 23px; font-weight: 805; line-height: 1.35; }
+  .home-guides > div:first-child a { font-size: 14.5px; }
+  .home-guides > div + div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 0; }
+  .home-guides > div + div > a { padding: 22px 24px; border: 0; border-left: 1px solid var(--color-slate-200); border-radius: 0; background: none; box-shadow: none; }
+  .home-guides > div + div > a:first-child { padding-left: 2px; border-left: 0; }
+  .home-guides > div + div > a > span:nth-child(2) { font-size: 17px; }
+
+  /* 바닥글은 본문과 같은 종이색 */
+  #site-footer { background: var(--paper); }
+  [data-subnav] [aria-current='page'] { color: var(--brand); }
+
+  /* 자주 묻는 질문: 상자 대신 줄 */
+  .faq > h2 { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; font-weight: 805; line-height: 1.35; }
+  .faq > div { margin: 0; border: 0; border-radius: 0; background: none; }
+  .faq details { border: 0; border-bottom: 1px solid var(--color-slate-200); }
+  .faq summary { min-height: 59px; padding: 12px 2px; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 635; }
+  .faq summary:hover { background: none; color: var(--brand); }
+  .faq summary > span > span { margin-right: 12px; color: var(--brand); font-weight: 760; }
+  .faq details > p { max-width: 46em; padding: 0 2px 18px 31px; font-size: 15px; }
+
+  /* 켠 조건 표시는 한 가지 색으로 */
+  #active-chips button { border-color: color-mix(in srgb, var(--brand) 35%, transparent); background: color-mix(in srgb, var(--brand) 9%, transparent); color: var(--brand); }
+
   /* 추천 쿠폰 */
-  .coupons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; margin-top: 14px; }
+  .coupons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 14px; }
   .coupon:not([hidden]) {
     --stub: 27%;
     display: grid;
@@ -1060,6 +1093,20 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .cp-stub i { display: none; }
 }
 
+/* 태블릿·좁은 창의 메인: 상자 없이 종이 위에 바로 */
+@media (640px <= width < 1024px) {
+  #top-panel { width: 100%; max-width: var(--container-site); margin-top: 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  #top-panel > div:first-child, #top-intro { display: none; }
+  #title-line a { padding-inline: 14px; border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; }
+  #detail-filters { padding-bottom: 14px; }
+  :is(#sort-select, #page-size) { border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; }
+  #result-bar { margin-top: 26px; padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
+  .coupon:not([hidden]) { --stub: 33%; }
+  .coupon > p:first-child { padding-left: 16px; }
+  .coupon > h3 { padding: 10px 8px 18px 16px; }
+  .home-guides > div + div > a { padding-inline: 16px; }
+}
+
 /* PC 메인: 추천 쿠폰 아래 [빠른 고르기 | 목록]. 폰과 같은 부품을 자리만 바꿔 놓는다 (안쪽 상자는 풀어 둔다) */
 @media (width >= 1024px) {
   #home-board {
@@ -1071,7 +1118,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     padding-inline: 1.5rem;
   }
   /* 추천이 아직 읽히지 않았을 때 그 자리를 비워 둔다 */
-  #home-board:not(:has(#home-picks))::before { content: ''; grid-area: picks; height: 235px; }
+  #home-board:not(:has(#home-picks, #no-picks))::before { content: ''; grid-area: picks; height: 235px; }
   :is(#top-panel, #top-panel > section, #title-line, #filters, #filters > div, #filter-line, .event-results) { display: contents; }
   :is(#top-panel > div:first-child, #search-form, #filters-toggle, #tab-mine) { display: none; }
   #top-intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -1084,10 +1131,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #result-bar > div { display: flex; gap: 16px; }
   #result-bar :is(label, button) { order: 0; }
   #sort-select { height: 34px; border: 0; background: none; box-shadow: none; padding-left: 4px; font-size: 14.5px; }
-  #filters-toggle-m { height: 34px; border-color: var(--color-slate-300); border-radius: 7px; background: none; box-shadow: none; font-size: 14.5px; }
+  #filters-toggle-m { position: relative; height: 34px; border-color: var(--color-slate-300); border-radius: 7px; background: none; box-shadow: none; font-size: 14.5px; }
   #hide-done-pc { display: inline-flex; align-items: center; gap: 8px; color: var(--color-slate-600); font-size: 14.5px; font-weight: 580; white-space: nowrap; }
   #hide-done-pc::before { content: ''; width: 30px; height: 17px; border-radius: 10px; background: radial-gradient(circle at 8.5px center, #fff 5.6px, transparent 6.4px) #c4c2ba; }
   #hide-done-pc[aria-pressed='true']::before { background: radial-gradient(circle at 21.5px center, #fff 5.6px, transparent 6.4px) var(--brand); }
+  /* 켠 개수는 단추 모서리에 얹는다 — 옆의 단추들이 밀리지 않게 */
+  #filters-toggle-count-m { position: absolute; top: -8px; right: -7px; }
+  #filters-toggle-count-m:not([hidden]) + svg { display: block !important; }
   #detail-filters { grid-area: filt; margin: 0; padding-block: 14px; border-bottom: 1px solid var(--color-slate-200); }
   #active-filters { grid-area: act; margin: 0; padding: 10px 0; border: 0; border-bottom: 1px solid var(--color-slate-200); }
   #home-list { grid-area: list; min-width: 0; }
