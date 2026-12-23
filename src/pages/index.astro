@@ -343,7 +343,7 @@ const LEVEL_HELP: Record<string, string> = {
     <!-- 넓은 화면: 왼쪽에 정렬·찾은 개수(무엇부터 볼지), 오른쪽에 개수·보기 방식(어떻게 볼지). 휴대폰: 왼쪽에 개수, 오른쪽에 정렬·상세필터 -->
     <div id="result-bar" class="flex flex-wrap max-sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-y-2">
       <p class="sm:order-2 sm:ml-1 sm:mr-auto text-[13px] text-slate-600 max-sm:min-w-0 max-sm:truncate sm:text-sm" aria-live="polite">
-        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden">{ACTIVE_ITEMS.length}개</span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length}</span>개 중)</span></span>
+        <span id="result-count" class="sm:sr-only whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden">{ACTIVE_ITEMS.length}개</span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length}</span>개 중)</span></span>
       </p>
       <div class="flex shrink-0 items-center gap-2 max-sm:gap-1 sm:contents">
         <!-- 정렬 (이 브라우저에 기억). 선택지·기본값은 src/lib/ui.ts 의 LIST.sorts · LIST.defaultSort -->
@@ -1022,6 +1022,8 @@ const LEVEL_HELP: Record<string, string> = {
       const loading = filtering && !loaded && !restFailed && !onlyToday;
       grid!.toggleAttribute('data-loading', loading);
       // PC 는 조건이 없을 때의 전체 건수가 제목에 있으므로 비워 둔다. 휴대폰은 여기에만 건수가 나온다
+      // PC 는 건수가 제목에 있으므로 화면 낭독기에만 읽어 준다. 다 불러오지 못했을 때만 보인다
+      document.getElementById('result-count')?.classList.toggle('sm:sr-only', !(filtering && restFailed && !loaded));
       if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? (PHONE ? `${knownTotal}개` : '') : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
       // PC 제목의 큰 숫자는 지금 보이는 목록의 건수다
       if (titleCount && !loading) titleCount.textContent = String(knownTotal);
