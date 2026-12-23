@@ -2,7 +2,7 @@
  * 퀴즈 화면의 새 정답 반영 — 화면을 열 때와 앱에 다녀와 다시 볼 때 /api/quiz 를 확인한다.
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
-import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
+import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -27,7 +27,7 @@ function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, liv
   return { date: day, items: uniqueQuiz([...base.items, ...(newer ? fresh : fresh.filter((q) => !have.has(appOf(q))))]) };
 }
 
-function fill(group: HTMLElement, rows: QuizRow[]) {
+function fill(group: HTMLElement, rows: QuizRow[], label?: string) {
   const list = $('[data-quiz-rows]', group);
   if (!list || !tpl) return;
   list.replaceChildren(
@@ -43,6 +43,8 @@ function fill(group: HTMLElement, rows: QuizRow[]) {
   );
   const n = $('[data-quiz-n]', group);
   if (n) n.textContent = String(rows.length);
+  const l = $('[data-quiz-label]', group);
+  if (l && label) l.textContent = label;
 }
 const text = (q: string, v: string) => {
   const el = $(q);
@@ -69,7 +71,11 @@ if (box?.textContent && tpl) {
       for (const a of [...apps, { ...REST, slots: rest }]) {
         const el = $(`[data-quiz-group="${a.key}"]`);
         if (!el) continue;
-        fill(el, a.slots.map((q) => (a.key === REST.key ? fullRow(q, date) : briefRow(q, a.label))));
+        if (a.key === REST.key) fill(el, a.slots.map((q) => fullRow(q, date)));
+        else {
+          const g = groupRows(a.label, a.slots.map((q) => briefRow(q, a.label)));
+          fill(el, g.rows, g.label);
+        }
         el.hidden = a.slots.length === 0;
       }
       const waiting = apps.filter((a) => !a.slots.length);
@@ -80,7 +86,7 @@ if (box?.textContent && tpl) {
     }
     const app = APPTECH_APPS.find((a) => a.key === base.mode)!;
     const el = $(`[data-quiz-group="${app.key}"]`)!;
-    fill(el, items.map((q) => fullRow(q, date, app.label)));
+    fill(el, groupRows(app.label, items.map((q) => fullRow(q, date, app.label))).rows);
     $('#quiz-none')!.hidden = true;
     const name = quizName(app, items);
     text('[data-quiz-name]', name);

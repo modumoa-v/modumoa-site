@@ -82,6 +82,16 @@ export function briefRow(q: QuizSlot, label = ''): QuizRow {
 /** 앱별 화면의 줄: 이름은 전체 화면과 똑같이 적고 회차와 문제를 덧붙인다 (「그 밖의 퀴즈」는 따로 들어갈 화면이 없어 전체 화면에서도 이 줄을 쓴다) */
 export const fullRow = (q: QuizSlot, date: string, label = ''): QuizRow => ({ title: briefRow(q, label).title, sub: noteOf(q, date), question: q.question ?? '', answer: q.answer });
 
+/**
+ * 한 묶음의 줄이 모두 같은 말(「돈버는퀴즈 — 」)로 시작하면 줄에서는 떼고 묶음 제목에 한 번만 적는다.
+ * 종류가 섞인 묶음(토스: 1등 찍기 · 행운퀴즈)은 구별해야 하니 그대로 둔다.
+ */
+export function groupRows(label: string, rows: QuizRow[]): { label: string; rows: QuizRow[] } {
+  const head = rows[0]?.title.split(' — ')[0];
+  if (!head || !rows.every((r) => r.title.startsWith(`${head} — `))) return { label: `${label} 퀴즈`, rows };
+  return { label: head.startsWith(label) ? head : `${label} ${head}`, rows: rows.map((r) => ({ ...r, title: r.title.slice(head.length + 3) })) };
+}
+
 /** 제목에 쓰는 이름: 그날 대표 퀴즈 정답이 있을 때만 대표 이름을 쓴다 */
 export function quizName(app: { label: string; main: string }, slots: QuizSlot[]): string {
   return slots.some((q) => q.name.includes(app.main)) ? app.main : `${app.label} 퀴즈`;

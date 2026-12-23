@@ -16,7 +16,7 @@ const { label, rows, color, group, hidden = false } = Astro.props;
 <section data-quiz-group={group} hidden={hidden} aria-label={label} class="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
   <h2 class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 max-sm:px-3.5">
     {color && <span class="size-2.5 rounded-full" style={`background:${color}`} aria-hidden="true" />}
-    <span class="text-lg font-extrabold text-slate-900">{label}</span>
+    <span data-quiz-label class="text-lg font-extrabold text-slate-900">{label}</span>
     <span class="ml-auto text-xs font-bold tabular-nums text-sky-700"><span data-quiz-n>{rows.length}</span>개</span>
   </h2>
   <slot />
