@@ -1128,8 +1128,9 @@ const LEVEL_HELP: Record<string, string> = {
     narrow.addEventListener('change', () => {
       if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
+      const first = limit === pageSize; // 「더 보기」를 누르지 않았으면 그 화면의 처음 개수로
       pageSize = sizeNow();
-      limit = Math.max(limit, pageSize);
+      if (first) limit = pageSize;
       syncChips(); // 앞줄에 보이는 칸이 달라지므로 조건 줄도 다시 맞춘다
       apply();
     });
