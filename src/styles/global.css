@@ -1208,3 +1208,11 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #home-board { grid-template-columns: 190px minmax(0, 1fr); column-gap: 28px; }
   .event-card:not([hidden]) { column-gap: 13px; }
 }
+
+/* 「가이드 전체 →」 같은 글자 링크: 보이는 모양과 자리는 그대로 두고 눌리는 범위만 넓힌다 */
+@media (width >= 640px) {
+  :where(.hit, a.daily-more, .daily-apptech, .calc-next a, .deal-head > a, .deal-back > a, .deal-tags > a, .quiz-picks > a, .quiz-src, .index-other > p > a) { position: relative; }
+  :is(.hit, a.daily-more, .daily-apptech, .calc-next a, .deal-head > a, .deal-back > a, .quiz-picks > a, .quiz-src, .index-other > p > a)::after { content: ''; position: absolute; inset: -11px -12px; }
+  .deal-tags > a::after { content: ''; position: absolute; inset: -8px -2px; }
+  nav[aria-label='현재 위치'] a:not(#way-back) { padding-block: 12px; }
+}
