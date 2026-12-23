@@ -390,16 +390,16 @@ const LEVEL_HELP: Record<string, string> = {
         }
       } catch (e) {}
       // 조건이 붙은 주소(모아보기에서 넘어온 경우 등): 조건에 맞는 카드가 갖춰질 때까지 목록을 비워 둔다 — 상관없는 카드가 잠깐 보였다 바뀌지 않게.
-      // 통신이 느리면 1.5초 뒤 있는 것부터 보여 준다
+      // 통신이 느리면 1.5초(폰은 6초) 뒤 있는 것부터 보여 준다
       try {
         var nav = performance.getEntriesByType('navigation')[0];
         var spot = nav && nav.type === 'back_forward' && history.state && history.state.spot; // 펼쳐 둔 목록으로 돌아온 경우
         var asked = new URLSearchParams(location.search);
-        if (['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (spot && spot.n > firstPaint)) {
+        if (['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (phone && history.state && history.state.q) || (spot && spot.n > firstPaint)) {
           document.documentElement.dataset.filterWait = '1';
           setTimeout(function () {
             delete document.documentElement.dataset.filterWait;
-          }, 1500);
+          }, phone ? 6000 : 1500); // 폰은 빈 티켓 자리를 깔아 두고(styles/phone/home.css) 한꺼번에 채운다
         }
       } catch (e) {}
     </script>
@@ -633,13 +633,12 @@ const LEVEL_HELP: Record<string, string> = {
     const detailCountM = document.getElementById('filters-toggle-count-m');
     const syncDetailProxy = () => detailProxy?.setAttribute('aria-expanded', String(detailBox?.dataset.open === 'true'));
     const quickRow = document.getElementById('quick-chips');
-    /** 빠른 줄에 있는 조건 칩 (휴대폰은 보이는 두 개만) */
     const narrow = window.matchMedia('(max-width: 639.98px)');
     /** 왼쪽 칸이 있는 넓은 화면 */
     const wide = window.matchMedia('(width >= 1024px)');
-    const PHONE = narrow.matches;
     const prizeRow = document.getElementById('prize-chips');
-    const isQuick = (b: HTMLElement) => Boolean(quickRow?.contains(b) || (prizeRow?.contains(b) && prizeRow.offsetParent)) && !b.classList.contains(narrow.matches ? 'max-sm:hidden' : 'sm:hidden');
+    /** 앞줄에 보이는 조건 칩 (휴대폰은 앞줄이 없다 — 모두 「필터」 안에 있다) */
+    const isQuick = (b: HTMLElement) => !narrow.matches && Boolean(quickRow?.contains(b) || (prizeRow?.contains(b) && prizeRow.offsetParent)) && !b.classList.contains('sm:hidden');
     const searchForm = document.getElementById('search-form') as HTMLFormElement | null;
     const searchInput = document.getElementById('search-input') as HTMLInputElement | null;
     /** PC 머리글의 검색창 */
@@ -680,7 +679,8 @@ const LEVEL_HELP: Record<string, string> = {
     // 기준값(선택지·기본값)은 서버가 data-* 로 내려 준다 (src/lib/ui.ts)
     const AD_AFTER = Number(grid.dataset.adAfter) || 12;
     // 한 번에 보이는 개수 (고르는 칸은 없다)
-    const pageSize = Number(PHONE ? grid.dataset.phoneSize : grid.dataset.pageSize) || 24;
+    const sizeNow = () => Number(narrow.matches ? grid.dataset.phoneSize : grid.dataset.pageSize) || 24;
+    let pageSize = sizeNow();
     // 정렬: 주소의 ?sort= → 이 브라우저에 기억해 둔 값 → 기본값 순으로 정한다
     const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
     const SORT_KEYS = (grid.dataset.sorts || '').split(',').filter((k) => k in SORTERS);
@@ -921,6 +921,12 @@ const LEVEL_HELP: Record<string, string> = {
       if (picksEl) {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];
         for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || (!wide.matches && hideDone && done.has(Number(li.dataset.pick)));
+        // 폰의 접힌 줄: 남은 추천의 수와 그림만
+        const openBtn = document.getElementById('picks-open');
+        const three = lines.slice(0, 3);
+        const em = openBtn?.querySelector('em');
+        if (em && narrow.matches) em.textContent = `${three.filter((li) => !li.hidden).length}건`;
+        openBtn?.querySelectorAll<SVGElement>('.pk').forEach((s, i) => (s.style.display = three[i]?.hidden ? 'none' : ''));
         // 넓은 화면에서는 늘 둔다 — 사라지면 누른 단추와 목록이 위로 튄다
         picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || (narrow.matches ? lines.slice(0, 3) : lines).every((li) => li.hidden));
       }
@@ -978,7 +984,7 @@ const LEVEL_HELP: Record<string, string> = {
       }
 
       const phoneClear = document.getElementById('phone-clear');
-      const phoneNames = [...picked.map((f) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label ?? ''), ...(query.trim() ? [query.trim()] : []), ...(hideDone ? ['완료 숨김'] : [])];
+      const phoneNames = [...picked.map((f) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label ?? sel[f] ?? ''), ...(query.trim() ? [query.trim()] : []), ...(hideDone ? ['완료 숨김'] : [])];
       if (phoneClear) phoneClear.hidden = phoneNames.length === 0;
       placePicks(shownCards);
 
@@ -990,13 +996,13 @@ const LEVEL_HELP: Record<string, string> = {
       const loading = filtering && !loaded && !restFailed && !onlyToday;
       grid!.toggleAttribute('data-loading', loading);
       // PC 는 조건이 없을 때의 전체 건수가 제목에 있으므로 비워 둔다. 휴대폰은 여기에만 건수가 나온다
-      if (countEl && PHONE) {
+      if (countEl && narrow.matches) {
         // 「진행 중 813건」, 조건이 하나면 「오늘 마감 70건」, 여럿이면 「조건 3개 12건」
         const what = document.createElement('span');
         what.dataset.what = '';
         what.textContent = phoneNames.length === 0 ? '진행 중' : phoneNames.length === 1 ? phoneNames[0] : `조건 ${phoneNames.length}개`;
         const num = document.createElement('em');
-        num.textContent = loading ? '…' : `${knownTotal}건`;
+        num.textContent = loading ? '…' : `${filtering && restFailed && !loaded ? '일부 ' : ''}${knownTotal}건`;
         countEl.replaceChildren(what, ' ', num);
       } else if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? '' : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : `${knownTotal}개 찾음`;
       // PC 제목의 큰 숫자는 지금 보이는 목록의 건수다
@@ -1020,8 +1026,15 @@ const LEVEL_HELP: Record<string, string> = {
       }
     }
 
+    /** 휴대폰: 목록 맨 위로 (손가락 화면은 #page-scroll 상자만 움직인다) */
+    function toTop() {
+      document.getElementById('page-scroll')!.scrollTop = 0;
+      window.scrollTo(0, 0);
+    }
+
     /** 넓은 화면: 목록을 내려 보다 왼쪽 칸이나 검색으로 조건을 바꾸면 결과의 첫 줄부터 보인다 */
     function toFirst(on: boolean) {
+      if (on && narrow.matches) toTop();
       const head = document.getElementById('title-line')?.querySelector('h1');
       if (!on || !wide.matches || !head) return;
       const gap = 85; // 머리글(73px) 아래로 조금 띄운 자리 — 따라오는 왼쪽 칸의 top 과 같다
@@ -1074,6 +1087,7 @@ const LEVEL_HELP: Record<string, string> = {
       const open = detailBox.dataset.open !== 'true';
       detailBox.dataset.open = String(open);
       document.documentElement.toggleAttribute('data-filters-open', open);
+      if (open && narrow.matches) toTop(); // 펼치는 자리는 목록 맨 위다
       if (!open) setMore(false); // 다시 열면 많이 쓰는 조건부터
       detailToggle.setAttribute('aria-expanded', String(open));
       const t = detailToggle.querySelector('[data-toggle-text]');
@@ -1111,8 +1125,10 @@ const LEVEL_HELP: Record<string, string> = {
     narrow.addEventListener('change', () => {
       if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
+      pageSize = sizeNow();
+      limit = Math.max(limit, pageSize);
       syncChips(); // 앞줄에 보이는 칸이 달라지므로 조건 줄도 다시 맞춘다
-      placePicks([...grid.querySelectorAll<HTMLElement>('.event-card')]);
+      apply();
     });
     sortSelect?.addEventListener('change', () => {
       sortKey = pickSort(sortSelect.value) || SERVER_SORT;

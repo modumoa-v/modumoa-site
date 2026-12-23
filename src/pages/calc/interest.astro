@@ -311,6 +311,8 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       compute();
     });
     for (const b of modeBtns) b.addEventListener('click', () => setMode(b.dataset.mode as Mode));
+    // 이 스크립트가 붙기 전에 폰에서 고른 과세 방식을 따른다
+    if (taxEl.offsetParent) root.querySelector<HTMLInputElement>(`input[name="tax"][value="${taxEl.value}"]`)!.checked = true;
 
     compute();
   }

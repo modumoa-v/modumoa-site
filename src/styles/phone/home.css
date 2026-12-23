@@ -4,7 +4,11 @@
   #top-panel :is(#filters, #title-line a, #top-intro) { display: none; }
   .event-results { margin-top: 0; padding: 0 13px; }
   #result-bar { position: sticky; top: 0; z-index: 20; gap: 6px; height: 50px; margin: 0 -13px; padding: 0 8px 0 14px !important; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
-  #result-bar > p { display: flex; align-items: center; height: 49px; overflow: visible; }
+  #result-bar > p { display: flex; flex: 1; align-items: center; min-width: 0; height: 49px; overflow: visible; }
+  /* 긴 검색어는 줄어들고 건수와 지우기는 늘 보인다 */
+  :is(#result-count, #result-shown, #result-shown > span:has(> em)) { display: flex; min-width: 0; gap: 5px; }
+  #result-count [data-what] { overflow: hidden; text-overflow: ellipsis; }
+  :is(#result-count em, #phone-clear) { flex: none; }
   #result-count { color: var(--color-slate-900); font-size: 20px; font-weight: 790; letter-spacing: -0.05em; }
   #result-count em { color: var(--brand); font-style: normal; font-variant-numeric: tabular-nums; }
   #phone-clear:not([hidden]) { display: grid; place-items: center; width: 40px; height: 44px; color: var(--color-slate-500); }
@@ -17,7 +21,8 @@
   #detail-filters button[data-facet] { min-height: 40px; padding-inline: 14px; border-color: var(--color-slate-300); border-radius: 10px; box-shadow: none; font-size: 14.5px; }
   #event-grid { gap: 10px; margin-top: 13px; }
   /* 조건에 맞는 카드를 기다리는 동안 아래 내용이 올라왔다 내려가지 않게 */
-  html[data-filter-wait] #event-grid { min-height: 100dvh; }
+  html[data-filter-wait] #event-grid { position: relative; min-height: 100dvh; }
+  html[data-filter-wait] #event-grid::before { content: ''; position: absolute; inset: 0; visibility: visible; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='98'%3E%3Crect width='100%25' height='98' rx='16' fill='%23fffefa'/%3E%3C/svg%3E") 0 0 / 100% 108px repeat-y; }
 
   #home-picks { margin: 0; padding: 0; }
   #home-picks h2 { font-size: 18px; letter-spacing: -0.04em; }

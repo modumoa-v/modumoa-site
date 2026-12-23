@@ -56,3 +56,7 @@
 @media (width < 350px) {
   .index-item { --stub: 50px; grid-template-columns: 46px auto minmax(0, 1fr) var(--stub); column-gap: 6px; padding-left: 9px; }
 }
+@media (width < 640px) {
+  /* 그림과 글자를 눌러도 상세로 간다 */
+  .index-item > :is(.ec-pic, .ec-when, .ec-how, .ec-s, .ec-org) { pointer-events: none; }
+}

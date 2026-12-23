@@ -53,6 +53,7 @@ if (input && table) {
       set('best-name', best.name);
       set('best-day', won(best.day));
       set('best-month', won(best.month));
+      set('gap-year', won(Math.round((best.eff - ranked[ranked.length - 1].eff) * amount) / 100));
     }
     for (const b of quick) b.dataset.active = String(Number(b.dataset.amount) === amount);
   }
@@ -75,7 +76,9 @@ if (input && table) {
 
   // 계산기 등에서 ?amount= 로 넘어온 금액을 받는다
   const fromUrl = parse(new URLSearchParams(location.search).get('amount') || '');
-  if (fromUrl > 0) {
+  // 이 스크립트가 붙기 전에 넣은 금액이 있으면 그것이 먼저다
+  if (input.value !== input.defaultValue) recalc(parse(input.value));
+  else if (fromUrl > 0) {
     input.value = won(fromUrl);
     recalc(fromUrl);
   }

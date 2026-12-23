@@ -28,10 +28,22 @@ function setup(): void {
 }
 /** 소제목 주소(#…)로 들어오면 그 칸을 펼친다 */
 function openHash(): void {
-  const head = heads.find((h) => h.id && `#${h.id}` === decodeURIComponent(location.hash));
-  if (!head || !phone.matches) return;
+  let id = '';
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return; // 깨진 주소
+  }
+  const to = id && phone.matches ? document.getElementById(id) : null;
+  // 소제목이거나, 접힌 칸 안에 있는 것
+  const head = to && heads.find((h) => {
+    if (h === to) return true;
+    for (let el = h.nextElementSibling; el && el.tagName !== 'H2'; el = el.nextElementSibling) if (el.contains(to)) return true;
+    return false;
+  });
+  if (!to || !head) return;
   toggle(head, true);
-  head.scrollIntoView();
+  to.scrollIntoView();
 }
 setup();
 openHash();

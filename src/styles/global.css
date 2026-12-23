@@ -135,8 +135,14 @@
 
 @theme static {
   --container-site: 80rem;
-  --breakpoint-side: 112.5rem;
-  --breakpoint-tab: 48.0625rem;
+  /* 경계는 모두 px — rem 이면 브라우저 글자를 크게 쓰는 사람에게만 클래스와 스타일 파일의 경계가 어긋나 폰·PC 것이 함께 나온다 */
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+  --breakpoint-side: 1800px;
+  --breakpoint-tab: 769px;
 }
 
 :root {

@@ -42,7 +42,8 @@ const path = `/guides/${post.id}/`;
 // 검색용 제목·H1: 제목에 연도가 없으면 마지막으로 고친 해를 앞에 붙인다 (예: 2026 출산·육아 지원금 총정리)
 const seoTitle = /\b20\d{2}\b/.test(title) ? title : `${(updated ?? published).slice(0, 4)} ${title}`;
 // 폰에서는 「 — 」 뒤를 작은 글씨로 다음 줄에 둔다
-const [h1Main, h1Tail] = seoTitle.split(' — ');
+const cut = seoTitle.indexOf(' — ');
+const [h1Main, h1Tail] = cut < 0 ? [seoTitle] : [seoTitle.slice(0, cut), seoTitle.slice(cut + 3)];
 const ogImage = `/og/guides/${post.id}.png`;
 const toc = headings.filter((h) => h.depth === 2);
 
@@ -184,7 +185,7 @@ const jsonLd = [
               <li>
                 <a href={`/guides/${g.id}/`} class="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-slate-50">
                   <svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${guidePic(g.id)}`} /></svg>
-                  <span class="font-semibold text-slate-800">{g.data.title.split(' — ')[0]}{g.data.title.includes(' — ') && <span class="article-cut"> — {g.data.title.split(' — ')[1]}</span>}</span>
+                  <span class="font-semibold text-slate-800">{g.data.title.split(' — ')[0]}{g.data.title.includes(' — ') && <span class="article-cut"> — {g.data.title.split(' — ').slice(1).join(' — ')}</span>}</span>
                   <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
                 </a>
               </li>

@@ -45,6 +45,8 @@ const shownTitle = displayTitle(item.title, item.org);
 const prize = prizeOf(item.reward);
 const split = splitReward(item.reward);
 const short = phoneName(split.name);
+/** 상이 여럿이면 뒤에 적힌 인원은 마지막 상의 것이다 (「대상 300만·…·입선 100명」) — 폰의 짧은 이름 옆에는 적지 않는다 */
+const phonePeople = short.endsWith(' 외') && /대상|최우수|우수|장려|입선|금상|은상/.test(split.name) ? '' : split.people;
 const list = todo.split('·');
 const todoRow = list.length > 1 ? `${list[0]} 외 ${list.length - 1}` : todo;
 const level = LEVELS.find((l) => item.tags.includes(l));
@@ -107,7 +109,7 @@ const phoneTag = (t: string) =>
     <a href={`/deal/${item.id}/`} aria-label={shownTitle !== item.title ? item.title : undefined} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
       {shownTitle}
     </a>
-    {(item.org || split.people) && <span class="ec-org">{split.people && <b class="ec-on" aria-hidden="true">{split.people}</b>}{phoneOrg(item.org) === item.org ? item.org : <><span class="ec-of">{item.org}</span><span class="ec-os" aria-hidden="true">{phoneOrg(item.org)}</span></>}</span>}
+    {(item.org || phonePeople) && <span class="ec-org">{phonePeople && <b class="ec-on" aria-hidden="true">{phonePeople}</b>}{phoneOrg(item.org) === item.org ? item.org : <><span class="ec-of">{item.org}</span><span class="ec-os" aria-hidden="true">{phoneOrg(item.org)}</span></>}</span>}
   </h3>
 
   <p class="ec-meta mt-1.5 text-xs text-slate-500 max-sm:mt-1">
@@ -120,7 +122,7 @@ const phoneTag = (t: string) =>
     item.reward && (
       <div class="ec-reward mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 max-sm:mt-2 max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5">
         <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-gift" /></svg>
-        <span class="ec-name max-sm:min-w-0"><span class="ec-t">{split.name}</span><span class="ec-s">{short}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
+        <span class="ec-name max-sm:min-w-0"><span class="ec-t">{split.name}</span>{' '}<span class="ec-s">{short}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
         {answer && <span class="ec-ok">정답</span>}
       </div>
     )

@@ -126,7 +126,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             const org = el('span', 'ec-org sm:hidden');
             if (it.people) org.append(el('b', 'ec-on', it.people));
             org.append(it.by || it.org || '주최사 미상');
-            out.push(el('span', 'ec-s sm:hidden', it.name || it.reward || it.title), org);
+            out.push(el('span', 'ec-s sm:hidden', it.gone ? it.title : it.name || it.reward || it.title), org);
             return out;
           };
           const row = (it, isSaved, isDone, inDone) => {
@@ -209,7 +209,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             window.myRecords.first = fetch('/data/events-lite.json').then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))));
             window.myRecords.first
               .then((list) => draw(list))
-              .catch(() => draw(null, '이벤트 정보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.'))
+              // 새로 받지 못하면 저장해 둔 것이라도 보인다
+              .catch(() => (cache && Array.isArray(cache.items) && cache.items.length ? draw(cache.items) : draw(null, '이벤트 정보를 불러오지 못했습니다. 잠시 뒤 다시 열어 주세요.')))
               .finally(() => clearTimeout(slow));
           }
         })();

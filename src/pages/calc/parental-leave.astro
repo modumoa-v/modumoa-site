@@ -364,5 +364,7 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
         compute();
       });
     }
+    // 이 스크립트가 붙기 전에 바꾼 값이 있으면 바로 계산한다
+    if (wageEl.value !== wageEl.defaultValue || !monthsEl.options[monthsEl.selectedIndex]?.defaultSelected) compute();
   }
 </script>

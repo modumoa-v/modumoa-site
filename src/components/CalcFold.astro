@@ -9,11 +9,13 @@ interface Props {
   /** 제목 요소의 id */
   by?: string;
   class?: string;
+  /** 방문 기록에 남길 이름. 넣은 값이 보이는 단추에는 꼭 준다 — 금액이 기록되지 않게 */
+  label?: string;
 }
-const { by, class: className } = Astro.props;
+const { by, class: className, label } = Astro.props;
 ---
 
-<button type="button" class:list={['calc-fold', by && 'calc-fold-on', className]} aria-expanded="false" aria-labelledby={by}><slot /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+<button type="button" class:list={['calc-fold', by && 'calc-fold-on', className]} aria-expanded="false" aria-labelledby={by} data-label={label}><slot /><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
 
 <script>
   for (const b of document.querySelectorAll<HTMLButtonElement>('.calc-fold')) {

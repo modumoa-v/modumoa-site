@@ -77,11 +77,11 @@ const jsonLd = [
     <dl class="parking-gap sm:hidden">
       <div>
         <dt>1위 30일 이자 (세후)</dt>
-        <dd>{won(top.perMonth)}원</dd>
+        <dd><span data-same="best-month">{won(top.perMonth)}</span>원</dd>
       </div>
       <div>
         <dt>1위와 꼴찌의 1년 차이 (세전)</dt>
-        <dd>{won(gapYear)}원</dd>
+        <dd><span data-same="gap-year">{won(gapYear)}</span>원</dd>
       </div>
     </dl>
 

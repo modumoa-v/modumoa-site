@@ -17,7 +17,7 @@
   #salary-calc .calc-tbl { order: -1; margin: 0; border-radius: 0; }
   #salary-calc .calc-tbl::after { content: ''; position: absolute; z-index: 1; inset: auto 0 -6px; height: 12px; background: radial-gradient(circle at 0 6px, var(--color-slate-100) 5.6px, transparent 6.2px), radial-gradient(circle at 100% 6px, var(--color-slate-100) 5.6px, transparent 6.2px), repeating-linear-gradient(to right, var(--color-slate-300) 0 5px, transparent 5px 9px) center / calc(100% - 24px) 1.5px no-repeat; pointer-events: none; }
   #salary-calc .calc-tbl .calc-head { border-top: 1px solid var(--color-slate-200); }
-  .calc-page .calc-deduct thead { display: none; }
+  .calc-page .calc-deduct thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   /* 넣는 칸 */
   #salary-calc label:has(#s-annual) { height: 58px; }
