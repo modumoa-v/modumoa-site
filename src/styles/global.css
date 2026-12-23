@@ -1060,8 +1060,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     --stub: 23%;
     display: grid;
     grid-template-columns: minmax(0, 1fr) var(--stub);
-    grid-template-rows: auto 1fr;
-    align-items: start;
+    align-content: center;
     /* 이름이 한 줄이든 두 줄이든 같은 높이 (어느 세 장이 나와도 아래 자리가 같다) */
     min-height: calc(112px + 2.5 * clamp(19px, 1.7vw, 25px));
     border-radius: 13px;
@@ -1071,18 +1070,16 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .coupon::before, .coupon::after { content: ''; position: absolute; right: calc(var(--stub) - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--paper); pointer-events: none; }
   .coupon::before { top: -9px; }
   .coupon::after { bottom: -9px; }
-  .coupon > p:first-child { grid-area: 1 / 1; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; padding: 25px 0 0 24px; }
+  .coupon > p:first-child { grid-area: 1 / 1; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; padding: 0 0 0 24px; }
   .coupon > p:first-child span { color: #232320; font-size: 14px; }
   .coupon > p:first-child [data-dday] { padding: 3px 8px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 13px; }
-  /* 주최는 이름이 몇 줄이든 바코드 옆 같은 자리에 둔다 */
-  .coupon > h3 { grid-area: 2 / 1; align-self: stretch; padding: 10px 14px 24px 24px; }
-  .coupon > h3 a { display: flex; flex-direction: column; height: 100%; }
+  .coupon > h3 { grid-area: 2 / 1; padding: 10px 14px 0 24px; }
   .coupon > h3 span:first-child { margin: 0; color: inherit; font-size: clamp(19px, 1.7vw, 25px); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; }
-  .coupon > h3 span + span { display: block; margin-top: auto; overflow: hidden; color: #232320d9; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+  .coupon > h3 span + span { display: block; margin-top: 6px; overflow: hidden; color: #232320d9; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
   .coupon:hover > h3 span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .cp-stub { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: stretch; min-width: 0; margin-block: 12px; padding-bottom: 12px; border-left: 1.5px dashed #23232055; line-height: 1.2; }
-  /* 명수는 경품 이름과 같은 크기로, 같은 줄에 둔다 */
-  .cp-stub b { margin-block: 48px auto; font-size: clamp(19px, 1.7vw, 25px); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; text-align: center; white-space: nowrap; }
+  .cp-stub { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--stub); padding-bottom: 12px; border-left: 1.5px dashed #23232055; line-height: 1.2; }
+  /* 명수는 경품 이름과 같은 크기로, 이름의 가운데 높이에 둔다 */
+  .cp-stub b { position: absolute; top: calc(50% + 3.5px); left: 0; right: 0; translate: 0 -50%; font-size: clamp(19px, 1.7vw, 25px); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; text-align: center; white-space: nowrap; }
   .cp-stub b[data-long] { padding-inline: 4px; font-size: clamp(13px, 1.25vw, 17px); white-space: normal; overflow-wrap: anywhere; }
   .cp-stub i { width: 72%; height: 32px; background: var(--bars); }
 }
@@ -1142,7 +1139,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .coupon:not([hidden]) { --stub: 27%; }
   .cp-stub b[data-mid] { font-size: clamp(12.5px, 2.05vw, 19px); }
   .coupon > p:first-child { padding-left: 16px; }
-  .coupon > h3 { padding: 10px 8px 24px 16px; }
+  .coupon > h3 { padding: 10px 8px 0 16px; }
   .home-guides > div + div > a { padding-inline: 16px; }
 }
 
