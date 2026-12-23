@@ -23,7 +23,9 @@
   "durable_objects": {
     "bindings": [{ "name": "LOG_STORE", "class_name": "LogStore" }]
   },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LogStore"] }]
-  // 로그 내려받기 키(ADMIN_PASSWORD)는 여기에 적지 않는다.
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["LogStore"] }],
+  // 퀴즈 정답 저장소 (/api/quiz). id 를 적지 않으면 배포할 때 Cloudflare 가 만들어 붙인다
+  "kv_namespaces": [{ "binding": "QUIZ_KV" }]
+  // 로그 내려받기 키(ADMIN_PASSWORD)와 퀴즈 올리기 키(QUIZ_PUSH_TOKEN)는 여기에 적지 않는다.
   // Cloudflare 대시보드 → Settings → Variables and Secrets 에 Secret 으로 넣는다.
 }

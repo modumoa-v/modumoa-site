@@ -1,0 +1,70 @@
+/**
+ * 앱테크 퀴즈를 앱별로 나누고 줄 모양으로 다듬는 규칙.
+ * 빌드할 때(quiz.astro · quiz/[app].astro)와 브라우저에서 새 정답을 합칠 때(scripts/quiz-live.ts) 같이 쓰므로
+ * 이벤트 자료나 astro 모듈을 불러오지 않는다.
+ */
+export interface QuizSlot {
+  name: string;
+  question?: string;
+  /** 비어 있으면 아직 정답이 올라오지 않은 자리 */
+  answer: string;
+  note?: string;
+}
+/** GET /api/quiz 가 돌려주는 모양 */
+export interface QuizFeed {
+  updated_at: string | null;
+  items: QuizSlot[];
+}
+
+/**
+ * /quiz/ 에서 항상 칸을 보여 주는 앱. name 에 match 가 들어 있으면 그 앱 칸에 들어가고, 어디에도 안 맞는 줄은 「그 밖의 퀴즈」로 간다.
+ * main 은 사람들이 가장 많이 찾는 퀴즈 이름 — 그날 그 정답이 실제로 있을 때만 제목에 쓴다 (없는 날은 「토스 퀴즈」처럼 넓게 적는다).
+ * color · ink 는 단추에 쓰는 앱 고유 색과 그 위의 글자색.
+ */
+export const APPTECH_APPS: { key: string; label: string; hint: string; main: string; color: string; ink: string; match: RegExp }[] = [
+  { key: 'toss', label: '토스', hint: '행운퀴즈', main: '토스 행운퀴즈', color: '#0064ff', ink: '#fff', match: /토스|toss/i },
+  { key: 'cashwalk', label: '캐시워크', hint: '돈버는퀴즈', main: '캐시워크 돈버는퀴즈', color: '#ffe000', ink: '#1f2937', match: /캐시워크|cashwalk/i },
+  { key: 'shinhan', label: '신한 쏠', hint: '쏠퀴즈', main: '신한 쏠퀴즈', color: '#0b2a8f', ink: '#fff', match: /신한|쏠(?:퀴즈|야구|페이|뱅크)|\bSOL/i },
+  { key: 'kb', label: 'KB', hint: 'KB Pay 오늘의 퀴즈 · 스타퀴즈', main: 'KB Pay 오늘의 퀴즈', color: '#f5a800', ink: '#1f2937', match: /KB(?!S)|국민은행|국민카드/i },
+];
+export const REST = { key: 'rest', label: '그 밖의 퀴즈' };
+
+const appOf = (q: QuizSlot) => APPTECH_APPS.find((a) => a.match.test(q.name))?.key;
+/** 앱별로 나눈다 (정답이 채워진 줄만). rest 는 어느 앱에도 안 맞는 줄 */
+export function groupApptech<T extends QuizSlot>(slots: T[]) {
+  const answered = slots.filter((q) => q.answer.trim());
+  return {
+    apps: APPTECH_APPS.map(({ key, label, hint }) => ({ key, label, hint, slots: answered.filter((q) => appOf(q) === key) })),
+    rest: answered.filter((q) => !appOf(q)),
+  };
+}
+
+/** 2026-12-23 → 12월 23일 */
+export const monthDay = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
+/** 메모 앞의 날짜가 화면의 기준 날짜와 같으면 뗀다 ("12월 22일 10:00" → "10:00"). "12월 22일자" 처럼 붙어 있는 말은 건드리지 않는다 */
+export function noteOf(q: QuizSlot, date: string): string {
+  const note = (q.note ?? '').trim();
+  const day = date ? monthDay(date) : '';
+  return day && note.startsWith(day) && /^(?:$|[\s·])/.test(note.slice(day.length)) ? note.slice(day.length).replace(/^\s*·?\s*/, '') : note;
+}
+
+export interface QuizRow {
+  title: string;
+  sub: string;
+  question: string;
+  answer: string;
+}
+/** 전체 화면의 줄: 앱 이름은 묶음 제목에 있으므로 뗀다 (「KB Pay」 는 붙여 쓰는 이름이라 그대로 둔다). 문제와 메모는 앱별 화면에서 보여 준다 */
+export function briefRow(q: QuizSlot, label = ''): QuizRow {
+  const title = label && label !== 'KB' && q.name.startsWith(`${label} `) ? q.name.slice(label.length + 1) : q.name;
+  return { title, sub: '', question: '', answer: q.answer };
+}
+/** 앱별 화면의 줄 (「그 밖의 퀴즈」는 따로 들어갈 화면이 없어 전체 화면에서도 이 줄을 쓴다) */
+export const fullRow = (q: QuizSlot, date: string): QuizRow => ({ title: q.name, sub: noteOf(q, date), question: q.question ?? '', answer: q.answer });
+
+/** 제목에 쓰는 이름: 그날 대표 퀴즈 정답이 있을 때만 대표 이름을 쓴다 */
+export function quizName(app: { label: string; main: string }, slots: QuizSlot[]): string {
+  return slots.some((q) => q.name.includes(app.main)) ? app.main : `${app.label} 퀴즈`;
+}
+export const basisText = (date: string, today: string) =>
+  date === today ? `${monthDay(date)} 기준입니다.` : `오늘 것은 아직 올라오지 않았습니다. 가장 최근인 ${monthDay(date)} 정답입니다.`;

@@ -325,3 +325,20 @@ sources:
 - 형식이 틀리면(필수 값 누락, `placements` 오타, `id` 중복, 날짜 형식) 빌드가 멈추고 사이트는 이전 버전으로 남습니다.
 - 파킹통장·카드 비교표의 「공식 페이지」 버튼 자체를 제휴 링크로 바꾸려면 `parking.json` · `cards.json` 항목의 `affiliate_url` 에 넣습니다. 이때 `review_no` 가 없으면 빌드가 멈춥니다.
 - 클릭은 방문 로그에 `affiliate_click`(`offer_id` · `network`)으로, 노출은 `ad_view` 로 남습니다. 실제 전환·수익은 각 네트워크의 리포트에서 확인합니다.
+
+## 퀴즈 정답 실시간으로 올리기 (`/api/quiz`)
+
+빌드나 커밋 없이 `/quiz/` 와 앱별 화면(`/quiz/toss/` 등)에 새 정답을 띄운다. 보통 1~2분 안에 보인다.
+
+```bash
+curl -X POST https://modumoai.com/api/quiz \
+  -H "Authorization: Bearer $QUIZ_PUSH_TOKEN" -H "Content-Type: application/json" \
+  -d '{"updated_at":"2026-12-23T14:05:00+09:00","items":[{"name":"토스 행운퀴즈 — 문제 이름","question":"문제","answer":"정답","note":"12월 23일 14:00"}]}'
+```
+
+- `items` 의 모양은 정리 글의 `apptech` 와 같다. `name` · `answer` 는 꼭 있어야 하고, 한 목록 안에서 `name` 이 겹치면 안 된다.
+- **보낸 목록으로 통째로 바뀐다.** 그날 올린 정답을 모두 담아 다시 보낸다.
+- `updated_at` 에는 시간대(`+09:00`)를 붙인다. 빼면 보낸 시각으로 저장한다. 날짜가 화면보다 이르면 화면에 쓰지 않는다.
+- 이름에 「토스 행운퀴즈」가 들어 있어야 화면 제목이 「토스 행운퀴즈 정답」으로 바뀐다.
+- 검색에 잡히는 것은 빌드한 정답이므로, 정리 글의 `apptech` 에도 평소대로 적는다.
+- 키(`QUIZ_PUSH_TOKEN`, 24자 이상)는 Cloudflare 의 Secret 으로만 두고 저장소에 적지 않는다.

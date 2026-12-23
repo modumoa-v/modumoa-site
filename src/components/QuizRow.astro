@@ -1,0 +1,22 @@
+---
+/** 퀴즈 정답 한 줄. row 가 없으면 빈 틀(<template> 안에 두고 scripts/quiz-live.ts 가 채운다) */
+import type { QuizRow } from '../lib/apptech';
+interface Props {
+  row?: QuizRow;
+}
+const { row } = Astro.props;
+---
+
+<div data-quiz-row class="px-4 py-3.5 max-sm:px-3.5 max-sm:py-3 lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-center lg:gap-x-6">
+  <dt>
+    <span data-t class="block break-keep text-base font-bold leading-snug text-slate-900">{row?.title}</span>
+    <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span>
+  </dt>
+  <dd class="mt-1.5 lg:mt-0">
+    <span data-q hidden={!row?.question} class="mb-1.5 block text-[15px] leading-relaxed text-slate-600">{row?.question}</span>
+    <span class="flex items-center gap-2.5 rounded-xl bg-sky-50 px-3 py-2">
+      <span class="shrink-0 whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
+      <strong data-a class="min-w-0 break-words text-[17px] font-extrabold leading-snug text-sky-900">{row?.answer}</strong>
+    </span>
+  </dd>
+</div>

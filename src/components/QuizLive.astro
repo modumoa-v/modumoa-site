@@ -1,0 +1,17 @@
+---
+/**
+ * 빌드한 뒤에 올라온 퀴즈 정답을 /api/quiz 에서 받아 화면에 합친다 (scripts/quiz-live.ts).
+ * 처음 화면은 빌드한 정답 그대로라, 받지 못해도 달라지는 것은 없다.
+ */
+import QuizRow from './QuizRow.astro';
+interface Props {
+  feed: { mode: string; date: string; updatedAt: string; items: unknown[] };
+}
+const { feed } = Astro.props;
+---
+
+<template id="quiz-row"><QuizRow /></template>
+<script is:inline type="application/json" id="quiz-static" set:html={JSON.stringify(feed).replace(/</g, '\\u003c')} />
+<script>
+  import '../scripts/quiz-live';
+</script>

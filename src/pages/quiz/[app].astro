@@ -6,7 +6,10 @@ import Faq from '../../components/Faq.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import QuizTabs from '../../components/QuizTabs.astro';
 import { BUILD_DATE, UPDATED_AT, daysBetween, formatMonthDay, formatUpdatedAt } from '../../lib/events';
-import { APPTECH_APPS, apptechDays, dailyPosts, type ApptechSlot } from '../../lib/content';
+import { apptechDays, dailyPosts } from '../../lib/content';
+import { APPTECH_APPS, fullRow, quizName } from '../../lib/apptech';
+import QuizLive from '../../components/QuizLive.astro';
+import QuizRow from '../../components/QuizRow.astro';
 import { breadcrumb, faqPage, webPage } from '../../lib/seo';
 
 /**
@@ -22,10 +25,10 @@ const path = `/quiz/${app.key}/`;
 const days = apptechDays(await dailyPosts(), app.key);
 const today = days.find((d) => d.date === BUILD_DATE);
 const past = days.filter((d) => d !== today);
-const isMain = (q: ApptechSlot) => q.name.includes(app.main);
-const hasMain = Boolean(today?.slots.some(isMain));
 // 그날 정답이 있는 이름만 제목에 쓴다 — 없는 날 「행운퀴즈 정답」이라고 적으면 들어온 사람이 헛걸음한다
-const name = hasMain ? app.main : `${app.label} 퀴즈`;
+const name = quizName(app, today?.slots ?? []);
+const hasMain = name === app.main;
+const feed = { mode: app.key, date: today?.date ?? '', updatedAt: UPDATED_AT, items: (today?.slots ?? []).map(({ name, question, answer, note }) => ({ name, question, answer, note })) };
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${formatMonthDay(BUILD_DATE)}`;
 // 찾는 말(앱 이름)을 앞에 둔다 — 검색 결과에서 긴 제목은 뒤가 잘린다
 const title = `${name} 정답 ${fullDate}`;
@@ -34,11 +37,6 @@ const description = `${fullDate} ${name} 정답${today ? ` ${today.slots.length}
 // 정답이 일주일 넘게 없으면 빈 화면이 검색에 걸리지 않게 한다
 const stale = !days[0] || daysBetween(days[0].date, BUILD_DATE) > 7;
 
-/** 앞에 붙은 날짜는 칸 머리말에 있으므로 뗀다 */
-const noteOf = (q: ApptechSlot, date: string) => {
-  const d = formatMonthDay(date);
-  return (q.note ?? '').startsWith(d) ? (q.note ?? '').slice(d.length).replace(/^\s*·?\s*/, '') : (q.note ?? '');
-};
 const trail = [
   { name: '홈', path: '/' },
   { name: '오늘의 퀴즈 정답', path: '/quiz/' },
@@ -60,43 +58,23 @@ const CARD = 'divide-y divide-slate-100 overflow-hidden rounded-2xl border borde
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" noindex={stale} jsonLd={jsonLd}>
-  <div class="page-content mx-auto max-w-3xl px-4 pt-5 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
+  <div class="page-content mx-auto max-w-site px-4 pt-5 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <header class="mt-2">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{fullDate}<br class="sm:hidden" /> {name} 정답</h1>
-      <p class="mt-1.5 text-[13px] text-slate-500"><time datetime={UPDATED_AT}>{formatUpdatedAt()} 갱신</time></p>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span data-quiz-date>{fullDate}</span><br class="sm:hidden" /> <span data-quiz-name>{name}</span> 정답</h1>
+      <p class="mt-1.5 text-[13px] text-slate-500"><time data-quiz-time datetime={UPDATED_AT}>{formatUpdatedAt()} 갱신</time></p>
     </header>
     <QuizTabs current={app.key} />
 
-    <section class="mt-4" aria-label="오늘 정답">
-      {today ? (
-        <>
-          <dl class={CARD}>
-            {today.slots.map((q) => (
-              <div class="px-4 py-3.5 sm:px-5">
-                <dt>
-                  <span class="block text-[17px] font-extrabold leading-snug text-slate-900">{q.name}</span>
-                  {noteOf(q, today.date) && <span class="mt-0.5 block text-[13px] text-slate-500">{noteOf(q, today.date)}</span>}
-                </dt>
-                <dd class="mt-1.5">
-                  {q.question && <span class="block text-[15px] leading-relaxed text-slate-600">{q.question}</span>}
-                  <span class="mt-2 flex items-center gap-2.5 rounded-xl bg-sky-50 px-3.5 py-2.5">
-                    <span class="shrink-0 whitespace-nowrap rounded bg-sky-600 px-1.5 py-0.5 text-xs font-bold text-white">정답</span>
-                    <strong class="min-w-0 text-lg font-extrabold leading-snug text-sky-900">{q.answer}</strong>
-                  </span>
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <p class="mt-2 text-[13px] leading-relaxed text-slate-500">
-            {!hasMain && `오늘 ${app.main} 정답은 아직 확인하지 못했습니다. `}회차마다 문제가 다를 수 있으니 앱의 문제와 맞춰 보세요.
-          </p>
-        </>
-      ) : (
-        <p class="rounded-2xl border border-slate-200 bg-white px-4 py-5 text-[15px] leading-relaxed text-slate-700">
-          <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
-        </p>
-      )}
+    <section class="mt-4 max-sm:mt-3" aria-label="오늘 정답" data-quiz-group={app.key}>
+      <dl class:list={[CARD, 'shadow-sm max-sm:shadow-none']} data-quiz-rows hidden={!today}>{today?.slots.map((q) => <QuizRow row={fullRow(q, today.date)} />)}</dl>
+      <p id="quiz-none" hidden={Boolean(today)} class="rounded-2xl border border-slate-200 bg-white px-4 py-5 text-[15px] leading-relaxed text-slate-700">
+        <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
+      </p>
+      <p class="mt-2 text-[13px] leading-relaxed text-slate-500">
+        <span id="quiz-no-main" hidden={!today || hasMain}>오늘 {app.main} 정답은 아직 확인하지 못했습니다. </span>회차마다 문제가 다를 수 있으니 앱의 문제와 맞춰 보세요.
+      </p>
+      <QuizLive feed={feed} />
     </section>
 
     <NextPicks />
@@ -109,9 +87,9 @@ const CARD = 'divide-y divide-slate-100 overflow-hidden rounded-2xl border borde
             <h3 class="text-sm font-bold text-slate-600">{formatMonthDay(d.date)}</h3>
             <dl class:list={[CARD, 'mt-1.5']}>
               {d.slots.map((q) => (
-                <div class="px-4 py-2.5 sm:px-5">
+                <div class="px-4 py-2.5 max-sm:px-3.5 lg:grid lg:grid-cols-[24rem_minmax(0,1fr)] lg:items-baseline lg:gap-x-6">
                   <dt class="text-[15px] font-bold leading-snug text-slate-900">{q.name}</dt>
-                  <dd class="mt-0.5 text-sm leading-relaxed text-slate-600">
+                  <dd class="mt-0.5 text-sm leading-relaxed text-slate-600 lg:mt-0">
                     {q.question && <span class="block">{q.question}</span>}
                     정답 <strong class="font-extrabold text-sky-900">{q.answer}</strong>
                   </dd>

@@ -5,6 +5,8 @@
  *   GET  /api/pull   쌓인 로그 내려받기 (운영자 전용 — tools/logs.mjs 가 쓴다)
  *   POST /api/completions  운영자의 완료 행사 번호 합치기
  *   GET  /api/popular  많이 본 이벤트 번호만 순서대로 (사람 수·접속 정보는 내보내지 않는다 — 사이트를 만들 때 src/lib/popular.ts 가 읽는다)
+ *   GET  /api/quiz   그날 올라온 앱 퀴즈 정답 (KV) — 퀴즈 화면이 빌드 없이 새 정답을 합치는 데 쓴다
+ *   POST /api/quiz   퀴즈 정답 올리기 (QUIZ_PUSH_TOKEN 필요. 보낸 목록으로 통째로 바뀐다)
  *   그 외            정적 파일 그대로 (없는 주소는 404 페이지)
  *
  * 웹에는 관리자 화면이 없다. 로그는 여기(Cloudflare)에 쌓기만 하고,
@@ -43,6 +45,12 @@ const POPULAR_DAYS = 7; // 많이 본 이벤트를 고르는 기간
 const POPULAR_MIN = 3; // 서로 다른 접속이 이만큼은 있어야 「많이 본 것」으로 친다
 const POPULAR_LIMIT = 60;
 const POPULAR_CACHE_S = 60 * 60; // 같은 답을 돌려주는 시간 — 누가 자주 불러도 기록을 다시 세지 않게
+const QUIZ_KEY = 'QUIZ_TODAY'; // 퀴즈 정답을 담는 KV 이름
+const QUIZ_MAX_ITEMS = 80;
+const QUIZ_MAX_BODY = 64 * 1024;
+const QUIZ_CACHE_S = 60;
+const QUIZ_LIMITS = { name: 120, question: 400, answer: 200, note: 120 }; // 항목별 최대 글자 수
+const MIN_QUIZ_TOKEN = 24;
 const MAX_FIELDS = 24; // 로그 한 건에 받는 항목 수
 
 const EVENT_NAMES = new Set([
@@ -299,6 +307,10 @@ export default {
       return handleLog(request, env, url);
     }
     if (url.pathname === '/api/popular' && request.method === 'GET') return handlePopular(env, url);
+    if (url.pathname === '/api/quiz') {
+      const res = await handleQuiz(request, env);
+      if (res) return res;
+    }
     if (url.pathname === '/api/pull' || url.pathname === '/api/completions') {
       const res = await handleAdmin(request, env, url).catch(() => null);
       if (res) return res;
@@ -308,6 +320,65 @@ export default {
     return env.ASSETS.fetch(request);
   },
 };
+
+// ── 퀴즈 정답 (KV) ─────────────────────────────────────────────────────────
+const quizJson = (out, status = 200, cache = 'no-store') =>
+  new Response(typeof out === 'string' ? out : JSON.stringify(out), {
+    status,
+    headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': cache, 'X-Robots-Tag': 'noindex', 'X-Content-Type-Options': 'nosniff' },
+  });
+
+/** 받은 목록을 저장할 모양으로 다듬는다. 형식이 맞지 않으면 무엇이 틀렸는지 글자로 돌려준다 */
+function cleanQuiz(input) {
+  if (!input || typeof input !== 'object' || !Array.isArray(input.items)) return 'items 배열이 필요합니다';
+  if (input.items.length > QUIZ_MAX_ITEMS) return `items 는 ${QUIZ_MAX_ITEMS}개까지입니다`;
+  let at = Date.now();
+  if (input.updated_at !== undefined) {
+    // 시간대가 없는 시각은 9시간 어긋나게 읽히므로 받지 않는다
+    if (typeof input.updated_at !== 'string' || !/T.*(?:Z|[+-]\d\d:?\d\d)$/.test(input.updated_at)) return 'updated_at 은 시간대가 붙은 시각이어야 합니다 (예: 2026-12-23T14:05:00+09:00)';
+    at = Date.parse(input.updated_at);
+    if (!Number.isFinite(at) || at > Date.now() + 10 * 60_000) return 'updated_at 이 잘못됐거나 미래의 시각입니다';
+  }
+  const items = [];
+  const names = new Set();
+  for (const [i, raw] of input.items.entries()) {
+    const q = {};
+    for (const [k, max] of Object.entries(QUIZ_LIMITS)) {
+      const v = raw?.[k];
+      if (v === undefined || v === null) continue;
+      if (typeof v !== 'string' || v.trim().length > max) return `items[${i}].${k} 는 ${max}자까지의 글자여야 합니다`;
+      if (v.trim()) q[k] = v.trim();
+    }
+    if (!q.name || !q.answer) return `items[${i}] 에 name 과 answer 가 필요합니다`;
+    if (names.has(q.name)) return `items[${i}].name 이 겹칩니다`;
+    names.add(q.name);
+    items.push(q);
+  }
+  return { updated_at: new Date(at).toISOString(), items };
+}
+
+/** null 을 돌려주면 없는 주소와 똑같이 응답한다 (토큰이 설정되지 않았거나 다른 메서드) */
+async function handleQuiz(request, env) {
+  if (request.method === 'GET') {
+    const saved = await env.QUIZ_KV?.get(QUIZ_KEY, { cacheTtl: QUIZ_CACHE_S }).catch(() => null);
+    return quizJson(saved || { updated_at: null, items: [] }, 200, `public, max-age=${QUIZ_CACHE_S}`);
+  }
+  const token = typeof env.QUIZ_PUSH_TOKEN === 'string' ? env.QUIZ_PUSH_TOKEN : '';
+  if (request.method !== 'POST' || token.length < MIN_QUIZ_TOKEN || !env.QUIZ_KV) return null;
+  const header = request.headers.get('Authorization') || '';
+  if (!header.startsWith('Bearer ') || !(await sameSecret(header.slice(7).trim(), token))) return quizJson({ error: 'unauthorized' }, 401);
+  if (Number(request.headers.get('content-length')) > QUIZ_MAX_BODY) return quizJson({ error: 'too_large' }, 413);
+  const text = await request.text();
+  if (text.length > QUIZ_MAX_BODY) return quizJson({ error: 'too_large' }, 413);
+  let input = null;
+  try {
+    input = JSON.parse(text);
+  } catch {}
+  const out = cleanQuiz(input);
+  if (typeof out === 'string') return quizJson({ error: 'invalid', message: out }, 400);
+  await env.QUIZ_KV.put(QUIZ_KEY, JSON.stringify(out));
+  return quizJson({ ok: true, updated_at: out.updated_at, count: out.items.length });
+}
 
 // ── 많이 본 이벤트 ───────────────────────────────────────────────────────
 async function handlePopular(env, url) {
