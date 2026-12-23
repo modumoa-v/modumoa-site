@@ -32,7 +32,7 @@ const BTN = 'inline-flex items-center justify-center rounded-xl border border-sl
     <div id="my-root" data-wait class="group/my data-wait:invisible">
       <section class="mt-5 hidden group-data-empty/my:block" aria-labelledby="empty-heading" data-track-section="my-empty">
         <h2 id="empty-heading" class="text-lg font-extrabold tracking-tight text-slate-900">아직 저장한 이벤트가 없습니다</h2>
-        <p class="mt-1 text-[15px] leading-relaxed text-slate-600">참여한 이벤트에 「완료」를, 관심 있는 이벤트에 「찜」을 누르면 발표일과 함께 여기에 모입니다. 회원가입은 필요 없습니다.</p>
+        <p class="mt-1 text-[15px] leading-relaxed text-slate-600 max-sm:hidden">참여한 이벤트에 「완료」를, 관심 있는 이벤트에 「찜」을 누르면 발표일과 함께 여기에 모입니다. 회원가입은 필요 없습니다.</p>
         <div class="mt-4 grid gap-4 max-sm:gap-1.5 sm:grid-cols-2 @5xl:grid-cols-3">{picks.map((it) => <EventCard item={it} />)}</div>
         <p class="mt-4"><a href="/" class="inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700">진행 중인 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
       </section>
