@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/pc/index.css';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import EventCard from '../components/EventCard.astro';
+import PrizePics from '../components/PrizePics.astro';
 import IndexPics from '../components/IndexPics.astro';
 import { ACTIVE_ITEMS, SORTERS } from '../lib/events';
 import { pickThree } from '../lib/picks';
@@ -36,7 +37,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
     <div id="my-root" data-wait class="group/my data-wait:invisible">
       <section class="index-none mt-5 hidden group-data-empty/my:block max-sm:mt-3" aria-labelledby="empty-heading" data-track-section="my-empty">
         <h2 id="empty-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900">아직 저장한 이벤트가 없습니다</h2>
-        <div class="mt-4 grid max-sm:gap-1.5">{picks.map((it) => <EventCard item={it} />)}</div>
+        <div class="mt-4 grid max-sm:gap-1.5"><PrizePics items={picks} />{picks.map((it) => <EventCard item={it} />)}</div>
         <p class="mt-4"><a href="/" class="index-main inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700">진행 중인 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
       </section>
 

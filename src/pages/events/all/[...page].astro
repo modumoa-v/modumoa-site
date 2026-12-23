@@ -3,6 +3,7 @@ import type { GetStaticPaths, Page } from 'astro';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import '../../../styles/pc/index.css';
 import EventCard from '../../../components/EventCard.astro';
+import PrizePics from '../../../components/PrizePics.astro';
 import Breadcrumb from '../../../components/Breadcrumb.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, type EventItem } from '../../../lib/events';
@@ -39,7 +40,7 @@ const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
     </header>
 
     <div class="index-events grid gap-4 max-sm:mt-3">
-      {page.data.map((it) => <EventCard item={it} />)}
+      <PrizePics items={page.data} />{page.data.map((it) => <EventCard item={it} />)}
     </div>
 
     <nav class="index-pages mt-8 flex flex-wrap items-center justify-center gap-1.5" aria-label="쪽 이동">

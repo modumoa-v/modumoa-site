@@ -2,6 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/pc/index.css';
 import EventCard from '../../components/EventCard.astro';
+import PrizePics from '../../components/PrizePics.astro';
 import DealRow from '../../components/DealRow.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import HubChips from '../../components/HubChips.astro';
@@ -127,6 +128,7 @@ const jsonLd = [
       )
     }
 
+    <PrizePics items={ACTIVE_ITEMS} />
     {
       asRows ? (
         <ol id="hub-list" class="index-answers row-grid mt-4 overflow-hidden max-sm:mt-3 rounded-2xl border border-slate-200 bg-white shadow-sm">

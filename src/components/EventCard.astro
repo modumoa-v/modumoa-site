@@ -1,8 +1,10 @@
 ---
+import '../styles/phone/card.css';
 import type { EventItem } from '../lib/events';
 import { addedDate, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, rewardValue, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
+import { phoneName, picOf } from '../lib/prizePic';
 
 interface Props {
   item: EventItem;
@@ -40,6 +42,7 @@ const shownTitle = displayTitle(item.title, item.org);
 // PC 의 한 줄: 경품 그림 | 경품·인원 / 제목·주최사 | 할 일·난이도 / 참여하는 곳 | 마감 | 찜·완료
 const prize = prizeOf(item.reward);
 const split = splitReward(item.reward);
+const short = phoneName(split.name);
 const list = todo.split('·');
 const todoRow = list.length > 1 ? `${list[0]} 외 ${list.length - 1}` : todo;
 const level = LEVELS.find((l) => item.tags.includes(l));
@@ -97,11 +100,12 @@ const phoneTag = (t: string) =>
   </div>
 
   <span class={`ec-tile pz-${prize}`} aria-hidden="true"><svg viewBox="0 0 24 24"><use href={`#p-${prize}`} /></svg></span>
+  <svg class="ec-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(item.reward)}`} /></svg>
   <h3 class="event-title mt-2 text-[15px] font-bold leading-snug text-slate-900 max-sm:mt-1 sm:line-clamp-2">
     <a href={`/deal/${item.id}/`} aria-label={shownTitle !== item.title ? item.title : undefined} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
       {shownTitle}
     </a>
-    {item.org && <span class="ec-org">{item.org}</span>}
+    {(item.org || split.people) && <span class="ec-org">{split.people && <b class="ec-on" aria-hidden="true">{split.people}</b>}{item.org}</span>}
   </h3>
 
   <p class="ec-meta mt-1.5 text-xs text-slate-500 max-sm:mt-1">
@@ -114,7 +118,7 @@ const phoneTag = (t: string) =>
     item.reward && (
       <div class="ec-reward mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 max-sm:mt-2 max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5">
         <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-gift" /></svg>
-        <span class="ec-name max-sm:min-w-0"><span class="ec-t">{split.name}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
+        <span class="ec-name max-sm:min-w-0"><span class="ec-t">{split.name}</span><span class="ec-s">{short}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
         {answer && <span class="ec-ok">정답</span>}
       </div>
     )

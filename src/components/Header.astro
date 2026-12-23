@@ -1,5 +1,6 @@
 ---
-import { MENU, PHONE_MENU, type TabKey } from '../lib/site';
+import { MENU, type TabKey } from '../lib/site';
+import { BUILD_DATE } from '../lib/events';
 import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 
 interface Props {
@@ -11,24 +12,16 @@ const tab: TabKey | null = isMy ? null : (Astro.props.tab ?? 'deals');
 const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
 const OFF = 'bg-slate-100 font-medium text-slate-600';
 const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-[15px] font-bold transition max-sm:size-10 max-sm:justify-center max-sm:border-0 max-sm:p-0';
+const phoneDate = (ymd: string) => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${ymd}T00:00:00Z`));
 const isOn = (tabs: TabKey[]) => tab !== null && tabs.includes(tab);
 const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAMPLE) || (tabs.includes('cards') && CARDS_IS_SAMPLE);
 ---
 
 <header class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur supports-[backdrop-filter]:bg-white/80">
   <div class="mx-auto max-w-site px-4 sm:px-6">
-    <div class="flex h-14 items-center justify-between gap-3 max-sm:h-12 max-sm:gap-1.5 lg:h-[4.5rem] lg:justify-start lg:gap-10">
+    <div class="flex h-14 items-center justify-between gap-3 max-sm:h-13 max-sm:gap-1.5 lg:h-[4.5rem] lg:justify-start lg:gap-10">
       <a href="/" class="group flex shrink-0 items-center gap-2 max-sm:min-h-9" aria-label="모두모아 홈">
-        <span
-          class="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-blue-600 text-white shadow-sm sm:hidden"
-          aria-hidden="true"
-        >
-          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 16V8.5a1 1 0 0 1 1.6-.8L12 12.5l6.4-4.8a1 1 0 0 1 1.6.8V16" />
-            <path d="M4 19h16" />
-          </svg>
-        </span>
-        <span class="text-[30px] font-black leading-none tracking-[-0.08em] text-(--brand) max-sm:sr-only">모두모아</span>
+        <span class="text-[30px] font-black leading-none tracking-[-0.08em] text-(--brand) max-sm:text-[25px]">모두모아</span>
       </a>
 
       <!-- 데스크톱 탭 -->
@@ -50,33 +43,18 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
         }
       </nav>
 
-      <!-- 휴대폰 메뉴: 네 묶음을 로고와 같은 줄에 -->
-      <nav class="no-scrollbar flex h-full min-w-0 flex-1 items-stretch justify-between overflow-x-auto px-1 sm:hidden" aria-label="주요 메뉴">
-        {
-          PHONE_MENU.map((m) => {
-            const on = isOn(m.tabs);
-            return (
-              <a
-                href={m.href}
-                aria-current={on ? 'page' : undefined}
-                class:list={[
-                  'inline-flex shrink-0 items-center whitespace-nowrap border-b-2 px-2 pt-0.5 text-[15px] tracking-tight',
-                  on ? 'border-emerald-600 font-extrabold text-emerald-700' : 'border-transparent font-semibold text-slate-600',
-                ]}
-              >
-                {m.label}
-              </a>
-            );
-          })
-        }
-      </nav>
+      <!-- 폰: 오늘 날짜와 검색 단추. 메뉴는 화면 맨 아래에 있다 (PhoneTabs.astro) -->
+      <time id="phone-date" class="ml-auto sm:hidden" datetime={BUILD_DATE}>{phoneDate(BUILD_DATE)}</time>
+      <button type="button" id="phone-search" class="sm:hidden" aria-label="검색" aria-expanded="false" aria-controls="head-search">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.5" /><path d="m16 16 5.3 5.3" /></svg>
+      </button>
 
       <!-- PC 검색 — 어느 화면에서든 메인 목록에서 찾는다 (메인에서는 바로 거른다: src/pages/index.astro) -->
       <form id="head-search" action="/" method="get" role="search" class="relative ml-auto hidden w-64 xl:w-80 lg:block" autocomplete="off">
         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m20 20-4.5-4.5" /></svg>
         <input type="search" name="q" enterkeyhint="search" aria-label="이벤트 검색" placeholder="경품, 이벤트, 주최사 검색" class="h-11 w-full rounded-full border border-slate-300 bg-white pl-11 pr-4 text-[15px] placeholder:text-slate-500 focus:border-slate-900 focus:outline-none" />
       </form>
-      <div class="flex shrink-0 items-center gap-1.5">
+      <div class="flex shrink-0 items-center gap-1.5 max-sm:hidden">
       <a
         href="/my/"
         aria-current={isMy ? 'page' : undefined}
@@ -108,3 +86,28 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
     </nav>
   </div>
 </header>
+
+<script>
+  // 폰: 날짜는 접속한 날로 고치고, 검색 단추를 누르면 머리글이 검색창으로 바뀐다
+  import { kstToday } from '../scripts/store';
+  const date = document.getElementById('phone-date') as HTMLTimeElement | null;
+  const today = kstToday().iso;
+  if (date && date.dateTime !== today) {
+    date.dateTime = today;
+    date.textContent = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`));
+  }
+  const open = document.getElementById('phone-search');
+  const form = document.getElementById('head-search') as HTMLFormElement | null;
+  const input = form?.querySelector('input');
+  if (open && form && input) {
+    const set = (on: boolean) => {
+      form.toggleAttribute('data-open', on);
+      open.setAttribute('aria-expanded', String(on));
+      open.setAttribute('aria-label', on ? '검색 닫기' : '검색');
+      if (on) input.focus();
+    };
+    open.addEventListener('click', () => set(!form.hasAttribute('data-open')));
+    form.addEventListener('submit', () => input.blur());
+    input.addEventListener('keydown', (e) => e.key === 'Escape' && matchMedia('(width < 640px)').matches && set(false));
+  }
+</script>

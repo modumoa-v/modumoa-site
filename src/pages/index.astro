@@ -1,6 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/phone/home.css';
 import EventCard from '../components/EventCard.astro';
+import PrizePics from '../components/PrizePics.astro';
 import HomePicks from '../components/HomePicks.astro';
 import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
@@ -122,6 +124,7 @@ const LEVEL_HELP: Record<string, string> = {
 <BaseLayout brandFirst title={title} description={description} path="/" tab="deals" jsonLd={jsonLd}>
   <!-- 현황판: 제목 · 숫자 탭. PC 에서는 카드 목록과 같은 폭의 패널이라 넓은 화면의 양옆(광고 자리)을 침범하지 않는다. 상세필터를 펼치면 제목 한 줄만 남기고 그 자리에 검색창과 조건을 편다 (아래 style 의 #top-panel) -->
   <div id="home-board">
+  <PrizePics items={ACTIVE_ITEMS} />
   <div id="top-panel" class="relative overflow-hidden border border-slate-200 sm:mx-auto sm:mt-5 sm:w-[calc(100%-3rem)] sm:max-w-[calc(var(--container-site)-3rem)] sm:rounded-3xl sm:shadow-sm bg-gradient-to-b from-emerald-50/80 via-white to-white max-sm:overflow-visible max-sm:border-0 max-sm:bg-none max-sm:bg-white">
   <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl max-sm:hidden" aria-hidden="true"></div>
   <section class="relative">
@@ -240,7 +243,7 @@ const LEVEL_HELP: Record<string, string> = {
           >
             오늘 신규<span class={COUNT} data-count style={cw(STATS.newToday)}>{STATS.newToday}</span>
           </button>
-          <button type="button" class={FACET_CHIP} data-facet="st" data-value="today" data-label="오늘 마감" data-active="false" aria-pressed="false" disabled={STATS.today === 0}>
+          <button type="button" class={FACET_CHIP} data-common data-facet="st" data-value="today" data-label="오늘 마감" data-active="false" aria-pressed="false" disabled={STATS.today === 0}>
             오늘 마감<span class={COUNT} data-count style={cw(STATS.today)}>{STATS.today}</span>
           </button>
           <button type="button" class={FACET_CHIP} data-facet="st" data-value="week" data-label="이번 주 마감" data-active="false" aria-pressed="false" disabled={HUB_COUNTS['this-week'] === 0}>
@@ -260,7 +263,7 @@ const LEVEL_HELP: Record<string, string> = {
         <div class={CHIP_ROW} role="group" aria-label="난이도 필터">
           <span class={ROW_LABEL}>난이도</span>
           {LEVELS.map((lv) => (
-            <button type="button" class:list={[FACET_CHIP, lv === '복잡' && 'max-sm:hidden']} data-common={lv === '쉬움' || undefined} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
+            <button type="button" class:list={[FACET_CHIP, lv === '복잡' && 'max-sm:hidden']} data-common={lv === '간단' || lv === '쉬움' || undefined} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
               <span class:list={['h-2 w-2 rounded-full', LEVEL_DOT[lv]]} aria-hidden="true" />
               {lv}<span class={COUNT} data-count style={cw(STATS.levels[lv])}>{STATS.levels[lv]}</span>
             </button>
@@ -343,7 +346,8 @@ const LEVEL_HELP: Record<string, string> = {
     <!-- 넓은 화면: 왼쪽에 정렬·찾은 개수(무엇부터 볼지), 오른쪽에 개수·보기 방식(어떻게 볼지). 휴대폰: 왼쪽에 개수, 오른쪽에 정렬·상세필터 -->
     <div id="result-bar" class="flex flex-wrap max-sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-y-2">
       <p class="sm:order-2 sm:ml-1 sm:mr-auto text-[13px] text-slate-600 max-sm:min-w-0 max-sm:truncate sm:text-sm" aria-live="polite">
-        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden">{ACTIVE_ITEMS.length}개</span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length}</span>개 중)</span></span>
+        <span id="result-count" class="whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden"><span data-what>진행 중</span> <em>{ACTIVE_ITEMS.length}건</em></span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length}</span>개 중)</span></span>
+        <button type="button" id="phone-clear" hidden class="sm:hidden" aria-label="조건 모두 지우기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg></button>
       </p>
       <div class="flex shrink-0 items-center gap-2 max-sm:gap-1 sm:contents">
         <!-- 정렬 (이 브라우저에 기억). 선택지·기본값은 src/lib/ui.ts 의 LIST.sorts · LIST.defaultSort -->
@@ -358,7 +362,7 @@ const LEVEL_HELP: Record<string, string> = {
         <button type="button" id="hide-done-pc" class="max-lg:hidden" data-hide-done data-label="완료 숨김" data-active="false" aria-pressed="false">완료 숨기기</button>
         <!-- 휴대폰의 「상세필터」 단추 — 칩 줄의 #filters-toggle 을 대신 누른다. 펼침 상자는 이 줄 바로 아래로 옮겨 온다 -->
         <button type="button" id="filters-toggle-m" data-proxy aria-expanded="false" aria-controls="detail-filters" data-label="상세 필터" data-active="false" class="group inline-flex h-9 items-center gap-1 whitespace-nowrap rounded-xl border border-slate-200 bg-white pl-3 pr-2 text-[13px] font-semibold text-slate-700 aria-expanded:border-emerald-500 aria-expanded:text-emerald-800 data-[active=true]:border-emerald-500 lg:inline-flex sm:max-lg:hidden">
-          상세필터
+          <span><span class="max-sm:hidden">상세</span>필터</span>
           <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
           <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
@@ -543,34 +547,12 @@ const LEVEL_HELP: Record<string, string> = {
     #filter-line > #search-form { display: none; }
     #filters-toggle-count-m:not([hidden]) + svg { display: none; }
     #search-input::-webkit-search-cancel-button { display: none; }
-    /* 네 칸을 똑같이 나눈다. 상자 없이 글자만 두고 고른 칸만 칠한다. 조건은 함께 켤 수 있고, 다시 누르면 풀린다 */
-    #quick-chips {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 0.125rem;
-      margin-inline: 0;
-      padding-inline: 0;
-      overflow: visible;
-    }
-    #quick-chips :is(button, a) {
-      justify-content: center;
-      min-height: 2.5rem;
-      padding: 0;
-      border: 0;
-      background: none;
-      box-shadow: none;
-      color: var(--color-slate-600);
-      font-size: 0.90625rem;
-      letter-spacing: -0.02em;
-    }
-    #quick-chips button[data-active='true'] { background: var(--color-emerald-100); color: var(--color-emerald-800); font-weight: 700; }
-    #quick-chips :is(button, a) > span { display: none; }
-    /* 상세필터 1단계: 많이 쓰는 조건만 이어서 놓는다. 위 칸에 있는 오늘 마감·간단은 되풀이하지 않는다 */
+    /* 상세필터 1단계: 많이 쓰는 조건만 이어서 놓는다 */
     #detail-filters:not([data-more]) {
       flex-flow: row wrap;
       gap: 0.375rem;
       > [role='group'] { display: contents; }
-      > [role='group'] > span, #filters-done, button:is([data-value='today'], [data-value='간단'], [data-value='gift']) { display: none; }
+      > [role='group'] > span, #filters-done { display: none; }
       > [role='group'] > button:not([data-common], [data-active='true']) { display: none; }
     }
     /* 켜진 조건은 어디서나 초록 하나로 */
@@ -585,21 +567,7 @@ const LEVEL_HELP: Record<string, string> = {
     }
     #active-filters { margin-top: 0.375rem; border-top: 0; padding-top: 0; }
     #clear-filters { min-height: 2.25rem; }
-    .event-results { margin-top: 0; padding-inline: 0.75rem; }
-    .event-results > div:first-child { padding-inline: 0.25rem; gap: 0.25rem; }
-    .event-results > div:first-child > div { margin-left: auto; }
-    .event-results select, .event-results [role='group'] {
-      border: 0;
-      background: transparent;
-      box-shadow: none;
-      padding-left: 0.25rem;
-    }
-    .event-results [data-view-btn] {
-      justify-content: center;
-      width: 2.25rem;
-      height: 2.25rem;
-    }
-    #event-grid { margin-top: 0.125rem; gap: 0.375rem; }
+    .event-results select { border: 0; background: transparent; box-shadow: none; padding-left: 0.25rem; }
   }
 </style>
 
@@ -1009,6 +977,9 @@ const LEVEL_HELP: Record<string, string> = {
         if (before ? adEl.nextElementSibling !== before : grid!.lastElementChild !== adEl) grid!.insertBefore(adEl, before);
       }
 
+      const phoneClear = document.getElementById('phone-clear');
+      const phoneNames = [...picked.map((f) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label ?? ''), ...(query.trim() ? [query.trim()] : []), ...(hideDone ? ['완료 숨김'] : [])];
+      if (phoneClear) phoneClear.hidden = phoneNames.length === 0;
       placePicks(shownCards);
 
       const shown = Math.min(matched.length, limit);
@@ -1019,7 +990,15 @@ const LEVEL_HELP: Record<string, string> = {
       const loading = filtering && !loaded && !restFailed && !onlyToday;
       grid!.toggleAttribute('data-loading', loading);
       // PC 는 조건이 없을 때의 전체 건수가 제목에 있으므로 비워 둔다. 휴대폰은 여기에만 건수가 나온다
-      if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? (PHONE ? `${knownTotal}개` : '') : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : PHONE ? `${knownTotal}개` : `${knownTotal}개 찾음`;
+      if (countEl && PHONE) {
+        // 「진행 중 813건」, 조건이 하나면 「오늘 마감 70건」, 여럿이면 「조건 3개 12건」
+        const what = document.createElement('span');
+        what.dataset.what = '';
+        what.textContent = phoneNames.length === 0 ? '진행 중' : phoneNames.length === 1 ? phoneNames[0] : `조건 ${phoneNames.length}개`;
+        const num = document.createElement('em');
+        num.textContent = loading ? '…' : `${knownTotal}건`;
+        countEl.replaceChildren(what, ' ', num);
+      } else if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? '' : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : `${knownTotal}개 찾음`;
       // PC 제목의 큰 숫자는 지금 보이는 목록의 건수다
       if (titleCount && !loading) titleCount.textContent = String(knownTotal);
       if (doneCount) doneCount.textContent = loading ? '…' : String(knownTotal);
@@ -1154,7 +1133,7 @@ const LEVEL_HELP: Record<string, string> = {
       update();
     };
     // 「모두 지우기」는 조건 줄에 보이는 것을 다 푼다. 「전체」 탭은 완료 숨김 설정을 남긴다 (줄에 계속 보인다)
-    for (const b of [resetBtn, clearBtn]) {
+    for (const b of [resetBtn, clearBtn, document.getElementById('phone-clear') as HTMLButtonElement | null]) {
       b?.addEventListener('click', () => {
         if (hideDone) {
           hideDone = false;

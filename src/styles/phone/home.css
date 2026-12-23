@@ -1,0 +1,38 @@
+/* 폰 메인 — 제목과 건수 · 정렬 · 필터 한 줄, 그 아래 티켓. 제목과 빠른 단추는 필터 안에 있다 */
+@media (width < 640px) {
+  #top-panel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #top-panel :is(#filters, #title-line a, #top-intro) { display: none; }
+  .event-results { margin-top: 0; padding: 0 13px; }
+  #result-bar { position: sticky; top: 0; z-index: 20; gap: 6px; height: 50px; margin: 0 -13px; padding: 0 8px 0 18px !important; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
+  #result-bar > p { display: flex; align-items: center; overflow: visible; }
+  #result-count { color: var(--color-slate-900); font-size: 20px; font-weight: 790; letter-spacing: -0.05em; }
+  #result-count em { color: var(--brand); font-style: normal; font-variant-numeric: tabular-nums; }
+  #phone-clear:not([hidden]) { display: grid; place-items: center; width: 40px; height: 44px; color: var(--color-slate-500); }
+  #sort-select { field-sizing: content; height: 44px; padding-right: 22px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; }
+  #filters-toggle-m { height: 44px; padding: 0 10px; border: 0; background: none; color: var(--color-slate-700); font-size: 15px; font-weight: 600; }
+  #filters-toggle-m[data-active='true'], #filters-toggle-m[aria-expanded='true'] { color: var(--brand); }
+  #detail-filters:not([data-open='false']) { margin: 0 -13px; border: 0 !important; border-bottom: 1px solid var(--color-slate-200) !important; border-radius: 0 !important; background: var(--paper) !important; }
+  #event-grid { gap: 10px; margin-top: 13px; }
+
+  #home-picks { margin: 0; padding: 0; }
+  #home-picks h2 { font-size: 18px; letter-spacing: -0.04em; }
+  #picks-open { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 46px; padding: 0 5px; font-weight: 760; text-align: left; }
+  #picks-open span { margin-right: auto; }
+  #picks-open em { color: var(--brand); font-size: 16px; font-style: normal; font-weight: 680; }
+  #picks-open .pk { width: 32px; height: 32px; }
+  #picks-open .pk-go { width: 20px; height: 20px; color: var(--color-slate-500); transition: rotate 0.15s; }
+  #picks-open[aria-expanded='true'] .pk { display: none; }
+  #picks-open[aria-expanded='true'] .pk-go { rotate: 180deg; }
+  h2:has(#picks-open[aria-expanded='false']) + .coupons { display: none; }
+  #home-picks .coupons { overflow: hidden; border: 0; border-radius: 16px; background: var(--paper); }
+  #home-picks .coupon { gap: 10px; min-height: 60px; padding: 6px 13px; }
+  #home-picks .coupon > .pk { flex: none; order: -1; width: 40px; height: 40px; }
+  #home-picks .coupon p { width: auto; }
+  #home-picks .coupon p span { color: var(--color-slate-500); font-size: 13px; font-weight: 600; }
+  #home-picks .coupon h3 span:first-child { font-size: 16px; font-weight: 740; letter-spacing: -0.04em; }
+  #home-picks .coupon > span { padding: 0; background: none; color: var(--brand); font-size: 14px; }
+}
+@media (width < 350px) {
+  #result-bar { padding-left: 14px !important; }
+  #result-count { font-size: 18px; }
+}

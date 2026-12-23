@@ -1,0 +1,11 @@
+---
+/** 폰 카드(EventCard)가 부르는 경품 그림 묶음. 카드가 있는 화면마다 한 번 넣는다 — 나중에 불러오는 카드 것까지 넘긴다 */
+import type { EventItem } from '../lib/events';
+import { picOf, picSprite } from '../lib/prizePic';
+
+interface Props {
+  items: Pick<EventItem, 'reward'>[];
+}
+---
+
+<svg class="hidden" aria-hidden="true" set:html={picSprite(Astro.props.items.map((it) => picOf(it.reward)))} />
