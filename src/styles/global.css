@@ -1096,7 +1096,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 
 /* 추천 티켓의 찜: 펀치로 뚫는 자리인 오른쪽 위 구석 */
 @media (width >= 640px) {
-  .cp-save { position: absolute; z-index: 1; top: 18px; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #232320; }
+  .cp-save { position: absolute; z-index: 1; top: 11px; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #232320; }
   .cp-save svg { width: 24px; height: 24px; fill: none; }
   .cp-save:hover svg { fill: #23232022; }
   .cp-save[aria-pressed='true'] svg { fill: var(--paper); stroke: var(--paper); }
