@@ -41,7 +41,7 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
             <button type="button" class="cp-save max-sm:hidden" data-save-for={item.id} data-short aria-pressed="false" aria-label={`찜: ${parts[i].name}`}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg>
             </button>
-            <p class="cp-stub" aria-hidden="true"><i></i></p>
+            <p class="cp-stub">{parts[i].people && <b data-long={parts[i].people.length > 5 || undefined}>{parts[i].people}</b>}<i aria-hidden="true"></i></p>
             <span class:list={['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-200/70 text-slate-700']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
           </li>
         ))}

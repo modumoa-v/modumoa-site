@@ -1077,7 +1077,9 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .coupon > h3 span:first-child { margin: 0; color: inherit; font-size: clamp(19px, 1.7vw, 25px); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; }
   .coupon > h3 span + span { display: block; margin-top: 6px; overflow: hidden; color: #232320d9; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
   .coupon:hover > h3 span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .cp-stub { grid-area: 1 / 2 / 3 / 3; display: flex; align-items: flex-end; justify-content: center; align-self: stretch; margin-block: 12px; padding-bottom: 12px; border-left: 1.5px dashed #23232055; line-height: 1.2; }
+  .cp-stub { grid-area: 1 / 2 / 3 / 3; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: stretch; min-width: 0; margin-block: 12px; padding-bottom: 12px; border-left: 1.5px dashed #23232055; line-height: 1.2; }
+  .cp-stub b { margin-bottom: 11px; font-size: clamp(16px, 1.7vw, 23px); font-weight: 820; line-height: 1.15; letter-spacing: -0.04em; text-align: center; white-space: nowrap; }
+  .cp-stub b[data-long] { padding-inline: 4px; font-size: clamp(13px, 1.25vw, 17px); white-space: normal; overflow-wrap: anywhere; }
   .cp-stub i { width: 65%; height: 27px; background: var(--bars); }
 }
 @media (640px <= width < 900px) {
@@ -1097,6 +1099,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 }
 @media (640px <= width < 760px) {
   .coupon > p:first-child > span:first-child { display: none; }
+  .cp-stub b { font-size: 14px; }
 }
 
 /*
