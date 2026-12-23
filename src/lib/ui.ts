@@ -11,11 +11,13 @@
 /** 이벤트 목록(현황판) */
 export const LIST = {
   /** 첫 화면 HTML 에 담는 카드 수. 나머지는 /partials/deals-rest/ 에서 불러온다 */
-  firstPaint: 60,
+  firstPaint: 30,
   /** 「○개씩 보기」 선택지 (2·3·4열 어디서나 줄이 맞게 12의 배수 권장) */
-  pageSizes: [24, 60, 120],
+  pageSizes: [30, 60, 120],
   /** 방문자가 고르기 전의 기본 개수 — pageSizes 안의 값이어야 한다 */
-  defaultPageSize: 60,
+  defaultPageSize: 30,
+  /** 휴대폰에서 한 번에 보이는 개수 (고르는 단추가 없다) */
+  phonePageSize: 24,
   /** 방문자가 고르기 전의 기본 보기 방식 */
   defaultView: 'grid' as 'grid' | 'list',
   /**

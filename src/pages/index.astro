@@ -408,7 +408,7 @@ const LEVEL_HELP: Record<string, string> = {
       } catch (e) {}
     </script>
     <div id="home-list">
-    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-sizes={LIST.pageSizes.join(",")} data-page-size={LIST.defaultPageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       {firstItems.slice(0, 4).map((item) => <EventCard item={item} />)}
       <script is:inline>
         // 휴대폰: 추천 세 줄을 네 번째 카드 뒤로. 다음 카드를 읽기 전에 옮겨서 그려진 카드가 밀리지 않게 한다
@@ -719,8 +719,8 @@ const LEVEL_HELP: Record<string, string> = {
     const DEFAULT_SIZE = Number(grid.dataset.pageSize) || PAGE_SIZES[0];
     const AD_AFTER = Number(grid.dataset.adAfter) || 12;
     const storedSize = readNumber(PAGE_SIZE_KEY);
-    // 휴대폰 폭: 개수는 가장 적은 값으로 고정한다 (고르는 단추도 없다)
-    let pageSize = PHONE ? Math.min(...PAGE_SIZES) : storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
+    // 휴대폰 폭: 개수는 ui.ts 의 phonePageSize 로 고정한다 (고르는 단추도 없다)
+    let pageSize = PHONE ? Number(grid.dataset.phoneSize) || 24 : storedSize != null && PAGE_SIZES.includes(storedSize) ? storedSize : DEFAULT_SIZE;
     if (sizeSelect) sizeSelect.value = String(pageSize);
     // 정렬: 주소의 ?sort= → 이 브라우저에 기억해 둔 값 → 기본값 순으로 정한다
     const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;

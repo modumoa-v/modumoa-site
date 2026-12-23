@@ -1085,6 +1085,9 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-how, .ec-org { display: none; }
 }
 
+/* 이어 보기 추천(NextPicks)의 티켓은 PC 퀴즈 화면에서만 켠다 (pc/quiz.css) */
+.quiz-picks > .coupons { display: none; }
+
 /* 추천 티켓의 찜: 펀치로 뚫는 자리인 오른쪽 위 구석 */
 @media (width >= 640px) {
   .cp-save { position: absolute; z-index: 1; top: 7px; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #232320; }
