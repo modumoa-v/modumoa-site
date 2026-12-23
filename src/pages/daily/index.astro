@@ -126,7 +126,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
                   {dailyLabel(roundup)}
                   {!roundupIsToday && <time datetime={roundup.data.date}>{roundup.data.date.replace(/-/g, '.')}</time>}
                 </p>
-                <h2 id="roundup-heading">{dailyListTitle(roundup, { dropDate: true })}</h2>
+                <h2 id="roundup-heading"><a href={`/daily/${roundup.id}/`}>{dailyListTitle(roundup, { dropDate: true })}</a></h2>
                 <p class="daily-summary"><span>{summary[0]}</span> {summary.slice(1).join(' ')}</p>
                 <div class="daily-actions">
                   <a href={`/daily/${roundup.id}/`} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>

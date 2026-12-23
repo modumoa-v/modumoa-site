@@ -21,8 +21,7 @@
   .daily-actions { display: flex; align-items: center; gap: 24px; margin-top: 19px; }
   .daily-read { display: flex; flex: none; align-items: center; gap: 9px; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--brand); color: var(--paper); font-size: 15px; font-weight: 700; }
   .daily-read:hover { background: var(--color-slate-900); }
-  /* 글 소개 어디를 눌러도 글로 간다 */
-  .daily-read::after { content: ''; position: absolute; inset: 0; }
+  .daily-story h2 a:hover { color: var(--brand); }
   .daily-read svg, .daily-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
   .daily-same { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 12px; min-width: 0; color: var(--color-slate-500); font-size: 14px; }
   .daily-same p { flex: none; }
