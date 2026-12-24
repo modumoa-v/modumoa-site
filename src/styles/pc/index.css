@@ -163,6 +163,12 @@
   .index-item .save-toggle svg { width: 23px; height: 23px; }
   .index-item .save-toggle > [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .index-item .done-toggle[aria-pressed='true'] { border-color: var(--done); background: var(--done); color: var(--paper); }
+  /* 많을 때: 한 장씩 옆으로 넘긴다. 줄의 높이를 모든 장이 같이 쓰므로 넘겨도 아래가 움직이지 않는다 */
+  .index-mine[data-paged] { display: grid; grid-template-rows: repeat(var(--per), auto); grid-auto-flow: column; grid-auto-columns: 100%; column-gap: 24px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .index-mine[data-paged] > .index-item { align-content: center; }
+  .index-mine > [data-top] { scroll-snap-align: start; scroll-snap-stop: always; }
+  .index-turn:not([hidden]) { height: 58px; }
+  .index-turn > button:not(:disabled):hover { color: var(--brand); }
   .index-blank { display: grid; align-content: center; min-height: 101.4px; padding: 0; color: var(--color-slate-500); font-size: 15px; line-height: 1.6; letter-spacing: -0.025em; text-align: left; white-space: pre-line; } /* 이벤트 한 줄과 같은 높이 */
 
   /* 옮기기 | 마감일 놓치지 않기 */
@@ -232,3 +238,11 @@
   .index-seg > .index-tab { min-width: 128px; min-height: 36px; border-radius: 7px; color: var(--color-slate-600); font-size: 15px; font-weight: 640; letter-spacing: -0.025em; transition: none; }
   .index-seg > .index-tab[aria-selected='true'] { background: var(--paper); box-shadow: none; color: var(--brand-ink); font-weight: 740; }
 }
+
+/* 찜·완료의 넘기기: 화살표 둘 사이의 가는 막대에서 주황 구간이 지금 장이다 (폰과 함께 쓴다) */
+.index-turn:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 6px; }
+.index-turn > button { display: grid; place-items: center; width: 48px; height: 48px; color: var(--color-slate-900); }
+.index-turn > button:disabled { color: var(--color-slate-300); }
+.index-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.index-turn > i { position: relative; width: 104px; height: 3px; overflow: hidden; border-radius: 3px; background: var(--color-slate-300); }
+.index-turn > i::before { content: ''; position: absolute; inset: 0 auto 0 0; width: calc(100% / var(--n, 1)); border-radius: 3px; background: var(--brand); transform: translateX(calc(100% * var(--at, 0))); transition: transform 0.18s; }

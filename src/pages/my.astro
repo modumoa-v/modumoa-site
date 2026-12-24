@@ -56,11 +56,21 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
       <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" class="mt-4 max-lg:data-off:hidden" data-track-section="my-saved">
         <h2 class={HEAD}>찜 <b data-n="n-saved">0</b> <small>마감 빠른 순</small></h2>
         <ul id="list-saved" class={LIST}></ul>
+        <div class="index-turn" data-turn="list-saved" role="group" aria-label="찜 목록 넘기기" hidden>
+          <button type="button" data-go="-1" aria-label="이전" data-label="찜 이전"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+          <i aria-hidden="true"></i>
+          <button type="button" data-go="1" aria-label="다음" data-label="찜 다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+        </div>
       </section>
 
       <section id="panel-done" role="tabpanel" aria-labelledby="tab-done" class="mt-4 max-lg:data-off:hidden" data-track-section="my-done" data-off>
         <h2 class={HEAD}>완료 <b data-n="n-done">0</b> <small>발표 빠른 순</small></h2>
         <ul id="list-done" class={LIST}></ul>
+        <div class="index-turn" data-turn="list-done" role="group" aria-label="완료 목록 넘기기" hidden>
+          <button type="button" data-go="-1" aria-label="이전" data-label="완료 이전"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+          <i aria-hidden="true"></i>
+          <button type="button" data-go="1" aria-label="다음" data-label="완료 다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+        </div>
       </section>
       </div>
 
@@ -149,7 +159,46 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             li.append(meta, a, el('p', 'index-r col-start-1 mt-0.5 text-[13px] text-emerald-800 max-sm:mt-1.5', it.reward || ''), marks, ...ticket(it, d, inDone));
             return li;
           };
-          const fill = (id, rows, empty) => document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'index-blank px-4 py-8 text-center text-sm text-slate-500', empty)]));
+          // 많으면 폰은 여섯, 넓은 화면은 다섯 줄씩 옆으로 넘긴다 (모양은 phone/my.css · pc/index.css 의 data-paged). 넘침을 넘기는 일은 브라우저의 가로 스크롤이 맡는다
+          const phone = matchMedia('(width < 640px)');
+          const PAGERS = [...root.querySelectorAll('[data-turn]')].map((box) => ({ box, list: document.getElementById(box.dataset.turn), bar: box.querySelector('i'), prev: box.querySelector('[data-go="-1"]'), next: box.querySelector('[data-go="1"]') }));
+          /** 지금 몇 번째 장인지 막대와 단추에 적는다 */
+          const mind = ({ box, list, bar, prev, next }) => {
+            const pages = Number(list.dataset.paged) || 1;
+            const step = list.scrollWidth - list.clientWidth;
+            const at = step > 0 ? Math.round((list.scrollLeft / step) * (pages - 1)) : 0;
+            bar.style.setProperty('--n', String(pages));
+            bar.style.setProperty('--at', String(at));
+            prev.disabled = at === 0;
+            next.disabled = at === pages - 1;
+            box.hidden = pages < 2;
+            return at;
+          };
+          const page = (p) => {
+            const per = phone.matches ? 6 : 5;
+            const n = p.list.querySelectorAll('.index-item').length;
+            if (n > per) p.list.dataset.paged = String(Math.ceil(n / per));
+            else delete p.list.dataset.paged;
+            p.list.style.setProperty('--per', String(per));
+            [...p.list.children].forEach((li, i) => li.toggleAttribute('data-top', i % per === 0));
+            mind(p);
+          };
+          for (const p of PAGERS) {
+            p.list.addEventListener('scroll', () => mind(p), { passive: true });
+            for (const b of [p.prev, p.next])
+              b.addEventListener('click', () => {
+                const to = mind(p) + Number(b.dataset.go);
+                const top = p.list.querySelectorAll('[data-top]')[to];
+                if (top) p.list.scrollTo({ left: top.offsetLeft - p.list.firstElementChild.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+              });
+          }
+          phone.addEventListener('change', () => PAGERS.forEach(page));
+          const fill = (id, rows, empty) => {
+            document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'index-blank px-4 py-8 text-center text-sm text-slate-500', empty)]));
+            page(PAGERS.find((p) => p.list.id === id));
+          };
+          // 이벤트를 보고 돌아오면 보던 장을 그대로 편다
+          addEventListener('pagehide', () => history.replaceState({ ...history.state, myAt: PAGERS.map(mind) }, ''));
 
           const tabs = ['saved', 'done'].map((k) => document.getElementById(`tab-${k}`));
           let tab = '';
@@ -161,6 +210,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
               t.tabIndex = on ? 0 : -1;
               document.getElementById(t.getAttribute('aria-controls')).toggleAttribute('data-off', !on);
             }
+            PAGERS.forEach(mind);
           };
           tabs.forEach((t, i) => {
             t.addEventListener('click', () => {
@@ -177,6 +227,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           });
           addEventListener('hashchange', () => location.hash === '#done' && open('done'));
 
+          let back = Array.isArray(history.state && history.state.myAt) ? history.state.myAt : null;
           /** list 가 없으면 개수만 적고 목록 자리에 안내(text)를 둔다 */
           const draw = (list, text) => {
             const done = ids('modumoa:done:v1');
@@ -198,6 +249,14 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             fill('list-saved', rows(mine, false), text || '찜한 이벤트가 없습니다.\n이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
             fill('list-done', rows([...wait, ...rest], true), text || '완료한 이벤트가 없습니다.\n참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
             root.removeAttribute('data-wait');
+            if (list && back) {
+              back.forEach((at, i) => {
+                const p = PAGERS[i];
+                const top = p && p.list.querySelectorAll('[data-top]')[at];
+                if (at && top) p.list.scrollLeft = top.offsetLeft - p.list.firstElementChild.offsetLeft;
+              });
+              back = null;
+            }
           };
           window.myRecords = { draw, first: null };
 

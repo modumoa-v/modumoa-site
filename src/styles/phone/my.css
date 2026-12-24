@@ -14,6 +14,11 @@
   .index-mine { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; border: 0; border-radius: 0; background: none; }
   .index-blank { display: grid; align-content: center; height: 98px; padding: 0 12px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; white-space: pre-line; } /* 티켓 한 장과 같은 높이 */
 
+  /* 많을 때: 한 장씩 옆으로 넘긴다. 줄의 높이를 모든 장이 같이 쓰므로 넘겨도 아래가 움직이지 않는다 */
+  .index-mine[data-paged] { grid-template-columns: none; grid-template-rows: repeat(var(--per), auto); grid-auto-flow: column; grid-auto-columns: 100%; column-gap: 28px; margin: 0 -14px; padding: 0 14px 3px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; }
+  .index-mine > [data-top] { scroll-snap-align: start; scroll-snap-stop: always; }
+  .index-turn:not([hidden]) { height: 48px; margin-bottom: -8px; }
+
   /* 티켓 */
   .index-item { --stub: 58px; display: grid; grid-template: 'pic when how foot' auto 'pic name name foot' auto 'pic org org foot' auto / 54px auto minmax(0, 1fr) var(--stub); align-content: center; align-items: center; gap: 0 7px; min-height: 98px; padding: 0 0 0 13px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .index-item > :is(.index-meta, .index-r) { display: none; }
