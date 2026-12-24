@@ -3,9 +3,10 @@ import { resolve } from 'node:path';
 import type { APIRoute, GetStaticPaths } from 'astro';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { BUILD_DATE, STATS, formatMonthDay } from '../../lib/events';
+import { BUILD_DATE, formatMonthDay } from '../../lib/events';
 import { HUBS, HUB_COUNTS } from '../../lib/hubs';
 import { dailyPosts, guidePosts, hasOwnOg, dailyLabel } from '../../lib/content';
+import { homeCard } from '../../lib/ogHome';
 import { SITE } from '../../lib/site';
 
 /**
@@ -18,6 +19,8 @@ type Card = {
   title: string;
   sub?: string;
   tone?: 'emerald' | 'sky' | 'violet' | 'amber' | 'rose';
+  /** 메인 공유 그림 (lib/ogHome.ts) */
+  home?: boolean;
 };
 
 const TONES: Record<NonNullable<Card['tone']>, [string, string]> = {
@@ -48,7 +51,7 @@ const PAGES: Record<string, Card> = {
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const cards: { slug: string; card: Card }[] = [
-    { slug: 'default', card: { label: '매일 갱신', title: '오늘 마감 이벤트 · 퀴즈 정답', sub: `진행 중 ${STATS.total}건 · ${formatMonthDay(BUILD_DATE)} 기준`, tone: 'emerald' } },
+    { slug: 'default', card: { label: '', title: '', home: true } },
     ...Object.entries(PAGES).map(([k, card]) => ({ slug: `page/${k}`, card })),
     ...Object.entries(DEAL_TYPES).map(([k, card]) => ({ slug: `deal-type/${k}`, card })),
     ...HUBS.map((h) => ({ slug: `hub/${h.slug}`, card: { label: '모아보기', title: h.heading, sub: `${HUB_COUNTS[h.slug]}건 · ${formatMonthDay(BUILD_DATE)} 기준`, tone: 'emerald' as const } })),
@@ -75,11 +78,11 @@ const ICON = `data:image/png;base64,${readFileSync(resolve(process.cwd(), 'publi
 const h = (style: Record<string, unknown>, children?: unknown) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 
 export const GET: APIRoute = async ({ props }) => {
-  const { label, title, sub, tone = 'emerald' } = props as Card;
+  const { label, title, sub, tone = 'emerald', home } = props as Card;
   const [from, to] = TONES[tone];
   const size = title.length > 34 ? 54 : title.length > 22 ? 64 : 76;
 
-  const tree = h(
+  const tree = home ? homeCard() : h(
     { width: '100%', height: '100%', backgroundImage: `linear-gradient(135deg, ${from}, ${to})`, fontFamily: 'Pretendard' },
     h({ flex: 1, margin: 48, flexDirection: 'column', justifyContent: 'space-between', padding: 52, borderRadius: 36, backgroundColor: '#ffffff' }, [
       h({ flexDirection: 'column' }, [
