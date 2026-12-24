@@ -1,26 +1,7 @@
 /** 단톡방에 붙여 넣을 글 복사 — 퀴즈 화면의 「카톡 복사」 (ShareCopy.astro) */
 import { APPTECH_APPS } from '../lib/apptech';
+import { copyText } from './clipboard';
 import { kstToday } from './store';
-
-async function write(text: string, back: HTMLElement): Promise<boolean> {
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    // 권한이 없거나 오래된 브라우저 (메신저 안의 화면 포함)
-    const t = document.createElement('textarea');
-    t.value = text;
-    t.readOnly = true;
-    t.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px';
-    document.body.append(t);
-    t.select();
-    t.setSelectionRange(0, text.length);
-    const ok = document.execCommand('copy');
-    t.remove();
-    back.focus({ preventScroll: true });
-    return ok;
-  }
-}
 
 const timers = new WeakMap<HTMLElement, number>();
 function bind(btn: HTMLButtonElement, text: () => string) {
@@ -29,7 +10,7 @@ function bind(btn: HTMLButtonElement, text: () => string) {
   btn.addEventListener('click', async () => {
     const t = text();
     if (!t) return;
-    label.textContent = (await write(t, btn)) ? '복사 완료!' : '복사하지 못했습니다';
+    label.textContent = (await copyText(t, btn)) ? '복사 완료!' : '복사하지 못했습니다';
     clearTimeout(timers.get(btn));
     timers.set(btn, window.setTimeout(() => (label.textContent = idle), 2000));
   });

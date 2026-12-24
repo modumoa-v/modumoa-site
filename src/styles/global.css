@@ -591,6 +591,13 @@ html[data-sort-wait] #event-grid {
   .my-count { top: -0.125rem; right: -0.25rem; }
 }
 
+/* 상세 화면의 공유 (PC·태블릿): 「지금 어디인지」 줄의 오른쪽 끝 */
+@media (width >= 640px) {
+  .page-share { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin-left: auto; padding: 0 13px; border: 1px solid var(--color-slate-300); border-radius: 18px; color: var(--color-slate-700); font-size: 14px; font-weight: 640; letter-spacing: -0.03em; }
+  .page-share svg { width: 16px; height: 16px; }
+  .page-share:hover { border-color: currentColor; color: var(--brand); }
+}
+
 /* 찜·완료를 누른 뒤 아래에 잠깐 뜨는 알림 (src/scripts/cards.ts) */
 .mark-toast {
   position: fixed;

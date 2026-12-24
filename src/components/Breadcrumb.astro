@@ -17,6 +17,8 @@ const last = parents.at(-1);
 const up = back ?? (last && { name: last.name, path: last.path!, follow: false });
 const phone = Astro.props.phone ?? (back || trail.length > 2 ? 'sub' : 'root');
 const here = trail.at(-1)?.name ?? '';
+/** 「공유」는 상세 화면(글 · 이벤트 · 계산기)에만 둔다. 목록과 메뉴 첫 화면에는 없다 */
+const share = phone === 'read' || (phone === 'sub' && !back);
 ---
 
 <nav aria-label="현재 위치" data-bar={phone === 'read' ? undefined : phone} data-read={phone === 'read' ? '' : undefined} class="flex min-h-11 items-center text-[13px] text-slate-500">
@@ -36,6 +38,11 @@ const here = trail.at(-1)?.name ?? '';
       </>
     ))}
   </span>
+  {share && (
+    <button type="button" class="page-share max-sm:hidden" data-share-page data-label="공유">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3.5m0 0L7.5 8M12 3.5 16.5 8M5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6" /></svg>공유
+    </button>
+  )}
   {
     up && (
       <script is:inline>
@@ -61,7 +68,7 @@ const here = trail.at(-1)?.name ?? '';
       </script>
     )
   }
-  <script is:inline define:vars={{ phone, here }}>
+  <script is:inline define:vars={{ phone, here, share }}>
     // 폰: 로고 줄 오른쪽에 화면 이름을 넣는다. 화살표가 있으면 위의 돌아가기와 똑같이 움직인다
     (function () {
       var bar = document.getElementById('phone-bar'), a = document.getElementById('way-back');
@@ -78,6 +85,11 @@ const here = trail.at(-1)?.name ?? '';
         });
       }
       bar.hidden = false;
+      if (share) document.getElementById('phone-share').hidden = false;
     })();
+  </script>
+  <!-- 바로 뒤에 오는 제목을 고르는 모양 규칙(nav + h1)이 깨지지 않게 줄 안에 둔다 -->
+  <script>
+    import '../scripts/share-page';
   </script>
 </nav>
