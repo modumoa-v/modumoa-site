@@ -2,7 +2,7 @@
 @media (width < 640px) {
   .parking-page { --stub: 88px; padding-top: 0; font-variant-numeric: tabular-nums; }
 
-  /* 금액: 물음 | 금액, 그 아래 고르는 단추 여섯 */
+  /* 금액: 물음 | 금액. 고르는 단추 여섯은 금액을 누르면 나온다 */
   .parking-page > .parking-ask.page-card { position: relative; margin: 0; padding: 0 2px; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .parking-ask > h2 { position: absolute; left: 3px; top: 0; font-size: 16px; font-weight: 720; line-height: 48px; letter-spacing: -0.04em; }
   .parking-ask > div:not([aria-live]) { display: block; margin: 0; }
@@ -17,6 +17,11 @@
   .parking-ask [data-amount][data-active='true'],
   .parking-links [aria-current] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 680; }
   .parking-links > li:last-child { grid-column: 1 / -1; }
+  /* 금액 단추는 숫자를 고치려고 누를 때만 금액 아래로 펼쳐진다. 티켓 위에 떠서 아래가 밀리지 않고, 닫으면 위로 말려 올라간다 */
+  .parking-ask [role='group'] { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; margin: 0; padding: 12px; border-radius: 0 0 14px 14px; background: var(--paper); box-shadow: 0 10px 22px #2323201f; visibility: hidden; clip-path: inset(0 -24px 100%); transition: clip-path 0.2s ease, visibility 0s 0.2s; }
+  .parking-ask[data-open] [role='group'] { visibility: visible; clip-path: inset(0 -24px -36px); transition: clip-path 0.2s ease; }
+  .parking-ask:has(#amount-limit:not([hidden]), #amount-empty:not([hidden])) [role='group'] { padding-top: 28px; }
+  #amount-limit, #amount-empty { z-index: 6; }
   /* 1위는 바로 아래 티켓이 보여 준다. 화면 낭독기는 그대로 읽는다 */
   .parking-ask #best-line { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); }
   /* 안내는 단추와 티켓 사이의 빈 줄에 띄운다 — 나타나도 아래가 밀리지 않는다 */

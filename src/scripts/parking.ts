@@ -82,7 +82,25 @@ if (input && table) {
     if (limitEl) limitEl.hidden = true;
     recalc(amount);
   };
-  for (const b of quick) b.addEventListener('click', () => choose(Number(b.dataset.amount)));
+  // 폰: 금액을 누르면 고르는 단추가 펼쳐지고, 단추를 고르거나 다른 곳을 누르면 말려 올라간다 (모양은 phone/parking.css, PC 는 늘 막대)
+  const ask = input.closest<HTMLElement>('.parking-ask');
+  const fold = (open: boolean) => ask?.toggleAttribute('data-open', open);
+  for (const type of ['focus', 'click']) input.addEventListener(type, () => fold(true));
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === 'Escape') fold(false);
+  });
+  const outside = (at: EventTarget | null) => !ruler?.contains(at as Node) && !input.closest('label')?.contains(at as Node);
+  document.addEventListener('pointerdown', (e) => outside(e.target) && fold(false));
+  ask?.addEventListener('focusout', (e) => e.relatedTarget && outside(e.relatedTarget) && fold(false));
+  if (document.activeElement === input) fold(true);
+
+  for (const b of quick)
+    b.addEventListener('click', () => {
+      choose(Number(b.dataset.amount));
+      if (!ask?.hasAttribute('data-open')) return;
+      fold(false);
+      input.blur(); // 자판도 함께 내린다
+    });
 
   // PC 막대: 손잡이는 마우스를 그대로 따라오고, 금액은 천천히 끌면 500만 원 · 빨리 끌거나 눌러서 옮기면 1,000만 원 단위로 바뀐다.
   // 놓으면 고른 금액의 자리에 붙는다

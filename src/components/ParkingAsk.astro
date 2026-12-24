@@ -2,7 +2,7 @@
 import { PARKING_AMOUNTS, type ParkingRanked } from '../lib/finance';
 import { RULER_STOPS, rulerAt, won, wonShort } from '../lib/calc';
 
-/** 맡길 금액을 고르는 칸 — PC 는 끄는 막대(천천히 500만 원씩, 빨리 1,000만 원씩), 폰은 단추 여섯. 계산은 scripts/parking.ts 가 한다 */
+/** 맡길 금액을 고르는 칸 — PC 는 끄는 막대(천천히 500만 원씩, 빨리 1,000만 원씩), 폰은 금액을 누르면 펼쳐지는 단추 여섯. 계산은 scripts/parking.ts 가 한다 */
 interface Props {
   amount: number;
   top: ParkingRanked;
