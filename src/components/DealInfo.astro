@@ -37,7 +37,7 @@ const conds = cut > 0 ? method.slice(cut + 3).split(' · ') : [];
         <p class="mt-1 text-lg font-extrabold leading-snug text-emerald-950">{name}</p>
       </div>
       <div class="deal-stub">
-        {people ? <><small>당첨 인원</small><b>{people}</b></> : <span>{kinds.map((k, i) => <>{i > 0 && <>·<wbr /></>}{k}</>)}</span>}
+        {people ? <><small class="sr-only">당첨 인원</small><b>{people}</b></> : <span>{kinds.map((k, i) => <>{i > 0 && <>·<wbr /></>}{k}</>)}</span>}
         <i aria-hidden="true"></i>
       </div>
     </div>
