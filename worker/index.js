@@ -32,7 +32,8 @@ import { DurableObject } from 'cloudflare:workers';
 
 // ── 기준값 ─────────────────────────────────────────────────────────────────
 const LOG_KEEP_DAYS = 35; // 로그 보관 기간
-const DAILY_CAP = 60000; // 하루에 저장하는 최대 건수. 한 번에 받은 묶음을 한 행으로 쓰므로 가장 나쁜 경우에도 무료 요금제의 쓰기 한도(하루 10만 행) 안이다
+const DAILY_CAP = 60000; // 하루에 저장하는 최대 건수 (Cloudflare 의 하루 = 한국 오전 9시부터). 한 번에 받은 묶음을 한 행으로 쓰므로 쓰기는 많아도 6만 행이다
+const DELETE_MAX = 30000; // 보관 기간이 지난 로그를 하루에 지우는 최대 행 수. 지우는 것도 쓰기로 센다 — 저장 6만 + 정리 3만이라 쓰기 한도(하루 10만 행)를 넘지 않는다
 const IP_DAILY_CAP = 4000; // 한 접속 IP 가 하루에 남길 수 있는 최대 건수 — 한 곳에서 하루 한도를 다 써 버리지 못하게 (휴대폰은 여러 사람이 IP 를 같이 쓰므로 넉넉히 둔다)
 const MAX_BODY = 16 * 1024; // 한 번에 받는 본문 크기
 const MAX_BATCH = 40; // 한 번에 받는 로그 건수
@@ -45,7 +46,7 @@ const POPULAR_DAYS = 7; // 많이 본 이벤트를 고르는 기간
 const POPULAR_MIN = 3; // 서로 다른 접속이 이만큼은 있어야 「많이 본 것」으로 친다
 const POPULAR_LIMIT = 60;
 const POPULAR_CACHE_S = 60 * 60; // 같은 답을 돌려주는 시간 — 누가 자주 불러도 기록을 다시 세지 않게
-const POPULAR_COUNT_MS = 3 * 60 * 60 * 1000; // 저장소가 기록을 다시 세는 간격 — 셀 때마다 7일치를 읽으므로 더 띄운다 (읽기 한도 하루 500만 행)
+const POPULAR_COUNT_MS = 60 * 60 * 1000; // 새로 쌓인 기록을 세는 간격. 한 번 센 기록은 다시 읽지 않는다 (seen 표)
 const POPULAR_KEY = 'POPULAR_IDS'; // 많이 본 이벤트를 담는 KV 이름 (QUIZ_KV 를 같이 쓴다)
 const QUIZ_KEY = 'QUIZ_TODAY'; // 퀴즈 정답을 담는 KV 이름
 const QUIZ_MAX_ITEMS = 80;
@@ -245,7 +246,7 @@ async function applySync(env, syncs) {
     if (!Number.isSafeInteger(d.sync) || d.sync <= 0 || d.sync > Date.now() + 86400000) continue;
     if (!Number.isInteger(d.part) || !Number.isInteger(d.parts) || d.part < 1 || d.part > d.parts || d.parts > SYNC_PARTS_MAX) continue;
     const ids = [...new Set(String(d.ids || '').split(',').filter(Boolean).map(Number))].filter((id) => Number.isSafeInteger(id) && id > 0);
-    rows.push({ sync: d.sync, last: d.part === d.parts, ids });
+    rows.push({ sync: d.sync, part: d.part, parts: d.parts, last: d.part === d.parts, ids });
   }
   if (rows.length) await store(env).syncDone(rows);
 }
@@ -427,14 +428,12 @@ function storeTrouble(e) {
 }
 
 // ── 저장소 (Durable Object + SQLite) ───────────────────────────────────────
-const POPULAR_SQL = `SELECT p, COUNT(DISTINCT ip) AS people FROM (
-    SELECT p, ip, json_extract(d, '$._area') AS area, json_extract(d, '$.lang') AS lang FROM ev WHERE id >= ?1 AND n = 'page_view'
-    UNION ALL
-    SELECT json_extract(e.value, '$[2]'), lot.ip, json_extract(e.value, '$[5]._area'), json_extract(e.value, '$[5].lang')
-      FROM lot, json_each(lot.b) AS e WHERE lot.id >= ?1 AND json_extract(e.value, '$[1]') = 'page_view'
-  )
-  WHERE p GLOB '/deal/[0-9]*/' AND ip <> '' AND area LIKE 'KR%' AND lang LIKE 'ko%'
-  GROUP BY p HAVING people >= ?2 ORDER BY people DESC, COUNT(*) DESC, p LIMIT ?3`;
+/** IP 를 짧은 표시로 바꾼다 — 서로 다른 접속인지만 가리면 된다 */
+function shortMark(ip) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < ip.length; i += 1) h = Math.imul(h ^ ip.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
 
 export class LogStore extends DurableObject {
   constructor(ctx, env) {
@@ -453,6 +452,8 @@ export class LogStore extends DurableObject {
     // 운영자 브라우저의 「완료」 목록(기록 연동). sync = 그 번호가 들어 있던 가장 최근 묶음의 시각
     this.sql.exec('CREATE TABLE IF NOT EXISTS completed_web (id INTEGER PRIMARY KEY, sync INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v INTEGER NOT NULL)');
+    // 많이 본 이벤트를 시간대로 쪼개 세어 둔 것. id = 센 로그의 첫 번호, v = { 이벤트 번호: [본 횟수, [접속 표시…]] }. 한 번 적으면 고치지 않는다
+    this.sql.exec('CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY, d TEXT NOT NULL, v TEXT NOT NULL)');
     // 나중에 늘어난 칸: 탭 방문 번호(s), 접속 IP(ip). 이미 있으면 그대로 둔다
     let cols = new Set();
     try {
@@ -477,7 +478,8 @@ export class LogStore extends DurableObject {
     } catch {}
     this.nextId = 0; // 다음 로그 번호 (0 이면 아직 읽지 않음)
     this.today = '';
-    this.todayCount = 0;
+    this.quotaDay = '';
+    this.quotaCount = 0;
     this.ipCount = new Map(); // 오늘 IP 별로 저장한 건수 (메모리에만 둔다)
   }
 
@@ -501,39 +503,55 @@ export class LogStore extends DurableObject {
   }
 
   /**
-   * 날짜가 바뀌면 그날의 시작 번호를 적고, 보관 기간이 지난 로그를 지운다.
-   * 번호는 빠짐없이 이어지므로 오늘 쌓은 건수는 번호 차이로 안다 (기록을 세지 않는다).
+   * 오늘 저장한 건수. Cloudflare 한도와 같은 때(한국 오전 9시)에 0 으로 돌아간다.
+   * 번호는 빠짐없이 이어지므로 번호 차이로 안다 (기록을 세지 않는다).
    */
+  rollQuota(now) {
+    const day = new Date(now).toISOString().slice(0, 10);
+    if (this.quotaDay === day) return;
+    let kept = null;
+    try {
+      kept = JSON.parse(this.kvGet('quota') ?? 'null');
+    } catch {}
+    if (kept?.d === day) this.quotaCount = Math.max(0, this.next() - kept.id);
+    else {
+      this.kvSet('quota', JSON.stringify({ d: day, id: this.next() }));
+      this.quotaCount = 0;
+    }
+    this.quotaDay = day;
+    this.ipCount.clear();
+  }
+
+  /** 날짜가 바뀌면 그날의 시작 번호를 적고, 보관 기간이 지난 로그를 지운다 */
   rollDay(day) {
     if (this.today === day) return;
     const known = this.sql.exec('SELECT first_id FROM day WHERE d = ?', day).toArray()[0];
-    if (known) this.todayCount = Math.max(0, this.next() - known.first_id);
-    else {
+    if (!known) {
       this.sql.exec('INSERT INTO day (d, first_id) VALUES (?, ?)', day, this.next());
-      this.todayCount = 0;
       const cutoff = addDays(day, -LOG_KEEP_DAYS);
       const keep = this.sql.exec('SELECT MIN(first_id) AS id FROM day WHERE d >= ?', cutoff).one().id;
       if (keep) {
-        this.sql.exec('DELETE FROM ev WHERE id < ?', keep);
-        this.sql.exec('DELETE FROM lot WHERE id < ?', keep);
+        // 다 지우지 못한 것은 다음 날 이어서 지운다
+        const gone = this.sql.exec('DELETE FROM ev WHERE id IN (SELECT id FROM ev WHERE id < ? ORDER BY id LIMIT ?)', keep, DELETE_MAX).rowsWritten;
+        if (gone < DELETE_MAX) this.sql.exec('DELETE FROM lot WHERE id IN (SELECT id FROM lot WHERE id < ? ORDER BY id LIMIT ?)', keep, DELETE_MAX - gone);
       }
       this.sql.exec('DELETE FROM day WHERE d < ?', cutoff);
     }
     this.today = day;
-    this.ipCount.clear();
   }
 
   ingest(events, device, ip) {
     const now = Date.now();
     this.rollDay(kstDay(now));
+    this.rollQuota(now);
     const mine = this.ipCount.get(ip) ?? 0;
-    const room = Math.min(events.length, DAILY_CAP - this.todayCount, IP_DAILY_CAP - mine);
+    const room = Math.min(events.length, DAILY_CAP - this.quotaCount, IP_DAILY_CAP - mine);
     if (room <= 0) return 0;
     const rows = events.slice(0, room).map((e) => [now - (e.a || 0), e.n, e.p, e.r, e.s || '', e.d]);
     const id = this.next();
     this.sql.exec('INSERT INTO lot (id, c, dv, ip, b) VALUES (?, ?, ?, ?, ?)', id, rows.length, device, ip || '', JSON.stringify(rows));
     this.nextId = id + rows.length;
-    this.todayCount += rows.length;
+    this.quotaCount += rows.length;
     this.ipCount.set(ip, mine + rows.length);
     return rows.length;
   }
@@ -544,6 +562,16 @@ export class LogStore extends DurableObject {
    * 이미 받은 것보다 오래된 묶음은 버린다.
    */
   syncDone(rows) {
+    // 목록 전체가 한 번에 왔으면 바뀐 번호만 쓴다 (하나를 눌러도 수백 줄을 다시 쓰지 않게)
+    const { sync, parts } = rows[0];
+    if (rows.length === parts && rows.every((r, i) => r.sync === sync && r.part === i + 1)) {
+      if (sync < (this.kvGet('web_sync') ?? 0)) return;
+      this.kvSet('web_sync', sync);
+      const all = JSON.stringify(rows.flatMap((r) => r.ids));
+      this.sql.exec('DELETE FROM completed_web WHERE id NOT IN (SELECT value FROM json_each(?))', all);
+      this.sql.exec('INSERT OR IGNORE INTO completed_web (id, sync) SELECT value, ? FROM json_each(?)', sync, all);
+      return;
+    }
     for (const r of rows) {
       const latest = this.sql.exec("SELECT v FROM kv WHERE k = 'web_sync'").toArray()[0]?.v ?? 0;
       if (r.sync < latest) continue;
@@ -572,16 +600,66 @@ export class LogStore extends DurableObject {
    */
   popular() {
     const now = Date.now();
-    // 센 답은 저장소에도 남긴다 — 여러 곳에서 한꺼번에 불러도, 잠들었다 깨도 3시간에 한 번만 센다
     try {
       const kept = JSON.parse(this.kvGet('popular') ?? 'null');
       if (Array.isArray(kept?.ids) && kept.at > now - POPULAR_COUNT_MS) return kept;
     } catch {}
-    const from = this.sql.exec('SELECT MIN(first_id) AS id FROM day WHERE d > ?', addDays(kstDay(now), -POPULAR_DAYS)).one().id ?? 0;
-    const rows = this.sql.exec(POPULAR_SQL, from, POPULAR_MIN, POPULAR_LIMIT).toArray();
-    const out = { at: now, ids: rows.map((r) => Number(r.p.split('/')[2])).filter((id) => Number.isSafeInteger(id) && id > 0) };
+    const old = addDays(kstDay(now), -POPULAR_DAYS);
+    // 지난번에 센 다음 번호부터 지금까지만 읽는다. 지나간 기록은 바뀌지 않으므로 다시 셀 까닭이 없다
+    const done = this.kvGet('seen_to') ?? 0;
+    const end = this.next();
+    const days = this.sql.exec('SELECT d, first_id FROM day WHERE d > ? ORDER BY d', old).toArray();
+    days.forEach((day, i) => {
+      const a = Math.max(done, day.first_id);
+      const z = days[i + 1]?.first_id ?? end;
+      if (a >= z) return;
+      const v = this.countSeen(a, z);
+      if (Object.keys(v).length) this.sql.exec('INSERT OR REPLACE INTO seen (id, d, v) VALUES (?, ?, ?)', a, day.d, JSON.stringify(v));
+    });
+    this.kvSet('seen_to', end);
+    this.sql.exec('DELETE FROM seen WHERE d <= ?', old);
+    // 쪼개 세어 둔 것을 더한다 — 여러 날 본 사람도 한 번으로 센다
+    const total = new Map();
+    for (const row of this.sql.exec('SELECT v FROM seen')) {
+      for (const [id, [n, marks]] of Object.entries(JSON.parse(row.v))) {
+        const t = total.get(id) ?? { n: 0, who: new Set() };
+        t.n += n;
+        for (const m of marks) t.who.add(m);
+        total.set(id, t);
+      }
+    }
+    const ids = [...total]
+      .filter(([, t]) => t.who.size >= POPULAR_MIN)
+      .sort(([a, x], [b, y]) => y.who.size - x.who.size || y.n - x.n || (a < b ? -1 : 1))
+      .slice(0, POPULAR_LIMIT)
+      .map(([id]) => Number(id));
+    const out = { at: now, ids };
     this.kvSet('popular', JSON.stringify(out));
     return out;
+  }
+
+  /** a 번부터 z 번 앞까지의 로그에서 이벤트 상세를 본 접속을 모은다 */
+  countSeen(a, z) {
+    const found = new Map();
+    const add = (n, p, ip, d) => {
+      const id = n === 'page_view' && ip ? /^\/deal\/([1-9]\d*)\/$/.exec(p)?.[1] : '';
+      if (!id || !Number.isSafeInteger(Number(id)) || !/^KR/i.test(d?._area ?? '') || !/^ko/i.test(d?.lang ?? '')) return;
+      const t = found.get(id) ?? { n: 0, who: new Set() };
+      t.n += 1;
+      t.who.add(shortMark(ip));
+      found.set(id, t);
+    };
+    for (const row of this.sql.exec('SELECT n, p, ip, d FROM ev WHERE id >= ? AND id < ?', a, z)) {
+      try {
+        add(row.n, row.p, row.ip, JSON.parse(row.d));
+      } catch {}
+    }
+    for (const lot of this.sql.exec('SELECT ip, b FROM lot WHERE id >= ? AND id < ?', a, z)) {
+      try {
+        for (const [, n, p, , , d] of JSON.parse(lot.b)) add(n, p, lot.ip, d);
+      } catch {}
+    }
+    return Object.fromEntries([...found].map(([id, t]) => [id, [t.n, [...t.who]]]));
   }
 
   /** after 번 다음 로그부터 limit 건 (번호 오름차순) */
