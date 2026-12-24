@@ -43,15 +43,17 @@ export function groupApptech<T extends QuizSlot>(slots: T[]) {
 const nameKey = (q: QuizSlot) => q.name.replace(/팀플전/g, '').replace(/[^\p{L}\p{N}]/gu, '').toLowerCase();
 /**
  * 같은 퀴즈가 두 번 나오지 않게 한다. 이름이 사실상 같으면 새것을 남기고(newest: 새것이 목록의 앞에 있는지 뒤에 있는지),
+ * 정답 여러 개가 순서까지 모두 같으면(「식약처 안심 음식점 표시」 와 「식품의약품안전처 안심 음식점 표시」) 같은 앱의 같은 퀴즈로 보고 하나만 남긴다.
  * 정답이 같고 한쪽 이름이 다른 쪽의 앞부분이면(「돈버는퀴즈」 와 「돈버는퀴즈 — 상품 이름」) 자세한 이름을 남긴다. 자리는 먼저 온 쪽을 지킨다.
  */
 export function uniqueQuiz<T extends QuizSlot>(items: T[], newest: 'first' | 'last' = 'last'): T[] {
   const out: T[] = [];
+  const many = (q: T) => (q.answer.includes(', ') ? q.answer.replace(/\s/g, '') : '');
   for (const q of items) {
     const k = nameKey(q);
     const i = out.findIndex((o) => {
       const ok = nameKey(o);
-      return ok === k || (o.answer.trim() === q.answer.trim() && (ok.startsWith(k) || k.startsWith(ok)));
+      return ok === k || (many(q) && many(q) === many(o) && appOf(q) === appOf(o)) || (o.answer.trim() === q.answer.trim() && (ok.startsWith(k) || k.startsWith(ok)));
     });
     if (i < 0) out.push(q);
     else if (k.length > nameKey(out[i]).length || (newest === 'last' && k === nameKey(out[i]))) out[i] = q;

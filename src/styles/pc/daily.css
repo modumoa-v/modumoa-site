@@ -13,7 +13,7 @@
   .daily-pc > section:first-of-type { margin-top: 20px; }
 
   /* 오늘 글: 큰 티켓 한 장. 어디를 눌러도 글이 열린다 */
-  .daily-story { --stub: 76px; --mint: #b6ebdc; position: relative; display: flex; min-height: 366px; border-radius: 20px; background: var(--mint); color: var(--ink); }
+  .daily-story { --stub: 160px; --mint: #b6ebdc; position: relative; display: flex; min-height: 366px; border-radius: 20px; background: var(--mint); color: var(--ink); }
   .daily-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 70%; padding: 40px 0 42px 48px; }
   .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 750; }
   .daily-edition b, .daily-same b { flex: none; padding: 2px 10px; border-radius: 6px; font-size: 15px; font-weight: 800; line-height: 23px; }
@@ -31,7 +31,7 @@
   .daily-art { position: absolute; top: 50%; right: calc(var(--stub) - 2px); width: 350px; height: 330px; translate: 0 -50%; }
   .daily-art > svg { display: block; width: 100%; height: 100%; }
   .daily-stub { position: absolute; inset: 0 0 0 auto; width: var(--stub); border-left: 1.5px dashed rgb(35 35 32 / 0.32); }
-  .daily-stub::before { content: ''; position: absolute; top: 50%; left: 50%; width: 35px; height: 152px; opacity: 0.82; translate: -50% -50%; background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 12px, transparent 12px 14px, var(--ink) 14px 15px, transparent 15px 18px, var(--ink) 18px 20px, transparent 20px 21px, var(--ink) 21px 22px, transparent 22px 25px); }
+  .daily-stub::before { content: ''; position: absolute; top: 50%; left: 50%; width: 66px; height: 190px; opacity: 0.82; translate: -50% -50%; background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 12px, transparent 12px 14px, var(--ink) 14px 15px, transparent 15px 18px, var(--ink) 18px 20px, transparent 20px 21px, var(--ink) 21px 22px, transparent 22px 25px); }
   .daily-story::before, .daily-story::after { content: ''; position: absolute; z-index: 1; right: calc(var(--stub) - 12.5px); width: 25px; height: 25px; border-radius: 50%; background: var(--paper); }
   .daily-story::before { top: -13px; }
   .daily-story::after { bottom: -13px; }
@@ -83,7 +83,8 @@
   .daily-days b { flex: none; min-width: 84px; color: var(--brand-ink); font-size: 14px; font-weight: 730; }
 }
 @media (640px <= width < 1200px) {
-  .daily-story { --stub: 60px; }
+  .daily-story { --stub: 118px; }
+  .daily-stub::before { width: 50px; height: 160px; }
   .daily-copy { padding-left: 36px; }
   .daily-art { width: 30%; height: auto; right: calc(var(--stub) + 2px); }
   .daily-picks li { padding-inline: 20px; }
@@ -92,12 +93,12 @@
   .daily-answers dd { font-size: 19px; }
 }
 @media (640px <= width <= 860px) {
-  .daily-story { --stub: 44px; min-height: 300px; }
-  .daily-stub::before { width: 24px; height: 120px; }
+  .daily-story { --stub: 72px; min-height: 300px; }
+  .daily-stub::before { width: 32px; height: 124px; }
   .daily-copy { width: 68%; padding: 30px 0 32px 28px; }
   .daily-story h2 { font-size: 27px; }
-  .daily-summary { font-size: 15.5px; }
-  .daily-art { width: 31%; right: calc(var(--stub) - 10px); }
+  .daily-summary { max-width: 320px; font-size: 15.5px; }
+  .daily-art { width: 27%; right: calc(var(--stub) - 10px); }
   .daily-picks { gap: 12px; }
   .daily-picks li { padding: 17px 16px; }
   .daily-picks .ec-tile { display: none; }
