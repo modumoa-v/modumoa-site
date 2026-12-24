@@ -8,17 +8,12 @@
   :is(.dp-more, .dp-row, .dp-posts summary) svg { flex: none; width: 17px; height: 17px; }
   .dp-cards { display: grid; gap: 10px; }
 
-  /* 맨 위 알약 줄 — 퀴즈 · 금융 화면과 같은 자리, 같은 높이(61~105px). 고른 것은 먹색, 마감 살구 · 신규 노랑 · 정답 민트 */
-  .dp-tabs { display: flex; gap: 6px; }
-  .dp-tabs a { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 4px; min-height: 44px; padding: 0 6px; border-radius: 22px; color: var(--color-slate-700); font-size: 15px; font-weight: 640; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .dp-tabs a:not([aria-current]) { color: var(--color-slate-900); }
-  .dp-tabs a:nth-child(2) { background: #ffbc9d; }
-  .dp-tabs a:nth-child(3) { background: #ffdb70; }
-  .dp-tabs a:nth-child(4) { background: #99e5c3; }
-  .dp-tabs a[aria-current] { background: var(--color-slate-900); color: var(--paper); }
-  /* 첫 묶음은 「추천」 알약이 제목이다 */
-  .dp-tabs + section { position: relative; margin-top: 8px; }
-  .dp-tabs + section .dp-head { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* 맨 위 알약 줄 — 다른 화면과 같은 자리, 같은 높이(61~105px). 마감 살구 · 신규 노랑 · 정답 민트 */
+  .dp-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .dp-tabs a { display: flex; align-items: center; justify-content: center; min-height: 44px; border-radius: 22px; background: #ffbc9d; color: var(--color-slate-900); font-size: 15.5px; font-weight: 680; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .dp-tabs a:nth-child(2) { background: #ffdb70; }
+  .dp-tabs a:nth-child(3) { background: #99e5c3; }
+  .dp-tabs + section { margin-top: 0; }
 
   /* 「오늘 끝나는 것」은 모두 오늘 마감이라 날을 다시 적지 않는다 */
   [data-track-section='daily-phone-closing'] .ec-when,

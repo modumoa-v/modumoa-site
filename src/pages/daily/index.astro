@@ -19,7 +19,7 @@ import '../../styles/phone/daily.css';
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
  * 맨 위에 그날의 대표 글(「○월 ○일 이벤트 정리」)을 크게 두고,
  * 그 아래에 events.json 에서 바로 만든 퀴즈 정답·오늘 마감 목록과 날짜별 글 목록을 둔다.
- * 휴대폰(640px 미만)은 따로 그린다: 알약 줄(추천·마감·신규·정답) → 추천 → 마감·새 이벤트·정답 세 건씩 → 날짜별 글.
+ * 휴대폰(640px 미만)은 따로 그린다: 알약 줄(마감·신규·정답) → 추천 → 마감·새 이벤트·정답 세 건씩 → 날짜별 글.
  */
 const path = '/daily/';
 const dateLabel = formatMonthDay(BUILD_DATE);
@@ -110,7 +110,6 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       <svg class="hidden" aria-hidden="true"><symbol id="dp-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></symbol></svg>
       <PrizePics items={[...picks.map((p) => p.item), ...phoneClosing, ...phoneFresh]} />
       <nav class="dp-tabs" aria-label="오늘 한눈에">
-        <a href="#picks-heading" aria-current="true">추천</a>
         {[1, 0, 2].map((i) => HEAD_STATS[i]).map((x) => <a href={x.href}>{x.label} {x.n}</a>)}
       </nav>
       <PickCards picks={picks} heading="오늘의 추천" />
