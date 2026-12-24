@@ -162,6 +162,24 @@ const jsonLd = [
       「제휴」 표시가 있는 링크로 신청하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.
     </p>
 
+    <script>
+      // PC: 조건은 아래 내용을 밀지 않고 위에 덮어서 열린다. 하나를 열면 다른 것은 닫고, 바깥을 누르거나 Esc 를 누르면 닫힌다. 폰은 티켓이 길어지는 방식 그대로다
+      const wide = matchMedia('(width >= 640px)');
+      const folds = [...document.querySelectorAll<HTMLDetailsElement>('.cards-item details')];
+      const close = (keep?: HTMLDetailsElement | null) => {
+        for (const d of folds) if (d !== keep) d.open = false;
+      };
+      document.addEventListener('click', (e) => {
+        if (wide.matches) close((e.target as Element).closest<HTMLDetailsElement>('.cards-item details'));
+      });
+      document.addEventListener('keydown', (e) => {
+        const open = e.key === 'Escape' && wide.matches && folds.find((d) => d.open);
+        if (!open) return;
+        close();
+        open.querySelector('summary')!.focus();
+      });
+    </script>
+
     <div class="mt-12"><Faq items={FAQ} /></div>
     <OfferCards placement="cards" heading="함께 볼 만한 제휴 혜택" class="mt-10" />
     <AdSlot placement="bottom" class="mt-10" />

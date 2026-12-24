@@ -55,6 +55,8 @@
   .cards-item :is(summary, a):focus-visible { outline: 2px solid var(--brand); outline-offset: -2px; }
   .cards-item :is(summary:hover, details[open] > summary) { color: var(--brand); }
   .cards-info { color: var(--ink); font-size: 14px; line-height: 1.65; overflow-wrap: anywhere; word-break: keep-all; }
+  /* 조건은 아래 내용 위에 덮어서 연다 — 열고 닫아도 아무것도 밀리지 않는다 */
+  .cards-info { position: absolute; z-index: 20; border: 1px solid var(--color-slate-300); border-radius: 12px; background: var(--paper); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
   .cards-info .cards-key { font-weight: 750; }
   .cards-info > ul { margin: 0; padding: 0 0 0 16px; border-radius: 0; background: none; color: inherit; font-size: inherit; line-height: inherit; }
 
@@ -105,9 +107,14 @@
   .is-top dl > div:nth-child(4) dd { font-size: 15px; }
   .is-top details { grid-row: 3; }
   .is-top summary { height: 54px; font-size: 14px; font-weight: 650; }
-  .is-top .cards-info { padding: 6px 1px 14px; }
+  .is-top .cards-info { top: calc(100% - 4px); left: 0; width: max(100%, 340px); padding: 16px 18px 18px; }
+  .is-top:nth-child(3) .cards-info { right: 0; left: auto; }
   .is-top .cards-info > .cards-key:not(:first-child) { margin-top: 12px; }
   .is-top .cards-foot > a { grid-row: 3; grid-column: 1 / -1; justify-self: end; align-self: start; margin-top: 10px; }
+  /* 티켓 어디를 눌러도 신청 안내가 열린다 */
+  .is-top .cards-foot > a::after { content: ''; position: absolute; inset: 0 0 auto; height: var(--ticket); border-radius: 13px; }
+  .is-top:has(.cards-foot > a:hover) .cards-top { filter: brightness(0.965); }
+  .is-top:has(.cards-foot > a:hover) h2 { text-decoration: underline; text-underline-offset: 3px; }
 
   /* 4위부터: 같은 칸 너비를 항목 이름과 카드가 함께 쓴다 */
   .cards-labels, .cards-item:not(.is-top) { display: grid; grid-template-columns: var(--columns); align-items: center; text-align: right; }
@@ -133,7 +140,7 @@
   .cards-item:not(.is-top) details { grid-row: 2; text-align: left; }
   .cards-item:not(.is-top) summary { position: absolute; top: 0; left: 0; display: flex; justify-content: flex-end; width: 100%; height: var(--height); padding-right: calc(2% - 8px); }
   .cards-item:not(.is-top) .cards-more { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .cards-item:not(.is-top) .cards-info { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: 12px 20px; padding: 21px 4% 24px var(--rank); border-top: 1px dashed var(--color-slate-300); font-size: 15px; }
+  .cards-item:not(.is-top) .cards-info { display: grid; grid-template-columns: 155px minmax(0, 1fr); gap: 12px 20px; top: calc(var(--height) - 6px); right: 4%; left: calc(var(--rank) - 21px); padding: 18px 20px 20px; font-size: 15px; }
   .cards-item:not(.is-top) .cards-foot > span { grid-row: 3; padding-left: var(--rank); text-align: left; }
   .cards-item:not(.is-top) .cards-foot > a { z-index: 1; grid-area: 1 / apply; justify-self: center; padding: 0 9px; }
   .cards-item:not(.is-top) .cards-go { display: none; }
