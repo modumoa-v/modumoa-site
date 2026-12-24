@@ -1,9 +1,11 @@
 /* 폰 퀴즈 화면(전체 · 앱별) — 앱 고르는 줄, 그 아래 정답 티켓: 문제 이름 / 정답 | 복사 */
 @media (width < 640px) {
-  /* 앱 고르는 줄: 다섯 화면 모두 같은 자리. 고른 것만 먹색 */
-  .quiz-tabs { gap: 2px; margin-top: 8px; }
-  .quiz-tabs > a { min-height: 44px; padding: 0 6px; border: 0; border-radius: 22px; background: none; color: var(--color-slate-700); font-size: 15px; font-weight: 640; letter-spacing: -0.04em; }
-  .quiz-tabs > a[aria-current='page'] { background: var(--color-slate-900); color: var(--paper); }
+  /* 앱 고르는 줄: 다섯 화면 모두 같은 자리. 앱마다 제 색을 옅게 깔고, 고른 것은 그 색 그대로 (전체는 먹색) */
+  .quiz-tabs { gap: 5px; margin-top: 8px; }
+  .quiz-tabs > a { min-height: 44px; padding: 0 6px; border: 0; border-radius: 22px; background: color-mix(in srgb, var(--c) 20%, var(--paper)); color: var(--color-slate-900); font-size: 15px; font-weight: 660; letter-spacing: -0.04em; }
+  .quiz-tabs > a:first-child { background: var(--paper); }
+  .quiz-tabs > a[aria-current='page'] { background: var(--c); color: var(--ink); }
+  .quiz-tabs > a:first-child[aria-current='page'] { background: var(--color-slate-900); color: var(--paper); }
   .quiz-tabs > a > span { display: none; }
 
   /* 오늘 것이 아닐 때의 한마디는 앱 줄 아래에 둔다 (늘 두 줄 — 앱 줄이 밀리지 않게) */
