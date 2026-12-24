@@ -21,6 +21,8 @@ export interface Props {
   brandFirst?: boolean;
   /** 공유 미리보기(og·twitter)에만 쓰는 제목. 없으면 <title> 과 같다 */
   ogTitle?: string;
+  /** 메신저 미리보기의 설명. 한번 저장되면 오래 남으므로 날짜·건수를 넣지 않는다. 없으면 description */
+  ogDescription?: string;
   description: string;
   /** 사이트 내 경로 (예: "/", "/deal/123/") — canonical·og:url 계산용 */
   path: string;
@@ -45,6 +47,7 @@ const {
   title,
   brandFirst = false,
   ogTitle,
+  ogDescription,
   description,
   path,
   tab = 'deals',
@@ -183,7 +186,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.locale} />
     <meta property="og:title" content={ogTitle ?? fullTitle} />
-    <meta property="og:description" content={description} />
+    <meta property="og:description" content={ogDescription ?? description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content="1200" />
@@ -195,7 +198,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={ogTitle ?? fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={ogDescription ?? description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
     <!-- 글꼴(Pretendard)은 src/styles/global.css 에서 불러와 이 사이트 주소(/_astro/)로 함께 내려 준다 -->

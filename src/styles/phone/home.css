@@ -22,7 +22,15 @@
   /* 숫자와 색 점은 뺀다. 고를 수 없는 조건은 흐리게 보인다 */
   #detail-filters button[data-facet] > span { display: none; }
   #detail-filters button[data-facet] { min-height: 40px; padding-inline: 14px; border-color: var(--color-slate-300); border-radius: 10px; box-shadow: none; font-size: 14.5px; }
-  #event-grid { gap: 10px; margin-top: 13px; }
+  /* 많이 찾는 조건 셋 — 화면 폭을 똑같이 셋으로 나눈다. 켜도 크기가 같다 */
+  #phone-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
+  #detail-filters:not([data-open='false']) ~ #phone-quick { display: none; }
+  #phone-quick button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 46px; padding-right: 3px; border-radius: 12px; background: var(--paper); color: var(--color-slate-800); font-size: clamp(14.5px, 4.1vw, 16.5px); font-weight: 680; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
+  #phone-quick svg { flex: none; width: 19px; height: 19px; color: var(--brand); }
+  #phone-quick button[data-active='true'] { background: var(--color-emerald-600); color: #fff; }
+  #phone-quick button[data-active='true'] svg { color: inherit; }
+  #phone-quick button:disabled { opacity: 0.4; }
+  #event-grid { gap: 10px; margin-top: 11px; }
   /* 조건에 맞는 카드를 기다리는 동안 아래 내용이 올라왔다 내려가지 않게 */
   html[data-filter-wait] #event-grid { position: relative; min-height: 100dvh; }
   html[data-filter-wait] #event-grid::before { content: ''; position: absolute; inset: 0; visibility: visible; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='98'%3E%3Crect width='100%25' height='98' rx='16' fill='%23fffefa'/%3E%3C/svg%3E") 0 0 / 100% 108px repeat-y; }

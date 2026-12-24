@@ -35,6 +35,8 @@ const QUICK = [
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
+/** 휴대폰 목록 위에 늘 보이는 조건 — PC·폰을 합쳐 가장 많이 누른 것. 보이는 말은 네 글자로 맞춘다 */
+const PHONE_QUICK = ([['간단', '간단 참여'], ['오늘 신규', '오늘 신규'], ['오늘 마감', '오늘 마감']] as const).map(([l, text]) => ({ ...QUICK.find((t) => t.label === l)!, text }));
 /** PC 왼쪽 칸의 단추 앞 그림 */
 const QUICK_ICON: Record<string, string> = {
   all: 'M4 6h16M4 12h16M4 18h16',
@@ -122,7 +124,7 @@ const LEVEL_HELP: Record<string, string> = {
 };
 ---
 
-<BaseLayout brandFirst title={title} ogTitle="모두모아 — 무료 경품 이벤트·퀴즈 정답 모음" description={description} path="/" tab="deals" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} ogTitle="모두모아 — 무료 경품 이벤트·퀴즈 정답 모음" ogDescription="커피 쿠폰부터 상품권까지, 오늘 응모할 수 있는 이벤트를 모았어요." description={description} path="/" tab="deals" jsonLd={jsonLd}>
   <!-- 현황판: 제목 · 숫자 탭. PC 에서는 카드 목록과 같은 폭의 패널이라 넓은 화면의 양옆(광고 자리)을 침범하지 않는다. 상세필터를 펼치면 제목 한 줄만 남기고 그 자리에 검색창과 조건을 편다 (아래 style 의 #top-panel) -->
   <div id="home-board">
   <PrizePics items={ACTIVE_ITEMS} />
@@ -382,6 +384,11 @@ const LEVEL_HELP: Record<string, string> = {
           <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>
+    </div>
+
+    <!-- 휴대폰: 많이 누르는 조건 셋. 필터를 펼치면 같은 조건이 그 안에 있으므로 숨긴다 (styles/phone/home.css) -->
+    <div id="phone-quick" class="sm:hidden" role="group" aria-label="많이 찾는 조건">
+      {PHONE_QUICK.map((t) => <button type="button" data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON[t.value]} /></svg>{t.text}</button>)}
     </div>
 
     <!-- 폰의 상세필터 자리와 저장해 둔 정렬을 첫 화면부터 맞춘다 (깜빡임 방지) -->
