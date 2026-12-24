@@ -76,10 +76,13 @@ export interface QuizRow {
   question: string;
   answer: string;
 }
-/** 전체 화면의 줄: 앱 이름은 묶음 제목에 있으므로 뗀다 (「KB Pay」 는 붙여 쓰는 이름이라 그대로 둔다). 문제와 메모는 앱별 화면에서 보여 준다 */
+/** 지난 며칠에서 이어 온 문제의 메모 「12월 22일에 나온 문제」 (scripts/sync_quiz_kv.py 의 CARRY_NOTE) */
+const CARRIED = /^(\d+월 \d+일)에 나온 문제$/;
+/** 전체 화면의 줄: 앱 이름은 묶음 제목에 있으므로 뗀다 (「KB Pay」 는 붙여 쓰는 이름이라 그대로 둔다). 문제와 메모는 앱별 화면에서 보여 주고, 지난 문제만 날짜를 적는다 */
 export function briefRow(q: QuizSlot, label = ''): QuizRow {
   const title = label && label !== 'KB' && q.name.startsWith(`${label} `) ? q.name.slice(label.length + 1) : q.name;
-  return { title, sub: '', question: '', answer: q.answer };
+  const day = CARRIED.exec((q.note ?? '').trim())?.[1];
+  return { title, sub: day ? `${day} 문제` : '', question: '', answer: q.answer };
 }
 /** 앱별 화면의 줄: 이름은 전체 화면과 똑같이 적고 회차와 문제를 덧붙인다 (「그 밖의 퀴즈」는 따로 들어갈 화면이 없어 전체 화면에서도 이 줄을 쓴다) */
 export const fullRow = (q: QuizSlot, date: string, label = ''): QuizRow => ({ title: briefRow(q, label).title, sub: noteOf(q, date), question: q.question ?? '', answer: q.answer });

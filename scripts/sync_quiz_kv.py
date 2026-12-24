@@ -9,8 +9,10 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
   3. 언론사가 공개한 목록(SOURCES)에서 오늘 나온 퀴즈 기사를 찾아 본문의 정답을 읽고, 그래도 비는 퀴즈는
      Google 뉴스 제목에서 찾는다. 시드에 있는 퀴즈는 「종류」로 가려 건너뛴다 (토스 두근두근이 있어도 행운퀴즈는 따로 모은다).
      실패하거나 쓸 만한 기사가 없으면 그냥 건너뛴다 (전체 실패 아님).
-  4. 결과가 기존 KV 와 같으면 POST 하지 않고 끝낸다 (`no changes`).
-  5. 달라졌으면 POST /api/quiz  Authorization: Bearer $QUIZ_PUSH_TOKEN
+  4. 최근 사흘 글에 있던 캐시워크 정답 가운데 오늘 목록에 없는 것을 맨 뒤에 잇는다. 같은 문제가 며칠씩 다시 나오기 때문이다.
+     메모에 「12월 22일에 나온 문제」처럼 날짜를 적고, 오늘 것이 올라오면 그 문제는 빠진다.
+  5. 결과가 기존 KV 와 같으면 POST 하지 않고 끝낸다 (`no changes`).
+  6. 달라졌으면 POST /api/quiz  Authorization: Bearer $QUIZ_PUSH_TOKEN
      본문: {"updated_at": "<ISO UTC>", "date": "YYYY-MM-DD", "items": [...]}
 
 환경 변수
@@ -63,6 +65,8 @@ KINDS = [
     {"name": "KB스타뱅킹 스타퀴즈", "match": re.compile(r"스타\s*퀴즈"), "query": "", "many": False},
 ]
 MAX_PER_KIND = 40  # 한 종류에서 하루에 보태는 최대 문제 수
+CARRY_DAYS = 3  # 지난 캐시워크 정답을 이어 보여 주는 날수
+CARRY_NOTE = "에 나온 문제"  # 이어 온 것의 표시 (src/lib/apptech.ts 의 CARRIED 와 같은 말)
 AUTO_NOTE = "뉴스 자동 수집"  # 자동으로 모은 것의 표시 — 이것만 나중 기사로 고친다
 
 # 본문을 읽는 언론사의 공개 목록 (앞에 있는 곳을 먼저 믿는다). robots.txt 가 막지 않는 주소만 쓴다
@@ -236,6 +240,22 @@ def load_seeds(today: str) -> tuple[list[dict], list[str]]:
                 continue
             seeds.append(item)
     return seeds, used
+
+
+def load_carry(today: str, have: list[dict]) -> list[dict]:
+    """최근 며칠 글의 캐시워크 정답 가운데 오늘 목록(have)에 없는 것. 가까운 날부터 담고, 같은 문제는 가까운 날의 것만 쓴다."""
+    cashwalk = KINDS[1]
+    seen = [it for it in have if kind_of(it["name"]) is cashwalk]
+    out: list[dict] = []
+    for back in range(1, CARRY_DAYS + 1):
+        day = dt.date.fromisoformat(today) - dt.timedelta(days=back)
+        for item in load_seeds(day.isoformat())[0]:
+            if kind_of(item["name"]) is not cashwalk or any(it["name"] == item["name"] or same_quiz(it, item) for it in seen):
+                continue
+            item = {**item, "note": f"{day.month}월 {day.day}일{CARRY_NOTE}"}
+            seen.append(item)
+            out.append(item)
+    return out
 
 
 # ── 공개 뉴스 피드 (실패해도 전혀 문제 없음) ─────────────────────────────────
@@ -596,7 +616,8 @@ def main(argv: list[str]) -> int:
     existing_updated, existing_items = fetch_existing(api_url)
     existing_date = kst_date_of(existing_updated)
     same_day = existing_date == today
-    kept_items = existing_items if same_day else []
+    # 이어 온 지난 문제는 돌 때마다 새로 고른다
+    kept_items = [it for it in existing_items if not it.get("note", "").endswith(CARRY_NOTE)] if same_day else []
 
     seeds, used_files = load_seeds(today)
 
@@ -609,20 +630,22 @@ def main(argv: list[str]) -> int:
             extras = []
 
     merged = merge_items(kept_items, seeds, extras)
+    carried = load_carry(today, merged)
+    merged = [*merged, *carried][:MAX_ITEMS]
 
-    items_changed = merged != kept_items
+    items_changed = merged != (existing_items if same_day else [])
     stale_day = (not same_day) and bool(existing_items)
     needs_post = items_changed or stale_day
 
     print(
         ("::notice::" if IN_ACTIONS else "") +
         f"quiz-sync: today={today} existing={len(existing_items)}(day={existing_date or 'none'}, same_day={'yes' if same_day else 'no'}) "
-        f"seeds={len(seeds)}({', '.join(used_files) or 'none'}) public={len(extras)} merged={len(merged)}"
+        f"seeds={len(seeds)}({', '.join(used_files) or 'none'}) public={len(extras)} carried={len(carried)} merged={len(merged)}"
     )
 
     if dry_run:
-        added = [it for it in merged if it not in kept_items]
-        removed = [it for it in kept_items if it not in merged]
+        added = [it for it in merged if it not in existing_items]
+        removed = [it for it in existing_items if it not in merged]
         print(f"[dry-run] changed={'yes' if needs_post else 'no'} added={len(added)} removed={len(removed)}")
         for it in added:
             print(f"[dry-run] + {it['name']} → {it['answer']}")
