@@ -22,13 +22,6 @@
   /* 숫자와 색 점은 뺀다. 고를 수 없는 조건은 흐리게 보인다 */
   #detail-filters button[data-facet] > span { display: none; }
   #detail-filters button[data-facet] { min-height: 40px; padding-inline: 14px; border-color: var(--color-slate-300); border-radius: 10px; box-shadow: none; font-size: 14.5px; }
-  /* 많이 찾는 조건 셋 — 보이는 높이는 36px, 누르는 자리는 44px */
-  #phone-quick { display: flex; gap: 8px; margin: 10px 0 -3px; }
-  #detail-filters:not([data-open='false']) ~ #phone-quick { display: none; }
-  #phone-quick button { position: relative; height: 36px; padding: 0 14px; border-radius: 10px; background: var(--paper); color: var(--color-slate-700); font-size: 14.5px; font-weight: 600; letter-spacing: -0.03em; }
-  #phone-quick button::after { content: ''; position: absolute; inset: -4px; }
-  #phone-quick button[data-active='true'] { background: var(--color-emerald-600); color: #fff; }
-  #phone-quick button:disabled { opacity: 0.4; }
   #event-grid { gap: 10px; margin-top: 13px; }
   /* 조건에 맞는 카드를 기다리는 동안 아래 내용이 올라왔다 내려가지 않게 */
   html[data-filter-wait] #event-grid { position: relative; min-height: 100dvh; }

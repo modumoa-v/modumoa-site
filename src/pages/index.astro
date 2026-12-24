@@ -35,8 +35,6 @@ const QUICK = [
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
-/** 휴대폰 목록 위에 늘 보이는 조건 — PC·폰을 합쳐 가장 많이 누른 순서 */
-const PHONE_QUICK = ['간단', '오늘 신규', '오늘 마감'].map((l) => QUICK.find((t) => t.label === l)!);
 /** PC 왼쪽 칸의 단추 앞 그림 */
 const QUICK_ICON: Record<string, string> = {
   all: 'M4 6h16M4 12h16M4 18h16',
@@ -384,11 +382,6 @@ const LEVEL_HELP: Record<string, string> = {
           <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
       </div>
-    </div>
-
-    <!-- 휴대폰: 가장 많이 누르는 조건 셋. 필터를 펼치면 같은 조건이 그 안에 있으므로 숨긴다 (styles/phone/home.css) -->
-    <div id="phone-quick" class="sm:hidden" role="group" aria-label="많이 찾는 조건">
-      {PHONE_QUICK.map((t) => <button type="button" data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0}>{t.label}</button>)}
     </div>
 
     <!-- 폰의 상세필터 자리와 저장해 둔 정렬을 첫 화면부터 맞춘다 (깜빡임 방지) -->
