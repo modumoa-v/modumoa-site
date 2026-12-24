@@ -30,7 +30,7 @@ const easy = ACTIVE_ITEMS.filter((it) => it.tags.includes('간단')).length;
               <span class="line-clamp-2 break-keep text-[15px] font-bold leading-snug text-slate-900 group-hover:text-emerald-700">{shortReward(item.reward)}</span>
               <span class="mt-0.5 block truncate text-[13px] text-slate-600">{orgAndTitle(item)}</span>
             </a>
-            <span class:list={['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
+            <span class:list={['shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-100 text-slate-600']} data-dday="long">{item.deadline === BUILD_DATE ? '오늘 마감' : ddayLabel(item.deadline, BUILD_DATE)}</span>
           </li>
         ))}
       </ol>

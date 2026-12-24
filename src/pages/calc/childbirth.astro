@@ -84,7 +84,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
       <div id="b-box" class="calc-res group mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite" data-empty="false" data-tint="pay" style={fitStyle(won(init.total), [won(init.total - init.once), won(init.once)])}>
         <p class="text-xs font-bold tracking-wider text-violet-700">앞으로 받을 금액</p>
         <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="b-total">{won(init.total)}</span><span class="ml-1 text-lg group-data-[empty=true]:hidden">원</span></p>
-        <p id="b-summary" class="mt-1 text-sm text-violet-900/80">이번 달 {won(init.now)}원 · {init.last}개월(만 {Math.floor(init.last / 12)}세 {init.last % 12}개월)까지 받는 금액의 합계</p>
+        <p id="b-summary" class="mt-1 text-sm text-violet-900/80">이번 달 {won(init.now)}원 · 만 {Math.floor(init.last / 12)}세 {init.last % 12}개월까지 받는 금액의 합계</p>
         <p id="b-split" class="mt-1 text-sm font-semibold text-violet-950 max-sm:data-off:hidden sm:data-off:invisible">
           {/* 한 줄로 둔다 — 줄을 바꾸면 빌드할 때 두 덩어리 사이의 띄어쓰기가 사라진다 */}
           <span class="whitespace-nowrap">매달 받는 돈 <span><span id="b-split-monthly" class="tabular-nums" data-fit>{won(init.total - init.once)}</span><span>원</span></span></span> <span class="whitespace-nowrap">바우처·이용권 <span><span id="b-split-once" class="tabular-nums" data-fit>{won(init.once)}</span>원</span></span>
@@ -261,7 +261,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
 
       byId('b-total').textContent = won(total);
       byId('b-summary').textContent =
-        total > 0 ? `이번 달 ${won(monthlyNow)}원 · ${lastMonth}개월(만 ${Math.floor(lastMonth / 12)}세 ${lastMonth % 12}개월)까지 받는 금액의 합계` : '이 계산기에 등록된 지원금 중 앞으로 받을 것은 없습니다.';
+        total > 0 ? `이번 달 ${won(monthlyNow)}원 · 만 ${Math.floor(lastMonth / 12)}세 ${lastMonth % 12}개월까지 받는 금액의 합계` : '이 계산기에 등록된 지원금 중 앞으로 받을 것은 없습니다.';
       // 합계 안에서 현금으로 매달 받는 돈과, 쓸 곳이 정해진 바우처·이용권을 나눠 보여 준다
       byId('b-split').toggleAttribute('data-off', total <= 0);
       byId('b-split-monthly').textContent = won(total - onceTotal);

@@ -11,6 +11,7 @@ import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, byId, formatMonth
 import { dailyPosts, dailyLabel, dailyListTitle, isRoundup, latestApptech } from '../../lib/content';
 import { isEasy, missingInfo } from '../../lib/participation.mjs';
 import { pickThree, realAnswer } from '../../lib/picks';
+import { keepDot } from '../../lib/prizePic';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 import '../../styles/pc/daily.css';
 import '../../styles/phone/daily.css';
@@ -223,7 +224,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
             <li>
               <a href={`/daily/${p.id}/`}>
                 <time datetime={p.data.date} class:list={[posts[i - 1]?.data.date === p.data.date && 'invisible']}>{p.data.date.slice(5).replace('-', '.')}</time>
-                <span>{dailyListTitle(p, { dropDate: true })}</span>
+                <span>{keepDot(dailyListTitle(p, { dropDate: true }))}</span>
                 <small>{dailyLabel(p).replace(/^이벤트 정리 /, '')}</small>
               </a>
             </li>
@@ -237,7 +238,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
                 <li>
                   <a href={`/daily/${p.id}/`}>
                     <time datetime={p.data.date} class:list={[list[i - 1]?.data.date === p.data.date && 'invisible']}>{p.data.date.slice(5).replace('-', '.')}</time>
-                    <span>{dailyListTitle(p, { dropDate: true })}</span>
+                    <span>{keepDot(dailyListTitle(p, { dropDate: true }))}</span>
                     <small>{dailyLabel(p).replace(/^이벤트 정리 /, '')}</small>
                   </a>
                 </li>
@@ -253,7 +254,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
               <time datetime={date}>{date.replace(/-/g, '.')}</time>
               <ul>
                 {list.map((p) => (
-                  <li><a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> <span>{dailyListTitle(p, { dropDate: true })}</span></a></li>
+                  <li><a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> <span>{keepDot(dailyListTitle(p, { dropDate: true }))}</span></a></li>
                 ))}
               </ul>
             </li>
@@ -262,7 +263,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       </ul>
     </section>
 
-    <div class="mt-12"><MoneyLinks placement="event" /></div>
+    <div class="mt-12 max-sm:hidden"><MoneyLinks placement="event" /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

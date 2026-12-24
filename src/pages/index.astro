@@ -471,7 +471,7 @@ const LEVEL_HELP: Record<string, string> = {
 
     <div id="more-wrap" class="mt-7 text-center" hidden={restCount <= 0 || undefined}>
       <button id="more-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
-        더 보기 <span class="text-slate-400">(<span id="more-count">{restCount}</span>개 남음)</span>
+        더 보기 <span class="text-slate-400"><span class="max-sm:hidden">(</span><span id="more-count">{restCount}</span>건 남음<span class="max-sm:hidden">)</span></span>
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
     </div>

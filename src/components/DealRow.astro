@@ -9,8 +9,10 @@ interface Props {
   rank?: number;
   /** 정답을 목록에 바로 보여 줄지 */
   showAnswer?: boolean;
+  /** 글 앞쪽에서 이미 소개한 이벤트 — 폰에서는 줄을 감춘다 */
+  told?: boolean;
 }
-const { item, rank, showAnswer = true } = Astro.props;
+const { item, rank, showAnswer = true, told = false } = Astro.props;
 const { method, answer } = parseHint(item);
 const diff = daysBetween(BUILD_DATE, item.deadline);
 // 주최사 이름은 바로 위 줄에 따로 나온다 — 제목 머리의 같은 이름은 화면에서만 뗀다
@@ -19,7 +21,7 @@ const ddayClass =
   diff < 0 ? 'bg-slate-200 text-slate-500' : diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600';
 ---
 
-<li class="group relative flex gap-3 px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5" data-deadline={item.deadline}>
+<li class="group relative flex gap-3 px-4 py-4 transition-colors hover:bg-slate-50 sm:px-5" data-deadline={item.deadline} data-told={told || undefined}>
   {rank != null && <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-bold tabular-nums text-white">{rank}</span>}
   <div class="min-w-0 flex-1">
     <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500">

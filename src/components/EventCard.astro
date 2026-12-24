@@ -4,7 +4,7 @@ import type { EventItem } from '../lib/events';
 import { addedDate, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, rewardValue, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
-import { phoneName, phoneOrg, picOf } from '../lib/prizePic';
+import { keepDot, phoneName, phoneOrg, picOf } from '../lib/prizePic';
 
 interface Props {
   item: EventItem;
@@ -122,7 +122,7 @@ const phoneTag = (t: string) =>
     item.reward && (
       <div class="ec-reward mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 max-sm:mt-2 max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5">
         <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-gift" /></svg>
-        <span class="ec-name max-sm:min-w-0"><span class="ec-t">{split.name}</span>{' '}<span class="ec-s">{short}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
+        <span class="ec-name max-sm:min-w-0"><span class="ec-t">{split.name}</span>{' '}<span class="ec-s">{keepDot(short)}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
         {answer && <span class="ec-ok">정답</span>}
       </div>
     )

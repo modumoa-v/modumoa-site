@@ -6,7 +6,7 @@ import '../../styles/pc/index.css';
 import '../../styles/phone/calc.css';
 import { PARKING_AMOUNTS } from '../../lib/finance';
 import { wonShort } from '../../lib/calc';
-import { SALARY_PRESETS, SALARY_YEAR, manLabel } from '../../lib/salary';
+import { SALARY_PRESETS, SALARY_QUICK, SALARY_YEAR, manLabel } from '../../lib/salary';
 import { LEAVE_YEAR } from '../../lib/parental-leave';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
@@ -58,11 +58,11 @@ const jsonLd = [
       <div class="index-side">
         <section class="mt-10" aria-labelledby="salary-heading">
           <h2 id="salary-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-money" /></svg>연봉별 실수령액</h2>
-          <ul class="index-sums mt-3 flex flex-wrap gap-2">
+          <ul class="index-sums index-pays mt-3 flex flex-wrap gap-2">
             {
               SALARY_PRESETS.map((man) => (
-                <li>
-                  <a href={`/calc/salary/${man}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600">{manLabel(man)}<svg aria-hidden="true"><use href="#index-open" /></svg></a>
+                <li class:list={[!(SALARY_QUICK as readonly number[]).includes(man) && 'max-sm:hidden']}>
+                  <a href={`/calc/salary/${man}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600">{manLabel(man).replace(' 원', '')}<span class="max-sm:hidden">&nbsp;원</span><svg aria-hidden="true"><use href="#index-open" /></svg></a>
                 </li>
               ))
             }

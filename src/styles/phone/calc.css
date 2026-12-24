@@ -104,6 +104,7 @@
   /* 첫 줄과 끝 줄의 모서리 */
   .calc-tbl.calc-foldable { margin-top: 10px; border-radius: 16px 16px 0 0; }
   .calc-faq { border-radius: 0 0 16px 16px; }
+  .calc-faq .faq > h2 { padding-left: 0; } /* 위의 접는 줄과 글자 시작을 맞춘다 */
 
   /* 펼친 내용 */
   .calc-page .calc-note { margin: 0; padding-bottom: 14px; color: var(--color-slate-500); font-size: 14px; line-height: 1.55; letter-spacing: -0.04em; text-wrap: pretty; }
@@ -178,6 +179,7 @@
   .calc-index .index-side section { margin-top: 22px; }
   .calc-index .index-head { margin-left: 3px; font-size: 18px; font-weight: 760; letter-spacing: -0.045em; }
   .calc-index .index-sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
+  .calc-index .index-pays { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); } /* 연봉 계산기의 단추와 같은 네 칸 */
   .calc-index .index-sums a.rounded-full { justify-content: center; width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 11px; background: var(--paper); color: var(--color-slate-900); font-size: 15px; font-weight: 600; }
 }
 @media (width < 375px) {

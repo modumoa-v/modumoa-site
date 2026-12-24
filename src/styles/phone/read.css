@@ -30,7 +30,7 @@
   .article-page .article-head + .article-seg::before { inset-inline: 12px; border-top: 1.5px dashed var(--color-slate-300); }
   .article-page .article-seg a.article-link, .article-page a.article-seg { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding-block: 10px; color: var(--brand); font-size: 16px; font-weight: 690; line-height: 1.4; letter-spacing: -0.035em; text-decoration: none; white-space: normal; }
   .article-page .article-seg a.article-link { padding-inline: 0; background: none; }
-  .article-page :is(.article-seg a.article-link, a.article-seg, .article-latest a, .article-next a, .article-turn a)::after { content: ''; flex: none; width: 18px; height: 18px; margin-left: 10px; background: currentColor; mask: var(--go) center / contain no-repeat; }
+  .article-page :is(.article-seg a.article-link, a.article-seg, .article-next a, .article-turn a)::after { content: ''; flex: none; width: 18px; height: 18px; margin-left: 10px; background: currentColor; mask: var(--go) center / contain no-repeat; }
   .article-page .article-old { padding-block: 14px; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
   .article-page .article-old a { display: inline-block; padding: 4px 0; text-decoration: none; }
 
@@ -151,12 +151,13 @@
   .article-page .article-deals .cursor-text { order: 2; gap: 6px; margin-top: 3px; padding: 0; border: 0; background: none; }
   .article-page .article-deals .cursor-text > span { padding: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 600; line-height: 20px; }
   .article-page .article-deals .cursor-text > span + span { color: var(--brand); font-size: 15.5px; font-weight: 740; }
-  .article-deals:has(.article-rest:not([open])) li:nth-child(n + 7 of [data-deadline]),
-  .article-deals:has(.article-rest:not([open])) li[data-deadline]:nth-child(n + 7 of [data-deadline]) ~ .row-full { display: none; }
+  .article-deals:has(.article-rest:not([open])) li:nth-child(n + 7 of [data-deadline]:not([data-told])),
+  .article-deals:has(.article-rest:not([open])) li[data-deadline]:nth-child(n + 7 of [data-deadline]:not([data-told])) ~ .row-full { display: none; }
   /* 지난 글: 마감된 것은 뒤로 보내고, 접어 둔 동안에는 아직 할 수 있는 여섯 건을 보인다 */
   .article-deals li:has([data-dday].bg-slate-200) { order: 1; }
-  .article-deals:has(.article-rest:not([open])):has([data-dday]:not(.bg-slate-200)) li:has([data-dday].bg-slate-200) { display: none; }
-  .article-deals:has(.article-rest:not([open])) li:not(:nth-child(n + 7 of [data-deadline]:not(:has(.bg-slate-200)))):has([data-dday]:not(.bg-slate-200)) { display: flex; }
+  .article-deals:has(.article-rest:not([open])):has(li:not([data-told]) [data-dday]:not(.bg-slate-200)) li:has([data-dday].bg-slate-200) { display: none; }
+  .article-deals:has(.article-rest:not([open])) li:not(:nth-child(n + 7 of [data-deadline]:not([data-told]):not(:has(.bg-slate-200)))):has([data-dday]:not(.bg-slate-200)) { display: flex; }
+  .article-page .article-deals li[data-told] { display: none; } /* 위에서 이미 소개한 이벤트 */
   .article-page :is(.article-rest, .article-quiz details) > summary { display: flex; align-items: center; justify-content: center; min-height: 48px; color: var(--color-slate-700); font-size: 15px; font-weight: 640; }
   .article-rest[open] > summary > span:first-child, .article-rest:not([open]) > summary > span:last-child { display: none; }
 
@@ -177,9 +178,7 @@
   .article-page .article-turn a > span:first-child { color: var(--color-slate-500); font-size: 14px; font-weight: 550; line-height: 20px; }
   .article-page .article-turn a > span + span { font-size: 15.5px; font-weight: 660; letter-spacing: -0.035em; }
   .article-page .article-turn a::after { grid-area: 1 / 2 / 3; color: var(--color-slate-500); }
-  .article-page .article-latest { margin-top: 0; text-align: left; }
-  .article-page .article-latest a { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding: 0 16px 0 4px; color: var(--color-slate-900); font-size: 15.5px; font-weight: 650; text-decoration: none; }
-  .article-page .article-latest a::after { color: var(--color-slate-500); }
+  .article-page .article-latest { display: none; } /* 지난 글이면 맨 위 안내에 이미 있고, 아래 메뉴에도 있다 */
 
   .article-page .article-more > div:first-child { align-items: center; }
   .article-page .article-more > div:first-child > a { padding-right: 4px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; }

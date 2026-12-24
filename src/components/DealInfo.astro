@@ -25,7 +25,8 @@ const kinds = PRIZES.find((p) => p.key === prize)!.label.split('·');
 const size = name.length > 60 ? 's' : name.length > 26 ? 'm' : undefined;
 /** 「유튜브 구독 참여 · 로그인 필요」 → 할 일은 굵게, 뒤의 조건은 옅게 (PC). 폰은 조건을 다음 줄에 적고, PC 글자가 미세하게 밀리지 않게 글을 따로 둔다 */
 const cut = method.search(/ [·—] /);
-const conds = cut > 0 ? method.slice(cut + 3).split(' · ') : [];
+/** 폰은 바로 아래가 「원문에서 참여하기」 단추라 「참여 방법은 원문 공지에서 확인」을 다시 적지 않는다 */
+const conds = cut > 0 ? method.slice(cut + 3).split(' · ').filter((c) => c !== '참여 방법은 원문 공지에서 확인') : [];
 ---
 
 {
@@ -57,7 +58,7 @@ const conds = cut > 0 ? method.slice(cut + 3).split(' · ') : [];
           </p>
         )}
         <p class:list={['deal-v text-lg font-extrabold leading-snug text-sky-950', answer ? 'mt-2' : 'mt-1']}>
-          {cut > 0 ? <><span class="sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{conds.map((c) => <span>{c}</span>)}</span></span><span class="max-sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{method.slice(cut)}</span></span></> : <span>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</span>}
+          {cut > 0 ? <><span class="sm:hidden">{method.slice(0, cut)}{conds.length > 0 && <span class="deal-cond">{conds.map((c) => <span>{c}</span>)}</span>}</span><span class="max-sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{method.slice(cut)}</span></span></> : <span>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</span>}
           <slot />
         </p>
         {extra.length > 0 && (

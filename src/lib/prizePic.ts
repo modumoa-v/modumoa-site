@@ -111,6 +111,8 @@ export function phoneOrg(org: string): string {
 }
 
 /** 폰 카드에 쓰는 짧은 경품 이름. 뒤에 다른 경품이 더 있으면 첫 경품만 적고 「외」를 붙인다 */
+/** 화면에 적을 때만 쓴다 — 줄이 가운뎃점 앞에서 끊겨 「·숙박권」으로 시작하지 않게 한다 (폭이 없는 글자) */
+export const keepDot = (s: string): string => s.replace(/(\S)·/g, '$1\u2060·');
 export function phoneName(name: string): string {
   const flat = name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
   if (flat.length <= 16) return flat || name;

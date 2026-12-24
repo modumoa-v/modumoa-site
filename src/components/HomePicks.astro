@@ -3,7 +3,7 @@ import { shortReward, type Pick } from '../lib/picks';
 import { BUILD_DATE, ddayLabel } from '../lib/events';
 import PicksShuffle from './PicksShuffle.astro';
 import { prizeOf, splitReward, type PrizeKey } from '../lib/prize';
-import { phoneName, picOf } from '../lib/prizePic';
+import { keepDot, phoneName, picOf } from '../lib/prizePic';
 
 /**
  * 홈의 「오늘의 추천」 — 섞어서 세 건씩 (휴대폰은 그림 셋, PC 는 티켓) (내용은 src/lib/picks.ts 의 pickHome). PC 는 목록 바로 위,
@@ -57,7 +57,7 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
             <h3 class="min-w-0">
               <a href={`/deal/${item.id}/`} class="block outline-none after:absolute after:inset-0 focus-visible:after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
                 <span class="line-clamp-2 break-keep text-balance text-sm font-bold text-slate-900 max-sm:hidden">{parts[i].name}</span>
-                <span class="pk-name sm:hidden!" aria-hidden="true">{phoneName(parts[i].name)}</span>
+                <span class="pk-name sm:hidden!" aria-hidden="true">{keepDot(phoneName(parts[i].name))}</span>
                 <span class="line-clamp-2 break-keep text-balance text-[13px] font-medium text-slate-700 max-sm:sr-only">{item.org || item.title}</span>
               </a>
             </h3>

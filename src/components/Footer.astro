@@ -4,6 +4,7 @@ import { BUILD_DATE, formatUpdatedAt } from '../lib/events';
 
 const year = BUILD_DATE.slice(0, 4);
 // 세 열: 이벤트 · 금융·혜택 · 안내. 구독·기록 주소는 맨 아래 한 줄로 둔다
+// 폰은 아래 메뉴에 있는 것(전체 이벤트·퀴즈·오늘의 정리·찜·완료)을 빼고 세 줄로 둔다 — 「오늘 마감」은 맨 아래 줄로
 const COLS = [
   {
     title: '이벤트',
@@ -35,7 +36,8 @@ const COLS = [
 ];
 /** 맨 아래 작은 글씨 한 줄 — 기록·구독 주소 (채널 주소는 설정했을 때만) */
 const SMALL = [
-  { href: '/my/', label: '찜·완료' },
+  { href: '/events/today/', label: '오늘 마감', only: 'sm:hidden' },
+  { href: '/my/', label: '찜·완료', only: 'max-sm:hidden' },
   { href: '/calendar.ics', label: '마감 달력 구독 (.ics)' },
   { href: '/rss.xml', label: 'RSS' },
   ...(INTEGRATIONS.telegramUrl ? [{ href: INTEGRATIONS.telegramUrl, label: '텔레그램 채널' }] : []),
@@ -59,8 +61,8 @@ const SMALL = [
 
       <nav class="grid text-[13.5px] max-[350px]:text-[12.5px] sm:grid-cols-3 sm:gap-6 sm:text-sm" aria-label="바닥글 메뉴">
         {
-          COLS.map((col) => (
-            <div>
+          COLS.map((col, i) => (
+            <div class:list={[i === 0 && 'max-sm:hidden']}>
               <p class="text-xs font-semibold tracking-wider text-slate-400 max-sm:sr-only">{col.title}</p>
               <ul class="max-sm:flex max-sm:flex-wrap max-sm:gap-x-4 max-[350px]:gap-x-3 sm:mt-2 sm:space-y-1.5">
                 {col.links.map((l) => (
@@ -80,7 +82,7 @@ const SMALL = [
       <ul class="-ml-1 mb-2 flex flex-wrap items-center gap-x-1 text-slate-500 max-sm:ml-0 max-sm:gap-x-4 max-sm:text-[13.5px] max-sm:text-slate-600" aria-label="기록·구독">
         {
           SMALL.map((l) => (
-            <li>
+            <li class={'only' in l ? l.only : undefined}>
               <a class="inline-flex min-h-9 items-center px-1 max-sm:min-h-8 max-sm:px-0 underline-offset-2 hover:text-emerald-700 hover:underline" href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
                 {l.label}
               </a>

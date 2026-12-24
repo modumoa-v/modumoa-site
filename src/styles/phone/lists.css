@@ -115,3 +115,9 @@
   .index-hubs .index-row, .index-guides .index-row { gap: 11px; padding-left: 11px; }
   .index-guides .index-row > span { font-size: 16px; }
 }
+@media (width < 640px) {
+  /* 「오늘 마감」 화면은 모두 오늘 끝나므로 카드마다 다시 적지 않는다 (날이 바뀐 뒤에는 「마감」이 보여야 해서 그대로 둔다) */
+  html:not([data-stale]) [data-hub='today'] .ec-when,
+  html:not([data-stale]) [data-hub='today'] .ec-how b::before { display: none; }
+  html:not([data-stale]) [data-hub='today'] .ec-how { grid-column: 2 / 4; }
+}

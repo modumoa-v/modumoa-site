@@ -71,3 +71,8 @@
   .home-guides > div + div > a + a { border-top: 1px solid var(--color-slate-200); }
   .home-guides > div + div > a > span:nth-child(2) { margin: 0; font-size: 16px; font-weight: 680; letter-spacing: -0.04em; }
 }
+@media (width < 640px) {
+  /* 「더 보기」 — 이벤트 모음 화면과 같은 모양 */
+  #more-btn { justify-content: center; width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--color-slate-900); font-size: 16px; font-weight: 680; letter-spacing: -0.03em; }
+  #more-btn > span { color: var(--color-slate-500); font-size: 14px; font-weight: 550; }
+}

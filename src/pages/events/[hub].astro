@@ -91,7 +91,7 @@ const jsonLd = [
 ---
 
 <BaseLayout brandFirst title={title} description={description} path={path} tab="deals" ogImage={`/og/hub/${hub.slug}.png`} noindex={count === 0} jsonLd={jsonLd}>
-  <div class="index-hub mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
+  <div data-hub={hub.slug} class="index-hub mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
 
     <header class="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 max-sm:mt-0.5">
@@ -171,7 +171,7 @@ const jsonLd = [
     </section>
 
     <div data-folds class="index-faq mt-12"><Faq items={hub.faq} /></div>
-    <div data-folds class="index-sec mt-12"><MoneyLinks placement="event" /></div>
+    <div data-folds class="index-sec mt-12 max-sm:hidden"><MoneyLinks placement="event" /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
