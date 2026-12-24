@@ -1,7 +1,6 @@
 ---
 import { shortReward, type Pick } from '../lib/picks';
-import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, ddayLabel } from '../lib/events';
-import ShareCopy from './ShareCopy.astro';
+import { BUILD_DATE, ddayLabel } from '../lib/events';
 import PicksShuffle from './PicksShuffle.astro';
 import { prizeOf, splitReward, type PrizeKey } from '../lib/prize';
 import { keepDot, phoneName, picOf } from '../lib/prizePic';
@@ -21,23 +20,13 @@ for (const { item } of picks.slice(0, 3)) {
   const own = prizeOf(item.reward);
   tints.push(tints.includes(own) || own === 'other' ? (['coffee', 'pay', 'voucher', 'food'] as const).find((k) => !tints.includes(k))! : own);
 }
-// 오늘 마감 가운데 추천순으로 앞의 셋 (「오늘 마감」 화면의 처음 셋과 같다). 주소는 괄호로 감싸면 메신저가 괄호까지 주소로 읽을 수 있어 다음 줄에 따로 적는다
-const closing = ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE && it.reward).sort(SORTERS.best).slice(0, 3);
-const day = BUILD_DATE.replaceAll('-', '.');
-const shareText = [
-  `[${day} 오늘 마감 이벤트${closing.length > 2 ? ' TOP 3' : ''}]`,
-  ...closing.map((it, i) => `${i + 1}. ${it.org ? `${it.org} — ` : ''}${shortReward(it.reward)}\n${new URL(`/deal/${it.id}/`, Astro.site)}`),
-  '',
-  `전체 모아보기 👉 ${new URL('/', Astro.site)}`,
-].join('\n');
-const share = { label: '오늘 마감 TOP 3 카톡 복사', track: '오늘 마감 TOP 3 카톡 복사', text: shareText };
 const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...splitReward(shortReward(item.reward)) }));
 ---
 
 {
   picks.length > 0 && (
     <section id="home-picks" aria-labelledby="home-picks-heading" data-track-section="home-picks" class="mx-auto mt-4 w-full min-w-0 max-w-site px-4 max-sm:my-1.5 max-sm:px-[13px] sm:px-6">
-      <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900 sm:text-[22px] sm:tracking-tight">오늘의 추천<button type="button" id="picks-fold" class="max-sm:hidden" aria-expanded="true" aria-controls="picks-list"><span>접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button>{closing.length > 2 && <ShareCopy {...share} class="max-sm:hidden!" />}</h2>
+      <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900 sm:text-[22px] sm:tracking-tight">오늘의 추천<button type="button" id="picks-fold" class="max-sm:hidden" aria-expanded="true" aria-controls="picks-list"><span>접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button></h2>
       <script is:inline>
         // PC: 추천을 접고 편다. 접어 둔 것은 다음에 와도 그대로 (처음 그릴 때는 pages/index.astro 가 맞춘다)
         (function () {
@@ -80,11 +69,6 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
         ))}
       </ol>
       <PicksShuffle />
-      {closing.length > 2 && <ShareCopy {...share} class="sm:hidden!" />}
-      <script is:inline define:vars={{ built: BUILD_DATE }}>
-        // 날이 바뀌었는데 아직 새로 빌드하지 않았으면 어제 마감한 것이라 감춘다
-        if (new Date(Date.now() + 324e5).toISOString().slice(0, 10) > built) document.querySelectorAll('#home-picks .share-copy').forEach(function (b) { b.hidden = true; });
-      </script>
       <script is:inline>
         (function () {
           var q = new URLSearchParams(location.search);

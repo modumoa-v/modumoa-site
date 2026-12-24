@@ -1,4 +1,4 @@
-/* 「카톡 복사」 단추 — 줄을 새로 만들지 않고 제목 줄·단추 줄의 오른쪽 끝에 놓는다 */
+/* 「카톡 복사」 단추 — 줄을 새로 만들지 않고 제목 줄·단추 줄의 오른쪽 끝에 놓는다 (퀴즈 화면) */
 .share-copy:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--color-slate-700); font-size: 14px; font-weight: 640; letter-spacing: -0.035em; white-space: nowrap; }
 .share-copy svg { flex: none; width: 16px; height: 16px; }
 .share-copy:hover { color: var(--brand); }
@@ -8,7 +8,6 @@
 @media (width < 640px) {
   /* 첫 묶음의 제목 줄(높이 40px)과 같은 줄 */
   .quiz-body > .share-copy { top: -2px; min-height: 44px; padding: 0 4px 0 12px; }
-  #home-picks .share-copy:not([hidden]) { display: flex; width: calc(100% - 10px); min-height: 40px; margin: 11px 5px -9px; border-top: 1px dashed color-mix(in srgb, var(--brand) 30%, transparent); color: var(--brand-ink); }
 }
 @media (640px <= width < 1024px) {
   /* 태블릿: 기준 안내가 나온 날에는 글 링크를 접어 한 줄에 담는다 */
@@ -26,7 +25,4 @@
   .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-src { right: 144px; }
   .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head > p > [data-quiz-basis] { right: 118px; }
   .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head:has(.quiz-src) > p > [data-quiz-basis] { right: 248px; }
-  #home-picks h2 .share-copy { height: 28px; margin-left: 2px; padding: 0 8px; border: 0; border-radius: 7px; color: var(--color-slate-500); font-weight: 600; vertical-align: 1px; }
-  #home-picks h2 .share-copy:hover { background: var(--color-slate-100); color: var(--color-slate-900); }
-  #home-picks h2 .share-copy svg { width: 14px; height: 14px; }
 }

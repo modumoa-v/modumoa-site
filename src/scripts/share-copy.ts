@@ -1,4 +1,4 @@
-/** 단톡방에 붙여 넣을 글 복사 — 퀴즈 화면의 「카톡 복사」, 홈의 「오늘 마감 TOP 3 카톡 복사」 (ShareCopy.astro) */
+/** 단톡방에 붙여 넣을 글 복사 — 퀴즈 화면의 「카톡 복사」 (ShareCopy.astro) */
 import { APPTECH_APPS } from '../lib/apptech';
 import { kstToday } from './store';
 
@@ -35,10 +35,7 @@ function bind(btn: HTMLButtonElement, text: () => string) {
   });
 }
 
-// 홈: 빌드할 때 만들어 둔 글을 그대로 쓴다
-for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-share-text]')) bind(btn, () => btn.dataset.shareText ?? '');
-
-// 퀴즈: 누르는 순간 화면에 있는 정답을 읽는다 — 빌드한 뒤 합쳐진 정답(quiz-live.ts)도 들어간다
+// 누르는 순간 화면에 있는 정답을 읽는다 — 빌드한 뒤 합쳐진 정답(quiz-live.ts)도 들어간다
 const quiz = document.querySelector<HTMLButtonElement>('[data-share-quiz]');
 const area = quiz?.closest<HTMLElement>('.quiz-body');
 if (quiz && area) {
