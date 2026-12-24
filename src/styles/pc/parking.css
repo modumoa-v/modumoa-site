@@ -30,16 +30,30 @@
   .parking-ask label > span:last-child { right: 0; translate: 0 -58%; color: var(--color-slate-900); font-size: 20px; font-weight: 760; }
   /* 막대: 양 끝은 가장자리에서 --in 안쪽. 자리는 --at (0~1, lib/calc.ts 의 rulerAt) 하나로 정하고 transform 으로만 옮긴다.
      누르고 끄는 것은 그 위의 보이지 않는 range 가 받는다 */
-  .parking-ask [role='group'] { --in: 28px; grid-area: quick; position: relative; display: block; height: 50px; overflow: visible; user-select: none; }
+  .parking-ask [role='group'] { --in: 34px; grid-area: quick; position: relative; display: block; height: 50px; overflow: visible; user-select: none; }
   .parking-ask [role='group']::before, .ask-fill { content: ''; position: absolute; top: 11.5px; right: var(--in); left: var(--in); height: 5px; border-radius: 3px; background: var(--color-slate-200); }
   .ask-fill { background: var(--brand); transform: scaleX(var(--at)); transform-origin: left; }
   .ask-knob { position: absolute; top: 14px; right: var(--in); left: var(--in); height: 0; transform: translateX(calc(var(--at) * 100%)); will-change: transform; }
   .parking-ask [role='group']:not([data-drag]) :is(.ask-fill, .ask-knob) { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
   .ask-knob svg { position: absolute; top: -34px; left: -28px; width: 56px; height: 47px; overflow: visible; transform-origin: 50% 80%; transition: transform 0.14s cubic-bezier(0.2, 0.75, 0.3, 1); }
-  .ask-knob [data-stack]:not([data-on]) { display: none; }
-  /* 한 겹이 늘거나 줄 때 살짝 내려앉는다 */
-  .parking-ask [data-drag] [data-stack][data-on] { animation: cash-drop 0.16s ease-out; }
-  @keyframes cash-drop { from { transform: translateY(-4px); } }
+  /* 지폐 한 장이 금액(--n 0~10)만큼 커진다. 모서리와 변을 따로 옮겨 선 굵기는 그대로다. 가로가 먼저, 세로가 한 박자 뒤에 따라온다 (lib/bill.ts) */
+  .ask-knob { --hw: calc(15.5 + var(--n) * 1.55); --hh: calc(9 + var(--n) * 0.68); }
+  .ask-knob svg :is(g, rect, path) { transform-box: view-box; transform-origin: 0 0; }
+  .ask-knob :is(.b-x, .b-h, .b-fx) { transition: transform 0.34s cubic-bezier(0.2, 1.35, 0.4, 1); }
+  .ask-knob :is(.b-y, .b-v, .b-c, .b-fy, .b-won, .bill-at) { transition: transform 0.46s cubic-bezier(0.25, 1.3, 0.45, 1); }
+  .bill-at { transform: translate(28px, calc(14px - var(--n) * 0.46px)); }
+  .b-x { transform: translateX(calc(var(--hw) * 1px)); }
+  .b-y { transform: translateY(calc(var(--hh) * 1px)); }
+  .b-h { transform: scaleX(calc(var(--hw) - 3.2)); }
+  .b-v { transform: scaleY(calc(var(--hh) - 3.2)); }
+  .b-fx { transform: scaleX(calc(var(--hw) - 0.6)); }
+  .b-fy { transform: scaleY(calc(var(--hh) - 0.6)); }
+  .b-won { transform: scale(calc(0.74 + var(--n) * 0.05)); }
+  .b-c { transform: scale(calc(0.72 + var(--n) * 0.036)); fill: #fffefa; }
+  .b-face { fill: #99e5c3; }
+  .b-seal { fill: #ffdb70; }
+  .b-h, .b-v { fill: #232320; }
+  .b-l, .b-won path { fill: none; stroke: #232320; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .parking-ask [role='group']:has(#amount-range:hover) .ask-knob svg { transform: translateY(-1px) scale(1.045); }
   .parking-ask [role='group'][data-drag] .ask-knob svg { transform: translateY(-2px); }
   .parking-ask [role='group']:has(#amount-range:focus-visible) .ask-knob svg { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 9px; }
@@ -210,5 +224,5 @@
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { gap: 2px; font-size: 11.5px; letter-spacing: -0.05em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .parking-ask [role='group'] :is(.ask-fill, .ask-knob, svg, [data-stack]) { transition: none !important; animation: none !important; }
+  .parking-ask [role='group'] :is(.ask-fill, .ask-knob, svg, svg *) { transition: none !important; animation: none !important; }
 }

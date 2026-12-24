@@ -1,5 +1,6 @@
 /** 파킹통장 — 금액을 바꾸면 금리·이자를 다시 계산하고 표의 줄을 순위대로 옮긴다 (금리 비교 · 금액별 순위) */
 import './foldover';
+import { billOf } from '../lib/bill';
 import { bindAmountInput, effectiveRate, parkingInterest, RULER_STEP, rulerAmount, rulerAt, won, wonExact, type Tier } from '../lib/calc';
 
 const input = document.getElementById('amount-input') as HTMLInputElement | null;
@@ -15,13 +16,11 @@ if (input && table) {
   const quick = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-amount]'));
   const ruler = quick[0]?.parentElement;
   const range = document.getElementById('amount-range') as HTMLInputElement | null;
-  /** 손잡이의 돈다발: 1,000만 원마다 한 겹 (lib/cashStack.ts) */
-  const stacks = Array.from(ruler?.querySelectorAll('[data-stack]') ?? []);
-  /** 막대의 손잡이를 옮기고 금액만큼 다발을 두껍게 한다 */
+  const knob = ruler?.querySelector<HTMLElement>('.ask-knob');
+  /** 막대의 손잡이를 옮기고 금액만큼 지폐를 키운다 */
   const place = (amount: number, at: number) => {
     ruler?.style.setProperty('--at', String(at));
-    const thick = Math.min(stacks.length - 1, Math.floor(amount / 10_000_000));
-    stacks.forEach((s, i) => s.toggleAttribute('data-on', i === thick));
+    knob?.style.setProperty('--n', String(billOf(amount)));
     if (!range) return;
     if (range.valueAsNumber !== at) range.valueAsNumber = at;
     range.setAttribute('aria-valuetext', `${won(amount)}원`);
