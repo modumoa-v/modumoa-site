@@ -84,7 +84,22 @@ if (input && table) {
   };
   // 폰: 금액을 누르면 고르는 단추가 펼쳐지고, 단추를 고르거나 다른 곳을 누르면 말려 올라간다 (모양은 phone/parking.css, PC 는 늘 막대)
   const ask = input.closest<HTMLElement>('.parking-ask');
-  const fold = (open: boolean) => ask?.toggleAttribute('data-open', open);
+  // 폰: 처음 누르면 금액 고르는 칸만 펼치고, 펼쳐진 채로 한 번 더 누르면 숫자판을 올린다
+  const phone = matchMedia('(width < 640px) and (pointer: coarse)');
+  const keys = (on: boolean) => (input.inputMode = on || !phone.matches ? 'numeric' : 'none');
+  keys(false);
+  const fold = (open: boolean) => {
+    ask?.toggleAttribute('data-open', open);
+    if (!open) keys(false);
+  };
+  let again = false;
+  input.addEventListener('pointerdown', () => (again = !!ask?.hasAttribute('data-open')));
+  input.addEventListener('click', () => {
+    if (!again || input.inputMode !== 'none') return;
+    keys(true);
+    input.blur(); // 이미 들어와 있는 칸은 다시 들어와야 숫자판이 뜬다
+    input.focus();
+  });
   for (const type of ['focus', 'click']) input.addEventListener(type, () => fold(true));
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === 'Escape') fold(false);

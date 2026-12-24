@@ -1,6 +1,6 @@
 ---
 import { SITE, INTEGRATIONS } from '../lib/site';
-import { EXCLUDED, BUILD_DATE, formatUpdatedAt } from '../lib/events';
+import { BUILD_DATE, formatUpdatedAt } from '../lib/events';
 
 const year = BUILD_DATE.slice(0, 4);
 // 세 열: 이벤트 · 금융·혜택 · 안내. 구독·기록 주소는 맨 아래 한 줄로 둔다
@@ -55,7 +55,7 @@ const SMALL = [
           모두모아는 공개된 이벤트·혜택 정보를 정리해 제공하는 비공식 정보 사이트입니다. 각 이벤트의 응모 조건·당첨·개인정보 처리는 주최사(원문 공지)의
           책임이며, 응모 전 반드시 원문 공지를 확인해 주세요.
         </p>
-        <p class="mt-2 text-xs text-slate-500 max-sm:hidden">이벤트 데이터 갱신 {formatUpdatedAt()} (KST){EXCLUDED > 0 && ` · 죽은 링크·중복·조건 부적합 ${EXCLUDED.toLocaleString('ko-KR')}건 제외`}</p>
+        <p class="mt-2 text-xs text-slate-500 max-sm:hidden">이벤트 데이터 갱신 {formatUpdatedAt()} (KST)</p>
       </div>
 
       <nav class="grid text-[13.5px] max-[350px]:text-[12.5px] sm:grid-cols-3 sm:gap-6 sm:text-sm" aria-label="바닥글 메뉴">

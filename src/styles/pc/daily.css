@@ -1,7 +1,6 @@
 /* 「오늘의 정리」 화면의 PC·태블릿 모양 (폰은 styles/phone/daily.css): 오늘 글 한 장 → 퀴즈 정답 셋 → 추천 셋 → 날짜별 글 */
 @media (width >= 640px) {
   .daily-top { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
-  .daily-top h1 > span:first-child { margin-right: 9px; color: var(--color-slate-500); font-size: 19px; font-weight: 600; letter-spacing: -0.035em; }
   .daily-deck { margin: 0; }
   .daily-deck time { margin: 0; color: var(--color-slate-500); font-size: 13.5px; letter-spacing: -0.01em; }
 
@@ -47,7 +46,7 @@
   .daily-story::after { bottom: -13px; }
   .daily-same { display: flex; align-items: center; gap: 14px; min-height: 65px; padding: 0 5px; border-bottom: 1px solid var(--color-slate-200); font-size: 16px; font-weight: 650; }
   /* 바로 아래가 펼쳐진 티켓이면 줄을 긋지 않는다 */
-  .daily-fold:has(+ [data-open]) .daily-same { border-color: transparent; }
+  .daily-fold:is(:last-of-type, :has(+ [data-open])) .daily-same { border-color: transparent; }
   .daily-same b { background: var(--face); color: var(--ink); }
   .daily-same > svg { margin-left: auto; color: var(--color-slate-500); }
 

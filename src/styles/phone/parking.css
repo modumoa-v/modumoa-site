@@ -54,7 +54,7 @@
   .parking-table [data-cell='product'] > span:nth-child(1) > span:nth-child(3) { padding: 0; background: none; color: var(--color-rose-700); font-size: 13px; }
   .parking-table [data-cell='product'] > span:nth-child(2) { grid-area: name; margin: 1px 0; padding-right: 8px; font-size: 17px; font-weight: 770; line-height: 1.3; letter-spacing: -0.045em; text-wrap: balance; }
   .parking-table td:has([data-day]) { grid-area: day; padding-bottom: var(--gap); color: var(--color-slate-900); font-size: 14px; font-weight: 680; line-height: 20px; text-align: left; }
-  .parking-table td:has([data-day])::before { content: '세후 하루 '; color: var(--color-slate-500); font-weight: 550; }
+  .parking-table td:has([data-day])::before { content: '하루 '; color: var(--color-slate-500); font-weight: 550; }
   .parking-table td:has([data-eff]) { grid-area: eff; align-self: center; padding-bottom: 17px; color: var(--color-slate-900); font-size: 17px; font-weight: 740; line-height: 24px; letter-spacing: -0.025em; text-align: center; }
   .parking-table td:has([data-eff]) > span { font-size: inherit; }
 
@@ -85,7 +85,7 @@
   .parking-table [data-cell='product'] > span:nth-child(3) { grid-column: 1 / -1; }
   .parking-table [data-cell='product'] > span:nth-child(3) > span { font-weight: 700; }
   .parking-table td:has([data-month]) { grid-column: 1 / -1; justify-self: end; border-color: transparent; }
-  .parking-table td:has([data-month])::before { content: '세후 30일 '; }
+  .parking-table td:has([data-month])::before { content: '30일 '; }
   .parking-table [data-month] { color: var(--color-slate-900); font-weight: 700; }
   .parking-table [data-cell='link'] { grid-column: 1 / -1; grid-row: 7; padding: 0 17px 15px 0; }
   .parking-table [data-cell='link'] a { display: flex; justify-content: center; height: 46px; padding: 0; border: 0; border-radius: 11px; background: var(--brand-soft); color: var(--brand-ink); font-size: 16px; font-weight: 690; }

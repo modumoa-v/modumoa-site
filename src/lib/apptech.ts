@@ -105,4 +105,4 @@ export function quizName(app: { label: string; main: string }, slots: QuizSlot[]
   return slots.some((q) => q.name.includes(app.main)) ? app.main : `${app.label} 퀴즈`;
 }
 export const basisText = (date: string, today: string) =>
-  date === today ? '' : `오늘 것은 아직 올라오지 않았습니다. 가장 최근인 ${monthDay(date)} 정답입니다.`;
+  date === today ? '' : `${monthDay(date)} 정답입니다. 오늘 것은 아직 없습니다.`;

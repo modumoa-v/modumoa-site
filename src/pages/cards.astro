@@ -61,7 +61,6 @@ const jsonLd = [
     <header class="mt-4">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span class="max-sm:sr-only">{year}년 {month}월</span> 신용카드 신규 캐시백 비교</h1>
       <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600 max-sm:contents">
-        <span class="max-sm:hidden">신규 발급 캐시백을 금액이 큰 순서로 정리했습니다.</span>{' '}
         <time data-bar-time datetime={CARDS.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt(CARDS.updated_at)} 갱신</time>
       </p>
       {oneDeadline && <p class="cards-closing max-sm:hidden" data-deadline={oneDeadline}><span>마감</span> <strong>{formatDateShort(oneDeadline)}</strong> <b data-dday>{ddayLabel(oneDeadline, BUILD_DATE)}</b></p>}
@@ -165,7 +164,7 @@ const jsonLd = [
     </ol>
     <p class="mt-3 text-[13px] leading-relaxed text-slate-500">
       캐시백 금액·조건은 카드사 사정에 따라 바뀔 수 있습니다. 신청 전 카드사 안내의 대상·제외 업종·응모 방법을 확인하세요. 신용카드 발급은 신용점수에 영향을 줄 수 있습니다.
-      「제휴」 표시가 있는 링크로 신청하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.
+      {cards.some((c) => c.affiliate_url) && '「제휴」 표시가 있는 링크로 신청하면 모두모아가 수수료를 받을 수 있으나 순위에는 반영하지 않습니다.'}
     </p>
 
     <script>

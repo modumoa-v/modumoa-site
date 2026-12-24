@@ -46,11 +46,11 @@ const { amount, top, class: className } = Astro.props;
   <div aria-live="polite">
     <p id="best-line" class="mt-3 text-sm text-slate-700 sm:hidden">
       {/* 한 줄로 둔다 — 줄을 바꾸면 빌드할 때 태그 사이의 띄어쓰기가 사라진다 */}
-      <span id="amount-label" class="font-bold">{wonShort(amount)}</span>을 맡기면 <span id="best-lead">가장 많이 주는 곳은</span> <strong id="best-name" class="text-emerald-700">{top.bank} {top.product}</strong> — 하루 <strong id="best-day" class="tabular-nums">{won(top.perDay)}</strong>원, 30일 <strong id="best-month" class="tabular-nums">{won(top.perMonth)}</strong>원 (세후)
+      <span id="amount-label" class="font-bold">{wonShort(amount)}</span>을 맡기면 <span id="best-lead">가장 많이 주는 곳은</span> <strong id="best-name" class="text-emerald-700">{top.bank} {top.product}</strong> — 하루 <strong id="best-day" class="tabular-nums">{won(top.perDay)}</strong>원, 30일 <strong id="best-month" class="tabular-nums">{won(top.perMonth)}</strong>원
     </p>
     {/* PC 는 아래 티켓이 보여 주므로 화면 낭독기만 읽는다. 값은 위 줄과 함께 바뀐다 (data-same) */}
     <p class="parking-best max-sm:hidden">
-      <span data-same="amount-label">{wonShort(amount)}</span>을 맡기면 <span data-same="best-lead">가장 많이 주는 곳은</span> <span data-same="best-name">{top.bank} {top.product}</span>, 하루 <span data-same="best-day">{won(top.perDay)}</span>원, 30일 <span data-same="best-month">{won(top.perMonth)}</span>원 (세후)
+      <span data-same="amount-label">{wonShort(amount)}</span>을 맡기면 <span data-same="best-lead">가장 많이 주는 곳은</span> <span data-same="best-name">{top.bank} {top.product}</span>, 하루 <span data-same="best-day">{won(top.perDay)}</span>원, 30일 <span data-same="best-month">{won(top.perMonth)}</span>원
     </p>
     <p id="amount-empty" class="mt-3 text-sm text-slate-600" hidden>금액을 입력하면 내 금액 기준 금리와 이자를 비교합니다.</p>
   </div>

@@ -881,21 +881,18 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 
   /* 바닥글은 본문과 같은 종이색 */
   #site-footer { background: var(--paper); }
-  /* 금융·혜택 안의 화면끼리 오가는 글자 줄: 「홈」 바로 옆. 굵기가 바뀌어도 뒤의 글자가 밀리지 않게 칸 폭을 정해 둔다 (components/PhoneSubNav.astro) */
-  [data-subnav] { position: relative; z-index: 10; gap: 28px; height: 0; padding: 0 24px 0 96px; }
-  /* 안쪽 화면은 「홈」 자리에 더 긴 이름이 온다 */
-  [data-subnav=''] { padding-left: 148px; }
-  [data-subnav]::before { content: ''; position: absolute; top: var(--sub-line); left: 77px; width: 1px; height: 16px; background: var(--color-slate-300); }
-  [data-subnav='']::before { left: 129px; }
-  [data-subnav] { --sub: 24px; --sub-line: calc(var(--sub) + 14px); }
-  [data-subnav] > a, [data-subnav] summary { position: relative; top: var(--sub); flex: none; justify-content: flex-start; width: 91px; height: 44px; padding: 0 0 0 12px; border-radius: 0; color: var(--color-slate-600); font-size: 15px; font-weight: 500; letter-spacing: -0.037em; }
-  [data-subnav] > a:first-child { width: 72px; }
-  [data-subnav] details { flex: none; }
-  [data-subnav] summary { width: max-content; }
-  [data-subnav] details > div { top: calc(var(--sub) + 47px); right: auto; left: 0; }
-  [data-subnav] > [aria-current='page'], [data-subnav] summary.is-on { color: var(--ink); font-weight: 800; }
-  [data-subnav] > [aria-current='page']::before, [data-subnav] summary.is-on::before { content: ''; position: absolute; top: 19px; left: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
-  [data-subnav] > a:hover, [data-subnav] summary:hover, [data-subnav] details[open] summary, [data-subnav] details [aria-current='page'] { color: var(--brand); }
+  /* 숫자 폭을 고르게 맞추는 화면(파킹통장)에서도 제목은 원래 간격을 쓴다 */
+  main h1 { font-variant-numeric: normal; }
+  /* 금융·혜택 안의 화면끼리 오가는 글자 줄: 「홈」 줄의 오른쪽 끝, 「찜·완료」 바로 아래. 굵기가 바뀌어도 옆 글자가 밀리지 않게 칸 폭을 정해 둔다 (components/PhoneSubNav.astro) */
+  [data-subnav] { position: relative; z-index: 10; justify-content: flex-end; gap: 34px; height: 0; padding: 0 24px; }
+  [data-subnav] > a { position: relative; top: 24px; flex: none; justify-content: center; width: 80px; height: 44px; min-height: 0; padding: 0; border-radius: 0; color: var(--color-slate-700); font-size: 15.5px; font-weight: 600; letter-spacing: -0.037em; }
+  [data-subnav] > a:first-child { width: 62px; }
+  [data-subnav] > a:last-of-type { justify-content: flex-end; width: 48px; }
+  [data-subnav] > a + a::before { content: ''; position: absolute; top: 15px; left: -17px; width: 1px; height: 14px; background: var(--color-slate-300); transform: skewX(-20deg); }
+  [data-subnav] > a:is([aria-current='page'], :hover) { color: var(--brand); }
+  [data-subnav] > [aria-current='page'] { font-weight: 800; }
+  /* 오른쪽 끝을 메뉴가 쓰므로 「공유」는 경로 바로 뒤에 온다 */
+  [data-subnav] ~ * .page-share { margin-left: 12px; }
 
   /* 자주 묻는 질문: 상자 대신 줄 */
   .faq > h2 { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; font-weight: 805; line-height: 1.35; }

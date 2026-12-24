@@ -1,7 +1,8 @@
 /* 파킹통장 — PC 모양 (금리 비교 · 금액별 순위). 폰은 global.css 의 .parking-table 이 맡는다 */
 @media (width >= 640px) {
   .parking-page { font-variant-numeric: tabular-nums; }
-  .parking-page > header p { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; max-width: none; color: var(--color-slate-500); letter-spacing: -0.025em; }
+  .parking-page > header { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; }
+  .parking-page > header p { flex: none; margin: 0; letter-spacing: -0.025em; }
   .parking-page > header time { margin: 0; color: var(--color-slate-500); font-size: 14px; }
 
   /* 금액 고르는 칸 — 한 줄: 물음 | 금액 | 눈금 다섯 칸 */
@@ -129,7 +130,7 @@
   .parking-table tr:nth-child(-n + 3) [data-eff] { margin: 0; font-size: clamp(21px, 2vw, 29px); font-weight: 840; }
   .parking-table tr:nth-child(-n + 3) td:has([data-eff]) > span + span { margin: 0; font-size: 18px; line-height: 1; }
   .parking-table tbody tr:nth-child(-n + 3) td:has([data-day]) { grid-area: day; align-self: center; font-size: 14px; font-weight: 650; line-height: 24px; letter-spacing: -0.02em; }
-  .parking-table tbody tr:nth-child(-n + 3) td:has([data-day])::before { content: '세후 하루 '; display: inline; font: inherit; letter-spacing: inherit; }
+  .parking-table tbody tr:nth-child(-n + 3) td:has([data-day])::before { content: '하루 '; display: inline; font: inherit; letter-spacing: inherit; }
   .parking-table tr:nth-child(-n + 3) [data-day] { margin: 0; font-size: inherit; font-weight: 800; }
   /* 티켓 아래 줄 (카드 캐시백 화면과 같은 자리) */
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='link'] { grid-area: foot; align-self: start; justify-self: end; margin: 9px 0 0; }

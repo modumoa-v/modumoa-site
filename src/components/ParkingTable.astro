@@ -17,8 +17,8 @@ const { rows, id = 'parking-table' } = Astro.props;
         <th scope="col" class="w-12 whitespace-nowrap py-2.5 pl-4 pr-2 font-semibold">순위</th>
         <th scope="col" class="w-full py-2.5 pr-3 font-semibold">상품</th>
         <th scope="col" class="whitespace-nowrap py-2.5 pl-2 pr-3 text-right font-semibold">실효 금리</th>
-        <th scope="col" class="whitespace-nowrap py-2.5 pl-2 pr-3 text-right font-semibold">하루 이자<span class="font-normal"> (세후)</span></th>
-        <th scope="col" class="whitespace-nowrap py-2.5 pl-2 pr-3 text-right font-semibold">30일 이자<span class="font-normal"> (세후)</span></th>
+        <th scope="col" class="whitespace-nowrap py-2.5 pl-2 pr-3 text-right font-semibold">하루 이자</th>
+        <th scope="col" class="whitespace-nowrap py-2.5 pl-2 pr-3 text-right font-semibold">30일 이자</th>
         <th scope="col" class="py-2.5 pr-4 font-semibold"><span class="sr-only">바로가기</span></th>
       </tr>
     </thead>
@@ -50,8 +50,8 @@ const { rows, id = 'parking-table' } = Astro.props;
               )}
             </th>
             <td data-label="실효 금리" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-2xl font-extrabold tabular-nums tracking-tight text-emerald-700"><span data-eff>{r.effective.toFixed(2)}</span><span class="text-base">%</span></td>
-            <td data-label="하루 이자 (세후)" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-[15px] font-bold tabular-nums text-slate-800"><span data-day>{won(r.perDay)}</span>원</td>
-            <td data-label="30일 이자 (세후)" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-[15px] font-bold tabular-nums text-slate-800"><span data-month>{won(r.perMonth)}</span>원</td>
+            <td data-label="하루 이자" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-[15px] font-bold tabular-nums text-slate-800"><span data-day>{won(r.perDay)}</span>원</td>
+            <td data-label="30일 이자" class="whitespace-nowrap py-3.5 pl-2 pr-3 text-right text-[15px] font-bold tabular-nums text-slate-800"><span data-month>{won(r.perMonth)}</span>원</td>
             <td data-cell="link" class="whitespace-nowrap py-3.5 pl-1 pr-4 text-right">
               <a
                 href={r.affiliate_url || r.url}

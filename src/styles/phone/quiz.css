@@ -7,9 +7,10 @@
   .quiz-tabs > a[aria-current='page'] { background: var(--c); color: var(--ink); }
   .quiz-tabs > a > span { display: none; }
 
-  /* 오늘 것이 아닐 때의 한마디는 앱 줄 아래에 둔다 (늘 두 줄 — 앱 줄이 밀리지 않게) */
-  .quiz-head [data-quiz-basis]:not(:empty) { position: absolute; top: calc(100% + 62px); left: 4px; max-width: 272px; padding: 0; color: var(--color-slate-600); font-size: 14px; line-height: 20px; text-wrap: balance; }
-  .quiz-head:has([data-quiz-basis]:not(:empty)) + .quiz-tabs { margin-bottom: 54px; }
+  /* 오늘 것이 아닐 때의 한마디는 앱 줄 아래에 한 줄로 둔다 */
+  .quiz-head { position: relative; }
+  .quiz-head [data-quiz-basis]:not(:empty) { position: absolute; top: calc(100% + 60px); left: 4px; white-space: nowrap; padding: 0; color: var(--color-slate-600); font-size: 14px; line-height: 20px; text-wrap: balance; }
+  .quiz-head:has([data-quiz-basis]:not(:empty)) + .quiz-tabs { margin-bottom: 30px; }
 
   /* 새 정답을 확인하는 짧은 동안 정답 칸을 비워 둔다 — 뜬 뒤에 밀리지 않고 한꺼번에 나온다 (QuizHead · scripts/quiz-live.ts) */
   [data-quiz-wait] :is(.quiz-body, .quiz-body ~ *) { visibility: hidden; }

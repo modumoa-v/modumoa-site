@@ -1,7 +1,7 @@
 ---
 /**
  * 메뉴 한 묶음(금융·혜택) 안의 화면끼리 오가는 단추. 묶음은 src/lib/site.ts 의 MENU 에서 정한다.
- * 휴대폰은 제목 바로 아래 한 줄, 넓은 화면은 「홈」 바로 옆에 글자로 잇는다 (styles/pc/subnav.css) —
+ * 휴대폰은 제목 바로 아래 한 줄, 넓은 화면은 「홈」 줄의 오른쪽 끝에 글자로 모두 편다 (global.css 의 data-subnav) —
  * 자리를 따로 차지하지 않아야 제목이 다른 화면과 같은 높이에서 시작한다.
  */
 import { MENU, TABS, type TabKey } from '../lib/site';
@@ -29,9 +29,12 @@ const OFF = 'font-semibold max-sm:text-slate-600';
       {items.map((t) => (
         <a href={t.href} aria-current={t.key === tab ? 'page' : undefined} class:list={[ITEM, t.key === tab ? ON : OFF]}>{t.label}</a>
       ))}
+      {more.map((t) => (
+        <a href={t.href} aria-current={t.key === tab ? 'page' : undefined} class="flex items-center whitespace-nowrap max-sm:hidden">{t.label}</a>
+      ))}
       {more.length > 0 && (
-        <details data-more class="relative flex-1">
-          <summary class:list={[ITEM, inMore && 'is-on', 'cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden', inMore ? ON : OFF]} data-label="금융·혜택 더보기">
+        <details data-more class="relative flex-1 sm:hidden">
+          <summary class:list={[ITEM, 'cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden', inMore ? ON : OFF]} data-label="금융·혜택 더보기">
             {inMore?.label ?? '더보기'}
             <svg viewBox="0 0 24 24" class="size-4 transition-transform in-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </summary>
