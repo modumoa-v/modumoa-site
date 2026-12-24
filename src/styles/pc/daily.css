@@ -7,30 +7,36 @@
 
   .daily-pc, .daily-archive { color: var(--color-slate-900); font-weight: 500; line-height: 1.45; letter-spacing: -0.035em; word-break: keep-all; }
   .daily-pc svg { flex: none; }
-  .daily-pc :is(.daily-read, .daily-more, .daily-same, .daily-by) > svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.18s; }
+  .daily-pc :is(.daily-read, .daily-more, .daily-by) > svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.18s; }
   .daily-pc :is(.daily-story:hover .daily-read, .daily-more:hover, .daily-picks li:hover .daily-by) > svg { translate: 4px 0; }
   .daily-pc > section { margin-top: 45px; }
   .daily-pc > section:first-of-type { margin-top: 20px; }
 
-  /* 그날 글: 한 장은 티켓으로 펼치고 나머지는 줄로 접는다. 줄과 티켓이 서로 자리를 바꾸는 것이라 전체 높이는 그대로다. 티켓은 제목이 두 줄이어도 들어가는 높이로 모두 같다 (넘치는 날은 --tall) */
-  .daily-line, .daily-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s cubic-bezier(0.3, 0.7, 0.3, 1), visibility 0.28s; }
-  .daily-line > *, .daily-panel > * { min-height: 0; overflow: hidden; }
-  .daily-fold:not([data-open]) > .daily-line, .daily-fold[data-open] > .daily-panel { grid-template-rows: 1fr; visibility: visible; }
+  /* 그날 글: 티켓은 한자리에 겹쳐 두고 고른 한 장만 보인다. 줄을 누르면 티켓과 줄이 자리를 바꾼다 — 겹친 티켓은 높이가 같아 아래가 움직이지 않는다 */
+  .daily-stack { display: grid; }
+  .daily-stack > * { grid-area: 1 / 1; }
+  .daily-story:not([data-on]) { visibility: hidden; }
+  .daily-story[data-on] :is(.daily-copy, .daily-art) { animation: daily-in 0.24s ease-out; }
+  @keyframes daily-in { from { opacity: 0; } }
+  /* 1차 하늘 · 2차 살구 · 3차 민트 (넷째부터 되풀이) */
+  [data-tone='0'] { --face: #b6ebdc; --soft: #374e45; }
+  [data-tone='1'] { --face: #c5e3fa; --soft: #345064; }
+  [data-tone='2'] { --face: #ffd9bc; --soft: #64432f; }
   /* 티켓: 어디를 눌러도 글이 열린다 */
-  .daily-story { --stub: 160px; --mint: #b6ebdc; position: relative; display: flex; min-height: max(390px, var(--tall, 0px)); border-radius: 20px; background: var(--mint); color: var(--ink); }
-  .daily-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 70%; padding: 40px 0 42px 48px; }
+  .daily-story { --stub: 160px; position: relative; display: flex; min-height: 390px; border-radius: 20px; background: var(--face); color: var(--ink); }
+  .daily-copy { display: flex; flex-direction: column; align-items: flex-start; width: 70%; padding: 43px 0 44px 48px; }
   .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 750; }
   .daily-edition b, .daily-same b { flex: none; padding: 2px 10px; border-radius: 6px; font-size: 15px; font-weight: 800; line-height: 23px; }
-  .daily-edition b { background: var(--ink); color: var(--mint); }
+  .daily-edition b { background: var(--ink); color: var(--face); }
   .daily-story h2 { font-size: clamp(30px, 3.05vw, 44px); font-weight: 850; line-height: 1.24; letter-spacing: -0.065em; text-wrap: balance; }
   /* 줄은 「·」 뒤에서만 바꾼다 */
   .daily-story h2 > span { display: inline-block; max-width: 100%; }
-  .daily-summary { max-width: 440px; margin-top: 17px; color: #374e45; font-size: 17px; line-height: 1.65; text-wrap: balance; }
-  .daily-read { display: inline-flex; align-items: center; gap: 24px; height: 52px; margin-top: 27px; padding: 0 23px 0 25px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 750; }
+  .daily-summary { max-width: 440px; margin-top: 17px; color: var(--soft); font-size: 17px; line-height: 1.65; text-wrap: balance; }
+  .daily-read { display: inline-flex; align-items: center; gap: 24px; height: 52px; margin-top: auto; padding: 0 23px 0 25px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 750; }
   .daily-story:hover .daily-read { background: #383832; }
   .daily-read::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
   .daily-read:focus-visible { outline: none; }
-  .daily-read:focus-visible::after { outline: 3px solid var(--brand); outline-offset: -3px; }
+  .daily-read:focus-visible::after { outline: 3px solid var(--brand); outline-offset: 3px; }
   /* 제목의 첫 경품에 맞춘 그림 (lib/dailyArt.ts) */
   .daily-art { position: absolute; top: 50%; right: calc(var(--stub) - 2px); width: 350px; height: 330px; translate: 0 -50%; }
   .daily-art > svg { display: block; width: 100%; height: 100%; }
@@ -39,11 +45,8 @@
   .daily-story::before, .daily-story::after { content: ''; position: absolute; z-index: 1; right: calc(var(--stub) - 12.5px); width: 25px; height: 25px; border-radius: 50%; background: var(--paper); }
   .daily-story::before { top: -13px; }
   .daily-story::after { bottom: -13px; }
-  .daily-same { display: flex; align-items: center; gap: 14px; min-height: 65px; padding: 0 5px; border-bottom: 1px solid var(--color-slate-200); font-size: 16px; font-weight: 650; }
-  /* 바로 아래가 펼쳐진 티켓이면 줄을 긋지 않는다 */
-  .daily-fold:has(+ [data-open]) .daily-same { border-color: transparent; }
-  .daily-same b { background: #f0eee7; color: #625f57; }
-  .daily-same > svg { margin-left: auto; color: var(--color-slate-500); }
+  .daily-same:not([hidden]) { display: flex; align-items: center; gap: 14px; min-height: 65px; padding: 0 5px; border-bottom: 1px solid var(--color-slate-200); font-size: 16px; font-weight: 650; }
+  .daily-same b { background: var(--face); color: var(--ink); }
 
   .daily-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
   :is(.daily-head, .daily-archive) h2 { color: var(--color-slate-900); font-size: 26px; font-weight: 850; line-height: 1.4; letter-spacing: -0.055em; }
@@ -99,7 +102,7 @@
   .daily-answers dd { font-size: 19px; }
 }
 @media (640px <= width <= 860px) {
-  .daily-story { --stub: 72px; min-height: max(322px, var(--tall, 0px)); }
+  .daily-story { --stub: 72px; min-height: 322px; }
   .daily-stub::before { width: 32px; height: 124px; }
   .daily-copy { width: 68%; padding: 30px 0 32px 28px; }
   .daily-story h2 { font-size: 27px; }
@@ -113,5 +116,5 @@
   .daily-answers dt b { display: block; }
 }
 @media (width >= 640px) and (prefers-reduced-motion: reduce) {
-  .daily-line, .daily-panel { transition: none; }
+  .daily-story[data-on] :is(.daily-copy, .daily-art) { animation: none; }
 }
