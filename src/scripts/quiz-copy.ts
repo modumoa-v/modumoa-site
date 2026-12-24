@@ -16,6 +16,15 @@ async function write(cell: HTMLElement): Promise<boolean> {
 const timers = new WeakMap<HTMLElement, number>();
 
 document.addEventListener('click', async (e) => {
+  // 답이 여러 개인 퀴즈: 누른 답 하나만 복사한다
+  const one = (e.target as Element | null)?.closest<HTMLElement>('[data-one]');
+  if (one) {
+    if (!(await write(one))) return;
+    one.dataset.copied = '';
+    clearTimeout(timers.get(one));
+    timers.set(one, window.setTimeout(() => delete one.dataset.copied, 1400));
+    return;
+  }
   const dd = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-row] dd');
   const btn = dd?.querySelector<HTMLButtonElement>('[data-quiz-copy]');
   const answer = dd?.querySelector<HTMLElement>('[data-a]');

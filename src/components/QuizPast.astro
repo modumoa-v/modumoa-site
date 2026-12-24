@@ -1,5 +1,5 @@
 ---
-/** 앱별 퀴즈 화면의 지난 정답: 날짜마다 한 묶음. 폰에서는 날짜만 보이고 누르면 펼친다 (PC 는 늘 펼쳐져 있다) */
+/** 앱별 퀴즈 화면의 지난 정답: 날짜마다 한 묶음. 폰에서는 날짜만 보이고 누르면 펼친다. PC 는 전체를 한 줄로 접어 둔다 */
 import QuizCard from './QuizCard.astro';
 import { fullRow, groupRows, type QuizSlot } from '../lib/apptech';
 import { formatMonthDay } from '../lib/events';
@@ -16,7 +16,7 @@ const { days, label, open = false } = Astro.props;
 
 <script>
   document.addEventListener('click', (e) => {
-    const fold = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-fold]');
+    const fold = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-fold], [data-past-toggle]');
     if (fold) fold.setAttribute('aria-expanded', String(fold.getAttribute('aria-expanded') !== 'true'));
     const ask = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-ask]');
     if (ask) ask.setAttribute('aria-expanded', String(ask.getAttribute('aria-expanded') !== 'true'));

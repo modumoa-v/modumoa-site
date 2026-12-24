@@ -3,7 +3,7 @@
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
 import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
-import { PART_NAMES, markRuns, placeGroups, titleParts, unitsOf } from './quiz-split';
+import { PART_NAMES, answersOf, markRuns, placeGroups, titleParts, unitsOf } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -40,7 +40,25 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
       }
-      $('[data-a]', el)!.toggleAttribute('data-long', r.answer.length > 20);
+      const cell = $('[data-a]', el)!;
+      cell.toggleAttribute('data-long', r.answer.length > 20);
+      const many = answersOf(r.answer, app);
+      if (many.length > 1) {
+        cell.dataset.many = '';
+        cell.replaceChildren(
+          ...many.flatMap((v, i) => {
+            const one = document.createElement('button');
+            one.type = 'button';
+            one.dataset.one = '';
+            one.dataset.label = '정답 복사';
+            one.textContent = v;
+            if (!i) return [one];
+            const gap = document.createElement('i');
+            gap.textContent = ', ';
+            return [gap, one];
+          }),
+        );
+      }
       $('[data-t]', el)!.replaceChildren(
         ...titleParts(r.title, app).map((v, i) => {
           const part = document.createElement('span');
@@ -60,9 +78,28 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
     }),
   );
   for (const n of group.querySelectorAll('[data-quiz-n]')) n.textContent = String(rows.length);
+  dots(group);
   const l = $('[data-quiz-label]', group);
   if (l && label) l.textContent = label;
 }
+/** 폰 전체 화면: 옆으로 넘기는 묶음의 점 (한 장에 네 개). 지금 보이는 장이 길다 */
+function dots(group: HTMLElement) {
+  const list = $('[data-quiz-rows]', group);
+  const box = $('[data-quiz-dots]', group);
+  if (!list || !box) return;
+  const pages = Math.ceil(list.children.length / 4);
+  if (box.children.length !== pages) box.replaceChildren(...Array.from({ length: pages }, () => document.createElement('i')));
+  const wide = (list.children[4] as HTMLElement | undefined)?.offsetLeft ?? 0;
+  const step = wide - ((list.children[0] as HTMLElement | undefined)?.offsetLeft ?? 0);
+  const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
+  const at = step > 0 ? (end && list.scrollLeft > 4 ? pages - 1 : Math.round(list.scrollLeft / step)) : 0;
+  [...box.children].forEach((el, i) => el.toggleAttribute('data-on', i === at));
+}
+for (const group of document.querySelectorAll<HTMLElement>('.quiz-all [data-quiz-group]')) {
+  dots(group);
+  $('[data-quiz-rows]', group)?.addEventListener('scroll', () => dots(group), { passive: true });
+}
+
 const text = (q: string, v: string) => {
   const el = $(q);
   if (el) el.textContent = v;

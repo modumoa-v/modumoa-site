@@ -4,7 +4,7 @@
  * 상자 없이 글자만 둔다. PC 의 전체 화면에서는 이름 | 정답 | 복사가 한 줄이고(styles/pc/quiz.css), 앱별 화면에서는 한 줄이 티켓이나 카드 한 장이다(styles/pc/quiz-app.css).
  * 폰에서는 한 줄이 티켓 한 장이고 오른쪽 조각이 복사 단추다 (styles/phone/quiz.css).
  */
-import { PART_NAMES, titleParts, type RunRow } from '../scripts/quiz-split';
+import { PART_NAMES, answersOf, titleParts, type RunRow } from '../scripts/quiz-split';
 interface Props {
   row?: RunRow;
   app?: string;
@@ -12,6 +12,7 @@ interface Props {
   ask?: boolean;
 }
 const { row, app, ask = false } = Astro.props;
+const many = row ? answersOf(row.answer, app) : [];
 ---
 
 <div data-quiz-row data-run={row?.run ?? 1} style={row && row.run > 1 ? `--run:${row.run}` : undefined} class="px-4 py-3 max-sm:px-3.5">
@@ -24,7 +25,7 @@ const { row, app, ask = false } = Astro.props;
   <dd class="mt-1 flex items-baseline gap-2">
     <span data-r class="hidden">{row && row.run !== 1 && <>{row.round}<small>{row.sub}</small></>}</span>
     <span data-k class="shrink-0 whitespace-nowrap text-[13px] font-bold text-sky-700">정답</span>
-    <strong data-a data-long={row && row.answer.length > 20 ? '' : undefined} class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{row?.answer}</strong>
+    <strong data-a data-long={row && row.answer.length > 20 ? '' : undefined} data-many={many.length > 1 ? '' : undefined} class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{many.length > 1 ? many.map((v, i) => <>{i > 0 && <i>, </i>}<button type="button" data-one data-label="정답 복사">{v}</button></>) : row?.answer}</strong>
     <button type="button" data-quiz-copy aria-label="정답 복사" data-label="정답 복사" class="hidden"></button>
   </dd>
 </div>

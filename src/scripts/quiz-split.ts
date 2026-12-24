@@ -89,6 +89,11 @@ export function titleParts(title: string, app = ''): [string, string, string, st
   if (m) return [lead, m[1], m[2], m[3]];
   return /퀴즈/.test(name) ? [lead, name, '', ''] : [lead, '', '', name];
 }
+/**
+ * 캐시워크는 한 퀴즈에서 문제가 여러 가지로 나오고, 사람마다 그중 하나를 만나 답을 하나만 적는다. 정리 글에는 그 답들이 「20, 40, 150」 처럼
+ * 이어 적혀 있으므로 하나씩 나눈다 (따로 보여 주고 따로 복사한다). 다른 앱의 답은 나누지 않는다.
+ */
+export const answersOf = (answer: string, app = ''): string[] => (app === '캐시워크' && answer.includes(', ') ? answer.split(', ').map((v) => v.trim()).filter(Boolean) : [answer]);
 export const PART_NAMES = ['lead', 'kind', 'sep', 'rest'] as const;
 
 export interface RunRow extends QuizRow {

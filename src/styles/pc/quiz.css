@@ -72,6 +72,14 @@
   .quiz-app dd:hover > [data-quiz-copy],
   .quiz-app [data-quiz-copy]:is([data-copied], :focus-visible) { color: var(--brand); opacity: 1; }
 
+  /* 답이 여러 개인 퀴즈: 답마다 따로 누른다 */
+  .quiz-app [data-many] { display: flex; flex-wrap: wrap; gap: 6px; }
+  .quiz-app [data-many] > i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .quiz-app dd:has([data-many]) > [data-quiz-copy] { display: none; }
+  .quiz-app dd:has([data-many]) { cursor: auto; }
+  .quiz-app [data-one] { padding: 4px 11px; border-radius: 8px; background: var(--color-slate-100); color: var(--color-slate-900); font-size: 17px; font-weight: 740; line-height: 24px; letter-spacing: -0.035em; }
+  .quiz-app [data-one]:is(:hover, [data-copied]) { background: var(--color-slate-900); color: var(--paper); }
+
   /* 전체 화면: 이름 | 정답 */
   .quiz-all { gap: 26px; }
   /* 묶음 제목은 앱의 색을 옅게 깐다 (높이는 밑줄 제목과 같다) */
@@ -85,6 +93,7 @@
   .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) [data-quiz-row]:nth-child(n + 7) { display: none; }
   .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) > .quiz-more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 47px; margin-top: 12px; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); color: var(--color-slate-900); font-size: 16px; font-weight: 720; letter-spacing: -0.04em; }
   .quiz-all .quiz-app > .quiz-more:hover { color: var(--brand); }
+  .quiz-more > [data-quiz-dots] { display: none; }
   .quiz-more::after { content: ''; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
 
   /* 추천: 홈과 같은 티켓 세 장 */
