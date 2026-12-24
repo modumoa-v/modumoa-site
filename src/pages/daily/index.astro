@@ -30,22 +30,30 @@ const posts = await dailyPosts();
 
 // 대표 글: 가장 최근의 「이벤트 정리」
 const roundup = posts.find(isRoundup);
-// 소개 글은 첫 문장만 한 줄로 끊는다
-const summary = roundup?.data.description.split(/(?<=[.!?])\s+/) ?? [];
 const roundupIsToday = roundup?.data.date === BUILD_DATE;
-// 큰 티켓: 제목은 「무료 경품 이벤트 — 내용」의 뒤쪽만 크게 적고, 그림은 그 제목에 처음 나오는 경품으로 고른다
-const listTitle = roundup ? dailyListTitle(roundup, { dropDate: true }) : '';
-const cut = listTitle.indexOf(' — ');
-const kicker = cut < 0 ? '이벤트 정리' : listTitle.slice(0, cut);
-const headline = cut < 0 ? listTitle : listTitle.slice(cut + 3);
-const art = dailyArt(headline);
+const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
+// 큰 티켓: 그날 글마다 한 장. 첫 장만 펼쳐 두고 나머지는 줄로 접는다. 소개 글은 첫 문장만 적고,
+// 제목은 「무료 경품 이벤트 — 내용」의 뒤쪽만 크게 적으며, 그림은 그 제목에 처음 나오는 경품으로 고른다
+const stories = (roundup ? [roundup, ...sameDay] : []).map((p) => {
+  const line = dailyListTitle(p, { dropDate: true });
+  const cut = line.indexOf(' — ');
+  const headline = cut < 0 ? line : line.slice(cut + 3);
+  return {
+    href: `/daily/${p.id}/`,
+    tag: roundupIsToday ? dailyLabel(p).replace(/^이벤트 정리 /, '') : `${formatMonthDay(p.data.date)} ${dailyLabel(p).replace(/^이벤트 정리 /, '')}`,
+    line: keepDot(line),
+    kicker: cut >= 0 ? line.slice(0, cut) : isRoundup(p) ? '이벤트 정리' : '',
+    headline,
+    summary: keepDot(p.data.description.split(/(?<=[.!?])\s+/)[0]),
+    art: dailyArt(headline),
+  };
+});
 // 추천 셋(간단한 것 · 많이 뽑는 것 · 경품이 큰 것)의 그림
 const PICK_ICON = [
   '<path d="M6 9h16l-2 15H8L6 9ZM4 9V6h20v3H4Zm3-3 1-3h12l1 3M7 13h14M8 20h12"/>',
   '<circle cx="14" cy="9" r="4"/><path d="M7 23v-2.5a7 7 0 0 1 14 0V23H7ZM7.5 5.5a3.5 3.5 0 0 0 0 7M5 15a5 5 0 0 0-3 4.5V22h2m16.5-16.5a3.5 3.5 0 0 1 0 7M23 15a5 5 0 0 1 3 4.5V22h-2"/>',
   '<rect x="3" y="9" width="22" height="5" rx="1"/><path d="M5 14v10h18V14M14 9v15M14 9C9 9 6 8 6 5.5 6 4 7 3 8.5 3 11.5 3 13 6 14 9Zm0 0c5 0 8-1 8-3.5C22 4 21 3 19.5 3 16.5 3 15 6 14 9Z"/>',
 ];
-const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
 // 휴대폰 맨 위 알약: 오늘 숫자(현황판의 해당 조건으로 이동)
 const HEAD_STATS = [
   { label: '신규', n: STATS.newToday, href: '/?f=new#filters' },
@@ -129,19 +137,62 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       {
         roundup && (
           <section aria-labelledby="roundup-heading" data-track-section="roundup">
-            <article class="daily-story">
-              <div class="daily-copy">
-                <p class="daily-edition"><b>{roundupIsToday ? dailyLabel(roundup).replace(/^이벤트 정리 /, '') : formatMonthDay(roundup.data.date)}</b>{kicker}</p>
-                <h2 id="roundup-heading">{headline.split(/(?<=·)/).map((part) => <span>{part}</span>)}</h2>
-                <p class="daily-summary">{summary[0]}</p>
-                <a href={`/daily/${roundup.id}/`} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+            {stories.map((t, i) => (
+              <div class="daily-fold" data-open={i === 0 ? '' : undefined}>
+                <div class="daily-line"><div>
+                  <a href={t.href} class="daily-same" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`story-${i}`} data-label={`오늘의 정리 ${t.tag} 펼치기`}><b>{t.tag}</b><span>{t.line}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
+                </div></div>
+                <div id={`story-${i}`} class="daily-panel"><div>
+                  <article class="daily-story">
+                    <div class="daily-copy">
+                      <p class="daily-edition"><b>{t.tag}</b>{t.kicker}</p>
+                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{t.headline.split(/(?<=·)/).map((part) => <span>{part}</span>)}</h2>
+                      <p class="daily-summary">{t.summary}</p>
+                      <a href={t.href} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+                    </div>
+                    <div class="daily-art" aria-hidden="true"><Fragment set:html={t.art} /></div>
+                    <i class="daily-stub" aria-hidden="true"></i>
+                  </article>
+                </div></div>
               </div>
-              <div class="daily-art" aria-hidden="true"><Fragment set:html={art} /></div>
-              <i class="daily-stub" aria-hidden="true"></i>
-            </article>
-            {sameDay.map((p) => (
-              <a href={`/daily/${p.id}/`} class="daily-same"><b>{dailyLabel(p).replace(/^이벤트 정리 /, '')}</b><span>{keepDot(dailyListTitle(p, { dropDate: true }))}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a>
             ))}
+            <script is:inline>
+              // 줄을 누르면 그 티켓이 펼쳐지고 펼쳐져 있던 것은 줄로 접힌다. 티켓 높이를 가장 큰 것에 맞춰 두어 아래 내용이 움직이지 않는다
+              (function () {
+                var box = document.currentScript.parentElement;
+                var folds = [].slice.call(box.querySelectorAll('.daily-fold'));
+                if (folds.length < 2) return;
+                // 보통은 정해 둔 높이(styles/pc/daily.css) 안에 들어온다. 제목이 유난히 긴 날에만 가장 큰 것에 맞춘다
+                var fit = function () {
+                  box.style.removeProperty('--tall');
+                  var size = folds.map(function (f) { return f.querySelector('.daily-story').offsetHeight; });
+                  var tall = Math.max.apply(null, size);
+                  if (tall > Math.min.apply(null, size)) box.style.setProperty('--tall', tall + 'px');
+                };
+                fit();
+                var wide = box.offsetWidth;
+                addEventListener('resize', function () { if (box.offsetWidth !== wide) { wide = box.offsetWidth; fit(); } });
+                new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-office'] });
+                // 접힌 티켓의 글꼴을 미리 받아 둔다 (펼친 뒤에 글자 모양이 바뀌지 않게)
+                addEventListener('load', function () {
+                  if (!wide || !document.fonts) return;
+                  box.querySelectorAll('.daily-fold:not([data-open]) :is(.daily-edition, h2, .daily-summary)').forEach(function (e) { document.fonts.load(getComputedStyle(e).font, e.textContent).catch(function () {}); });
+                });
+                box.addEventListener('click', function (e) {
+                  var line = e.target.closest('.daily-same');
+                  if (!line || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                  e.preventDefault();
+                  fit();
+                  var mine = line.closest('.daily-fold');
+                  folds.forEach(function (f) {
+                    f.toggleAttribute('data-open', f === mine);
+                    f.querySelector('.daily-same').setAttribute('aria-expanded', String(f === mine));
+                  });
+                  // 자판으로 눌렀으면 줄이 사라지므로 펼쳐진 티켓의 단추로 옮긴다
+                  if (!e.detail) mine.querySelector('.daily-read').focus({ preventScroll: true });
+                });
+              })();
+            </script>
           </section>
         )
       }

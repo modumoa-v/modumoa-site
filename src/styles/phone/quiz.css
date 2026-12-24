@@ -46,9 +46,9 @@
   .quiz-app [data-a][data-long] { font-size: 19px; line-height: 1.4; letter-spacing: -0.7px; }
 
   /* 답이 여러 개인 퀴즈: 세 칸으로 나눈 같은 자리에 놓인다 (다섯 개는 셋 + 둘, 네 개는 둘 + 둘). 상자 없이 사이에 가는 선만 두고, 누른 답 하나만 복사된다 */
-  .quiz-app [data-many] { --gutter: 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(40px, auto); margin: -3px calc(-1 * var(--gutter)) -7px; font-size: 18px; font-weight: 760; line-height: 1.25; letter-spacing: -0.65px; font-variant-numeric: tabular-nums; }
+  .quiz-app [data-many] { --gutter: 9px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(44px, auto); margin: -5px calc(-1 * var(--gutter)) -9px; font-size: 18px; font-weight: 760; line-height: 1.25; letter-spacing: -0.65px; font-variant-numeric: tabular-nums; }
   .quiz-app [data-many] > i { display: none; }
-  .quiz-app [data-one] { position: relative; display: flex; align-items: center; min-width: 0; min-height: 40px; padding: 0 var(--gutter); font: inherit; letter-spacing: inherit; color: inherit; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
+  .quiz-app [data-one] { position: relative; display: flex; align-items: center; min-width: 0; min-height: 44px; padding: 0 var(--gutter); font: inherit; letter-spacing: inherit; color: inherit; text-align: left; word-break: keep-all; overflow-wrap: anywhere; }
   .quiz-app [data-one][data-len='5'] { font-size: 17px; letter-spacing: -0.7px; }
   .quiz-app [data-one][data-len='6'] { font-size: 15.5px; letter-spacing: -0.85px; }
   .quiz-app [data-one]::before { content: ''; position: absolute; top: calc(50% - 7px); left: 0; width: 1px; height: 14px; background: #dcd9ce; }

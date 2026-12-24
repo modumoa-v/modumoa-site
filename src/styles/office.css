@@ -148,7 +148,7 @@
   html[data-office] .ask-knob .detail { stroke: var(--ink); }
   html[data-office] .ask-knob :is(.shadow, [fill]) { display: none; }
   html[data-office] .parking-table tbody tr:nth-child(-n + 3)::before { border: 1px solid var(--color-slate-300); background: linear-gradient(var(--color-slate-300), var(--color-slate-300)) right var(--stub) center / 1px 100% no-repeat, var(--flat); }
-  html[data-office] .daily-story { min-height: 0; border: 1px solid var(--color-slate-300); background: none; }
+  html[data-office] .daily-story { min-height: var(--tall, 0); border: 1px solid var(--color-slate-300); background: none; }
   html[data-office] :is(.daily-art, .daily-stub) { display: none; }
   html[data-office] .daily-copy { width: 100%; padding: 28px 32px; }
   html[data-office] .daily-story h2 { font-size: 26px; }
