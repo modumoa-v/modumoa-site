@@ -134,6 +134,13 @@
   html[data-office] :is(.deal-stub, .deal-money > a > .deal-go) { border-left: 1px solid var(--color-slate-300); }
   html[data-office] .deal-stub { margin-block: 0; }
   html[data-office] .deal-money > a > .deal-go { inset-block: 0; }
+  /* 큰 혜택 세 칸: 업무 표의 칸처럼 낮고 작은 글자로 */
+  html[data-office] .deal-money > a:nth-child(n) { row-gap: 1px; min-height: 0; padding-block: 10px; }
+  html[data-office] .deal-money > a > span:first-child { font-size: 13px; }
+  html[data-office] .deal-money > a > span:nth-child(2) { font-size: 14px; line-height: 24px; }
+  html[data-office] .deal-money > a :is(.figure, .won, .formula) { margin: 0; font-size: 16px; font-weight: 700; line-height: 24px; letter-spacing: -0.03em; }
+  html[data-office] .deal-money > a > .deal-sub { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-office] .deal-money > a > .deal-go b { font-size: 14px; font-weight: 600; }
   html[data-office] :is(.is-top .cards-top, #pt-list li > span:last-child) { mask: none; }
   html[data-office] .cards-item.is-top .cards-top > div > p > span:first-child { top: 0; height: 100%; border-right: 1px solid var(--color-slate-300); }
   html[data-office] .parking-table tbody tr:nth-child(-n + 3)::before { border: 1px solid var(--color-slate-300); background: linear-gradient(var(--color-slate-300), var(--color-slate-300)) right var(--stub) center / 1px 100% no-repeat, var(--flat); }

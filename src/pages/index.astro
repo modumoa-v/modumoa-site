@@ -498,8 +498,7 @@ const LEVEL_HELP: Record<string, string> = {
           {guides.map((g) => (
             <a href={`/guides/${g.id}/`} class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
               <span class="text-xs font-bold text-emerald-700 max-sm:hidden">{g.data.category}</span>
-              <span class="mt-1 block text-[15px] font-bold leading-snug text-slate-900 group-hover:text-emerald-700"><span class="max-sm:hidden">{g.data.title}</span><span class="sm:hidden">{g.data.title.split(' — ')[0]}</span></span>
-              <span class="mt-1 line-clamp-2 block text-sm text-slate-500 max-sm:hidden">{g.data.description}</span>
+              <span class="mt-1 block text-[15px] font-bold leading-snug text-slate-900 group-hover:text-emerald-700">{g.data.title.split(' — ')[0]}</span>
             </a>
           ))}
         </div>
