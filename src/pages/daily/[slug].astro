@@ -3,6 +3,7 @@ import TitleFit from '../../components/TitleFit.astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
+import GuideThree from '../../components/GuideThree.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -219,7 +220,7 @@ const jsonLd = [
       {kind === 'quiz-answers' && apptech.length === 0 && <NextPicks />}
       {faq.length > 0 && <div class="article-faq mt-10"><Faq items={faq} /></div>}
       {(older || newer) && (
-        <nav class="article-turn mt-8 grid gap-3 sm:grid-cols-2" aria-label="이전·다음 글">
+        <nav class="article-turn mt-8 grid gap-3 max-sm:hidden sm:grid-cols-2" aria-label="이전·다음 글">
           {older && (
             <a href={`/daily/${older.id}/`} class:list={['rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-emerald-300', !newer && 'sm:col-span-2']}>
               <span class="block whitespace-nowrap text-xs font-semibold text-slate-400"><span class="article-cut">← </span>이전 글<span class="article-cut"> · {dailyLabel(older)}</span></span>
@@ -234,6 +235,7 @@ const jsonLd = [
           )}
         </nav>
       )}
+      <GuideThree />
     </article>
 
     <!-- 안내 칸: 이 글의 이벤트 수, 목차, 다른 글 -->

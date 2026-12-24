@@ -19,6 +19,13 @@
   .tk-fold[data-open] { background: var(--up) right 19px center / 20px no-repeat, var(--tk-cut), var(--paper); }
   .tk-pic { flex: none; width: 46px; height: 46px; }
 
+  /* 글 끝의 가이드 세 편 (components/GuideThree.astro) — 섞은 뒤 앞의 셋만 보인다 */
+  .guide-three { margin-top: 22px; }
+  .guide-three > h2 { padding: 0 4px; color: var(--color-slate-900); font-size: 18px; font-weight: 760; line-height: 1.5; letter-spacing: -0.04em; }
+  .guide-three > .tk[href] { display: flex; align-items: center; gap: 14px; min-height: 78px; margin-top: 10px; padding: 9px calc(var(--stub) + 8px) 9px 14px; color: var(--color-slate-900); }
+  .guide-three > .tk[href]:nth-of-type(n + 4) { display: none; }
+  .guide-three > .tk > span { font-size: 17px; font-weight: 720; line-height: 1.4; letter-spacing: -0.045em; text-wrap: balance; }
+
   /* 접는 칸의 소제목은 줄 전체가 단추다 (scripts/fold.ts) */
   [data-folds] h2:not([data-keep]) { position: relative; cursor: pointer; }
   .fold-btn { min-width: 0; text-align: left; }

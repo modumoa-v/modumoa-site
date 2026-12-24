@@ -1,0 +1,26 @@
+---
+import '../styles/phone/lists.css';
+import { guideShort, guidesInOrder } from '../lib/content';
+import { guidePic } from '../lib/guidePic';
+import { picSprite } from '../lib/prizePic';
+
+/** 폰: 가이드 세 편. 그리기 전에 순서를 섞어 열 때마다 다른 것이 보인다 (모양은 styles/phone/lists.css) */
+const guides = (await guidesInOrder()).filter((g) => !g.data.sample);
+---
+
+{
+  guides.length > 0 && (
+    <section class="guide-three sm:hidden" aria-labelledby="guide-three" data-track-section="daily-guides">
+      <svg class="hidden" aria-hidden="true" set:html={picSprite(guides.map((g) => guidePic(g.id)))} />
+      <h2 id="guide-three">읽어 볼 가이드</h2>
+      {guides.map((g) => <a href={`/guides/${g.id}/`} class="tk tk-go"><svg class="tk-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${guidePic(g.id)}`} /></svg><span>{guideShort(g)}</span></a>)}
+      <script is:inline>
+        (function () {
+          var box = document.currentScript.parentElement;
+          var all = [].slice.call(box.querySelectorAll('a'));
+          while (all.length) box.append(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
+        })();
+      </script>
+    </section>
+  )
+}
