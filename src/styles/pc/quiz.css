@@ -69,13 +69,14 @@
   .quiz-app dd:hover > [data-quiz-copy],
   .quiz-app [data-quiz-copy]:is([data-copied], :focus-visible) { color: var(--brand); opacity: 1; }
 
-  /* 답이 여러 개인 퀴즈: 답마다 따로 누른다 */
-  .quiz-app [data-many] { display: flex; flex-wrap: wrap; gap: 6px; }
+  /* 답이 여러 개인 퀴즈: 답마다 따로 누른다. 상자 없이 사이에 가는 선만 두어 다섯 개도 한 줄에 놓인다 */
+  .quiz-app [data-many] { --gap: 7px; display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--gap)); }
   .quiz-app [data-many] > i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .quiz-app dd:has([data-many]) > [data-quiz-copy] { display: none; }
   .quiz-app dd:has([data-many]) { cursor: auto; }
-  .quiz-app [data-one] { padding: 4px 11px; border-radius: 8px; background: var(--color-slate-100); color: var(--color-slate-900); font-size: 17px; font-weight: 740; line-height: 24px; letter-spacing: -0.035em; }
-  .quiz-app [data-one]:is(:hover, [data-copied]) { background: var(--color-slate-900); color: var(--paper); }
+  .quiz-app [data-one] { position: relative; padding: 4px var(--gap); color: var(--color-slate-900); font-size: 16px; font-weight: 740; line-height: 24px; letter-spacing: -0.045em; white-space: nowrap; }
+  .quiz-app [data-one]:not(:first-child)::before { content: ''; position: absolute; top: calc(50% - 6px); left: 0; width: 1px; height: 12px; background: var(--color-slate-300); }
+  .quiz-app [data-one]:is(:hover, [data-copied]) { color: var(--brand); }
 
   /* 전체 화면: 이름 | 정답 */
   .quiz-all { gap: 26px; }
@@ -83,7 +84,7 @@
   .quiz-all .quiz-app > h2:has(> [data-dot]) { height: 47px; padding: 0 14px; border: 0; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); }
   .quiz-all .quiz-app:not([hidden]) { display: flex; flex-direction: column; }
   .quiz-all dl { flex: 1; display: flex; flex-direction: column; }
-  .quiz-all [data-quiz-row] { flex: auto; display: grid; grid-template-columns: 46% minmax(0, 1fr); align-items: center; gap: 16px; min-height: 51px; padding: 8px 2px; border-bottom: 1px solid var(--color-slate-200); }
+  .quiz-all [data-quiz-row] { --name: 42%; flex: auto; display: grid; grid-template-columns: 46% minmax(0, 1fr); align-items: center; gap: 16px; min-height: 51px; padding: 8px 2px; border-bottom: 1px solid var(--color-slate-200); }
   .quiz-all dt [data-q]:not([hidden]) { margin-top: 3px; font-size: 13.5px; }
 
   /* 양쪽에 걸친 묶음이 여덟 개를 넘으면 여섯 개만 보이고 앱 화면으로 잇는다 */
@@ -114,18 +115,22 @@
   /* 전체 화면 두 단. 자리(--col · --row)는 정답 개수로 정한다 (scripts/quiz-split.ts) */
   .quiz-all { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin-bottom: -26px; }
   .quiz-all .quiz-app { grid-column: var(--col); grid-row: var(--row); margin-bottom: 26px; }
-  .quiz-all [data-quiz-row] { grid-template-columns: 42% minmax(0, 1fr); }
+  .quiz-all [data-quiz-row] { grid-template-columns: var(--name) minmax(0, 1fr); }
+  .quiz-all [data-wide] [data-quiz-row] { --name: 36%; }
   /* 양쪽에 걸친 묶음은 줄을 두 줄씩 나란히 */
   .quiz-all [data-wide] dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
-  .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: calc((50% - 24px) * 0.42) minmax(0, 1fr); }
+  .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: calc((50% - 24px) * 0.36) minmax(0, 1fr); }
 }
 @media (640px <= width < 1160px) {
   .quiz-all { column-gap: 32px; }
   .quiz-all [data-wide] dl { column-gap: 32px; }
 }
 @media (976px <= width < 1160px) {
-  .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-template-columns: calc((50% - 16px) * 0.42) minmax(0, 1fr); }
+  .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-template-columns: calc((50% - 16px) * 0.32) minmax(0, 1fr); }
   .quiz-all [data-quiz-row] { gap: 12px; }
+  .quiz-all [data-wide] [data-quiz-row] { --name: 32%; }
+  .quiz-all [data-many] { --gap: 4.5px; }
+  .quiz-all [data-one] { font-size: 14.5px; }
   .quiz-all dt :is([data-t], [data-p]) { font-size: 14.5px; }
   .quiz-all [data-a] { font-size: 18px; }
 }

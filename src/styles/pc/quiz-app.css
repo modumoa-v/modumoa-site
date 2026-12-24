@@ -34,9 +34,8 @@
   .quiz-one .quiz-app dt [data-q]:not([hidden]) { grid-area: ask; margin-top: 9px; color: var(--color-slate-600); font-size: 14px; line-height: 1.55; letter-spacing: -0.025em; overflow-wrap: anywhere; text-wrap: pretty; }
   .quiz-one .quiz-app [data-quiz-copy] { grid-area: copy; justify-self: end; width: 19px; height: 19px; }
   .quiz-one .quiz-app [data-quiz-row]:has([data-many]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'answer' 'ask'; }
-  .quiz-one .quiz-body [data-many] { gap: 7px; margin-top: 10px; }
-  .quiz-one .quiz-body [data-one] { padding: 6px 13px; border-radius: 9px; background: var(--soft); font-size: 20px; line-height: 26px; }
-  .quiz-one .quiz-app [data-one]:is(:hover, [data-copied]) { background: var(--ink); color: var(--paper); }
+  .quiz-one .quiz-body [data-many] { --gap: 11px; margin-top: 8px; }
+  .quiz-one .quiz-body [data-one] { font-size: 21px; line-height: 28px; }
 
   /* 정답이 없는 날 */
   .quiz-one #quiz-none:not([hidden]) { padding: 26px 8px; border-bottom: 1px solid var(--color-slate-200); color: var(--color-slate-600); font-size: 17px; line-height: 1.5; letter-spacing: -0.03em; }
@@ -59,8 +58,8 @@
   .quiz-one .quiz-past [data-part='kind'] { padding: 0; background: none; font-size: 14px; font-weight: 550; line-height: 1.45; }
   .quiz-one .quiz-past .quiz-app :is([data-s], [data-q]:not([hidden]), [data-quiz-ask]) { display: none; }
   .quiz-one .quiz-past .quiz-app [data-a] { margin-top: 2px; font-size: 17px; font-weight: 740; }
-  .quiz-one .quiz-past [data-many] { gap: 5px; margin-top: 5px; }
-  .quiz-one .quiz-past [data-one] { padding: 2px 9px; font-size: 14.5px; }
+  .quiz-one .quiz-past [data-many] { --gap: 7px; margin-top: 3px; }
+  .quiz-one .quiz-past [data-one] { padding-block: 2px; font-size: 15px; }
   .quiz-one .quiz-past details { border: 0; }
   .quiz-one .quiz-past summary { min-height: 44px; color: var(--brand); font-size: 14px; font-weight: 700; }
   .quiz-one .quiz-past details[open] > summary { display: none; }
@@ -76,7 +75,8 @@
   .quiz-one :is(.quiz-body, .quiz-past) dl { column-gap: 32px; }
   .quiz-one .quiz-body [data-quiz-row]:nth-child(even)::before { left: -16px; }
   .quiz-one .quiz-app [data-a] { font-size: 22px; }
-  .quiz-one .quiz-body [data-one] { padding: 5px 10px; font-size: 17px; line-height: 24px; }
+  .quiz-one .quiz-body [data-many] { --gap: 8px; }
+  .quiz-one .quiz-body [data-one] { font-size: 18px; line-height: 24px; }
 }
 @media (640px <= width < 768px) {
   .quiz-one .quiz-body dl { grid-template-columns: minmax(0, 1fr); }
