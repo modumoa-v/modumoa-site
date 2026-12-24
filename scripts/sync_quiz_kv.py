@@ -79,8 +79,18 @@ REJECT_ANSWER = re.compile(r"[?？]|무엇|얼마|어디|누구|언제|공개\s*
 MAX_PUBLIC_ANSWER = 60
 
 
+# GitHub Actions 에서는 실행 화면 맨 위에 보이게 남긴다 (기록을 열지 않아도 어디가 막혔는지 알 수 있게)
+IN_ACTIONS = os.environ.get("GITHUB_ACTIONS") == "true"
+
+
 def warn(msg: str) -> None:
-    print(f"quiz-sync: {msg}", file=sys.stderr)
+    print(f"{'::warning::' if IN_ACTIONS else ''}quiz-sync: {msg}", file=sys.stderr)
+
+
+def why(exc: Exception) -> str:
+    """오류 종류. 서버가 거절했으면 그 번호까지."""
+    code = getattr(exc, "code", None)
+    return f"{type(exc).__name__} {code}" if code else type(exc).__name__
 
 
 def clip_text(value: str, limit: int) -> str:
@@ -350,6 +360,9 @@ def same_quiz(a: dict, b: dict) -> bool:
     wa, wb = words(a), words(b)
     if answers(a) == answers(b):
         return True
+    # 한쪽이 답을 일부만 적은 것 (「하이오더」 와 「25, 하이오더」)
+    if set(wa) & set(wb) and (answers(a) < answers(b) or answers(b) < answers(a)):
+        return True
     return bool(wa and wb) and (wa == wb or (wa[0] == wb[0] and len(set(wa) & set(wb)) * 2 > min(len(set(wa)), len(set(wb)))))
 
 
@@ -363,7 +376,7 @@ def collect_public(today: str, known: list[dict]) -> list[dict]:
         try:
             return job(arg)
         except Exception as exc:  # 막히거나 형식이 바뀌어도 전체 동작에는 영향 없음
-            warn(f"{label} 읽기 실패({type(exc).__name__}) — 건너뜀")
+            warn(f"{label} 읽기 실패({why(exc)}) — 건너뜀")
             return empty
 
     host = lambda url: urllib.parse.urlsplit(url).netloc
@@ -541,6 +554,7 @@ def main(argv: list[str]) -> int:
     needs_post = items_changed or stale_day
 
     print(
+        ("::notice::" if IN_ACTIONS else "") +
         f"quiz-sync: today={today} existing={len(existing_items)}(day={existing_date or 'none'}, same_day={'yes' if same_day else 'no'}) "
         f"seeds={len(seeds)}({', '.join(used_files) or 'none'}) public={len(extras)} merged={len(merged)}"
     )
