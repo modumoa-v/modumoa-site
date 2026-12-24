@@ -35,10 +35,10 @@
   .parking-ask [role='group']:is(:hover, :focus-within)::after { transition: left 0.12s ease-out; }
   .parking-ask [data-amount] { position: relative; height: 50px; padding: 29px 0 0; border: 0; border-radius: 6px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 640; line-height: 21px; letter-spacing: -0.03em; text-align: center; white-space: nowrap; }
   .parking-ask [data-amount]:first-child { padding-right: calc(100% - 2 * var(--in)); }
-  .parking-ask [data-amount]:last-child { padding-left: calc(100% - 2 * var(--in)); }
+  .parking-ask [data-amount]:last-of-type { padding-left: calc(100% - 2 * var(--in)); }
   .parking-ask [data-amount]::before { content: ''; position: absolute; top: 8px; left: calc(50% - 5.5px); width: 11px; height: 11px; border: 2px solid var(--color-slate-900); border-radius: 50%; background: var(--paper); }
   .parking-ask [data-amount]:first-child::before { left: calc(var(--in) - 5.5px); }
-  .parking-ask [data-amount]:last-child::before { right: calc(var(--in) - 5.5px); left: auto; }
+  .parking-ask [data-amount]:last-of-type::before { right: calc(var(--in) - 5.5px); left: auto; }
   .parking-ask [data-amount]:is(:hover, [data-active='true']) { color: var(--brand); }
   .parking-ask [data-amount][data-active='true'] { background: none; font-weight: 780; }
   /* 안내는 아래 여백에 띄운다 — 나타나도 티켓과 표가 밀리지 않는다 */

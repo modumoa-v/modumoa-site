@@ -56,27 +56,8 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
       <!-- 폰: 화면 이름(되돌아갈 곳이 있으면 화살표와 함께). 글자는 Breadcrumb.astro 가 그리기 전에 넣는다. 메인은 이 자리에 건수·정렬·필터가 들어온다 (pages/index.astro) -->
       {Astro.url.pathname !== '/' && <a id="phone-bar" class="sm:hidden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg><span></span></a>}
 
-      <!-- 사무용(흑백) 화면 켜고 끄기. 메뉴와 검색창 사이 빈 곳에 떠 있어 다른 것의 자리를 밀지 않는다. 켜면 왼쪽에 흰색·검은색을 바꾸는 단추가 나온다 (styles/office.css) -->
-      <div class="office-pick">
-        <button type="button" class="office-tone" aria-label="흰색·검은색 바꾸기" title="흰색·검은색 바꾸기"><i></i></button>
-        <button type="button" class="office-switch" role="switch" aria-checked="false" title="업무 화면처럼 흑백으로 보기">사무용<i></i></button>
-      </div>
-      <script is:inline>
-        document.currentScript.previousElementSibling.addEventListener('click', function (e) {
-          var b = e.target.closest('button'), now = document.documentElement.dataset.office, tone = 'modumoa:officeTone:v1';
-          if (!b) return;
-          try {
-            var next = b.className === 'office-tone' ? (now === 'black' ? 'white' : 'black') : now ? '' : localStorage.getItem(tone) === 'black' ? 'black' : 'white';
-            if (next) localStorage.setItem('modumoa:office:v1', next), localStorage.setItem(tone, next);
-            else localStorage.removeItem('modumoa:office:v1');
-          } catch (err) { next = next === undefined ? (now ? '' : 'white') : next; }
-          officeOn(next);
-        });
-        officeOn();
-      </script>
-
       <!-- PC 검색 — 어느 화면에서든 메인 목록에서 찾는다 (메인에서는 바로 거른다: src/pages/index.astro) -->
-      <form id="head-search" action="/" method="get" role="search" class="relative ml-auto hidden w-60 min-[1100px]:w-64 lg:ml-0 lg:block xl:w-80" autocomplete="off">
+      <form id="head-search" action="/" method="get" role="search" class="relative ml-auto hidden w-60 min-[1100px]:w-64 lg:block xl:w-80" autocomplete="off">
         <svg viewBox="0 0 24 24" class="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" /><path d="m20 20-4.5-4.5" /></svg>
         <input type="search" name="q" enterkeyhint="search" aria-label="이벤트 검색" placeholder="경품, 이벤트, 주최사 검색" class="h-11 w-full rounded-full border border-slate-300 bg-white pl-11 pr-4 text-[15px] placeholder:text-slate-500 focus:border-slate-900 focus:outline-none" />
       </form>
@@ -120,3 +101,22 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
     </nav>
   </div>
 </header>
+
+<!-- 사무용(흑백) 화면 켜고 끄기. PC 화면 오른쪽 아래에 떠 있다. 켜면 왼쪽에 흰색·검은색을 바꾸는 단추가 나온다 (styles/office.css) -->
+<div class="office-pick">
+  <button type="button" class="office-tone" aria-label="흰색·검은색 바꾸기" title="흰색·검은색 바꾸기"><i></i></button>
+  <button type="button" class="office-switch" role="switch" aria-checked="false" title="업무 화면처럼 흑백으로 보기">사무용<i></i></button>
+</div>
+<script is:inline>
+  document.currentScript.previousElementSibling.addEventListener('click', function (e) {
+    var b = e.target.closest('button'), now = document.documentElement.dataset.office, tone = 'modumoa:officeTone:v1';
+    if (!b) return;
+    try {
+      var next = b.className === 'office-tone' ? (now === 'black' ? 'white' : 'black') : now ? '' : localStorage.getItem(tone) === 'black' ? 'black' : 'white';
+      if (next) localStorage.setItem('modumoa:office:v1', next), localStorage.setItem(tone, next);
+      else localStorage.removeItem('modumoa:office:v1');
+    } catch (err) { next = next === undefined ? (now ? '' : 'white') : next; }
+    officeOn(next);
+  });
+  officeOn();
+</script>

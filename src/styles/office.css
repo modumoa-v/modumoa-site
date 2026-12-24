@@ -1,10 +1,12 @@
 /*
- * 사무용(흑백) 화면 — 머리글의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
+ * 사무용(흑백) 화면 — 오른쪽 아래의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
  * 640px 이상에서만 쓴다. 폰과 보통 화면은 이 파일의 영향을 받지 않는다. 기능과 자리는 그대로 두고 색과 모양만 바꾼다.
  */
 .office-pick, .office-th { display: none; }
 @media (width >= 640px) {
-  .office-pick { display: flex; flex: none; justify-content: flex-end; align-items: center; margin-left: auto; }
+  /* 화면 오른쪽 아래에 떠 있다 */
+  .office-pick { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; padding: 0 12px; border: 1px solid var(--color-slate-300); border-radius: 19px; background: var(--paper); box-shadow: 0 2px 8px #23232014; }
+  html[data-office] .office-pick { border-radius: 0; box-shadow: none; }
   .office-pick button { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 36px; color: var(--color-slate-500); font-size: 13px; font-weight: 560; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
   .office-pick button:hover { color: var(--color-slate-900); }
   .office-switch i { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--color-slate-300); }
@@ -15,12 +17,13 @@
   html[data-office='white'] {
     --color-slate-50: #f7f7f7; --color-slate-100: #efefef; --color-slate-200: #d6d6d6; --color-slate-300: #bdbdbd; --color-slate-400: #767676; --color-slate-500: #595959; --color-slate-600: #474747; --color-slate-700: #333; --color-slate-800: #222; --color-slate-900: #111;
     --color-emerald-50: #f5f5f5; --color-emerald-100: #ebebeb; --color-emerald-200: #d4d4d4; --color-emerald-300: #aaa; --color-emerald-400: #777; --color-emerald-500: #333; --color-emerald-600: #262626; --color-emerald-700: #222; --color-emerald-800: #1a1a1a; --color-emerald-900: #111;
-    --paper: #fff; --ink: #111; --color-white: #fff; --solid: #262626; --flat: #f4f4f4; --brand-soft: #efefef; --brand-line: #bdbdbd; color-scheme: light;
+    --paper: #fff; --ink: #111; --color-white: #fff; --solid: #262626; --on: #fff; --flat: #f4f4f4; --brand-soft: #efefef; --brand-line: #bdbdbd; color-scheme: light;
   }
   html[data-office='black'] {
-    --color-slate-50: #0c0c0c; --color-slate-100: #1d1d1d; --color-slate-200: #3a3a3a; --color-slate-300: #565656; --color-slate-400: #8f8f8f; --color-slate-500: #b4b4b4; --color-slate-600: #c6c6c6; --color-slate-700: #d6d6d6; --color-slate-800: #ececec; --color-slate-900: #fff;
-    --color-emerald-50: #141414; --color-emerald-100: #1f1f1f; --color-emerald-200: #3a3a3a; --color-emerald-300: #6a6a6a; --color-emerald-400: #999; --color-emerald-500: #dcdcdc; --color-emerald-600: #e4e4e4; --color-emerald-700: #eee; --color-emerald-800: #f2f2f2; --color-emerald-900: #fff;
-    --paper: #000; --ink: #fff; --color-white: #000; --solid: #e4e4e4; --flat: #171717; --brand-soft: #222; --brand-line: #565656; color-scheme: dark;
+    /* 짙은 회색 바탕에 옅은 회색 글자. 순검정·순흰색은 쓰지 않는다 (눈부심) */
+    --color-slate-50: #222327; --color-slate-100: #292a2f; --color-slate-200: #35363c; --color-slate-300: #4a4b52; --color-slate-400: #85868f; --color-slate-500: #9a9ba4; --color-slate-600: #a9aab2; --color-slate-700: #b9bac1; --color-slate-800: #c8c9cf; --color-slate-900: #d6d7dc;
+    --color-emerald-50: #25262b; --color-emerald-100: #2d2e34; --color-emerald-200: #3c3d44; --color-emerald-300: #62636c; --color-emerald-400: #8d8e97; --color-emerald-500: #bcbdc4; --color-emerald-600: #c2c3c9; --color-emerald-700: #cbccd2; --color-emerald-800: #d0d1d6; --color-emerald-900: #d6d7dc;
+    --paper: #1a1b1e; --ink: #d6d7dc; --color-white: #1a1b1e; --solid: #3a3b42; --on: #e4e5e9; --flat: #26272c; --brand-soft: #2d2e34; --brand-line: #4a4b52; color-scheme: dark;
   }
   html[data-office] {
     --brand: var(--ink); --brand-ink: var(--ink); --brand-deep: var(--ink);
@@ -69,7 +72,7 @@
   html[data-office] #head-search svg, html[data-office] body > header a[href='/my/'] > svg { display: none; }
   html[data-office] #head-search input { height: 34px; padding-inline: 10px; border-color: var(--color-slate-400); background: var(--paper); font-size: 14px; }
   html[data-office] body > header a[href='/my/'] { justify-content: center; width: 101.1px; height: 34px; padding: 0; border-color: var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
-  html[data-office] body > header a[href='/my/'][aria-current] { background: var(--solid); color: var(--paper); }
+  html[data-office] body > header a[href='/my/'][aria-current] { background: var(--solid); color: var(--on); }
   html[data-office] .office-switch { color: var(--ink); }
   html[data-office] .office-switch i { background: var(--ink); }
   html[data-office] .office-switch i::after { left: 14px; background: var(--paper); }
@@ -94,7 +97,7 @@
   html[data-office] .cp-save::after { content: '찜'; }
   html[data-office] .cp-save svg { display: none; }
   html[data-office] .cp-save:hover { background: var(--color-slate-100); }
-  html[data-office] .cp-save[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--paper); }
+  html[data-office] .cp-save[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
 
   /* ── 이벤트 목록 → 표 (경품 | 이벤트명·주최 | 참여 방법 | 마감 | 찜·완료) ── */
   html[data-office] .event-card:not([hidden]) { grid-template: 'reward title how when foot' auto / 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; column-gap: 0; align-items: center; min-height: 48px; padding: 3px 0; border-color: var(--color-slate-200); }
@@ -119,7 +122,7 @@
   html[data-office] :is(.event-card, .index-item) .mark-btn svg { display: none; }
   html[data-office] :is(.event-card, .index-item) .save-toggle > [data-label] { position: static; width: auto; height: auto; clip-path: none; }
   html[data-office] :is(.event-card, .index-item) .mark-btn:hover { background: var(--color-slate-100); }
-  html[data-office] :is(.event-card, .index-item) .mark-btn[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--paper); }
+  html[data-office] :is(.event-card, .index-item) .mark-btn[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
 
   /* ── 다른 화면의 티켓: 홈·절취선·바코드·그림 없이 테두리만 ── */
   html[data-office] :is(.deal-coupon, .deal-money > a, .is-top .cards-top, .calc-res) { border: 1px solid var(--color-slate-300); }
@@ -149,9 +152,9 @@
   html[data-office] .cards-item:not(.is-top):has(summary:hover) { background: linear-gradient(var(--color-slate-100), var(--color-slate-100)) top / 100% var(--height) no-repeat; }
   html[data-office='black'] .calc-fields select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   html[data-office] .index-meta > .index-ann { color: var(--ink); }
-  html[data-office] .my-count { background: var(--solid); color: var(--paper); }
-  html[data-office] .mark-toast { border: 1px solid var(--paper); background: var(--solid); color: var(--paper); }
-  html[data-office] .mark-toast :is(a, button) { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+  html[data-office] .my-count { background: var(--solid); color: var(--on); }
+  html[data-office] .mark-toast { border: 1px solid var(--paper); background: var(--solid); color: var(--on); }
+  html[data-office] .mark-toast :is(a, button) { color: var(--on); text-decoration: underline; text-underline-offset: 3px; }
   html[data-office] .event-card.is-done > :not(.ec-foot) { opacity: 0.85; }
   html[data-office] .prose-mm code { background: var(--color-slate-100); }
 
@@ -170,19 +173,20 @@
   html[data-office] body > header > div > div:first-child { height: 58px; gap: 24px; }
   html[data-office] body > header nav { gap: 26px; }
   html[data-office] body > header nav a { font-size: 15px; font-weight: 600; }
-  html[data-office] #home-board { grid-template: 'top top' 60px 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 0; }
+  html[data-office] #home-board { grid-template: 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 16px; }
   html[data-office] #home-board::before { content: none !important; }
-  html[data-office] #title-line h1 { grid-area: top; align-self: center; height: auto; border: 0; font-size: 21px; font-weight: 700; line-height: 30px; }
-  html[data-office] #stamp { grid-area: top; display: flex; align-self: center; color: var(--color-slate-500); }
-  html[data-office] #result-bar { justify-self: stretch; height: 44px; padding-bottom: 8px; }
-  html[data-office] #result-bar::before { content: '이벤트 목록'; margin-right: auto; font-size: 16px; font-weight: 700; letter-spacing: -0.04em; }
+  /* 제목 · 갱신 시각 | 정렬·필터 한 줄. 왼쪽 「빠른 고르기」와 같은 높이(36px)로 시작한다 */
+  html[data-office] #title-line { grid-area: head; display: flex; align-items: center; gap: 12px; height: 36px; margin: 0; padding: 0; }
+  html[data-office] #title-line h1 { height: auto; border: 0; font-size: 19px; font-weight: 700; line-height: 36px; white-space: nowrap; }
+  html[data-office] #stamp { display: flex; flex-wrap: nowrap; align-self: center; min-height: 0; margin: 0; color: var(--color-slate-500); }
+  html[data-office] #result-bar { height: 44px; padding-bottom: 8px; }
   html[data-office] #result-bar :is(#sort-select, #filters-toggle-m) { height: 32px; border: 1px solid var(--color-slate-400); background: var(--paper); font-size: 14px; }
   html[data-office] #result-bar #sort-select { padding-left: 8px; }
   html[data-office] #hide-done-pc { height: 32px; padding: 0 11px; border: 1px solid var(--color-slate-400); color: var(--ink); font-size: 14px; font-weight: 500; }
   html[data-office] #hide-done-pc::before { content: none; }
-  html[data-office] #hide-done-pc[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--paper); }
+  html[data-office] #hide-done-pc[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
   html[data-office] #detail-filters { border-top: 1px solid var(--color-slate-300); }
-  html[data-office] .office-th { display: grid; grid-template-columns: 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; align-items: center; height: 36px; background: var(--solid); color: var(--paper); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
+  html[data-office] .office-th { display: grid; grid-template-columns: 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; align-items: center; height: 36px; background: var(--solid); color: var(--on); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
   html[data-office] .office-th > span { padding: 0 12px; }
   html[data-office] .office-th > span:nth-child(n + 3) { padding: 0; text-align: center; }
 
@@ -192,7 +196,7 @@
   html[data-office] :is(#quick-chips, #prize-chips) { padding: 4px 0 16px; }
   html[data-office] :is(#quick-chips, #prize-chips) button { height: 34px; margin: 0; padding: 0 12px; font-size: 14px; font-weight: 500; transition: none; }
   html[data-office] :is(#quick-chips, #prize-chips) button :is(svg, i[class^='pz-']) { display: none; }
-  html[data-office] :is(#quick-chips, #prize-chips) button[data-active='true'] { background: var(--solid); color: var(--paper); font-weight: 600; }
+  html[data-office] :is(#quick-chips, #prize-chips) button[data-active='true'] { background: var(--solid); color: var(--on); font-weight: 600; }
   html[data-office] #home-side #home-picks { margin: 0; }
   html[data-office] #home-side .coupons { display: block; border: 0; }
   html[data-office] #home-side .coupon { padding: 9px 4px 10px 12px; }
@@ -200,16 +204,11 @@
   html[data-office] #home-side .coupon:not([hidden]) { grid-template: 'd s' auto 'a a' auto 'n n' auto / minmax(0, 1fr) auto; gap: 1px 8px; }
   html[data-office] #home-side .coupon > p:first-child span { font-size: 13px; }
 }
+@media (width < 1320px) {
+  html[data-office] #new-note { display: none; }
+}
 @media (900px <= width < 1320px) {
   html[data-office] #home-board { grid-template-columns: 180px minmax(0, 1fr); column-gap: 18px; }
   html[data-office] :is(.office-th, .event-card) { --c-how: 112px; --c-when: 92px; }
   html[data-office] :is(.ec-how, .ec-when) small { display: block; margin: 0; }
-}
-
-/* 1024px 부터: 폭 0 으로 두고 왼쪽으로 넘치게 해 검색창·찜완료가 원래 자리에 그대로 있게 한다 (-52px = 옆 간격 40 + 틈 12) */
-@media (width >= 1024px) {
-  .office-pick { width: 0; margin-right: -40px; translate: -12px; }
-  html[data-office] .office-pick { margin-right: -24px; }
-  /* 켜고 꺼도 토글이 같은 자리에 있게, 줄어든 간격만큼 채운다 */
-  html[data-office] #head-search { margin-right: 16px; }
 }

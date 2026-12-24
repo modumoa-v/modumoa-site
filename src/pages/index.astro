@@ -403,7 +403,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (phone) {
         var bar = document.getElementById('result-bar');
         var box = document.getElementById('detail-filters');
-        document.querySelector('.office-pick').before(bar);
+        document.querySelector('#head-search').before(bar);
         if (box) document.getElementById('phone-quick').before(box), box.prepend(document.getElementById('search-form')); // 검색창은 상세필터 맨 위에
       }
       // 기본과 다른 정렬을 골라 둔 방문자: 전체 카드를 받아 다시 늘어놓을 때까지 목록을 흐리게 둔다 (순서가 눈앞에서 뒤바뀌지 않게).
@@ -1165,7 +1165,7 @@ const LEVEL_HELP: Record<string, string> = {
     const onNarrow = () => {
       const bar = document.getElementById('result-bar')!;
       const quick = document.getElementById('phone-quick')!;
-      if (narrow.matches) document.querySelector('.office-pick')!.before(bar);
+      if (narrow.matches) document.querySelector('#head-search')!.before(bar);
       else quick.before(bar);
       if (detailBox) narrow.matches ? quick.before(detailBox) : document.getElementById('filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
