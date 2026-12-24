@@ -64,12 +64,19 @@ function wideTable(all: string): string {
   });
 }
 
+/** 끝의 「저라면 이것부터」가 위에서 이미 소개한 이벤트뿐이면 표시해 둔다 (폰에서는 되풀이하지 않는다) */
+function again(all: string, h: string, list: string, at: number, html: string): string {
+  const ids = [...list.matchAll(/\/deal\/\d+\//g)].map((m) => m[0]);
+  return ids.every((id) => html.slice(0, at).includes(id)) ? all.replace(h, `${h} class="article-again"`).replace('<ol class="article-ranks">', '<ol class="article-ranks article-again">') : all;
+}
+
 const body = Astro.props.html
   .replace(/<ol>((?:(?!<[ou]l>)[\s\S])*?)<\/ol>/g, list('ol', 'article-ranks', RANK, rankItem))
   .replace(/<ul>((?:(?!<[ou]l>)[\s\S])*?)<\/ul>/g, list('ul', 'article-pairs', PAIR, pairItem))
   .replace(/<table>(?=\s*<thead>\s*<tr>\s*<th[^>]*>[^<]*<\/th>\s*<th[^>]*>[^<]*<\/th>\s*<\/tr>)/g, '<table class="article-two">')
   .replace(/<table>[\s\S]*?<\/table>/g, wideTable)
   .replace(/<p><strong>팁<\/strong> /g, '<p class="article-tip"><strong>팁</strong> ')
+  .replace(/(<h2[^>]*)>저라면[^<]*<\/h2>\s*(<ol class="article-ranks">[\s\S]*?<\/ol>)/g, again)
   .replace(/ (TOP \d+)<\/h2>/g, ' <span class="article-top">$1</span></h2>');
 ---
 

@@ -4,7 +4,7 @@ import { BUILD_DATE, formatUpdatedAt } from '../lib/events';
 
 const year = BUILD_DATE.slice(0, 4);
 // 세 열: 이벤트 · 금융·혜택 · 안내. 구독·기록 주소는 맨 아래 한 줄로 둔다
-// 폰은 아래 메뉴에 있는 것(전체 이벤트·퀴즈·오늘의 정리·찜·완료)을 빼고 세 줄로 둔다 — 「오늘 마감」은 맨 아래 줄로
+// 폰은 안내 네 개만 둔다. 나머지는 아래 메뉴와 그 안의 화면에 있다
 const COLS = [
   {
     title: '이벤트',
@@ -36,8 +36,7 @@ const COLS = [
 ];
 /** 맨 아래 작은 글씨 한 줄 — 기록·구독 주소 (채널 주소는 설정했을 때만) */
 const SMALL = [
-  { href: '/events/today/', label: '오늘 마감', only: 'sm:hidden' },
-  { href: '/my/', label: '찜·완료', only: 'max-sm:hidden' },
+  { href: '/my/', label: '찜·완료' },
   { href: '/calendar.ics', label: '마감 달력 구독 (.ics)' },
   { href: '/rss.xml', label: 'RSS' },
   ...(INTEGRATIONS.telegramUrl ? [{ href: INTEGRATIONS.telegramUrl, label: '텔레그램 채널' }] : []),
@@ -46,13 +45,13 @@ const SMALL = [
 ---
 
 <footer id="site-footer" class="max-sm:relative mt-16 border-t max-sm:mt-8 border-slate-200 bg-white max-sm:bg-(--paper)">
-  <div class="mx-auto max-w-site px-4 py-10 max-sm:pb-5 max-sm:pt-4 sm:px-6">
-    <div class="grid gap-8 max-sm:gap-2 lg:grid-cols-[1.3fr_2fr]">
+  <div class="mx-auto max-w-site px-4 py-10 max-sm:pb-4 max-sm:pt-2.5 sm:px-6">
+    <div class="grid gap-8 max-sm:block lg:grid-cols-[1.3fr_2fr]">
       <div class="max-w-xl">
         <div class="max-sm:hidden">
           <span class="text-2xl font-black tracking-[-0.08em] text-(--brand)">{SITE.name}</span>
         </div>
-        <p class="mt-3 text-sm leading-relaxed text-slate-600 max-sm:mt-0 max-sm:text-[13px] max-sm:text-pretty max-sm:text-slate-500">
+        <p class="mt-3 text-sm leading-relaxed text-slate-600 max-sm:hidden">
           모두모아는 공개된 이벤트·혜택 정보를 정리해 제공하는 비공식 정보 사이트입니다. 각 이벤트의 응모 조건·당첨·개인정보 처리는 주최사(원문 공지)의
           책임이며, 응모 전 반드시 원문 공지를 확인해 주세요.
         </p>
@@ -62,7 +61,7 @@ const SMALL = [
       <nav class="grid text-[13.5px] max-[350px]:text-[12.5px] sm:grid-cols-3 sm:gap-6 sm:text-sm" aria-label="바닥글 메뉴">
         {
           COLS.map((col, i) => (
-            <div class:list={[i === 0 && 'max-sm:hidden']}>
+            <div class:list={[i < 2 && 'max-sm:hidden']}>
               <p class="text-xs font-semibold tracking-wider text-slate-400 max-sm:sr-only">{col.title}</p>
               <ul class="max-sm:flex max-sm:flex-wrap max-sm:gap-x-4 max-[350px]:gap-x-3 sm:mt-2 sm:space-y-1.5">
                 {col.links.map((l) => (
@@ -79,18 +78,19 @@ const SMALL = [
       </nav>
     </div>
     <div class="mt-8 border-t border-slate-100 pt-4 text-xs leading-relaxed text-slate-400 max-sm:mt-0 max-sm:border-0 max-sm:pt-0 max-sm:text-slate-500">
-      <ul class="-ml-1 mb-2 flex flex-wrap items-center gap-x-1 text-slate-500 max-sm:ml-0 max-sm:gap-x-4 max-sm:text-[13.5px] max-sm:text-slate-600" aria-label="기록·구독">
+      <ul class="-ml-1 mb-2 flex flex-wrap items-center gap-x-1 text-slate-500 max-sm:hidden" aria-label="기록·구독">
         {
           SMALL.map((l) => (
-            <li class={'only' in l ? l.only : undefined}>
-              <a class="inline-flex min-h-9 items-center px-1 max-sm:min-h-8 max-sm:px-0 underline-offset-2 hover:text-emerald-700 hover:underline" href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
+            <li>
+              <a class="inline-flex min-h-9 items-center px-1 underline-offset-2 hover:text-emerald-700 hover:underline" href={l.href} rel={l.href.startsWith('http') ? 'noopener' : undefined}>
                 {l.label}
               </a>
             </li>
           ))
         }
       </ul>
-      © {year} {SITE.name}. 정보 제공 목적의 페이지이며 특정 금융상품·서비스의 가입을 권유하지 않습니다.<span class="max-sm:hidden"> 금리·캐시백·지원금은 변동될 수 있으니 신청 전 해당
+      <p class="sm:hidden">비공식 정보 사이트입니다. 응모 전 원문을 확인해 주세요.<br />© {year} {SITE.name}. 금융상품 가입을 권유하지 않습니다.</p>
+      <span class="max-sm:hidden">© {year} {SITE.name}. 정보 제공 목적의 페이지이며 특정 금융상품·서비스의 가입을 권유하지 않습니다. 금리·캐시백·지원금은 변동될 수 있으니 신청 전 해당
       기관의 공식 안내를 확인하세요.</span>
     </div>
   </div>
