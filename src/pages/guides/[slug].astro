@@ -27,7 +27,7 @@ export async function getStaticPaths() {
     // 같은 묶음을 먼저, 그다음은 읽는 순서대로 이어지는 글
     const next = [...guides.slice(i + 1), ...guides.slice(0, i)];
     const rest = [...next.filter((g) => g.data.category === post.data.category), ...next.filter((g) => g.data.category !== post.data.category)];
-    return { params: { slug: post.id }, props: { post, others: rest.slice(0, 3), more: rest.slice(0, 4) } };
+    return { params: { slug: post.id }, props: { post, others: rest.slice(0, 2), more: rest.slice(0, 4) } };
   });
 }
 
@@ -37,6 +37,11 @@ interface Props {
   more: GuidePost[];
 }
 const { post, others, more } = Astro.props;
+/** 글 끝 「함께 보면 좋은 페이지」: 같은 묶음의 가이드 둘과 날마다 바뀌는 두 화면 */
+const PAGES = [
+  { href: '/quiz/', name: '오늘의 퀴즈 정답', pic: 'puzzle' as const },
+  { href: '/daily/', name: '오늘의 이벤트 정리', pic: 'calendar' as const },
+];
 const { Content, headings } = await render(post);
 const { title, description, category, published, updated, faq, event_tags, calc, sources, sample } = post.data;
 const path = `/guides/${post.id}/`;
@@ -89,7 +94,7 @@ const jsonLd = [
       <header class="article-head article-head-guide mt-4">
         <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{h1Main}{h1Tail && <><span class="article-dash"> — </span><span class="article-tail">{h1Tail}</span></>}</h1>
         <TitleFit />
-        <svg class="article-only-phone article-face" viewBox="0 0 64 64" aria-hidden="true"><Fragment set:html={picSprite([guidePic(post.id), ...others.map((g) => guidePic(g.id))])} /><use href={`#g-${guidePic(post.id)}`} /></svg>
+        <svg class="article-only-phone article-face" viewBox="0 0 64 64" aria-hidden="true"><Fragment set:html={picSprite([guidePic(post.id), ...others.map((g) => guidePic(g.id)), ...PAGES.map((p) => p.pic)])} /><use href={`#g-${guidePic(post.id)}`} /></svg>
         <p class="article-kind mt-2 text-xs font-bold text-emerald-700">{category}</p>
         <p class="article-desc mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>
         <p class="article-by mt-2 text-xs text-slate-400">
@@ -181,13 +186,22 @@ const jsonLd = [
     {
       others.length > 0 && (
         <section class="article-more article-next mt-10" aria-labelledby="other-heading">
-          <h2 id="other-heading" class="text-lg font-extrabold tracking-tight text-slate-900">이어서 읽기</h2>
+          <h2 id="other-heading" class="text-lg font-extrabold tracking-tight text-slate-900">함께 보면 좋은 페이지</h2>
           <ul class="mt-3 divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white">
             {others.map((g) => (
               <li>
                 <a href={`/guides/${g.id}/`} class="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-slate-50">
                   <svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${guidePic(g.id)}`} /></svg>
                   <span class="font-semibold text-slate-800">{guideShort(g)}{g.data.title.includes(' — ') && <span class="article-cut"> — {g.data.title.split(' — ').slice(1).join(' — ')}</span>}</span>
+                  <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
+                </a>
+              </li>
+            ))}
+            {PAGES.map((p) => (
+              <li>
+                <a href={p.href} class="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-slate-50">
+                  <svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${p.pic}`} /></svg>
+                  <span class="font-semibold text-slate-800">{p.name}</span>
                   <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
                 </a>
               </li>

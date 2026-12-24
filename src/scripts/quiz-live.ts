@@ -83,6 +83,7 @@ if (box?.textContent && tpl) {
   const draw = (date: string, items: QuizSlot[], at: string) => {
     const today = kstToday().iso;
     const { apps, rest } = groupApptech(items);
+    box!.dataset.date = date; // 복사할 글의 날짜 (share-copy.ts)
     text('[data-quiz-date]', `${date.slice(0, 4)}년 ${monthDay(date)}`);
     const time = $('[data-quiz-time]');
     if (time && Date.parse(at) > Date.parse(base.updatedAt)) {

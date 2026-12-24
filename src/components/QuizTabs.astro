@@ -1,7 +1,7 @@
 ---
 /**
  * 퀴즈 화면끼리 오가는 단추: 전체 · 앱별 화면 (src/pages/quiz.astro · quiz/[app].astro).
- * 폰에서는 화면 폭을 나눠 채워 늘 한 줄로 두고, 색 없이 고른 것만 먹색이다 (styles/phone/quiz.css).
+ * 폰에는 「전체」가 없다: 전체 화면에서는 네 앱에 모두 불이 들어와 있고, 하나를 고르면 그 앱만 켜진다. 켜진 앱을 다시 누르면 전체로 돌아간다 (styles/phone/quiz.css).
  * 평소에는 앱 색의 점만 보이고, 마우스를 올리거나 고르면 단추 전체가 그 앱의 색이 된다 (PC 에서 고른 단추는 먹색).
  */
 import { APPTECH_APPS } from '../lib/apptech';
@@ -15,7 +15,7 @@ const tabs = [
 ];
 ---
 
-<nav class="quiz-tabs mt-4 flex flex-wrap gap-2 max-sm:mt-0 max-sm:flex-nowrap max-sm:gap-1" aria-label="앱별 퀴즈 정답">
+<nav data-all={!current || undefined} class="quiz-tabs mt-4 flex flex-wrap gap-2 max-sm:mt-0 max-sm:flex-nowrap max-sm:gap-1" aria-label="앱별 퀴즈 정답">
   {tabs.map((t) => (
     <a
       href={t.href}
@@ -26,3 +26,9 @@ const tabs = [
     >{t.key && <span class="size-2 shrink-0 rounded-full bg-(--c) transition-colors group-hover:bg-(--ink) group-aria-[current=page]:bg-(--ink)" aria-hidden="true" />}{t.label}</a>
   ))}
 </nav>
+{current && (
+  <script is:inline>
+    // 폰: 켜진 앱을 다시 누르면 전체로 (PC 는 「전체」 단추가 따로 있다)
+    if (innerWidth < 640) (function (a) { a.href = '/quiz/'; a.setAttribute('aria-label', a.textContent.trim() + ' 선택됨, 누르면 전체 보기'); })(document.querySelector('.quiz-tabs > [aria-current]'));
+  </script>
+)}

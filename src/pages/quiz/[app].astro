@@ -8,6 +8,7 @@ import { apptechDays, dailyPosts } from '../../lib/content';
 import { APPTECH_APPS, fullRow, groupRows, quizName } from '../../lib/apptech';
 import '../../styles/pc/quiz.css';
 import '../../styles/phone/quiz.css';
+import ShareCopy from '../../components/ShareCopy.astro';
 import QuizLive from '../../components/QuizLive.astro';
 import QuizCard from '../../components/QuizCard.astro';
 import QuizPast from '../../components/QuizPast.astro';
@@ -64,6 +65,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
 
     <section class="quiz-body mt-3" aria-label="오늘 정답">
+      <ShareCopy label="카톡 복사" track={`${app.label} 정답 카톡 복사`} quiz={app.label} hidden={!today} />
       <div class="quiz-full grid gap-3">
         <QuizCard group={app.key} app={app.label} label="오늘 정답" color={app.color} rows={groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))).rows}>
           <p id="quiz-none" hidden={Boolean(today)} class="px-4 py-4 text-[15px] leading-relaxed text-slate-700 max-sm:px-3.5">

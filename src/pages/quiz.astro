@@ -10,6 +10,7 @@ import { APPTECH_APPS, REST, basisText, briefRow, fullRow, groupApptech, groupRo
 import '../styles/pc/quiz.css';
 import '../styles/phone/quiz.css';
 import { placeGroups, unitsOf } from '../scripts/quiz-split';
+import ShareCopy from '../components/ShareCopy.astro';
 import QuizLive from '../components/QuizLive.astro';
 import QuizCard from '../components/QuizCard.astro';
 import QuizHead from '../components/QuizHead.astro';
@@ -95,6 +96,7 @@ const jsonLd = [
 
     <!-- 앱마다 한 묶음. 여기서는 퀴즈 이름과 정답만 보여 주고, 문제·회차·지난 정답은 앱별 화면에서 보여 준다 -->
     <section id="app-quiz" class="quiz-body mt-3" aria-label="앱별 정답" data-track-section="quiz-apptech">
+      <ShareCopy label="전체 카톡 복사" track="오늘 정답 카톡 복사" quiz="" hidden={answered.length === 0} />
       <div class="quiz-all grid gap-3">
         {groups.map((g) => <QuizCard group={g.key} app={g.app} label={g.label} color={g.color} rows={g.rows} hidden={g.rows.length === 0} place={places[g.key]} href={g.key === REST.key ? undefined : `/quiz/${g.key}/`} />)}
       </div>
