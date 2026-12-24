@@ -31,13 +31,15 @@
   .daily-story h2 { font-size: clamp(30px, 3.05vw, 44px); font-weight: 850; line-height: 1.24; letter-spacing: -0.065em; text-wrap: balance; }
   /* 줄은 「·」 뒤에서만 바꾼다 */
   .daily-story h2 > span { display: inline-block; max-width: 100%; }
-  .daily-summary { max-width: 440px; margin-top: 17px; color: var(--soft); font-size: 17px; line-height: 1.65; text-wrap: balance; }
+  .daily-summary { max-width: 440px; margin: 17px 0 22px; color: var(--soft); font-size: 17px; line-height: 1.65; text-wrap: balance; }
   .daily-read { display: inline-flex; align-items: center; gap: 24px; height: 52px; margin-top: auto; padding: 0 23px 0 25px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 750; }
   .daily-story:hover .daily-read { background: #383832; }
   .daily-read::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
   .daily-read:focus-visible { outline: none; }
   .daily-read:focus-visible::after { outline: 3px solid var(--brand); outline-offset: 3px; }
   /* 제목의 첫 경품에 맞춘 그림 (lib/dailyArt.ts) */
+  /* 그림과 절취선은 링크 위에 겹치므로 눌러도 아래 링크가 받게 한다 */
+  .daily-art, .daily-stub { pointer-events: none; }
   .daily-art { position: absolute; top: 50%; right: calc(var(--stub) - 2px); width: 350px; height: 330px; translate: 0 -50%; }
   .daily-art > svg { display: block; width: 100%; height: 100%; }
   .daily-stub { position: absolute; inset: 0 0 0 auto; width: var(--stub); border-left: 1.5px dashed rgb(35 35 32 / 0.32); }
