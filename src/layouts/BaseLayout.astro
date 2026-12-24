@@ -18,6 +18,8 @@ export interface Props {
   title: string;
   /** 메뉴 화면: 「모두모아 | 화면 이름」 꼴로 사이트 이름을 앞에 둔다. 상세·글은 여러 탭을 열었을 때 구분되게 내용을 앞에 둔다 */
   brandFirst?: boolean;
+  /** 공유 미리보기(og·twitter)에만 쓰는 제목. 없으면 <title> 과 같다 */
+  ogTitle?: string;
   description: string;
   /** 사이트 내 경로 (예: "/", "/deal/123/") — canonical·og:url 계산용 */
   path: string;
@@ -41,6 +43,7 @@ export interface Props {
 const {
   title,
   brandFirst = false,
+  ogTitle,
   description,
   path,
   tab = 'deals',
@@ -176,7 +179,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.locale} />
-    <meta property="og:title" content={fullTitle} />
+    <meta property="og:title" content={ogTitle ?? fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
@@ -188,7 +191,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:title" content={ogTitle ?? fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
