@@ -5,7 +5,7 @@ import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { dailyPosts, guidePosts, hasOwnOg } from '../../lib/content';
 import { DEAL_CARDS, HUB_CARDS, PAGE_CARDS, cardArt, cardTree, dailyCard, guideCard, type Card } from '../../lib/ogCard';
-import { homeCard } from '../../lib/ogHome';
+import { homeArt, homeCard } from '../../lib/ogHome';
 
 /**
  * 공유 미리보기(OG) 그림을 빌드 때 PNG 로 만든다 (1200×630, 이벤트 상세는 800×420). 런타임 코드는 없다. 모양과 내용은 lib/ogCard.ts, 메인만 lib/ogHome.ts.
@@ -36,7 +36,7 @@ export const GET: APIRoute = async ({ props, params }) => {
   // 1,000장이 넘는 상세는 작게 만든다 (빌드 시간). 크기는 BaseLayout 의 og:image:width 와 같아야 한다
   const small = params.slug!.startsWith('deal/');
   const text = await satori((card ? cardTree(card) : homeCard()) as never, { width: 1200, height: 630, fonts: FONTS });
-  const svg = card ? text.replace(/^<svg[^>]*>/, (open) => open + cardArt(card)) : text;
+  const svg = text.replace(/^<svg[^>]*>/, (open) => open + (card ? cardArt(card) : homeArt));
   // satori 가 글자를 모두 선으로 바꿔 주므로 컴퓨터의 글꼴은 읽지 않는다 (읽으면 한 장에 0.3초가 더 든다)
   const png = new Resvg(svg, { fitTo: { mode: 'width', value: small ? 800 : 1200 }, font: { loadSystemFonts: false } }).render().asPng();
   return new Response(new Uint8Array(png), { headers: { 'Content-Type': 'image/png' } });

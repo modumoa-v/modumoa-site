@@ -371,13 +371,15 @@ const LEVEL_HELP: Record<string, string> = {
       </p>
       <div class="flex shrink-0 items-center gap-2 max-sm:gap-1 sm:contents">
         <!-- 정렬 (이 브라우저에 기억). 선택지·기본값은 src/lib/ui.ts 의 LIST.sorts · LIST.defaultSort -->
-        <label class="relative inline-flex items-center sm:order-1">
+        <label class="relative inline-flex items-center sm:order-1 max-sm:hidden">
           <span class="sr-only">정렬</span>
           <select id="sort-select" class="h-9 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-0 pl-3 pr-8 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 max-sm:pl-2.5 max-sm:pr-6">
             {LIST.sorts.map((o) => <option value={o.key} selected={o.key === LIST.defaultSort}>{o.label}</option>)}
           </select>
           <svg viewBox="0 0 24 24" class="pointer-events-none absolute right-2.5 h-4 w-4 text-slate-400 max-sm:right-1.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </label>
+        <!-- 휴대폰: 고를 것이 둘뿐이라 누르면 바로 바뀐다 (선택 칸을 쓰면 휴대폰의 고르는 창이 화면을 덮는다) -->
+        <button type="button" id="sort-flip" class="sm:hidden" data-label="정렬 바꾸기"><span class="sr-only">정렬: </span><span>{(LIST.defaultSort as string) === 'deadline' ? '마감순' : '추천순'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4" /></svg></button>
         <!-- PC: 완료 숨기기 (상세필터의 「완료 숨김」과 같은 조건) -->
         <button type="button" id="hide-done-pc" class="max-lg:hidden" data-hide-done data-label="완료 숨김" data-active="false" aria-pressed="false">완료 숨기기</button>
         <!-- 휴대폰의 「상세필터」 단추 — 칩 줄의 #filters-toggle 을 대신 누른다. 펼침 상자는 이 줄 바로 아래로 옮겨 온다 -->
@@ -410,18 +412,19 @@ const LEVEL_HELP: Record<string, string> = {
         var s = new URLSearchParams(location.search).get('sort') || localStorage.getItem('modumoa:sort:v2');
         if (s && s !== defaultSort && sortKeys.indexOf(s) !== -1) {
           document.documentElement.dataset.sortWait = '1';
+          document.getElementById('sort-flip').children[1].textContent = s === 'deadline' ? '마감순' : '추천순';
           setTimeout(function () {
             delete document.documentElement.dataset.sortWait;
           }, 4000);
         }
       } catch (e) {}
-      // 조건이 붙은 주소(모아보기에서 넘어온 경우 등): 조건에 맞는 카드가 갖춰질 때까지 목록을 비워 둔다 — 상관없는 카드가 잠깐 보였다 바뀌지 않게.
+      // 조건이 붙은 주소(모아보기에서 넘어온 경우 등)와 다른 정렬을 골라 둔 방문자: 조건에 맞는 카드가 갖춰질 때까지 목록을 비워 둔다 — 상관없는 카드가 잠깐 보였다 바뀌지 않게.
       // 통신이 느리면 1.5초(폰은 6초) 뒤 있는 것부터 보여 준다
       try {
         var nav = performance.getEntriesByType('navigation')[0];
         var spot = nav && nav.type === 'back_forward' && history.state && history.state.spot; // 펼쳐 둔 목록으로 돌아온 경우
         var asked = new URLSearchParams(location.search);
-        if (['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (phone && history.state && history.state.q) || (spot && spot.n > firstPaint)) {
+        if (['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (phone && history.state && history.state.q) || (spot && spot.n > firstPaint) || document.documentElement.dataset.sortWait) {
           document.documentElement.dataset.filterWait = '1';
           setTimeout(function () {
             delete document.documentElement.dataset.filterWait;
@@ -725,6 +728,9 @@ const LEVEL_HELP: Record<string, string> = {
     const pickSort = (v: string | null) => (v && SORT_KEYS.includes(v) ? v : '');
     let sortKey = pickSort(params.get('sort')) || pickSort(readText(SORT_KEY)) || SERVER_SORT;
     if (sortSelect) sortSelect.value = sortKey;
+    const sortFlip = document.getElementById('sort-flip');
+    const nameSort = () => { if (sortFlip) sortFlip.children[1].textContent = sortKey === 'deadline' ? '마감순' : '추천순'; };
+    nameSort();
     /** 나머지 카드를 끝내 못 불러왔는지 — 그때는 가진 카드만으로 정렬한다 */
     let restFailed = false;
     const sortReady = () => delete document.documentElement.dataset.sortWait;
@@ -1057,7 +1063,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (titleCount && !loading) titleCount.textContent = String(knownTotal);
       if (doneCount) doneCount.textContent = loading ? '…' : String(knownTotal);
       if (totalEl) totalEl.hidden = !filtering;
-      if (!loading && (loaded || restFailed || limit <= cards.length)) delete document.documentElement.dataset.filterWait;
+      if (!loading && canSort && (loaded || restFailed || limit <= cards.length)) delete document.documentElement.dataset.filterWait;
       if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading || few;
       // 다 받지 못했으면 「없다」고 하지 않는다
       const partial = restFailed && !loaded;
@@ -1193,7 +1199,13 @@ const LEVEL_HELP: Record<string, string> = {
     sortSelect?.addEventListener('change', () => {
       sortKey = pickSort(sortSelect.value) || SERVER_SORT;
       writeText(SORT_KEY, sortKey);
+      nameSort();
       update();
+    });
+    sortFlip?.addEventListener('click', () => {
+      if (!sortSelect) return;
+      sortSelect.value = SORT_KEYS[(SORT_KEYS.indexOf(sortKey) + 1) % SORT_KEYS.length];
+      sortSelect.dispatchEvent(new Event('change', { bubbles: true }));
     });
     for (const b of hideDoneBtns) {
       b.addEventListener('click', () => {

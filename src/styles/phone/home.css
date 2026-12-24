@@ -12,7 +12,8 @@
   #result-bar:has(#phone-clear:not([hidden])) em { color: var(--brand); font-weight: 740; }
   #result-count [data-what] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #phone-clear { display: none; }
-  #sort-select { field-sizing: content; height: 44px; padding: 0 20px 0 6px; border: 0; background: none; box-shadow: none; color: var(--color-slate-700); font-size: 15px; font-weight: 600; }
+  #sort-flip { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 6px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; }
+  #sort-flip > svg { width: 16px; height: 16px; color: var(--color-slate-500); }
   #filters-toggle-m { gap: 1px; height: 44px; padding: 0 6px; border: 0; background: none; color: var(--color-slate-700); font-size: 15px; font-weight: 600; }
   /* 고른 조건이 있으면 글자가 주홍이 되므로 숫자는 뺀다 */
   #filters-toggle-count-m:not([hidden]) { display: none; }

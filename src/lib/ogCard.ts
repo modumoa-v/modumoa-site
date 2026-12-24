@@ -1,7 +1,7 @@
 /**
  * 카카오톡 등에 뜨는 공유 카드 그림(1200×630)의 모양과 내용. 그림은 src/pages/og/[...slug].png.ts 가 빌드 때 만든다.
  * 메신저가 가운데만 정사각형으로 잘라 작게 보여 주기도 하므로, 그림과 글자는 가운데 630px 안에 두고
- * 양옆에는 잘려도 되는 절취선과 바코드만 둔다. 지난 숫자가 남지 않게 날마다 바뀌는 건수는 넣지 않는다.
+ * 그 밖에는 잘려도 되는 절취선과 바코드만 둔다. 사이트의 티켓처럼 오른쪽 한쪽만 뜯는 모양이다. 지난 숫자가 남지 않게 날마다 바뀌는 건수는 넣지 않는다.
  */
 import { createHash } from 'node:crypto';
 import self from './ogCard.ts?raw';
@@ -157,13 +157,19 @@ export function fit(title: string, width: number, height: number): { size: numbe
   return { size: 42, lines: [`${[...title].slice(0, 32).join('')}…`] };
 }
 
-const BARS = [0, 9, 19, 32, 40, 53, 60, 76, 86, 93, 108, 115, 125, 139, 150, 160, 168, 179, 194, 201, 216, 224, 232, 248, 259, 269, 276, 291, 302, 309, 324].map((y, i) => `<path d="M0 ${y}h76v${[4, 3, 9, 3, 5, 3, 11][i % 7]}H0Z"/>`).join('');
-const stub = (x: number): string =>
-  `<circle cx="${x}" cy="28" r="23" fill="${PAPER}"/><circle cx="${x}" cy="602" r="23" fill="${PAPER}"/><path d="M${x} 65V565" stroke="${INK}" stroke-opacity=".45" stroke-width="3" stroke-dasharray="12 10"/>`;
-const back = (color: string): string =>
-  `<path fill="${PAPER}" d="M0 0h1200v630H0Z"/><rect x="30" y="28" width="1140" height="574" rx="30" fill="${color}"/>${stub(206)}${stub(994)}<g fill="${INK}"><g transform="translate(80 151)">${BARS}</g><g transform="translate(1120 479) rotate(180)">${BARS}</g></g>`;
+const BARS = [0, 9, 19, 32, 40, 53, 60, 76, 86, 93, 108, 115, 125, 139, 150, 160, 168, 179, 194, 201, 216, 224, 232, 248, 259, 269, 276, 291, 302, 309, 324].map((y, i) => `<path d="M0 ${y}h68v${[4, 3, 9, 3, 5, 3, 11][i % 7]}H0Z"/>`).join('');
+/** 사이트의 티켓과 같은 모양: 오른쪽만 뜯는 한 장 */
+export const ticketBack = (color: string): string =>
+  `<path fill="${PAPER}" d="M0 0h1200v630H0Z"/><rect x="26" y="26" width="1148" height="578" rx="34" fill="${color}"/><circle cx="1042" cy="26" r="22" fill="${PAPER}"/><circle cx="1042" cy="604" r="22" fill="${PAPER}"/><path d="M1042 62V568" stroke="${INK}" stroke-opacity=".4" stroke-width="3" stroke-dasharray="10 8"/><g fill="${INK}" transform="translate(1074 149)">${BARS}</g>`;
+/** 그림 옆의 반짝임 (가운데 x, y, 크기) */
+export const spark = (x: number, y: number, size: number, fill: string): string =>
+  `<path transform="translate(${x - size / 2} ${y - size / 2}) scale(${size / 50})" d="M24 3C22 19 17 23 3 26C17 29 22 34 24 49C27 34 31 29 45 26C31 23 27 19 24 3Z" fill="${fill}" stroke="${INK}" stroke-width="3.8" stroke-linejoin="round"/>`;
+const RAYS = `<path d="M480 166l-18-8M478 184l-21 4" fill="none" stroke="${INK}" stroke-width="4.5" stroke-linecap="round"/>`;
+/** 사이트 아이콘과 같은 표시 (100×100) */
+export const MARK = `<rect width="100" height="100" rx="24" fill="${CORAL}"/><path d="M13 26H33L50 50V75H13V60A7 7 0 0 0 13 46Z" fill="${PAPER}"/><path d="M50 50L67 26H87V46A7 7 0 0 0 87 60V75H50Z" fill="${YELLOW}"/>`;
 /** 글자 밑에 깔 티켓과 경품 그림. satori 를 거치면 그림을 다시 풀어 읽느라 느려서 SVG 에 바로 끼운다 */
-export const cardArt = ({ pic, color }: Card): string => back(color) + picSvg(pic).replace('<svg ', '<svg x="504" y="40" width="192" height="192" ');
+export const cardArt = ({ pic, color }: Card): string =>
+  `${ticketBack(color)}${RAYS}${spark(476, 106, 34, PAPER)}${spark(724, 204, 32, color === YELLOW ? PAPER : YELLOW)}${picSvg(pic).replace('<svg ', '<svg x="504" y="44" width="192" height="192" ')}<g transform="translate(515 535) scale(.38)">${MARK}</g>`;
 
 const box = (style: Record<string, unknown>, children?: unknown) => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 const line = (top: number, height: number, style: Record<string, unknown>, text: string) =>
@@ -181,6 +187,6 @@ export function cardTree({ title, tag, by }: Card) {
       lines.map((l) => box({}, l.replace(/\u00a0/g, ' '))),
     ),
     by ? line(464, 44, { fontSize: bySize, fontWeight: 400 }, by) : null,
-    line(532, 44, { color: CORAL, fontSize: 40, fontWeight: 700, letterSpacing: '-0.07em' }, '모두모아'),
+    line(532, 44, { left: 308, color: CORAL, fontSize: 38, fontWeight: 700, letterSpacing: '-0.062em' }, '모두모아'),
   ]);
 }

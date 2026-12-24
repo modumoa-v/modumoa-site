@@ -63,6 +63,8 @@ const {
 const canonical = new URL(path, Astro.site).toString();
 // 메뉴 화면은 사이트 이름을 앞에, 그 밖에는 뒤에 붙인다. 너무 긴 제목은 그대로 둔다
 const fullTitle = brandFirst ? `${SITE.name} | ${title}` : title.length > 64 ? title : `${title} | ${SITE.name}`;
+/** 공유 제목은 어느 화면이든 「모두모아 | 」로 시작한다 — 카카오톡 카드에는 사이트 이름 칸이 없다 */
+const shareTitle = `${SITE.name} | ${(ogTitle ?? title).replace(/^모두모아\s*[—|]\s*/, '')}`;
 /** 아이콘 그림이 바뀌면 주소도 바뀐다 — 브라우저가 옛 아이콘을 오래 붙들고 있지 않게 */
 const iconV = createHash('md5').update(iconSvg).digest('hex').slice(0, 6);
 /** 메인 공유 그림도 모양이 바뀌면 주소가 바뀐다 — 메신저가 저장해 둔 옛 그림을 계속 쓰지 않게 */
@@ -233,19 +235,19 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.locale} />
-    <meta property="og:title" content={ogTitle ?? title} />
+    <meta property="og:title" content={shareTitle} />
     <meta property="og:description" content={ogDescription ?? description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
     <meta property="og:image:width" content={String(ogW)} />
     <meta property="og:image:height" content={String(ogH)} />
-    <meta property="og:image:alt" content={ogTitle ?? title} />
+    <meta property="og:image:alt" content={shareTitle} />
     {published && <meta property="article:published_time" content={published} />}
     {(modified || published) && <meta property="article:modified_time" content={modified ?? published} />}
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={ogTitle ?? title} />
+    <meta name="twitter:title" content={shareTitle} />
     <meta name="twitter:description" content={ogDescription ?? description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
