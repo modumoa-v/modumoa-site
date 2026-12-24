@@ -30,7 +30,6 @@ const posts = await dailyPosts();
 
 // 대표 글: 가장 최근의 「이벤트 정리」
 const roundup = posts.find(isRoundup);
-const roundupIsToday = roundup?.data.date === BUILD_DATE;
 const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
 // 큰 티켓: 그날 글마다 한 장. 첫 장만 펼쳐 두고 나머지는 줄로 접는다. 소개 글은 첫 문장만 적고,
 // 제목은 「무료 경품 이벤트 — 내용」의 뒤쪽만 크게 적으며, 그림은 그 제목에 처음 나오는 경품으로 고른다
@@ -90,6 +89,9 @@ const phoneFresh = three(isNewToday);
 const ARCHIVE_FIRST = 6;
 
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
+// 화면 제목의 날짜는 티켓에 담긴 글의 날짜다 (자정이 지나 새 글이 오르기 전에는 어제)
+const storyDate = roundup?.data.date ?? BUILD_DATE;
+const headDate = `${storyDate.slice(0, 4)}년 ${formatMonthDay(storyDate)}`;
 const title = `${fullDate} 오늘의 정리`;
 const description = `${fullDate} 이벤트 정리 글과 정답이 확인된 퀴즈 ${quizAll.length}건, 오늘 마감되는 이벤트를 한곳에 모았습니다. 날짜별 지난 글도 볼 수 있습니다.`;
 const trail = [
@@ -111,7 +113,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} phone="root" />
     <header class="daily-top mt-4">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span class="max-sm:sr-only">{fullDate}</span> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span class="max-sm:sr-only">{headDate}</span> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>
       <p class="daily-deck mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:contents">
         <time data-bar-time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
       </p>
