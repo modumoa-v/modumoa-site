@@ -20,11 +20,6 @@
     background: var(--tint);
     color: var(--ink);
   }
-  /* 티켓 오른쪽 위의 공유 (메인 추천 티켓의 찜과 같은 자리) */
-  .deal-face { position: relative; display: grid; }
-  .deal-share { position: absolute; z-index: 1; top: 8px; right: 8px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--ink); }
-  .deal-share svg { width: 21px; height: 21px; }
-  .deal-share:hover { background: color-mix(in srgb, var(--ink) 9%, transparent); }
   .deal-coupon::before, .deal-coupon::after { content: ''; position: absolute; right: calc(var(--stub) - 10px); width: 20px; height: 20px; border-radius: 50%; background: var(--paper); }
   .deal-coupon::before { top: -10px; }
   .deal-coupon::after { bottom: -10px; }
