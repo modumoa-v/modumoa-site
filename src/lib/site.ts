@@ -15,7 +15,7 @@ export const SITE = {
 
 /** 외부 서비스 식별자 — 전부 선택값. 비어 있으면 관련 태그 자체가 출력되지 않는다 */
 export const INTEGRATIONS = {
-  adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) || '',
+  adsenseClient: (env.PUBLIC_ADSENSE_CLIENT as string | undefined) || 'ca-pub-1589395529602162',
   /** Google 애널리틱스 4 측정 ID (G-…) */
   gaId: (env.PUBLIC_GA_ID as string | undefined) || '',
   /** Cloudflare 웹 분석 토큰 (쿠키 없는 페이지뷰 집계) */
