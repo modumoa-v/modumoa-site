@@ -159,20 +159,8 @@
   .article-more > div:first-child > a { position: absolute; top: 5px; right: 0; color: var(--brand); font-size: 14px; }
   .article-more > .grid { margin-top: -16px; }
 
-  /* 안내 칸: 제목과 같은 높이에서 시작하고, 고정되는 자리도 같아 스크롤을 시작해도 움직이지 않는다 */
-  .article-aside {
-    --top: 149px;
-    position: sticky;
-    top: var(--top);
-    display: block;
-    max-height: calc(100vh - var(--top) - 16px);
-    margin: 52px -8px 0 0;
-    padding-top: 6px;
-    overflow-y: auto;
-    scrollbar-gutter: stable;
-  }
-  .article-aside::-webkit-scrollbar { width: 8px; }
-  .article-aside::-webkit-scrollbar-thumb { border-radius: 4px; background: var(--color-slate-300); }
+  /* 안내 칸: 제목과 같은 높이에서 시작한다. 칸 안에 스크롤을 만들지 않고, 목차만 따라온다 (아래 950px 이상) */
+  .article-aside { display: block; margin-top: 52px; padding-top: 6px; }
   .article-aside > * + * { margin-top: 27px; }
   .article-side-head { padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); font-size: 19px; font-weight: 805; line-height: 1.4; letter-spacing: -0.04em; }
   .article-toc ol { padding: 9px 0; }
@@ -211,6 +199,11 @@
 
 /* 두 칸 표는 글 오른쪽에 놓는다 */
 @media (width >= 950px) {
+  /* 목차가 고정되는 자리는 처음 자리와 같아 스크롤을 시작해도 움직이지 않는다. 나머지 링크는 목차 뒤로 올라가며 가려진다 */
+  .article-aside { align-self: stretch; }
+  .article-toc { position: sticky; top: 155px; z-index: 1; background: var(--paper); box-shadow: 0 -90px var(--paper); }
+  .article-toc::after { content: ''; position: absolute; inset: 100% 0 auto; height: 27px; background: linear-gradient(var(--paper) 45%, transparent); }
+  .article-aside > :is(.article-sum, .article-calc) { position: relative; z-index: 2; }
   .article-main .prose-mm > h2 { clear: both; }
   .article-main .prose-mm > .article-two { float: right; width: 42%; margin: 0 0 38px 54px; }
   .article-main .prose-mm > h2 + p:has(+ .article-two) { float: left; width: calc(58% - 54px); margin-bottom: 12px; }
