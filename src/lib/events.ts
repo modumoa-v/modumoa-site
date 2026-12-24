@@ -21,6 +21,8 @@ export interface EventItem {
 
 interface EventsFile {
   updated_at: string;
+  /** 모으는 동안 걸러낸 건수 (선택) */
+  excluded?: number;
   total: number;
   items: EventItem[];
 }
@@ -47,6 +49,8 @@ export const BUILD_DATE = kstDateString();
 
 /** 데이터 갱신 시각 (ISO) */
 export const UPDATED_AT = data.updated_at;
+/** 죽은 링크·중복·조건이 맞지 않아 싣지 않은 건수. 자료에 없으면 0 이고, 화면에도 나오지 않는다 */
+export const EXCLUDED = Number.isInteger(data.excluded) && data.excluded! > 0 ? data.excluded! : 0;
 
 /**
  * 원본 전체 항목 (최근 마감 참고분 포함).

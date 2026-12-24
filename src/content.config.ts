@@ -18,8 +18,8 @@ const daily = defineCollection({
     title: z.string().min(5).max(70),
     description: z.string().min(20).max(170),
     date: ymd,
-    /** roundup: 그날의 이벤트 정리(대표 글) · closing-today: 오늘 마감 TOP · quiz-answers: 퀴즈 정답 모음 · app-quiz: 앱테크·오늘의 퀴즈 · weekly: 주간 정리 · note: 그 외 */
-    kind: z.enum(['roundup', 'closing-today', 'quiz-answers', 'app-quiz', 'weekly', 'note']).default('note'),
+    /** roundup: 그날의 이벤트 정리(대표 글) · closing-today: 오늘 마감 TOP · quiz-answers: 퀴즈 정답 모음 · app-quiz: 앱테크·오늘의 퀴즈 · weekly: 주간 정리 · event: 큰 이벤트 하나를 다룬 글 (event_ids 는 하나) · note: 그 외 */
+    kind: z.enum(['roundup', 'closing-today', 'quiz-answers', 'app-quiz', 'weekly', 'event', 'note']).default('note'),
     /** 이벤트 정리 글의 차수 (1차·2차…). 생략하면 파일명 끝 숫자(-event-roundup-2)를 쓰고, 그것도 없으면 1차 */
     round: z.number().int().min(1).max(9).optional(),
     /** events.json 의 id 목록. 적어 두면 본문 아래에 순서대로 이벤트 목록(정답 포함)이 자동으로 붙는다 */

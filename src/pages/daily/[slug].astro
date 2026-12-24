@@ -42,10 +42,10 @@ const { title, description, date, kind, event_ids, faq } = post.data;
 const apptech = post.data.apptech.filter((q) => q.answer.trim());
 // 처음에는 이만큼만 펼쳐 두고 나머지는 접는다 (내용은 화면 안에 그대로 있다)
 const QUIZ_FIRST = 3;
-// 검색용 제목: 제목에 연도가 없으면 글 날짜의 연도를 앞에 붙인다 (예: 2026년 12월 21일 이벤트 정리 1차 …)
-const seoTitle = /20\d{2}/.test(title) ? title : `${date.slice(0, 4)}년 ${title}`;
+// 검색용 제목: 큰 이벤트 하나를 다룬 글은 그대로 두고, 나머지는 제목에 연도가 없으면 글 날짜의 연도를 앞에 붙인다 (예: 2026년 12월 21일 이벤트 정리 1차 …)
+const seoTitle = kind === 'event' || /20\d{2}/.test(title) ? title : `${date.slice(0, 4)}년 ${title}`;
 // 폰의 큰 제목은 날짜와 「이벤트 정리 2차」를 위쪽 줄에 따로 두므로 그 뒤만 보인다 (글자는 그대로 남는다)
-const [, h1Lead, h1Main] = seoTitle.match(/^(.*? — |\d{4}년 \d+월 \d+일 )(.+)$/) ?? [, '', seoTitle];
+const [, h1Lead, h1Main] = (kind !== 'event' && seoTitle.match(/^(.*? — |\d{4}년 \d+월 \d+일 )(.+)$/)) || [, '', seoTitle];
 // 폰에서 처음에 펼쳐 두는 이벤트 수
 const LIST_FIRST = 6;
 const [dy, dm, dd] = date.split('-').map(Number);

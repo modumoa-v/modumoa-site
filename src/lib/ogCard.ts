@@ -6,7 +6,7 @@
 import { createHash } from 'node:crypto';
 import self from './ogCard.ts?raw';
 import { dailyLabel, guideShort, hasOwnOg, type DailyPost, type GuidePost } from './content';
-import { PAGE_ITEMS, isClosed, type EventItem } from './events';
+import { PAGE_ITEMS, byId, isClosed, type EventItem } from './events';
 import { guidePic } from './guidePic';
 import { HUBS } from './hubs';
 import { dealShare } from './ogText';
@@ -91,6 +91,9 @@ const DEAL_SRC = new Map(DEAL_CARDS);
 /** 정리 글 — 「12월 24일 이벤트 정리」에 회차만 이름표로 붙인다 */
 export const dailyHead = (p: DailyPost): string => p.data.title.split(' — ')[0].replace(/\s*\d+개$/, '');
 export function dailyCard(p: DailyPost): Card {
+  // 큰 이벤트 하나를 다룬 글은 그 경품의 그림과 색을 쓴다
+  const only = p.data.kind === 'event' ? byId(p.data.event_ids[0]) : undefined;
+  if (only) return { ...dealCard(only), title: dailyHead(p), by: undefined };
   const round = dailyLabel(p).match(/\d+차$/)?.[0];
   return { title: dailyHead(p).replace(/\s*\d+차$/, ''), tag: round ?? '매일', pic: 'calendar', color: round === '2차' ? MINT : round === '3차' ? PEACH : YELLOW };
 }

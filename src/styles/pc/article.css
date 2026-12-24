@@ -203,6 +203,7 @@
   .article-aside { position: sticky; top: min(149px, calc(100vh - var(--h, 0px) - 24px)); align-self: start; }
   .article-main .prose-mm > h2 { clear: both; }
   .article-main .prose-mm > .article-two { float: right; width: 42%; margin: 0 0 38px 54px; }
+  .article-daily .article-main .prose-mm > h2 + .article-two { float: none; width: 100%; margin-left: 0; }
   .article-main .prose-mm > h2 + p:has(+ .article-two) { float: left; width: calc(58% - 54px); margin-bottom: 12px; }
   .article-main .prose-mm > h2 + p + .article-two + p { clear: left; margin-top: 0; }
   .article-main .prose-mm::after { content: ''; display: block; clear: both; }
