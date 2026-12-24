@@ -1,5 +1,5 @@
 /*
- * 사무용(흑백) 화면 — 오른쪽 아래의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
+ * 사무용 화면 — 오른쪽 아래의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
  * 640px 이상에서만 쓴다. 폰과 보통 화면은 이 파일의 영향을 받지 않는다. 기능과 자리는 그대로 두고 색과 모양만 바꾼다.
  */
 .office-pick, .office-th { display: none; }
@@ -15,18 +15,19 @@
 
   /* ── 색 ── */
   html[data-office='white'] {
-    --color-slate-50: #f7f7f7; --color-slate-100: #efefef; --color-slate-200: #d6d6d6; --color-slate-300: #bdbdbd; --color-slate-400: #767676; --color-slate-500: #595959; --color-slate-600: #474747; --color-slate-700: #333; --color-slate-800: #222; --color-slate-900: #111;
-    --color-emerald-50: #f5f5f5; --color-emerald-100: #ebebeb; --color-emerald-200: #d4d4d4; --color-emerald-300: #aaa; --color-emerald-400: #777; --color-emerald-500: #333; --color-emerald-600: #262626; --color-emerald-700: #222; --color-emerald-800: #1a1a1a; --color-emerald-900: #111;
-    --paper: #fff; --ink: #111; --color-white: #fff; --solid: #262626; --on: #fff; --flat: #f4f4f4; --brand-soft: #efefef; --brand-line: #bdbdbd; color-scheme: light;
+    /* 업무 화면처럼 흰 바탕 · 푸른 회색 줄 · 파란 강조 */
+    --color-slate-50: #f7f8fa; --color-slate-100: #f0f2f5; --color-slate-200: #dfe3e8; --color-slate-300: #c4cad2; --color-slate-400: #6f7985; --color-slate-500: #5a6470; --color-slate-600: #4c5561; --color-slate-700: #3b434d; --color-slate-800: #2b323a; --color-slate-900: #1f252c;
+    --color-emerald-50: #eef4fb; --color-emerald-100: #e0ebf8; --color-emerald-200: #c3d7ef; --color-emerald-300: #8fb2de; --color-emerald-400: #5b8bc8; --color-emerald-500: #2f6cb3; --color-emerald-600: #2b63a6; --color-emerald-700: #255692; --color-emerald-800: #1f4a7e; --color-emerald-900: #1a3d68;
+    --paper: #fff; --ink: #1f252c; --color-white: #fff; --accent: #2b63a6; --due: #b3382c; --solid: #e6edf6; --on: #1f3a5c; --flat: #f5f7fa; --brand-soft: #e8f0fa; --brand-line: #b9cfe9; color-scheme: light;
   }
   html[data-office='black'] {
-    /* 짙은 회색 바탕에 옅은 회색 글자. 순검정·순흰색은 쓰지 않는다 (눈부심) */
-    --color-slate-50: #222327; --color-slate-100: #292a2f; --color-slate-200: #35363c; --color-slate-300: #4a4b52; --color-slate-400: #85868f; --color-slate-500: #9a9ba4; --color-slate-600: #a9aab2; --color-slate-700: #b9bac1; --color-slate-800: #c8c9cf; --color-slate-900: #d6d7dc;
-    --color-emerald-50: #25262b; --color-emerald-100: #2d2e34; --color-emerald-200: #3c3d44; --color-emerald-300: #62636c; --color-emerald-400: #8d8e97; --color-emerald-500: #bcbdc4; --color-emerald-600: #c2c3c9; --color-emerald-700: #cbccd2; --color-emerald-800: #d0d1d6; --color-emerald-900: #d6d7dc;
-    --paper: #1a1b1e; --ink: #d6d7dc; --color-white: #1a1b1e; --solid: #3a3b42; --on: #e4e5e9; --flat: #26272c; --brand-soft: #2d2e34; --brand-line: #4a4b52; color-scheme: dark;
+    /* 짙은 회색 바탕 · 옅은 회색 글자 · 파란 강조. 순검정·순흰색은 쓰지 않는다 (눈부심) */
+    --color-slate-50: #25262a; --color-slate-100: #2b2d31; --color-slate-200: #383a40; --color-slate-300: #4d5058; --color-slate-400: #868a93; --color-slate-500: #9da1aa; --color-slate-600: #aeb2ba; --color-slate-700: #bfc2c9; --color-slate-800: #cdd0d6; --color-slate-900: #d9dbe0;
+    --color-emerald-50: #25303e; --color-emerald-100: #2a3950; --color-emerald-200: #36506f; --color-emerald-300: #4f7099; --color-emerald-400: #6f9bd0; --color-emerald-500: #82aee3; --color-emerald-600: #7eaadf; --color-emerald-700: #8db5e6; --color-emerald-800: #a3c4ec; --color-emerald-900: #c0d7f3;
+    --paper: #1f2023; --ink: #d9dbe0; --color-white: #1f2023; --accent: #8db5e6; --due: #e59a8e; --solid: #2f3a4b; --on: #dfe8f4; --flat: #27292d; --brand-soft: #29374a; --brand-line: #42597a; color-scheme: dark;
   }
   html[data-office] {
-    --brand: var(--ink); --done: var(--ink); --brand-ink: var(--ink); --brand-deep: var(--ink);
+    --brand: var(--accent); --done: var(--ink); --brand-ink: var(--accent); --brand-deep: var(--accent);
     --color-red-50: var(--color-emerald-50); --color-red-100: var(--color-emerald-100); --color-red-200: var(--color-emerald-200); --color-red-300: var(--color-emerald-300); --color-red-400: var(--color-emerald-400); --color-red-500: var(--color-emerald-500); --color-red-600: var(--color-emerald-600); --color-red-700: var(--color-emerald-700); --color-red-800: var(--color-emerald-800); --color-red-900: var(--color-emerald-900);
     --color-orange-50: var(--color-emerald-50); --color-orange-100: var(--color-emerald-100); --color-orange-200: var(--color-emerald-200); --color-orange-300: var(--color-emerald-300); --color-orange-400: var(--color-emerald-400); --color-orange-500: var(--color-emerald-500); --color-orange-600: var(--color-emerald-600); --color-orange-700: var(--color-emerald-700); --color-orange-800: var(--color-emerald-800); --color-orange-900: var(--color-emerald-900);
     --color-amber-50: var(--color-emerald-50); --color-amber-100: var(--color-emerald-100); --color-amber-200: var(--color-emerald-200); --color-amber-300: var(--color-emerald-300); --color-amber-400: var(--color-emerald-400); --color-amber-500: var(--color-emerald-500); --color-amber-600: var(--color-emerald-600); --color-amber-700: var(--color-emerald-700); --color-amber-800: var(--color-emerald-800); --color-amber-900: var(--color-emerald-900);
@@ -74,13 +75,13 @@
   html[data-office] body > header a[href='/my/'] { justify-content: center; width: 101.1px; height: 34px; padding: 0; border-color: var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
   html[data-office] body > header a[href='/my/'][aria-current] { background: var(--solid); color: var(--on); }
   html[data-office] .office-switch { color: var(--ink); }
-  html[data-office] .office-switch i { background: var(--ink); }
+  html[data-office] .office-switch i { background: var(--accent); }
   html[data-office] .office-switch i::after { left: 14px; background: var(--paper); }
   html[data-office] .office-tone { justify-content: center; width: 32px; margin-right: 4px; }
   .office-tone i { width: 16px; height: 16px; border: 1.5px solid var(--ink); border-radius: 8px; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
 
   /* ── 추천 티켓 → 짧은 줄 ── */
-  html[data-office] .coupons { gap: 0; margin-top: 0; border-top: 2px solid var(--solid); border-bottom: 1px solid var(--color-slate-300); }
+  html[data-office] .coupons { gap: 0; margin-top: 0; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--color-slate-300); }
   html[data-office] .coupon:not([hidden]) { position: relative; grid-template: 'd n s' auto 'a a s' auto / auto minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; min-height: 0; padding: 11px 14px; background: none; color: var(--ink); }
   html[data-office] .coupon::before, html[data-office] .coupon::after { content: none; }
   html[data-office] .coupon > p:first-child { grid-area: d; gap: 8px; padding: 0; }
@@ -115,7 +116,7 @@
   html[data-office] :is(.ec-how, .ec-when) b { font-weight: 500; }
   html[data-office] :is(.ec-how, .ec-when) small { display: inline; margin: 0 0 0 6px; font-size: 14px; }
   html[data-office] .ec-how em[data-lv] { margin-left: 6px; padding: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 400; }
-  html[data-office] .ec-when b.bg-rose-500 { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  html[data-office] .ec-when b.bg-rose-500 { color: var(--due); font-weight: 700; }
   html[data-office] .mark-set { gap: 5px; justify-content: center; }
   html[data-office] .event-card .ec-foot { justify-content: center; }
   html[data-office] :is(.event-card, .index-item) .mark-btn { width: auto; height: 32px; padding: 0 9px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
@@ -143,7 +144,7 @@
   html[data-office] .article-main .prose-mm .article-rank::before { justify-self: start; width: auto; border: 0; font-size: 16px; }
   html[data-office] .quiz-tabs > a { --c: var(--color-slate-100) !important; --ink: inherit !important; }
   html[data-office] .quiz-tabs > a > span, html[data-office] .quiz-app [data-dot] { display: none; }
-  html[data-office] .quiz-all .quiz-app > h2 { height: 40px; padding: 0; border-bottom: 2px solid var(--solid); background: none; }
+  html[data-office] .quiz-all .quiz-app > h2 { height: 40px; padding: 0; border-bottom: 2px solid var(--accent); background: none; }
   html[data-office] .deal-acts :is([data-save-for], [data-done-for]) svg { display: none; }
 
   /* ── 마우스를 올렸을 때·알림·날짜에 남던 색 ── */
@@ -191,7 +192,7 @@
   html[data-office] .office-th > span:nth-child(n + 3) { padding: 0; text-align: center; }
 
   html[data-office] #home-side { position: static; }
-  html[data-office] :is(#home-side h2, #home-side h3) { display: flex; align-items: center; height: 36px; margin: 0; padding: 0 12px; border: 0; border-top: 2px solid var(--solid); background: var(--color-slate-100); font-size: 14px; font-weight: 700; line-height: 1.4; }
+  html[data-office] :is(#home-side h2, #home-side h3) { display: flex; align-items: center; height: 36px; margin: 0; padding: 0 12px; border: 0; border-top: 2px solid var(--accent); background: var(--color-slate-100); font-size: 14px; font-weight: 700; line-height: 1.4; }
   html[data-office] #home-side .coupon h3 { display: block; height: auto; padding: 0; border: 0; background: none; }
   html[data-office] :is(#quick-chips, #prize-chips) { padding: 4px 0 16px; }
   html[data-office] :is(#quick-chips, #prize-chips) button { height: 34px; margin: 0; padding: 0 12px; font-size: 14px; font-weight: 500; transition: none; }
