@@ -13,6 +13,7 @@ import { guidePosts } from '../../lib/content';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
 import { won } from '../../lib/calc';
 import { fitStyle } from '../../scripts/calc-fit';
+import { pageOg } from '../../lib/ogCard';
 
 const path = '/calc/childbirth/';
 const title = `${BENEFITS.base_year}년 출산·육아 지원금 계산기`;
@@ -49,7 +50,7 @@ const onceNote = onceNames && `한 번 받는 지원금(${onceNames})은 0개월
 const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-base font-bold text-slate-900 focus:border-violet-500 focus:outline-none focus:ring-2 focus:ring-violet-200';
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage={pageOg('calc-childbirth')} ogTitle="출산·육아 지원금 계산기" ogDescription="출생 순위와 아이 개월 수로 앞으로 받을 지원금을 계산해요." noindex={BENEFITS_IS_SAMPLE} jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-page">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">출산·육아 지원금 계산기</h1>

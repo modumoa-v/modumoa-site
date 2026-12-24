@@ -14,6 +14,7 @@ import QuizCard from '../../components/QuizCard.astro';
 import QuizPast from '../../components/QuizPast.astro';
 import QuizHead from '../../components/QuizHead.astro';
 import { breadcrumb, faqPage, webPage } from '../../lib/seo';
+import { pageOg } from '../../lib/ogCard';
 
 /**
  * 앱 하나의 퀴즈 정답 (/quiz/toss/ …). 「토스 행운퀴즈 정답」처럼 앱 이름으로 찾아온 사람이 바로 답을 보는 화면이다.
@@ -60,7 +61,7 @@ const faqLd = [
 const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'CollectionPage', name: title, description, path, dateModified: UPDATED_AT }), faqPage(faqLd)];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" noindex={stale} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} path={path} tab="quiz" ogImage={pageOg(`quiz-${app.key}`)} ogTitle={`${app.label} 퀴즈 정답`} ogDescription={`${app.label} 앱테크 퀴즈 정답을 날짜별로 볼 수 있어요.`} noindex={stale} jsonLd={jsonLd}>
   <div class="page-content quiz-page mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
 

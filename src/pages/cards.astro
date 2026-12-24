@@ -12,6 +12,7 @@ import { BUILD_DATE, daysBetween, ddayLabel, formatDateShort, formatUpdatedAt } 
 import { won } from '../lib/calc';
 import { humanizeDates, issuerAndName } from '../lib/display';
 import { breadcrumb, faqPage, itemList, webPage } from '../lib/seo';
+import { pageOg } from '../lib/ogCard';
 
 const path = '/cards/';
 const cards = activeCards(BUILD_DATE);
@@ -50,7 +51,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="cards" ogImage="/og/page/cards.png" noindex={CARDS_IS_SAMPLE} jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="cards" ogImage={pageOg('cards')} ogTitle={`${month}월 신용카드 캐시백 비교`} ogDescription="캐시백 금액과 이용 조건, 연회비, 마감일을 한눈에 비교해요." noindex={CARDS_IS_SAMPLE} jsonLd={jsonLd}>
   <div class="cards-page page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
 

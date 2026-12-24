@@ -19,9 +19,9 @@ export interface Props {
   title: string;
   /** 메뉴 화면: 「모두모아 | 화면 이름」 꼴로 사이트 이름을 앞에 둔다. 상세·글은 여러 탭을 열었을 때 구분되게 내용을 앞에 둔다 */
   brandFirst?: boolean;
-  /** 공유 미리보기(og·twitter)에만 쓰는 제목. 없으면 <title> 과 같다 */
+  /** 공유 미리보기(og·twitter)에만 쓰는 짧은 제목. 없으면 title (카드에 로고가 있어 뒤에 사이트 이름을 붙이지 않는다) */
   ogTitle?: string;
-  /** 메신저 미리보기의 설명. 한번 저장되면 오래 남으므로 날짜·건수를 넣지 않는다. 없으면 description */
+  /** 메신저 미리보기의 설명. 한번 저장되면 오래 남으므로 날마다 바뀌는 날짜·건수를 넣지 않는다. 없으면 description */
   ogDescription?: string;
   description: string;
   /** 사이트 내 경로 (예: "/", "/deal/123/") — canonical·og:url 계산용 */
@@ -29,7 +29,7 @@ export interface Props {
   /** 상단 메뉴에서 강조할 탭 */
   tab?: TabKey;
   ogType?: 'website' | 'article';
-  /** OG 이미지 경로 (기본: /og/default.png) */
+  /** OG 이미지 경로 (기본: /og/default.png). 나머지는 lib/ogCard.ts 의 pageOg·hubOg·dealOg·guideOg·dailyOg 가 만든다 */
   ogImage?: string;
   noindex?: boolean;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
@@ -67,6 +67,8 @@ const fullTitle = brandFirst ? `${SITE.name} | ${title}` : title.length > 64 ? t
 const iconV = createHash('md5').update(iconSvg).digest('hex').slice(0, 6);
 /** 메인 공유 그림도 모양이 바뀌면 주소가 바뀐다 — 메신저가 저장해 둔 옛 그림을 계속 쓰지 않게 */
 const ogV = createHash('md5').update(ogHomeSrc).digest('hex').slice(0, 6);
+/** 이벤트 상세는 수가 많아 작게 만든다 (pages/og/[...slug].png.ts) */
+const [ogW, ogH] = ogImage.startsWith('/og/deal/') ? [800, 420] : [1200, 630];
 const ogImageUrl = new URL(ogImage === '/og/default.png' ? `${ogImage}?v=${ogV}` : ogImage, Astro.site).toString();
 // PC 사이드바: 한쪽에 후원·요청 카드, 반대쪽에 광고 1개. 둘 다 없으면 사이드바 자체를 만들지 않는다
 const hasSupport = Boolean(INTEGRATIONS.donateUrl || INTEGRATIONS.requestUrl);
@@ -229,19 +231,19 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:locale" content={SITE.locale} />
-    <meta property="og:title" content={ogTitle ?? fullTitle} />
+    <meta property="og:title" content={ogTitle ?? title} />
     <meta property="og:description" content={ogDescription ?? description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={fullTitle} />
+    <meta property="og:image:width" content={String(ogW)} />
+    <meta property="og:image:height" content={String(ogH)} />
+    <meta property="og:image:alt" content={ogTitle ?? title} />
     {published && <meta property="article:published_time" content={published} />}
     {(modified || published) && <meta property="article:modified_time" content={modified ?? published} />}
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content={ogTitle ?? fullTitle} />
+    <meta name="twitter:title" content={ogTitle ?? title} />
     <meta name="twitter:description" content={ogDescription ?? description} />
     <meta name="twitter:image" content={ogImageUrl} />
 

@@ -32,7 +32,7 @@ const pageHref = (i: number) => (i === 1 ? '/events/all/' : `/events/all/${i}/`)
 const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} ogTitle="전체 이벤트" ogDescription="진행 중인 이벤트를 마감이 가까운 순서로 모았어요." description={description} path={path} tab="deals" jsonLd={jsonLd}>
   <div class="mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <header class="index-top">

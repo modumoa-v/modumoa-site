@@ -12,6 +12,7 @@ import { PARKING, PARKING_AMOUNTS, PARKING_IS_SAMPLE, rankParking } from '../../
 import { formatMonthDay } from '../../../lib/events';
 import { won, wonShort } from '../../../lib/calc';
 import { breadcrumb, faqPage, itemList, webPage } from '../../../lib/seo';
+import { pageOg } from '../../../lib/ogCard';
 
 /** 금액별 랜딩 — "파킹통장 1000만원 이자" 같은 검색을 받는다 */
 export function getStaticPaths() {
@@ -57,7 +58,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={title} description={description} path={path} tab="parking" ogImage="/og/page/parking.png" noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} path={path} tab="parking" ogImage={pageOg('parking')} ogTitle={`파킹통장에 ${label} 맡기면`} ogDescription="하루·한 달 세후 이자를 통장별로 비교했어요." noindex={PARKING_IS_SAMPLE} jsonLd={jsonLd}>
   <div class="parking-page mx-auto max-w-site px-3.5 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
 

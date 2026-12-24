@@ -14,6 +14,7 @@ import { APPTECH_APPS, appOf, briefRow } from '../../lib/apptech';
 import { keepDot } from '../../lib/prizePic';
 import { dailyArt } from '../../lib/dailyArt';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
+import { pageOg } from '../../lib/ogCard';
 import '../../styles/pc/daily.css';
 import '../../styles/phone/daily.css';
 
@@ -96,7 +97,7 @@ const byDate = new Map<string, typeof posts>();
 for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? []), p]);
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="daily" ogImage="/og/page/daily.png" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="daily" ogImage={pageOg('daily')} ogTitle="오늘의 정리" ogDescription="새로 올라온 이벤트와 오늘 마감, 퀴즈 정답을 매일 정리해요." jsonLd={jsonLd}>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} phone="root" />
     <header class="daily-top mt-4">

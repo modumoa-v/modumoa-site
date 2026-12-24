@@ -21,7 +21,6 @@ import {
   isIndexable,
   parseHint,
   similarItems,
-  rewardType,
   LEVELS,
   type EventItem,
 } from '../../lib/events';
@@ -30,6 +29,8 @@ import { splitReward } from '../../lib/prize';
 import { phoneName, picOf } from '../../lib/prizePic';
 import { TAG_TO_HUB, hubHref, primaryHub } from '../../lib/hubs';
 import { breadcrumb, webPage } from '../../lib/seo';
+import { dealOg } from '../../lib/ogCard';
+import { dealShare } from '../../lib/ogText';
 
 export function getStaticPaths() {
   // 진행 중 + 마감 후 30일 이내 (그 뒤에는 페이지를 내린다)
@@ -66,6 +67,8 @@ const categoryLabel = CATEGORY_LABEL[item.category] ?? item.category;
 // 검색용 제목·설명 — 규칙은 src/lib/deal-seo.ts
 const pageTitle = dealTitle(item);
 const metaDescription = dealDescription(item, { answer, method, categoryLabel });
+/** 카카오톡 등에 뜨는 카드의 짧은 제목·설명 */
+const share = dealShare(item);
 
 const trail = [{ name: '홈', path: '/' }, ...(hub ? [{ name: hubLabel, path: hubHref(hub.slug) }] : [{ name: '전체 이벤트', path: '/events/all/' }]), { name: item.title, path }];
 const jsonLd = [
@@ -107,7 +110,9 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
   path={path}
   tab="deals"
   ogType="article"
-  ogImage={`/og/deal-type/${rewardType(item)}.png`}
+  ogTitle={share.title}
+  ogDescription={share.description}
+  ogImage={dealOg(item)}
   noindex={!isIndexable(item)}
   jsonLd={jsonLd}
 >

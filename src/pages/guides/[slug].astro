@@ -20,6 +20,7 @@ import '../../styles/phone/read.css';
 import { guidePic } from '../../lib/guidePic';
 import { picSprite } from '../../lib/prizePic';
 import { article, breadcrumb, faqPage, kstIso } from '../../lib/seo';
+import { guideOg } from '../../lib/ogCard';
 
 export async function getStaticPaths() {
   const guides = await guidesInOrder();
@@ -50,7 +51,9 @@ const seoTitle = /\b20\d{2}\b/.test(title) ? title : `${(updated ?? published).s
 // 화면의 제목에는 연도를 붙이지 않는다. 폰에서는 「 — 」 뒤를 작은 글씨로 다음 줄에 둔다
 const cut = title.indexOf(' — ');
 const [h1Main, h1Tail] = cut < 0 ? [title] : [title.slice(0, cut), title.slice(cut + 3)];
-const ogImage = `/og/guides/${post.id}.png`;
+const ogImage = guideOg(post);
+// 공유 카드의 설명: 제목의 「 — 」 뒤. 없으면 설명의 첫 마디
+const ogDescription = (cut < 0 ? '' : title.slice(cut + 3).replace(/\s*\([^()]*\)$/, '')) || description.split(/(?<=[.!?])\s|, /)[0];
 const toc = headings.filter((h) => h.depth === 2);
 
 const events = event_tags.length ? ACTIVE_ITEMS.filter((it) => event_tags.some((t) => it.tags.includes(t))).slice(0, 3) : [];
@@ -81,6 +84,8 @@ const jsonLd = [
   path={path}
   tab="guides"
   ogType="article"
+  ogTitle={guideShort(post)}
+  ogDescription={ogDescription}
   ogImage={ogImage}
   noindex={sample}
   published={kstIso(published)}

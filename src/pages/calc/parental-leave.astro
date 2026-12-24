@@ -11,6 +11,7 @@ import { LEAVE_DATA as D, LEAVE_MAX_MONTHS, LEAVE_YEAR, leavePay } from '../../l
 import { won, wonShort } from '../../lib/calc';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
 import { fitStyle } from '../../scripts/calc-fit';
+import { pageOg } from '../../lib/ogCard';
 
 const path = '/calc/parental-leave/';
 const DEFAULT_WAGE = 3_000_000;
@@ -75,7 +76,7 @@ const CHIP = 'inline-flex min-h-9 items-center whitespace-nowrap rounded-full bo
 const checked = D.checked.replace(/-/g, '. ') + '.';
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage={pageOg('calc-leave')} ogTitle={`${LEAVE_YEAR} 육아휴직 급여 계산기`} ogDescription="통상임금과 휴직 개월 수로 달마다 받는 급여를 계산해요." jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-page">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>

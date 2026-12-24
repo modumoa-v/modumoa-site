@@ -13,6 +13,7 @@ import SalaryTable from '../../../components/SalaryTable.astro';
 import { MEAL_NONTAX, PAYROLL_DATA as P, SALARY_YEAR, manLabel, monthlyNet } from '../../../lib/salary';
 import { won, wonShort } from '../../../lib/calc';
 import { breadcrumb, faqPage, webApplication } from '../../../lib/seo';
+import { pageOg } from '../../../lib/ogCard';
 
 const path = '/calc/salary/';
 const DEFAULT_MAN = 4000;
@@ -52,7 +53,7 @@ const trail = [
 const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name, description, path }), faqPage(FAQ)];
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage="/og/page/calc.png" jsonLd={jsonLd} supportBelow={false}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="calc" ogImage={pageOg('calc-salary')} ogTitle={`${SALARY_YEAR} 연봉 실수령액 계산기`} ogDescription="연봉만 넣으면 세금과 4대보험을 뺀 월급이 나와요." jsonLd={jsonLd} supportBelow={false}>
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6 calc-page">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">{name}</h1>

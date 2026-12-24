@@ -107,4 +107,3 @@ export function hasOwnOg(post: DailyPost): boolean {
   const cutoff = new Date(Date.now() + 9 * 3600_000 - OG_DAYS * 86400_000).toISOString().slice(0, 10);
   return post.data.date >= cutoff;
 }
-export const dailyOgPath = (post: DailyPost): string => (hasOwnOg(post) ? `/og/daily/${post.id}.png` : '/og/page/daily.png');

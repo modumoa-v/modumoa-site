@@ -8,6 +8,7 @@ import { guidePic } from '../../lib/guidePic';
 import { picSprite } from '../../lib/prizePic';
 import { GUIDE_CATEGORIES, guideShort, guidesInOrder } from '../../lib/content';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
+import { pageOg } from '../../lib/ogCard';
 
 const path = '/guides/';
 const guides = await guidesInOrder();
@@ -31,7 +32,7 @@ const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x)
 ---
 
 <!-- 실제 글이 한 편도 없으면(샘플만 있으면) 목록 페이지도 색인에서 뺀다 -->
-<BaseLayout brandFirst title={title} description={description} path={path} tab="guides" ogImage="/og/page/guides.png" noindex={real.length === 0} jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="guides" ogImage={pageOg('guides')} ogTitle="생활 혜택 가이드" ogDescription="지원금·환급금부터 당첨 세금까지, 바로 써먹는 내용만 모았어요." noindex={real.length === 0} jsonLd={jsonLd}>
   <div class="page-content index-guides mx-auto max-w-site px-4 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">생활 혜택 가이드</h1>

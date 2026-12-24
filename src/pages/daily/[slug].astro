@@ -11,13 +11,14 @@ import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import Faq from '../../components/Faq.astro';
 import { BUILD_DATE, byId, formatDateLong, formatMonthDay, isClosed, parseHint, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyOgPath, dailyLabel, dailyListTitle, type DailyPost } from '../../lib/content';
+import { dailyPosts, dailyLabel, dailyListTitle, type DailyPost } from '../../lib/content';
 import { missingInfo } from '../../lib/participation.mjs';
 import { SITE } from '../../lib/site';
 import '../../styles/pc/article.css';
 import '../../styles/phone/read.css';
 import { keepDot, picSprite } from '../../lib/prizePic';
 import { article, breadcrumb, faqPage, itemList, kstIso } from '../../lib/seo';
+import { dailyHead, dailyOg } from '../../lib/ogCard';
 
 export async function getStaticPaths() {
   const posts = await dailyPosts();
@@ -64,7 +65,9 @@ const faqAll = [
   ...faq,
 ];
 const path = `/daily/${post.id}/`;
-const ogImage = dailyOgPath(post);
+const ogImage = dailyOg(post);
+// 공유 카드의 설명: 제목의 「 — 」 뒤. 없으면 설명의 첫 문장
+const ogDescription = title.split(' — ').slice(1).join(' — ') || description.split(/(?<=[.!?])\s/)[0];
 
 // 30일이 지나 상세 페이지가 내려간 이벤트는 목록에서 뺀다
 // 글에 적힌 순서를 지키되, 경품·참여 방법이 불명확한 것은 뒤로 보낸다
@@ -107,7 +110,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout title={searchTitle} description={description} path={path} tab="daily" ogType="article" ogImage={ogImage} published={published} jsonLd={jsonLd}>
+<BaseLayout title={searchTitle} description={description} path={path} tab="daily" ogType="article" ogTitle={dailyHead(post)} ogDescription={ogDescription} ogImage={ogImage} published={published} jsonLd={jsonLd}>
   <div class="article-page article-daily page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <div class="article-layout">
     <article class="article-main min-w-0">

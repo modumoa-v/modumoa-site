@@ -46,7 +46,7 @@ const order = rows.map((r, i) => ({ r, k: at(r.pic, i) })).sort((a, b) => a.k - 
 const half = Math.ceil(rows.length / 2);
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="deals" jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} ogDescription="오늘 마감, 퀴즈 정답, 네이버페이, 기프티콘처럼 원하는 기준으로 골라 보세요." path={path} tab="deals" jsonLd={jsonLd}>
   <div class="mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">이벤트 모아보기</h1>

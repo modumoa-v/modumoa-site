@@ -95,18 +95,6 @@ export const hasAnswer = (it: EventItem): boolean => answerOf(it.hint) !== '';
 /** 퀴즈 이벤트 (정답을 아직 모르는 것도) */
 export const isQuiz = (it: EventItem): boolean => it.tags.includes('퀴즈') || hasAnswer(it);
 
-/** 보상 유형 (OG 이미지 템플릿 · 제휴 카드 매칭용) */
-export type RewardType = 'naverpay' | 'gifticon' | 'giftcard' | 'cash' | 'goods' | 'etc';
-export function rewardType(item: EventItem): RewardType {
-  const t = item.tags;
-  if (t.includes('네이버페이')) return 'naverpay';
-  if (t.includes('기프티콘')) return 'gifticon';
-  if (t.includes('상품권')) return 'giftcard';
-  if (t.includes('현금')) return 'cash';
-  if (t.includes('실물')) return 'goods';
-  return 'etc';
-}
-
 /** 경품 텍스트에서 가장 큰 원화 금액을 어림 (정렬용) */
 export function rewardValue(reward: string): number {
   if (!reward) return 0;

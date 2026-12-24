@@ -15,6 +15,7 @@ import ListSearch from '../../components/ListSearch.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, formatUpdatedAt, hasAnswer } from '../../lib/events';
 import { HUBS, hubFirst, hubItems, type Hub } from '../../lib/hubs';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/seo';
+import { hubOg } from '../../lib/ogCard';
 
 export function getStaticPaths() {
   return HUBS.map((hub) => ({ params: { hub: hub.slug }, props: { slug: hub.slug } }));
@@ -91,7 +92,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="deals" ogImage={`/og/hub/${hub.slug}.png`} noindex={count === 0} jsonLd={jsonLd}>
+<BaseLayout brandFirst title={title} description={description} path={path} tab="deals" ogImage={hubOg(hub.slug)} ogTitle={hub.heading} ogDescription={hub.intro.split(/(?<=[.!?])\s/)[0]} noindex={count === 0} jsonLd={jsonLd}>
   <div data-hub={hub.slug} class="index-hub mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
 
