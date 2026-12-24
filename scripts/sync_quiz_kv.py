@@ -435,8 +435,13 @@ def collect_public(today: str, known: list[dict]) -> list[dict]:
             dated = re.search(r"\d+\s*일", title)
             if "퀴즈" in title and kind_of(title) and (not dated or date_re.search(title)):
                 picked.setdefault(link, title)
-        chosen = list(picked.items())[:MAX_ARTICLES]
+        # 오늘 날짜가 제목에 적힌 것부터 연다 (날짜 없는 지난 기사가 자리를 차지하지 않게)
+        chosen = sorted(picked.items(), key=lambda pair: not date_re.search(pair[1]))[:MAX_ARTICLES]
         bodies = list(pool.map(lambda pair: attempt(lambda p: read_article(p[0], today), pair, host(pair[0]), ""), chosen))
+
+    # 막혔는데도 빈 화면만 오는 곳을 알아볼 수 있게 매체별로 목록에 나온 수와 오늘 읽은 기사 수를 남긴다
+    read = [host(link) for (link, _), text in zip(chosen, bodies) if text]
+    print(("::notice::" if IN_ACTIONS else "") + "quiz-sync: 기사 " + ", ".join(f"{host(u)} {len(got)}/{read.count(host(u))}" for u, got in zip(SOURCES, lists)), file=sys.stderr)
 
     extras: list[dict] = []
 
