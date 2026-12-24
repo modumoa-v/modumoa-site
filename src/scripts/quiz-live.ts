@@ -50,6 +50,7 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
             const one = document.createElement('button');
             one.type = 'button';
             one.dataset.one = '';
+            if (v.length > 4) one.dataset.len = String(Math.min(v.length, 6));
             one.dataset.label = '정답 복사';
             one.textContent = v;
             if (!i) return [one];
