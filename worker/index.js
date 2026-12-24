@@ -409,9 +409,21 @@ async function handlePopular(env) {
     const { at, ids } = await store(env).popular();
     await env.QUIZ_KV?.put(POPULAR_KEY, JSON.stringify({ updated_at: new Date(at).toISOString(), ids })).catch(() => {});
     return reply(ids, fresh);
-  } catch {
-    return reply(saved?.ids ?? [], 'no-store');
+  } catch (e) {
+    const res = reply(saved?.ids ?? [], 'no-store');
+    res.headers.set('X-Store', storeTrouble(e));
+    return res;
   }
+}
+
+/** 저장소가 멈춘 까닭의 종류만 짧게 알린다 (기록이 쌓이지 않을 때 무엇 때문인지 밖에서 가려내려고. 원래 오류 글은 내보내지 않는다) */
+function storeTrouble(e) {
+  const m = String(e?.message ?? e).toLowerCase();
+  if (/free tier|exceed|limit|quota/.test(m)) return /read/.test(m) ? 'limit-read' : /writ/.test(m) ? 'limit-write' : /duration/.test(m) ? 'limit-duration' : /request/.test(m) ? 'limit-request' : /cpu/.test(m) ? 'limit-cpu' : /memory/.test(m) ? 'limit-memory' : /size|storage/.test(m) ? 'limit-storage' : 'limit-other';
+  if (/overload/.test(m)) return 'overloaded';
+  if (/sqlite|sql/.test(m)) return 'sql';
+  if (/reset|code was updated|broken|network|internal/.test(m)) return 'restarting';
+  return 'error';
 }
 
 // ── 저장소 (Durable Object + SQLite) ───────────────────────────────────────
