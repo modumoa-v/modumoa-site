@@ -31,6 +31,7 @@
   .index-item .done-toggle svg { padding: 3px; border: 1.7px solid; border-radius: 50%; }
   .index-item .done-toggle::after { content: ''; position: absolute; top: 0; width: 26px; height: 1px; background: var(--color-slate-200); }
   .index-item .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
+  .index-item .done-toggle[aria-pressed='true'] { color: var(--done); }
 
   /* 기록이 없을 때: 한 줄 안내가 단추 자리에, 티켓은 기록이 있을 때와 같은 자리에서 시작한다 */
   .index-none { margin-top: 8px; }

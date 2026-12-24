@@ -55,6 +55,7 @@
   .deal-acts button svg { width: 23px; height: 23px; }
   .deal-acts [data-done-for] svg { padding: 3.5px; border: 1.7px solid; border-radius: 50%; }
   .deal-acts button[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
+  .deal-acts [data-done-for][aria-pressed='true'] { color: var(--done); }
   .deal-acts [data-save-for][aria-pressed='true'] svg { fill: currentColor; }
 
   /* 비슷한 이벤트 */

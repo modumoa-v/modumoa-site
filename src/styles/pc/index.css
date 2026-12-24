@@ -162,7 +162,7 @@
   .index-item .save-toggle:is([aria-pressed='true'], :hover) { color: var(--brand); }
   .index-item .save-toggle svg { width: 23px; height: 23px; }
   .index-item .save-toggle > [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .index-item .done-toggle[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .index-item .done-toggle[aria-pressed='true'] { border-color: var(--done); background: var(--done); color: var(--paper); }
   .index-blank { display: grid; align-content: center; min-height: 101.4px; padding: 0; color: var(--color-slate-500); font-size: 15px; line-height: 1.6; letter-spacing: -0.025em; text-align: left; white-space: pre-line; } /* 이벤트 한 줄과 같은 높이 */
 
   /* 옮기기 | 마감일 놓치지 않기 */

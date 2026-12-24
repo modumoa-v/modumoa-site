@@ -105,7 +105,7 @@
   .deal-acts [data-done-for] { flex: none; width: 122px; }
   .deal-acts [data-save-for][aria-pressed='true'] { color: var(--brand); }
   .deal-acts [data-save-for][aria-pressed='true'] svg { fill: currentColor; }
-  .deal-acts [data-done-for][aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+  .deal-acts [data-done-for][aria-pressed='true'] { border-color: var(--done); background: var(--done); color: var(--paper); }
 
   /* 묶음 제목: 굵은 밑줄 */
   .deal-sec { margin-top: 42px; }

@@ -729,6 +729,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   --paper: #fffefa;
   --ink: #232320;
   --brand: #e74724;
+  --done: #1c7f4e; /* 완료 표시. 찜은 --brand */
   --brand-ink: #b93215;
   --brand-soft: #fff1ea;
   --brand-line: #ffcab8;
@@ -849,7 +850,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .event-card .save-toggle > [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .event-card .mark-btn::before { inset: -8px -3px; }
   .save-toggle:is([aria-pressed='true'], :hover) { color: var(--brand); }
-  .event-card .done-toggle[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .event-card .done-toggle[aria-pressed='true'] { border-color: var(--done); background: var(--done); color: var(--paper); }
 
   #title-line h1 > span { background: none; color: inherit; }
   #title-line h1 > span:last-of-type { color: var(--brand); }

@@ -49,6 +49,7 @@
   .event-card .mark-btn::before { inset: 0; }
   .event-card .done-toggle::after { content: ''; position: absolute; top: 0; width: 26px; height: 1px; background: var(--color-slate-200); }
   .event-card .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
+  .event-card .done-toggle[aria-pressed='true'] { color: var(--done); }
   .event-card.is-done .event-title { text-decoration: none; }
   .event-card.is-done .ec-s { text-decoration: line-through; text-decoration-color: var(--color-slate-400); }
   .event-card.is-done .ec-foot { opacity: 1; }

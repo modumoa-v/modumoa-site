@@ -101,6 +101,7 @@
   .article-rank .done-toggle svg { padding: 3px; border: 1.7px solid; border-radius: 50%; }
   .article-rank .done-toggle::after { content: ''; position: absolute; top: 0; width: 26px; height: 1px; background: var(--color-slate-200); }
   .article-rank .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
+  .article-rank .done-toggle[aria-pressed='true'] { color: var(--done); }
   .article-daily .prose-mm > .article-tip { margin-top: 10px; font-size: 15.5px; line-height: 1.6; }
   .article-tip > strong { margin-right: 4px; color: var(--brand); }
 
