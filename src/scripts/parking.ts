@@ -1,4 +1,5 @@
 /** 파킹통장 — 금액을 바꾸면 금리·이자를 다시 계산하고 표의 줄을 순위대로 옮긴다 (금리 비교 · 금액별 순위) */
+import './foldover';
 import { bindAmountInput, effectiveRate, parkingInterest, rulerAmount, rulerAt, won, wonExact, type Tier } from '../lib/calc';
 
 const input = document.getElementById('amount-input') as HTMLInputElement | null;
@@ -91,6 +92,7 @@ if (input && table) {
     let from = { at: 0, time: 0 };
     let last = from;
     let speed = 0;
+    let later = 0;
     range.addEventListener('input', () => {
       const at = range.valueAsNumber;
       const time = performance.now();
@@ -103,12 +105,17 @@ if (input && table) {
       if (start) from = last;
       ruler.dataset.drag = '';
       const amount = rulerAmount(at, speed > FAST ? 10_000_000 : 5_000_000);
-      if (won(amount) !== input.value) choose(amount);
       place(amount, at);
+      if (won(amount) === input.value) return;
+      input.value = won(amount);
+      // 끄는 동안에는 손잡이와 금액만 바꾸고, 순위와 이자는 잠깐 멈췄을 때 바꾼다 (줄이 계속 자리를 바꾸면 버벅이고 어지럽다)
+      clearTimeout(later);
+      later = window.setTimeout(() => choose(amount), 110);
     });
     const settle = () => {
       if (ruler.dataset.drag === undefined) return;
       delete ruler.dataset.drag;
+      clearTimeout(later);
       // 휙 옮기고 놓은 것은 멈추기 직전에 느려졌어도 1,000만 원 자리에 붙인다
       const quickMove = Math.abs(last.at - from.at) / Math.max(last.time - from.time, 1) > FAST / 1000;
       const amount = quickMove ? rulerAmount(last.at, 10_000_000) : parse(input.value);

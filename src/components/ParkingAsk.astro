@@ -34,6 +34,11 @@ const { amount, top, class: className } = Astro.props;
           </button>
         ))
       }
+      {RULER_STOPS.filter((n) => !PARKING_AMOUNTS.some((a) => a.amount === n)).map((n) => (
+        <button type="button" data-amount={n} class="max-sm:hidden" style={`--t: ${rulerAt(n)}`} data-active={n === amount ? 'true' : 'false'}>{wonShort(n).replace(' 원', '')}</button>
+      ))}
+      <i class="ask-fill max-sm:hidden" aria-hidden="true"></i>
+      <i class="ask-knob max-sm:hidden" aria-hidden="true"><svg viewBox="0 0 50 30" aria-hidden="true"><path class="shadow" d="M7 2 Q4 2 3.5 5 L3.3 10.8 C8.9 11.3 9 18.2 3.2 19.1 L3.1 24 Q3.3 27.4 7 27.6 L43 27.8 Q46.7 27.7 46.8 24 L46.8 19 C41.1 18.2 41.2 11.7 46.7 10.8 L46.6 5.6 Q46.5 2.1 43 2 Z"/><path class="face" d="M6.2 1.8 Q2.1 1.8 2 5.9 L1.9 10.5 C7.5 11.2 7.5 18.6 1.9 19.4 L2 24 Q2.1 28 6.3 28.1 L43.7 28.3 Q47.9 28.2 48 24.1 L48 19.4 C42.1 18.5 42.3 11.4 48 10.5 L47.9 5.8 Q47.8 1.7 43.6 1.8 Q25 1.4 6.2 1.8 Z"/><path fill="#ffbc9d" d="M35.5 3 L43.5 3 Q46.7 2.9 46.8 6 L46.8 9.7 C40.7 11.5 40.8 18.6 46.8 20.2 L46.8 24 Q46.7 27 43.5 27.1 L35.5 27 Z"/><path class="detail" stroke-dasharray="2.4 3.2" d="M34.4 3.1 L34.2 26.8"/><path class="detail" d="M15.4 10.5 L15.1 19.6 M20.9 9.5 L20.7 20.4 M26.3 10.4 L26.1 19.5"/><path class="shine" d="M7 5.4 Q10.5 5 13 5.2"/></svg></i>
       <input id="amount-range" class="hidden sm:block" type="range" min="0" max="1" step="any" value={rulerAt(amount)} aria-label="맡길 금액 막대" aria-valuetext={`${won(amount)}원`} autocomplete="off" />
     </div>
   </div>

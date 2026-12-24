@@ -25,19 +25,26 @@
   .parking-ask label:focus-within { border-color: var(--brand); }
   #amount-input { height: 46px; padding: 0 25px 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: clamp(23px, 2.25vw, 32px); font-weight: 810; line-height: 1.2; letter-spacing: -0.035em; caret-color: var(--brand); }
   .parking-ask label > span:last-child { right: 0; translate: 0 -58%; color: var(--color-slate-900); font-size: 20px; font-weight: 760; }
-  /* 막대: 양 끝은 가장자리에서 --in 안쪽. 손잡이와 채운 선은 --at (0~1, lib/calc.ts 의 rulerAt) 자리에 그리고, 누르고 끄는 것은 그 위의 보이지 않는 range 가 받는다 */
-  .parking-ask [role='group'] { --in: 26px; --x: calc(var(--in) + (100% - 2 * var(--in)) * var(--at)); grid-area: quick; position: relative; display: block; height: 50px; overflow: visible; }
-  .parking-ask [role='group']::before { content: ''; position: absolute; top: 11px; left: var(--in); right: var(--in); height: 5px; border-radius: 3px; background: linear-gradient(var(--brand) 0 0) 0 / calc(var(--at) * 100%) 100% no-repeat var(--color-slate-200); }
-  .parking-ask [role='group']::after { content: ''; position: absolute; top: 2.5px; left: calc(var(--x) - 11px); width: 22px; height: 22px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 0 3px var(--paper), 0 1px 5px 2px rgb(0 0 0 / 0.16); }
-  .parking-ask [role='group']:not([data-drag])::before { transition: background-size 0.16s ease-out; }
-  .parking-ask [role='group']:not([data-drag])::after { transition: left 0.16s ease-out; }
-  .parking-ask [role='group']:has(#amount-range:hover)::after { box-shadow: 0 0 0 3px var(--paper), 0 0 0 8px color-mix(in srgb, var(--brand) 20%, transparent); }
-  .parking-ask [role='group']:has(#amount-range:focus-visible)::after { outline: 2px solid var(--color-slate-900); outline-offset: 4px; }
-  #amount-range { appearance: none; position: absolute; z-index: 1; top: 0; left: calc(var(--in) - 11px); width: calc(100% - 2 * var(--in) + 22px); height: 28px; margin: 0; padding: 0; background: none; opacity: 0; cursor: pointer; touch-action: pan-y; }
-  #amount-range::-webkit-slider-thumb { appearance: none; width: 22px; height: 28px; cursor: grab; }
-  #amount-range::-moz-range-thumb { width: 22px; height: 28px; border: 0; cursor: grab; }
+  /* 막대: 양 끝은 가장자리에서 --in 안쪽. 자리는 --at (0~1, lib/calc.ts 의 rulerAt) 하나로 정하고 transform 으로만 옮긴다.
+     누르고 끄는 것은 그 위의 보이지 않는 range 가 받는다 */
+  .parking-ask [role='group'] { --in: 28px; grid-area: quick; position: relative; display: block; height: 50px; overflow: visible; user-select: none; }
+  .parking-ask [role='group']::before, .ask-fill { content: ''; position: absolute; top: 11.5px; right: var(--in); left: var(--in); height: 5px; border-radius: 3px; background: var(--color-slate-200); }
+  .ask-fill { background: var(--brand); transform: scaleX(var(--at)); transform-origin: left; }
+  .ask-knob { position: absolute; top: 14px; right: var(--in); left: var(--in); height: 0; transform: translateX(calc(var(--at) * 100%)); will-change: transform; }
+  .parking-ask [role='group']:not([data-drag]) :is(.ask-fill, .ask-knob) { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  .ask-knob svg { position: absolute; top: -15px; left: -25px; width: 50px; height: 30px; overflow: visible; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 65%; transition: transform 0.14s cubic-bezier(0.2, 0.75, 0.3, 1); }
+  .ask-knob .shadow { fill: var(--ink); opacity: 0.16; transform: translateY(1.5px); }
+  .ask-knob .face { fill: #ffdb70; stroke: #232320; stroke-width: 2.2px; }
+  .ask-knob .detail { fill: none; stroke: #232320; stroke-width: 1.8px; }
+  .ask-knob .shine { fill: none; stroke: #fffefa; stroke-width: 2px; }
+  .parking-ask [role='group']:has(#amount-range:hover) .ask-knob svg { transform: translateY(-1px) scale(1.045); }
+  .parking-ask [role='group'][data-drag] .ask-knob svg { transform: translateY(-3px) rotate(-4deg); }
+  .parking-ask [role='group']:has(#amount-range:focus-visible) .ask-knob svg { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 9px; }
+  #amount-range { appearance: none; position: absolute; z-index: 1; top: -2px; left: calc(var(--in) - 25px); width: calc(100% - 2 * var(--in) + 50px); height: 32px; margin: 0; padding: 0; background: none; opacity: 0; cursor: pointer; touch-action: pan-y; }
+  #amount-range::-webkit-slider-thumb { appearance: none; width: 50px; height: 32px; cursor: grab; }
+  #amount-range::-moz-range-thumb { width: 50px; height: 32px; border: 0; cursor: grab; }
   #amount-range:active, #amount-range:active::-webkit-slider-thumb, #amount-range:active::-moz-range-thumb { cursor: grabbing; }
-  .parking-ask [data-amount] { position: absolute; top: 0; left: calc(var(--in) + (100% - 2 * var(--in)) * var(--t)); translate: -50%; min-width: 52px; height: 50px; padding: 29px 0 0; border: 0; border-radius: 6px; background: none; color: var(--color-slate-600); font-size: 15px; font-weight: 620; line-height: 21px; letter-spacing: -0.03em; text-align: center; white-space: nowrap; }
+  .parking-ask [data-amount] { position: absolute; top: 0; left: calc(var(--in) + (100% - 2 * var(--in)) * var(--t)); translate: -50%; min-width: 52px; height: 50px; padding: 31px 0 0; border: 0; border-radius: 6px; background: none; color: var(--color-slate-600); font-size: 14.5px; font-weight: 620; line-height: 19px; letter-spacing: -0.03em; text-align: center; white-space: nowrap; }
   .parking-ask [data-amount]:is(:hover, [data-active='true']) { color: var(--brand); }
   .parking-ask [data-amount][data-active='true'] { background: none; font-weight: 780; }
   /* 안내는 아래 여백에 띄운다 — 나타나도 티켓과 표가 밀리지 않는다 */
@@ -84,12 +91,13 @@
   .parking-table [data-cell='link'] a { height: 35px; padding: 0 12px; border-color: var(--color-slate-200); border-radius: 7px; background: var(--paper); color: var(--color-slate-900); font-size: 14px; font-weight: 600; letter-spacing: -0.025em; }
   .parking-table [data-cell='link'] a > [aria-hidden] { display: none; }
   .parking-table [data-cell='link'] a:hover { border-color: currentColor; color: var(--brand); }
-  .parking-table [data-cell='product'] details { grid-area: 1 / 2 / 4 / -1; margin: 0; pointer-events: none; }
+  .parking-table [data-cell='product'] details { grid-area: 1 / 2 / 4 / -1; position: relative; margin: 0; pointer-events: none; }
   .parking-table [data-cell='product'] details > * { pointer-events: auto; }
   .parking-table [data-cell='product'] summary { display: flex; width: fit-content; min-height: 0; height: 88px; margin: 0 130px 0 auto; padding: 0; border: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.025em; }
   .parking-table tr:has([rel^='sponsored']) summary { margin-right: 162px; }
   .parking-table [data-cell='product'] summary:hover { color: var(--brand); }
-  .parking-table [data-cell='product'] details > ul { margin: 0; padding: 0 0 20px 17px; border-radius: 0; background: none; }
+  /* 조건은 아래 줄을 밀지 않고 위에 덮어서 연다 (카드 화면과 같다) */
+  .parking-table [data-cell='product'] details > ul { position: absolute; z-index: 20; top: 80px; right: 0; left: 0; margin: 0; padding: 16px 20px 18px 36px; border: 1px solid var(--color-slate-300); border-radius: 12px; background: var(--paper); box-shadow: 0 14px 34px rgb(0 0 0 / 0.14); }
 
   /* 1~3위 — 위는 티켓(왼쪽 세 줄과 오른쪽 조각 세 줄의 높이가 같다), 아래는 조건과 공식 페이지. 금액을 바꾸면 줄이 자리를 옮기므로 색도 모양도 자리로 정한다 */
   .parking-page { --stub: 36%; --pad: clamp(13px, 1.75vw, 24px); }
@@ -131,7 +139,9 @@
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] details { grid-area: foot; }
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { height: 52px; margin: 0; padding: 0; color: var(--ink); font-weight: 650; }
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary:hover { color: var(--brand); }
-  .parking-table tr:nth-child(-n + 3) details > ul { padding: 2px 8px 12px 17px; }
+  .parking-table tbody tr:nth-child(-n + 3):has(details[open]) { z-index: 20; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] details > ul { top: calc(100% - 4px); right: auto; width: max(100%, 340px); }
+  .parking-table tr:nth-child(3) [data-cell='product'] details > ul { right: 0; left: auto; }
 
   /* 다른 금액으로 가는 단추 */
   .parking-links a { border-color: var(--color-slate-200); border-radius: 7px; background: none; box-shadow: none; color: var(--color-slate-900); font-weight: 620; }
@@ -190,10 +200,6 @@
   .parking-table tr:nth-child(-n + 3) [data-cell='link'] a { padding: 0 7px; font-size: 12px; }
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { gap: 2px; font-size: 11.5px; letter-spacing: -0.05em; }
 }
-/* 막대가 짧은 폭에서는 100만과 겹치는 1,000만 글자를 뺀다 (막대로는 고를 수 있다) */
-@media (640px <= width < 1100px) {
-  .parking-ask [data-amount='10000000'] { display: none; }
-}
 @media (prefers-reduced-motion: reduce) {
-  .parking-ask [role='group']:is(*, :not([data-drag]))::before, .parking-ask [role='group']:is(*, :not([data-drag]))::after { transition: none; }
+  .parking-ask [role='group'] :is(.ask-fill, .ask-knob, svg) { transition: none !important; }
 }
