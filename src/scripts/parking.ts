@@ -1,6 +1,6 @@
 /** 파킹통장 — 금액을 바꾸면 금리·이자를 다시 계산하고 표의 줄을 순위대로 옮긴다 (금리 비교 · 금액별 순위) */
 import './foldover';
-import { bindAmountInput, effectiveRate, parkingInterest, rulerAmount, rulerAt, won, wonExact, type Tier } from '../lib/calc';
+import { bindAmountInput, effectiveRate, parkingInterest, RULER_STEP, rulerAmount, rulerAt, won, wonExact, type Tier } from '../lib/calc';
 
 const input = document.getElementById('amount-input') as HTMLInputElement | null;
 const table = document.getElementById('parking-table');
@@ -102,27 +102,14 @@ if (input && table) {
       input.blur(); // 자판도 함께 내린다
     });
 
-  // PC 막대: 손잡이는 마우스를 그대로 따라오고, 금액은 천천히 끌면 500만 원 · 빨리 끌거나 눌러서 옮기면 1,000만 원 단위로 바뀐다.
-  // 놓으면 고른 금액의 자리에 붙는다
+  // PC 막대: 손잡이는 마우스를 그대로 따라오고, 금액은 1,000만 원씩 바뀐다. 놓으면 고른 금액의 자리에 붙는다.
+  // 그 사이의 금액은 금액 칸에 직접 적는다
   if (range && ruler) {
-    /** 이보다 빠르면 빨리 끄는 것 (초당 막대 길이의 비율) */
-    const FAST = 0.35;
-    let from = { at: 0, time: 0 };
-    let last = from;
-    let speed = 0;
     let later = 0;
     range.addEventListener('input', () => {
       const at = range.valueAsNumber;
-      const time = performance.now();
-      const gap = time - last.time;
-      // 첫 움직임(막대를 누른 것)은 빠른 것으로 친다. 그 뒤로는 바로 앞의 빠르기와 섞어 손떨림에 단위가 오락가락하지 않게 한다
-      const now = gap > 0 ? (Math.abs(at - last.at) / gap) * 1000 : speed;
-      const start = ruler.dataset.drag === undefined;
-      speed = start ? Infinity : Number.isFinite(speed) ? speed * 0.6 + now * 0.4 : now;
-      last = { at, time };
-      if (start) from = last;
       ruler.dataset.drag = '';
-      const amount = rulerAmount(at, speed > FAST ? 10_000_000 : 5_000_000);
+      const amount = rulerAmount(at);
       place(amount, at);
       if (won(amount) === input.value) return;
       input.value = won(amount);
@@ -134,11 +121,7 @@ if (input && table) {
       if (ruler.dataset.drag === undefined) return;
       delete ruler.dataset.drag;
       clearTimeout(later);
-      // 휙 옮기고 놓은 것은 멈추기 직전에 느려졌어도 1,000만 원 자리에 붙인다
-      const quickMove = Math.abs(last.at - from.at) / Math.max(last.time - from.time, 1) > FAST / 1000;
-      const amount = quickMove ? rulerAmount(last.at, 10_000_000) : parse(input.value);
-      choose(amount);
-      place(amount, rulerAt(amount));
+      choose(rulerAmount(range.valueAsNumber));
     };
     // 처음 자리로 되돌려 놓으면 change 가 오지 않으므로 손을 떼는 것도 함께 듣는다
     for (const end of ['change', 'pointerup', 'pointercancel']) range.addEventListener(end, settle);
@@ -146,7 +129,10 @@ if (input && table) {
       const go = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1, PageDown: -2, PageUp: 2 }[e.key];
       if (!go) return;
       e.preventDefault();
-      choose(Math.min(100_000_000, rulerAmount(Math.max(0, Math.round(rulerAt(parse(input.value)) * 20) + go) / 20, 5_000_000)));
+      // 직접 적은 금액(3,500만 원 등)에서는 그쪽의 다음 1,000만 원 자리부터 센다
+      const now = (rulerAt(parse(input.value)) * 100_000_000) / RULER_STEP;
+      const next = go > 0 ? Math.floor(now) + go : Math.ceil(now) + go;
+      choose(rulerAmount(Math.min(1, Math.max(0, (next * RULER_STEP) / 100_000_000))));
     });
   }
 

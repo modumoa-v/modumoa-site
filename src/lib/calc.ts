@@ -402,9 +402,11 @@ export function wonShort(n: number): string {
   return `${won(n)}원`;
 }
 
-/** 파킹통장 PC 금액 막대에 글자로 적는 금액 — 간격이 고르게 보이는 다섯 개 */
-export const RULER_STOPS = [1_000_000, 30_000_000, 50_000_000, 70_000_000, 100_000_000];
+/** 파킹통장 PC 금액 막대에 글자로 적는 금액 */
+export const RULER_STOPS = [1_000_000, 10_000_000, 30_000_000, 50_000_000, 100_000_000];
+/** 막대를 끌 때 금액이 바뀌는 단위 */
+export const RULER_STEP = 10_000_000;
 /** 막대에서 금액의 자리 (0 = 왼쪽 끝, 1 = 1억 원). 어디서나 간격이 같고, 0원 자리는 100만 원이 맡는다 */
 export const rulerAt = (amount: number): number => (amount <= RULER_STOPS[0] ? 0 : Math.min(1, amount / 100_000_000));
-/** 막대의 자리에서 가장 가까운 금액 (step 단위) */
-export const rulerAmount = (at: number, step: number): number => Math.max(RULER_STOPS[0], Math.round((at * 100_000_000) / step) * step);
+/** 막대의 자리에서 가장 가까운 금액 (1,000만 원 단위, 왼쪽 끝은 100만 원) */
+export const rulerAmount = (at: number): number => Math.max(RULER_STOPS[0], Math.round((at * 100_000_000) / RULER_STEP) * RULER_STEP);

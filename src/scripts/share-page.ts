@@ -36,5 +36,5 @@ document.addEventListener('click', async (e) => {
       if ((err as Error).name === 'AbortError') return; // 고르지 않고 닫음
     }
   }
-  tell((await copyText(url, btn)) ? '주소를 복사했어요. 붙여 넣어 보내세요' : '복사하지 못했습니다');
+  tell((await copyText(url, btn)) ? '주소를 복사했어요' : '복사하지 못했습니다');
 });

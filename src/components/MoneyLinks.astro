@@ -25,8 +25,8 @@ const parking = PARKING_IS_SAMPLE ? [] : rankParking(10000000).slice(0, 3);
 const cards = CARDS_IS_SAMPLE ? [] : activeCards(BUILD_DATE).slice(0, 3);
 const topParking = parking[0];
 const topCard = cards[0];
-// 열 때마다 바꿔 끼울 내용: n 은 큰 글자, s 는 아래 설명, t 는 폰의 큰 글자(통장·카드 이름), h 는 주소
-const parkingAlts = parking.map((p) => ({ n: won(p.perDay), s: [`${p.bank} ${p.product}`], t: `${p.bank} ${p.product}` }));
+// 열 때마다 바꿔 끼울 내용: n 은 큰 글자(r 이 있으면 PC 는 r), s 는 아래 설명, t 는 폰의 큰 글자(통장·카드 이름), h 는 주소
+const parkingAlts = parking.map((p) => ({ n: won(p.perDay), r: p.effective.toFixed(2), s: [`${p.bank} ${p.product}`], t: `${p.bank} ${p.product}` }));
 /** 폰: 이름에 카드사가 들어 있으면 카드사를 다시 적지 않는다 (삼성카드 + 삼성 iD …) */
 const phoneCard = (x: { issuer: string; name: string }) => (x.name.startsWith(x.issuer.replace(/카드$/, '')) ? x.name : issuerAndName(x.issuer, x.name));
 const cardAlts = cards.map((x) => ({ n: won(x.cashback), s: [issuerAndName(x.issuer, x.name)], t: phoneCard(x) }));
@@ -49,7 +49,7 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
       <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900">
         {topParking ? (
           <>
-            <span class="money-m sm:hidden"><span data-m="t">{topParking.bank} {topParking.product}</span><small>하루 <span data-m="n">{won(topParking.perDay)}</span>원</small></span><span class="whitespace-nowrap max-sm:hidden">하루 <span class="figure">{won(topParking.perDay)}</span><span class="won">원</span></span>
+            <span class="money-m sm:hidden"><span data-m="t">{topParking.bank} {topParking.product}</span><small>하루 <span data-m="n">{won(topParking.perDay)}</span>원</small></span><span class="whitespace-nowrap max-sm:hidden">연 <span class="figure">{topParking.effective.toFixed(2)}</span><span class="won">%</span></span>
           </>
         ) : (
           '내 금액으로 금리 순위 보기'
@@ -81,7 +81,7 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
         var x = alts[Math.floor(Math.random() * alts.length)];
         if (!x) return;
         if (x.h) a.setAttribute('href', x.h);
-        a.querySelector('.figure, .formula').textContent = x.n;
+        a.querySelector('.figure, .formula').textContent = x.r || x.n;
         a.querySelectorAll('[data-m]').forEach(function (m) { m.textContent = x[m.dataset.m]; });
         var sub = a.querySelector('.deal-sub');
         sub.textContent = '';
