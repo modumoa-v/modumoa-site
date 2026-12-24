@@ -1,5 +1,5 @@
 /** 파킹통장 — 금액을 바꾸면 금리·이자를 다시 계산하고 표의 줄을 순위대로 옮긴다 (금리 비교 · 금액별 순위) */
-import { bindAmountInput, effectiveRate, parkingInterest, won, wonExact, type Tier } from '../lib/calc';
+import { bindAmountInput, effectiveRate, parkingInterest, RULER_STOPS, rulerAt, won, wonExact, type Tier } from '../lib/calc';
 
 const input = document.getElementById('amount-input') as HTMLInputElement | null;
 const table = document.getElementById('parking-table');
@@ -12,6 +12,7 @@ if (input && table) {
     name: el.dataset.name || '',
   }));
   const quick = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-amount]'));
+  const ruler = quick[0]?.parentElement;
   const set = (id: string, text: string) => {
     const el = document.getElementById(id);
     if (el) el.textContent = text;
@@ -56,6 +57,7 @@ if (input && table) {
       set('gap-year', won(Math.round((best.eff - ranked[ranked.length - 1].eff) * amount) / 100));
     }
     for (const b of quick) b.dataset.active = String(Number(b.dataset.amount) === amount);
+    ruler?.style.setProperty('--at', String(rulerAt(amount)));
   }
 
   const parse = (v: string) => Math.min(MAX_AMOUNT, Number(v.replace(/[^\d]/g, '')) || 0);
@@ -65,13 +67,28 @@ if (input && table) {
       if (limitEl) limitEl.hidden = !hit;
     },
   });
-  for (const b of quick) {
-    b.addEventListener('click', () => {
-      const amount = Number(b.dataset.amount);
-      input.value = won(amount);
-      if (limitEl) limitEl.hidden = true;
-      recalc(amount);
+  const choose = (amount: number) => {
+    input.value = won(amount);
+    if (limitEl) limitEl.hidden = true;
+    recalc(amount);
+  };
+  for (const b of quick) b.addEventListener('click', () => choose(Number(b.dataset.amount)));
+
+  // PC 눈금: 손잡이를 끌면 가장 가까운 칸으로 한 칸씩 옮겨 간다
+  if (ruler) {
+    const wide = matchMedia('(width >= 640px)');
+    let from: number | null = null;
+    ruler.addEventListener('pointerdown', (e) => (from = wide.matches && e.button === 0 ? e.clientX : null));
+    ruler.addEventListener('pointermove', (e) => {
+      if (from === null || (!ruler.hasPointerCapture(e.pointerId) && Math.abs(e.clientX - from) < 4)) return;
+      ruler.setPointerCapture(e.pointerId);
+      const box = ruler.getBoundingClientRect();
+      const inset = parseFloat(getComputedStyle(ruler).getPropertyValue('--in'));
+      const n = RULER_STOPS.length - 1;
+      const amount = RULER_STOPS[Math.max(0, Math.min(n, Math.round(((e.clientX - box.left - inset) / (box.width - inset * 2)) * n)))];
+      if (won(amount) !== input.value) choose(amount);
     });
+    for (const end of ['pointerup', 'pointercancel']) ruler.addEventListener(end, () => (from = null));
   }
 
   // 계산기 등에서 ?amount= 로 넘어온 금액을 받는다

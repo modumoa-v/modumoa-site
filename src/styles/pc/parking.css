@@ -4,11 +4,11 @@
   .parking-page > header p { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; max-width: none; color: var(--color-slate-500); letter-spacing: -0.025em; }
   .parking-page > header time { margin: 0; color: var(--color-slate-500); font-size: 14px; }
 
-  /* 금액 고르는 칸 — 한 줄: 물음 | 금액 | 단추 */
+  /* 금액 고르는 칸 — 한 줄: 물음 | 금액 | 눈금 네 칸 */
   .parking-ask {
     position: relative;
     display: grid;
-    grid-template: 'question entry quick' 50px / auto minmax(0, 1fr) 52%;
+    grid-template: 'question entry quick' 50px / auto 25% minmax(0, 1fr);
     gap: clamp(16px, 2.4vw, 36px);
     align-items: center;
     height: 50px;
@@ -25,10 +25,20 @@
   .parking-ask label:focus-within { border-color: var(--brand); }
   .parking-ask input { height: 46px; padding: 0 25px 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: clamp(23px, 2.25vw, 32px); font-weight: 810; line-height: 1.2; letter-spacing: -0.035em; caret-color: var(--brand); }
   .parking-ask label > span:last-child { right: 0; translate: 0 -58%; color: var(--color-slate-900); font-size: 20px; font-weight: 760; }
-  .parking-ask [role='group'] { grid-area: quick; display: grid; grid-template-columns: 1fr 1fr 1.2fr 1.2fr 1.2fr 0.8fr; gap: 8px; overflow: visible; }
-  .parking-ask [data-amount] { height: 39px; padding: 0; border-color: var(--color-slate-200); border-radius: 7px; background: none; color: var(--color-slate-900); font-size: 15px; font-weight: 660; letter-spacing: -0.025em; white-space: nowrap; }
-  .parking-ask [data-amount]:hover { border-color: var(--color-slate-900); background: var(--color-slate-100); }
-  .parking-ask [data-amount][data-active='true'] { border-color: var(--brand); background: var(--brand); color: var(--paper); }
+  /* 눈금: 양 끝 칸은 가장자리에서 --in 안쪽, 나머지는 같은 간격. 손잡이 자리는 --at (0~1, lib/calc.ts 의 rulerAt) */
+  .parking-ask [role='group'] { --in: 26px; --end: calc((100% - 2 * var(--in)) / 6 + var(--in)); grid-area: quick; position: relative; display: grid; grid-template-columns: var(--end) 1fr 1fr var(--end); gap: 0; height: 50px; overflow: visible; cursor: pointer; touch-action: pan-y; user-select: none; }
+  .parking-ask [role='group']::before { content: ''; position: absolute; top: 12px; left: var(--in); right: var(--in); height: 3px; border-radius: 2px; background: linear-gradient(var(--brand) 0 0) 0 / calc(var(--at) * 100%) 100% no-repeat var(--color-slate-200); }
+  .parking-ask [role='group']::after { content: ''; position: absolute; top: 2px; left: calc(var(--in) + (100% - 2 * var(--in)) * var(--at) - 11.5px); width: 23px; height: 23px; border: 6px solid var(--brand); border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 3px var(--paper); cursor: grab; }
+  .parking-ask [role='group']:active::after { cursor: grabbing; }
+  .parking-ask [role='group']:is(:hover, :focus-within)::after { transition: left 0.12s ease-out; }
+  .parking-ask [data-amount] { position: relative; height: 50px; padding: 29px 0 0; border: 0; border-radius: 6px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 640; line-height: 21px; letter-spacing: -0.03em; text-align: center; white-space: nowrap; }
+  .parking-ask [data-amount]:first-child { padding-right: calc(100% - 2 * var(--in)); }
+  .parking-ask [data-amount]:last-child { padding-left: calc(100% - 2 * var(--in)); }
+  .parking-ask [data-amount]::before { content: ''; position: absolute; top: 8px; left: calc(50% - 5.5px); width: 11px; height: 11px; border: 2px solid var(--color-slate-900); border-radius: 50%; background: var(--paper); }
+  .parking-ask [data-amount]:first-child::before { left: calc(var(--in) - 5.5px); }
+  .parking-ask [data-amount]:last-child::before { right: calc(var(--in) - 5.5px); left: auto; }
+  .parking-ask [data-amount]:is(:hover, [data-active='true']) { color: var(--brand); }
+  .parking-ask [data-amount][data-active='true'] { background: none; font-weight: 780; }
   /* 안내는 아래 여백에 띄운다 — 나타나도 티켓과 표가 밀리지 않는다 */
   #amount-limit, #amount-empty { position: absolute; top: calc(100% + 3px); left: 0; margin: 0; font-size: 13px; line-height: 17px; white-space: nowrap; }
   .parking-best { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -129,16 +139,15 @@
 }
 @media (640px <= width < 1200px) {
   .parking-ask > h2, .parking-ask label > span:last-child { font-size: 18px; }
-  .parking-ask [data-amount] { font-size: 14px; }
+  .parking-ask [data-amount] { font-size: 15px; }
   .parking-table { --cols: 6% minmax(0, 1fr) 14% 16% 17% 26%; }
 }
 @media (640px <= width < 1000px) {
   .parking-page > header time { font-size: 13px; }
-  .parking-ask { grid-template-columns: auto minmax(0, 1fr) 50%; column-gap: 12px; margin-top: 15px; }
+  .parking-ask { grid-template-columns: auto 27% minmax(0, 1fr); column-gap: 14px; margin-top: 15px; }
   .parking-ask > h2, .parking-ask label > span:last-child { font-size: 15px; }
   .parking-ask input { height: 38px; padding-right: 16px; font-size: 20px; }
-  .parking-ask [role='group'] { gap: 4px; }
-  .parking-ask [data-amount] { height: 34px; font-size: 13px; }
+  .parking-ask [data-amount] { font-size: 14px; }
   .parking-table { --cols: 6% minmax(0, 1fr) 16% 15% 17% 17%; }
   .parking-table thead tr { font-size: 13px; }
   .parking-table thead th > span { font-size: 12px; }
@@ -156,7 +165,7 @@
 }
 @media (640px <= width < 740px) {
   /* 물음은 자리가 없어 화면 낭독기만 읽는다 */
-  .parking-ask { grid-template-columns: 0 minmax(0, 1fr) 62%; column-gap: 8px; }
+  .parking-ask { grid-template-columns: 0 33% minmax(0, 1fr); column-gap: 8px; }
   .parking-ask > h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .parking-table { column-gap: 7px; }
 }

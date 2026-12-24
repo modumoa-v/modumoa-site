@@ -401,3 +401,13 @@ export function wonShort(n: number): string {
   }
   return `${won(n)}원`;
 }
+
+/** 파킹통장 PC 눈금의 네 칸. 그 사이 금액은 금액 칸에 직접 넣는다 */
+export const RULER_STOPS = [1_000_000, 10_000_000, 50_000_000, 100_000_000];
+/** 눈금에서 금액의 자리 (0 = 왼쪽 끝, 1 = 오른쪽 끝). 네 칸은 같은 간격이고, 사이 금액은 두 칸 사이에 비례해 놓는다 */
+export function rulerAt(amount: number): number {
+  const i = RULER_STOPS.findIndex((s) => amount <= s);
+  if (i < 0) return 1;
+  if (i === 0) return 0;
+  return (i - 1 + (amount - RULER_STOPS[i - 1]) / (RULER_STOPS[i] - RULER_STOPS[i - 1])) / (RULER_STOPS.length - 1);
+}

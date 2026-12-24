@@ -1,8 +1,8 @@
 ---
 import { PARKING_AMOUNTS, type ParkingRanked } from '../lib/finance';
-import { won, wonShort } from '../lib/calc';
+import { RULER_STOPS, rulerAt, won, wonShort } from '../lib/calc';
 
-/** 맡길 금액을 고르는 칸. 계산은 scripts/parking.ts 가 한다 */
+/** 맡길 금액을 고르는 칸 — PC 는 네 칸짜리 눈금(누르거나 끌기), 폰은 단추 여섯. 계산은 scripts/parking.ts 가 한다 */
 interface Props {
   amount: number;
   top: ParkingRanked;
@@ -26,10 +26,10 @@ const { amount, top, class: className } = Astro.props;
       />
       <span class="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">원</span>
     </label>
-    <div class="no-scrollbar flex gap-1.5 max-sm:flex-wrap sm:overflow-x-auto" role="group" aria-label="금액 빠른 선택">
+    <div class="no-scrollbar flex gap-1.5 max-sm:flex-wrap sm:overflow-x-auto" role="group" aria-label="금액 빠른 선택" style={`--at: ${rulerAt(amount)}`}>
       {
         PARKING_AMOUNTS.map((a) => (
-          <button type="button" data-amount={a.amount} class="shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white" data-active={a.amount === amount ? 'true' : 'false'}>
+          <button type="button" data-amount={a.amount} class:list={[!RULER_STOPS.includes(a.amount) && 'sm:hidden', 'shrink-0 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-[13px] font-semibold text-slate-600 hover:border-emerald-300 hover:text-emerald-700 data-[active=true]:border-emerald-600 data-[active=true]:bg-emerald-600 data-[active=true]:text-white']} data-active={a.amount === amount ? 'true' : 'false'}>
             {wonShort(a.amount).replace(' 원', '')}
           </button>
         ))
