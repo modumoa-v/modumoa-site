@@ -1,278 +1,107 @@
-/* 「오늘의 정리」 목록 화면의 PC 모양 (휴대폰은 원래 그대로) */
+/* 「오늘의 정리」 화면의 PC·태블릿 모양 (폰은 styles/phone/daily.css): 오늘 글 한 장 → 퀴즈 정답 셋 → 추천 셋 → 날짜별 글 */
 @media (width >= 640px) {
-  .daily-top { padding-bottom: 21px; border-bottom: 1px solid var(--color-slate-200); }
-  .daily-deck { display: flex; justify-content: space-between; align-items: center; gap: 14px; color: var(--color-slate-500); letter-spacing: -0.025em; }
+  .daily-top { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
+  .daily-top h1 > span:first-child { margin-right: 9px; color: var(--color-slate-500); font-size: 19px; font-weight: 600; letter-spacing: -0.035em; }
+  .daily-deck { margin: 0; }
   .daily-deck time { margin: 0; color: var(--color-slate-500); font-size: 13.5px; letter-spacing: -0.01em; }
 
-  .daily-pc, .daily-archive { --gutter: 40px; font-weight: 500; line-height: 1.45; letter-spacing: -0.025em; }
-  .daily-pc :is(em, i) { font-style: normal; }
+  .daily-pc, .daily-archive { color: var(--color-slate-900); font-weight: 500; line-height: 1.45; letter-spacing: -0.035em; word-break: keep-all; }
   .daily-pc svg { flex: none; }
-  .daily-pc > section + section, section.daily-pc { margin-top: 34px; }
+  .daily-pc :is(.daily-read, .daily-more, .daily-same, .daily-by) > svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.18s; }
+  .daily-pc :is(.daily-story:hover .daily-read, .daily-more:hover, .daily-same:hover, .daily-picks li:hover .daily-by) > svg { translate: 4px 0; }
+  .daily-pc > section { margin-top: 45px; }
+  .daily-pc > section:first-of-type { margin-top: 20px; }
 
-  /* 오늘 글 | 오늘 한눈에 */
-  .daily-lead { display: grid; grid-template-columns: minmax(0, 1fr) 41%; align-items: center; margin: 27px 0 36px; }
-  .daily-lead:not(:has(.daily-story)) { grid-template-columns: minmax(0, 1fr); }
-  .daily-story { position: relative; padding-right: var(--gutter); }
-  .daily-edition { color: var(--brand); font-size: 16px; font-weight: 780; }
-  .daily-edition time { margin-left: 8px; color: var(--color-slate-500); font-size: 14px; font-weight: 535; }
-  .daily-story h2 { margin: 5px 0 9px; color: var(--color-slate-900); font-size: 28px; font-weight: 810; line-height: 1.3; letter-spacing: -0.04em; }
-  .daily-summary { color: var(--color-slate-500); font-size: 16px; font-weight: 485; line-height: 1.65; text-wrap: pretty; }
-  .daily-summary span { display: block; }
-  .daily-actions { display: flex; align-items: center; gap: 24px; margin-top: 19px; }
-  .daily-read { display: flex; flex: none; align-items: center; gap: 9px; height: 40px; padding: 0 16px; border-radius: 8px; background: var(--brand); color: var(--paper); font-size: 15px; font-weight: 700; }
-  .daily-read:hover { background: var(--color-slate-900); }
-  .daily-story h2 a:hover { color: var(--brand); }
-  .daily-read svg, .daily-more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
-  .daily-same { position: relative; z-index: 1; display: flex; align-items: baseline; gap: 12px; min-width: 0; color: var(--color-slate-500); font-size: 14px; }
-  .daily-same p { flex: none; }
-  .daily-same a { display: block; padding-block: 2px; color: var(--color-slate-900); font-weight: 630; }
-  .daily-same b { margin-right: 4px; font-weight: 740; }
-  .daily-pc a:is(.daily-more, .daily-apptech):hover, .daily-same a:hover, .daily-days a:hover { color: var(--brand); }
+  /* 오늘 글: 큰 티켓 한 장. 어디를 눌러도 글이 열린다 */
+  .daily-story { --stub: 76px; --mint: #b6ebdc; position: relative; display: flex; min-height: 366px; border-radius: 20px; background: var(--mint); color: var(--ink); }
+  .daily-copy { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; width: 70%; padding: 40px 0 42px 48px; }
+  .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 750; }
+  .daily-edition b, .daily-same b { flex: none; padding: 2px 10px; border-radius: 6px; font-size: 15px; font-weight: 800; line-height: 23px; }
+  .daily-edition b { background: var(--ink); color: var(--mint); }
+  .daily-story h2 { font-size: clamp(30px, 3.05vw, 44px); font-weight: 850; line-height: 1.24; letter-spacing: -0.065em; text-wrap: balance; }
+  /* 줄은 「·」 뒤에서만 바꾼다 */
+  .daily-story h2 > span { display: inline-block; max-width: 100%; }
+  .daily-summary { max-width: 440px; margin-top: 17px; color: #374e45; font-size: 17px; line-height: 1.65; text-wrap: balance; }
+  .daily-read { display: inline-flex; align-items: center; gap: 24px; height: 52px; margin-top: 27px; padding: 0 23px 0 25px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 750; }
+  .daily-story:hover .daily-read { background: #383832; }
+  .daily-read::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
+  .daily-read:focus-visible { outline: none; }
+  .daily-read:focus-visible::after { outline: 3px solid var(--brand); outline-offset: 3px; }
+  /* 제목의 첫 경품에 맞춘 그림 (lib/dailyArt.ts) */
+  .daily-art { position: absolute; top: 50%; right: calc(var(--stub) - 2px); width: 350px; height: 330px; translate: 0 -50%; }
+  .daily-art > svg { display: block; width: 100%; height: 100%; }
+  .daily-stub { position: absolute; inset: 0 0 0 auto; width: var(--stub); border-left: 1.5px dashed rgb(35 35 32 / 0.32); }
+  .daily-stub::before { content: ''; position: absolute; top: 50%; left: 50%; width: 35px; height: 152px; opacity: 0.82; translate: -50% -50%; background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 12px, transparent 12px 14px, var(--ink) 14px 15px, transparent 15px 18px, var(--ink) 18px 20px, transparent 20px 21px, var(--ink) 21px 22px, transparent 22px 25px); }
+  .daily-story::before, .daily-story::after { content: ''; position: absolute; z-index: 1; right: calc(var(--stub) - 12.5px); width: 25px; height: 25px; border-radius: 50%; background: var(--paper); }
+  .daily-story::before { top: -13px; }
+  .daily-story::after { bottom: -13px; }
+  .daily-same { display: flex; align-items: center; gap: 14px; min-height: 65px; padding: 0 5px; border-bottom: 1px solid var(--color-slate-200); font-size: 16px; font-weight: 650; }
+  .daily-same b { background: #f0eee7; color: #625f57; }
+  .daily-same > svg { margin-left: auto; color: var(--color-slate-500); }
 
-  .daily-glance { padding-left: var(--gutter); border-left: 1px solid var(--color-slate-200); }
-  .daily-lead:not(:has(.daily-story)) .daily-glance { padding-left: 0; border: 0; }
-  .daily-glance h2 { color: var(--color-slate-900); font-size: 20px; font-weight: 790; letter-spacing: -0.04em; }
-  .daily-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 16px 0 21px; }
-  .daily-stats a { display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 15px; font-weight: 600; white-space: nowrap; }
-  .daily-stats a + a { border-left: 1px solid var(--color-slate-200); }
-  .daily-stats span { display: flex; align-items: baseline; gap: 3px; font-size: 16px; font-weight: 650; line-height: 1.15; }
-  .daily-stats strong { font-size: 36px; font-weight: 815; letter-spacing: -0.045em; }
-  .daily-stats a:hover, .daily-stats a:nth-child(2) span { color: var(--brand); }
-  .daily-apptech { display: flex; align-items: center; gap: 10px; padding-top: 17px; border-top: 1px solid var(--color-slate-200); }
-  .daily-apptech i { color: var(--brand); font-size: 22px; font-weight: 850; line-height: 1; }
-  .daily-apptech strong { font-size: 16.5px; font-weight: 750; letter-spacing: -0.035em; }
-  .daily-apptech small { color: var(--color-slate-500); font-size: 14px; }
-  .daily-more { display: flex; flex: none; align-items: center; gap: 5px; font-size: 14.5px; font-weight: 640; white-space: nowrap; }
-  .daily-apptech .daily-more { margin-left: auto; font-size: 14px; }
+  .daily-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
+  :is(.daily-head, .daily-archive) h2 { color: var(--color-slate-900); font-size: 26px; font-weight: 850; line-height: 1.4; letter-spacing: -0.055em; }
+  .daily-more { display: flex; flex: none; align-items: center; gap: 7px; color: var(--color-slate-900); font-size: 16px; font-weight: 700; }
+  .daily-more strong { color: var(--brand); font-weight: 800; }
+  :is(.daily-more, .daily-same, .daily-days a):hover { color: var(--brand); }
 
-  /* 구역 제목 */
-  .daily-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .daily-head, .daily-archive h2 { padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
-  :is(.daily-head, .daily-archive) h2 { color: var(--color-slate-900); font-size: 23px; font-weight: 805; line-height: 1.45; letter-spacing: -0.045em; }
-  .daily-head em { color: var(--brand); letter-spacing: -0.03em; }
-  .daily-head h2 small { margin-left: 9px; font-size: 17px; font-weight: 675; letter-spacing: -0.025em; }
-  .daily-head .daily-more { color: var(--color-slate-500); }
+  /* 추천 셋 */
+  .daily-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+  .daily-picks li { position: relative; display: flex; flex-direction: column; min-height: 207px; padding: 23px 25px 24px; border: 1px solid var(--color-slate-200); border-radius: 15px; transition: border-color 0.18s; }
+  .daily-picks li:hover { border-color: var(--color-slate-900); }
+  .daily-picks p:first-child { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 750; }
+  .daily-picks .ec-tile { width: 43px; height: 36px; border-radius: 6px; }
+  .daily-picks .ec-tile svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .daily-picks li:nth-child(1) .ec-tile { --tint: #ffdb70; }
+  .daily-picks li:nth-child(2) .ec-tile { --tint: #99e5c3; }
+  .daily-picks li:nth-child(3) .ec-tile { --tint: #cdbfff; }
+  .daily-picks [data-dday] { margin-left: auto; padding: 0; background: none; color: var(--color-slate-900); font-size: 15px; font-weight: 750; }
+  .daily-picks li[data-today] [data-dday] { color: var(--brand); }
+  .daily-picks h3 { margin: 18px 0 16px; font-size: 23px; font-weight: 800; line-height: 1.35; letter-spacing: -0.055em; text-wrap: balance; }
+  .daily-picks h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 15px; }
+  .daily-picks h3 a:focus-visible { outline: none; }
+  .daily-picks h3 a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: 2px; }
+  .daily-by { display: flex; align-items: center; gap: 11px; min-height: 24px; margin-top: auto; color: var(--color-slate-500); font-size: 15px; }
+  .daily-by span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .daily-by b { flex: none; padding-left: 11px; border-left: 1px solid var(--color-slate-300); font-weight: 500; line-height: 14px; }
+  .daily-by > svg { margin-left: auto; color: var(--color-slate-900); }
 
-  /* 이벤트 줄 */
-  .daily-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
-  .daily-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 17px 4px; border-bottom: 1px solid var(--color-slate-200); }
-  .daily-row:hover { background: #f8f6ee; }
-  .daily-row .ec-tile { grid-area: auto; width: 60px; height: 52px; border-radius: 8px; }
-  .daily-row .ec-tile svg { width: 29px; height: 29px; }
-  .daily-text { display: flex; flex-direction: column; min-width: 0; }
-  .daily-row h3 { margin-top: 4px; font-size: 15px; font-weight: 535; line-height: 1.4; }
-  .daily-row h3 a { outline: none; }
-  .daily-row h3 a::after { content: ''; position: absolute; inset: 0; }
-  .daily-row h3 a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; }
-  .daily-prize, .daily-quiz h3, .daily-text:not(:has(.daily-prize, .daily-sub)) h3 { margin: 0; color: var(--color-slate-900); font-size: 18.5px; font-weight: 765; line-height: 1.35; letter-spacing: -0.035em; text-wrap: balance; }
-  .daily-prize { order: -1; }
-  .daily-prize.is-long { font-size: 17px; letter-spacing: -0.045em; }
-  .daily-prize small { display: inline-block; margin-left: 8px; color: var(--color-slate-500); font-size: 14px; font-weight: 535; letter-spacing: -0.02em; white-space: nowrap; }
-  .daily-row:hover .daily-prize, .daily-quiz:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .daily-by { display: flex; flex-wrap: wrap; align-items: center; margin-top: 4px; color: var(--color-slate-500); font-size: 14px; line-height: 1.4; }
-  .daily-by b { font-weight: 590; }
-  .daily-row:not(.daily-quiz) .daily-by { display: block; }
-  .daily-row:not(.daily-quiz) .daily-by span::before { content: ''; display: inline-block; height: 12px; margin: 0 8px; border-left: 1px solid var(--color-slate-300); vertical-align: -1px; }
-  .daily-end { min-width: 74px; text-align: center; font-size: 15.5px; white-space: nowrap; }
-  .daily-end b { background: none; color: var(--color-slate-900); font-weight: 720; }
-  .daily-end b.bg-rose-500 { color: var(--brand-ink); }
-  .daily-end small { display: block; margin-top: 4px; color: var(--color-slate-500); font-size: 13.5px; font-weight: 495; letter-spacing: -0.01em; }
-
-  /* 정답 줄 */
-  .daily-quiz { grid-template-columns: minmax(0, 1fr) 118px; padding-block: 20px; }
-  .daily-quiz .daily-by { gap: 0 9px; margin: 0 0 6px; }
-  .daily-quiz .daily-by b { color: var(--color-slate-900); }
-  .daily-quiz .daily-by strong { background: none; color: var(--color-slate-900); font-weight: 760; }
-  .daily-quiz .daily-by strong.bg-rose-500 { color: var(--brand); }
-  .daily-sub { margin-top: 4px; font-size: 15px; font-weight: 535; line-height: 1.4; }
-  .daily-how { margin-top: 4px; color: var(--color-slate-500); font-size: 14px; }
-  .daily-answer { position: relative; z-index: 1; padding-left: 14px; border-left: 1px solid var(--color-slate-200); color: var(--color-slate-900); font-size: 21px; font-weight: 805; letter-spacing: -0.04em; text-align: center; cursor: text; }
-  .daily-answer.is-long { font-size: 16px; line-height: 1.35; text-wrap: balance; }
-  .daily-answer small { display: block; margin-bottom: 3px; color: var(--brand); font-size: 14px; font-weight: 730; line-height: 1.45; }
+  /* 퀴즈 정답 셋 */
+  .daily-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--color-slate-200); border-radius: 14px; }
+  .daily-answers > div { min-width: 0; padding: 18px 24px 19px; }
+  .daily-answers > div + div { border-left: 1px dashed var(--color-slate-300); }
+  .daily-answers dt { overflow: hidden; color: var(--color-slate-500); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+  .daily-answers dt b { margin-right: 2px; color: var(--color-slate-900); font-weight: 700; }
+  .daily-answers dd { margin: 3px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.045em; }
 
   /* 날짜별 글 */
+  .daily-archive { margin-top: 44px; }
+  .daily-archive h2 { padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
   .daily-days > li { display: grid; grid-template-columns: 124px minmax(0, 1fr); padding: 12px 4px; border-bottom: 1px solid var(--color-slate-200); }
   .daily-days time { padding-block: 6px; color: var(--color-slate-500); font-size: 14px; line-height: 24px; letter-spacing: -0.01em; }
-  .daily-days ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
   .daily-days a { display: flex; align-items: baseline; gap: 10px; padding-block: 6px; font-size: 16px; font-weight: 640; line-height: 24px; }
   .daily-days b { flex: none; min-width: 84px; color: var(--brand-ink); font-size: 14px; font-weight: 730; }
 }
-
-@media (640px <= width <= 1250px) {
-  .daily-pc, .daily-archive { --gutter: 30px; }
-  .daily-row { gap: 13px; padding-inline: 1px; }
-  .daily-actions { gap: 16px; }
-  .daily-same { gap: 8px; }
-  .daily-row .ec-tile { width: 54px; height: 46px; }
-  .daily-prize, .daily-quiz h3 { font-size: 17.5px; }
+@media (640px <= width < 1200px) {
+  .daily-story { --stub: 60px; }
+  .daily-copy { padding-left: 36px; }
+  .daily-art { width: 30%; height: auto; right: calc(var(--stub) + 2px); }
+  .daily-picks li { padding-inline: 20px; }
+  .daily-picks h3 { font-size: 21px; }
+  .daily-answers > div { padding-inline: 18px; }
+  .daily-answers dd { font-size: 19px; }
 }
-@media (640px <= width <= 1100px) {
-  .daily-pc, .daily-archive { --gutter: 24px; }
-  .daily-summary span { display: inline; }
-  .daily-same { display: block; font-size: 13.5px; }
-  .daily-apptech { gap: 6px; }
-  .daily-apptech strong { font-size: 15px; }
-  .daily-apptech small { font-size: 13px; }
-  .daily-row:not(.daily-quiz) { grid-template-columns: auto minmax(0, 1fr); gap: 5px 13px; align-content: center; }
-  .daily-row .ec-tile { grid-row: 1 / 3; }
-  .daily-end { grid-column: 2; display: flex; align-items: center; gap: 8px; font-size: 14px; }
-  .daily-end small { margin: 0; }
-  .daily-quiz { grid-template-columns: minmax(0, 1fr) 96px; }
-  .daily-answer { padding-left: 8px; font-size: 18px; }
-  .daily-answer.is-long { font-size: 15px; }
-  .daily-days > li { grid-template-columns: 96px minmax(0, 1fr); }
-}
-@media (640px <= width <= 940px) {
-  .daily-lead { margin: 22px 0 28px; }
-  .daily-stats a { font-size: 14px; }
-  .daily-stats strong { font-size: 29px; }
-  .daily-story h2 { font-size: 22px; }
-  .daily-summary { font-size: 14px; }
-  .daily-read { gap: 5px; padding: 0 11px; font-size: 14px; }
-  .daily-same { font-size: 12.5px; }
-  .daily-actions { gap: 12px; margin-top: 14px; }
-  .daily-apptech { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; }
-  .daily-apptech :is(i, .daily-more) { grid-row: 1 / 3; }
-  .daily-apptech .daily-more { grid-column: 3; }
-  .daily-list, .daily-days ul { grid-template-columns: minmax(0, 1fr); }
-  .daily-row:not(.daily-quiz) { grid-template-columns: auto minmax(0, 1fr) auto; gap: 17px; padding-block: 14px; }
-  .daily-row .ec-tile { grid-row: auto; }
-  .daily-end { grid-column: auto; display: block; font-size: 15.5px; }
-  .daily-end small { margin-top: 4px; }
-  .daily-quiz { grid-template-columns: minmax(0, 1fr) 130px; }
-  .daily-answer { font-size: 20px; }
-  .daily-answer.is-long { font-size: 16px; }
-}
-/* 태블릿보다 좁으면 오늘 글 아래에 오늘 한눈에를 놓는다 */
-@media (640px <= width < 768px) {
-  .daily-lead { grid-template-columns: minmax(0, 1fr); gap: 22px; }
-  .daily-story { padding-right: 0; }
-  .daily-glance { padding: 20px 0 0; border-left: 0; border-top: 1px solid var(--color-slate-200); }
-}
-
-/* 숫자 세 칸 티켓과 퀴즈 정답 티켓 (색은 global.css 의 티켓 색) */
-@media (width >= 640px) {
-  .daily-pc {
-    --cut:1px dashed rgb(35 35 32 / 48%);
-    --gray:#e1ded4;
-  }
-  .daily-quiz .daily-detail { display:block }
-  .daily-story h2 a:is(:hover,:active),
-  .daily-read:is(:hover,:active),
-  .daily-quiz h3 a:is(:hover,:active) {
-    text-decoration:underline;
-    text-decoration-thickness:1px;
-    text-underline-offset:4px;
-  }
-  .daily-lead a:focus-visible {
-    outline:2px solid currentColor;
-    outline-offset:3px;
-  }
-  .daily-stats a:focus-visible, .daily-read:focus-visible {
-    outline-offset:-5px;
-  }
-  .daily-tickets { gap:16px var(--gutter); margin-top:18px }
-  .daily-quiz:nth-child(1) { --coupon: var(--q1, var(--t1)); }
-  .daily-quiz:nth-child(2) { --coupon: var(--q2, var(--t2)); }
-  .daily-quiz:nth-child(3) { --coupon: var(--q3, var(--t3)); }
-  .daily-quiz:nth-child(4) { --coupon: var(--q4, var(--m1)); }
-  .daily-quiz:nth-child(5) { --coupon: var(--q5, var(--m2)); }
-  .daily-quiz:nth-child(6) { --coupon: var(--q6, var(--m3)); }
-  .daily-row.daily-quiz {
-    grid-template-columns:minmax(0,1fr) 28%;
-    align-items:stretch;
-    padding:0;
-    gap:0;
-    border:0;
-    border-radius:12px;
-    word-break:keep-all;
-    overflow-wrap:anywhere;
-    color:var(--ink);
-    background:var(--coupon);
-  }
-  .daily-quiz .daily-text { justify-content:center; padding:17px 21px }
-  .daily-quiz h3 { margin:0; font-weight:780 }
-  .daily-quiz:hover h3 { text-decoration:none }
-  .daily-quiz .daily-text { position:relative } /* 왼쪽 종이 전체가 상세 링크. 오른쪽 정답 칸은 링크가 아니라 글자를 골라 복사할 수 있다 */
-  .daily-quiz .daily-by { margin:0 0 5px; gap:3px 10px }
-  .daily-quiz .daily-by b { font-weight:710; margin-right:3px }
-  .daily-quiz .daily-by strong.bg-rose-500,
-  .daily-quiz :is(.daily-by,.daily-how,.daily-answer small) { color:var(--ink) }
-  .daily-quiz .daily-sub { margin-top:7px; font-size:14px }
-  .daily-quiz .daily-how { font-size:13px; margin-top:2px }
-  .daily-answer {
-    display:flex;
-    flex-direction:column;
-    justify-content:center;
-    align-items:center;
-    border-left:var(--cut);
-    padding:16px 12px;
-    cursor:auto;
-    text-wrap:balance;
-    line-height:1.3;
-  }
-  .daily-answer small { font-size:13px; margin-bottom:5px; font-weight:600 }
-  .daily-answer::before,.daily-answer::after {
-    content:"";
-    position:absolute;
-    left:-8px;
-    width:15px;
-    height:7.5px;
-    background:var(--paper);
-    pointer-events:none;
-  }
-  .daily-answer::before { top:0; border-radius:0 0 8px 8px }
-  .daily-answer::after { bottom:0; border-radius:8px 8px 0 0 }
-  .daily-row:not(.daily-quiz) { word-break:keep-all; overflow-wrap:anywhere }
-  .daily-end b.bg-rose-500 { color:var(--brand) }
-  .daily-glance { border-left:none; padding-left:0 }
-  /* 한눈에: 이어진 우표 세 칸. 둘레는 반원으로 파이고, 칸 사이는 뜯는 구멍이다 */
-  .daily-stats {
-    --hole: radial-gradient(circle, var(--paper) 3.2px, transparent 3.7px);
-    position: relative;
-    height: 108px;
-    margin: 12px 0 16px;
-    background: none;
-  }
-  .daily-stats::after {
-    content: '';
-    position: absolute;
-    inset: -5px;
-    background: var(--hole) top / 10px 10px round no-repeat, var(--hole) bottom / 10px 10px round no-repeat, var(--hole) left / 10px 10px no-repeat round, var(--hole) right / 10px 10px no-repeat round;
-    pointer-events: none;
-  }
-  .daily-stats a { position: relative; justify-content: center; gap: 2px; padding: 0; background: var(--stock); color: var(--ink); font-size: 15px; font-weight: 700; }
-  .daily-stats a + a { border: 0; }
-  .daily-stats a + a::before { content: ''; position: absolute; inset: 5px auto 5px -3px; width: 6px; background: radial-gradient(circle, var(--paper) 1.7px, transparent 2.2px) top / 6px 8px no-repeat round; }
-  .daily-stats strong { font-size: 34px; font-weight: 840; }
-  .daily-stats a:nth-child(1) { --stock: var(--t1); }
-  .daily-stats a:nth-child(2) { --stock: var(--t2); }
-  .daily-stats a:nth-child(3) { --stock: var(--t3); }
-  .daily-stats a:nth-child(2) span, .daily-stats a:hover { color: var(--ink); }
-  .daily-stats a:hover strong { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
-  .daily-apptech { border:0; padding:0 }
-  .daily-row.daily-quiz { background:var(--paper) }
-  .daily-quiz .daily-text {
-    border:1px solid var(--gray);
-    border-right:0;
-    border-radius:12px 0 0 12px;
-  }
-  .daily-quiz .daily-how, .daily-quiz .daily-by span { color:var(--color-slate-500) }
-  .daily-quiz .daily-by strong.bg-rose-500 { color:var(--brand) }
-  .daily-answer { background:var(--coupon); border-radius:0 12px 12px 0 }
-  .daily-answer::before,.daily-answer::after {
-    border:1px solid transparent;
-    border-left-color:var(--gray);
-  }
-  .daily-answer::before { border-top:0; border-bottom-color:var(--gray) }
-  .daily-answer::after { border-bottom:0; border-top-color:var(--gray) }
-  @media (941px <= width <= 1150px) {
-    .daily-quiz .daily-text { padding:15px 16px }
-    .daily-quiz .daily-answer { padding-inline:9px }
-    .daily-quiz .daily-by { font-size:13px; column-gap:7px }
-  }
-  @media (width <= 940px) {
-    .daily-quiz .daily-answer { padding-inline:14px }
-    .daily-apptech { word-break:keep-all }
-  }
+@media (640px <= width <= 860px) {
+  .daily-story { --stub: 44px; min-height: 300px; }
+  .daily-stub::before { width: 24px; height: 120px; }
+  .daily-copy { width: 68%; padding: 30px 0 32px 28px; }
+  .daily-story h2 { font-size: 27px; }
+  .daily-summary { font-size: 15.5px; }
+  .daily-art { width: 31%; right: calc(var(--stub) - 10px); }
+  .daily-picks { gap: 12px; }
+  .daily-picks li { padding: 17px 16px; }
+  .daily-picks .ec-tile { display: none; }
+  .daily-picks h3 { font-size: 19px; }
+  .daily-answers dt { min-height: 44px; }
+  .daily-answers dt b { display: block; }
 }

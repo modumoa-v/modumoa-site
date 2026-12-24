@@ -128,7 +128,7 @@
 
   /* ── 다른 화면의 티켓: 홈·절취선·바코드·그림 없이 테두리만 ── */
   html[data-office] :is(.deal-coupon, .deal-money > a, .is-top .cards-top, .calc-res) { border: 1px solid var(--color-slate-300); }
-  html[data-office] :is(.deal-coupon, .deal-money > a)::before, html[data-office] :is(.deal-coupon, .deal-money > a, .daily-stats)::after, html[data-office] .daily-stats a::before, html[data-office] .is-top .cards-top::after, html[data-office] .deal-money > a > .deal-go::after, html[data-office] .daily-answer::before, html[data-office] .daily-answer::after, html[data-office] .parking-table tbody tr:nth-child(-n + 3)::after { content: none; }
+  html[data-office] :is(.deal-coupon, .deal-money > a)::before, html[data-office] :is(.deal-coupon, .deal-money > a)::after, html[data-office] .daily-story::before, html[data-office] .daily-story::after, html[data-office] .is-top .cards-top::after, html[data-office] .deal-money > a > .deal-go::after, html[data-office] .parking-table tbody tr:nth-child(-n + 3)::after { content: none; }
   html[data-office] :is(.deal-stub i, .deal-art, .money-icon, .article-ticket, .index-pic) { display: none; }
   html[data-office] .deal-coupon .deal-copy { grid-column: 1 / 3; padding-left: 26px; }
   html[data-office] :is(.deal-stub, .deal-money > a > .deal-go) { border-left: 1px solid var(--color-slate-300); }
@@ -144,10 +144,14 @@
   html[data-office] :is(.is-top .cards-top, #pt-list li > span:last-child) { mask: none; }
   html[data-office] .cards-item.is-top .cards-top > div > p > span:first-child { top: 0; height: 100%; border-right: 1px solid var(--color-slate-300); }
   html[data-office] .parking-table tbody tr:nth-child(-n + 3)::before { border: 1px solid var(--color-slate-300); background: linear-gradient(var(--color-slate-300), var(--color-slate-300)) right var(--stub) center / 1px 100% no-repeat, var(--flat); }
-  html[data-office] .daily-stats { border: 1px solid var(--color-slate-300); }
-  html[data-office] .daily-stats a + a { border-left: 1px solid var(--color-slate-300); }
-  html[data-office] .daily-pc { --cut: 1px solid var(--color-slate-300); --gray: var(--color-slate-300); }
-  html[data-office] .daily-answer { border: 1px solid var(--color-slate-300); }
+  html[data-office] .daily-story { min-height: 0; border: 1px solid var(--color-slate-300); background: none; }
+  html[data-office] :is(.daily-art, .daily-stub) { display: none; }
+  html[data-office] .daily-copy { width: 100%; padding: 28px 32px; }
+  html[data-office] .daily-story h2 { font-size: 26px; }
+  html[data-office] .daily-summary { max-width: none; color: inherit; }
+  html[data-office] .daily-edition b { color: var(--paper); }
+  html[data-office] .daily-story:hover .daily-read { background: var(--ink); }
+  html[data-office] .daily-same b { background: none; color: inherit; }
   html[data-office] .article-main .prose-mm .article-rank { grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 6px; }
   html[data-office] .article-main .prose-mm .article-rank::before { justify-self: start; width: auto; border: 0; font-size: 16px; }
   html[data-office] .quiz-tabs > a { --c: var(--color-slate-100) !important; --ink: inherit !important; }
@@ -156,8 +160,6 @@
   html[data-office] .deal-acts :is([data-save-for], [data-done-for]) svg { display: none; }
 
   /* ── 마우스를 올렸을 때·알림·날짜에 남던 색 ── */
-  html[data-office] .daily-row:not(.daily-quiz) { grid-template-columns: minmax(0, 1fr) auto; }
-  html[data-office] .daily-row:not(.daily-quiz):hover { background: var(--color-slate-100); }
   html[data-office] .cards-item:not(.is-top):has(summary:hover) { background: linear-gradient(var(--color-slate-100), var(--color-slate-100)) top / 100% var(--height) no-repeat; }
   html[data-office='black'] .calc-fields select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   html[data-office] .index-meta > .index-ann { color: var(--ink); }
