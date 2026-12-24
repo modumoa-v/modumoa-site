@@ -47,6 +47,7 @@
   #hub-narrow > [aria-current] { background: var(--color-slate-900); color: var(--paper); }
   #hub-narrow span { font-size: 14px; opacity: 1; }
   .index-events { gap: 10px; margin-top: 8px; }
+  #hub-list[data-wait] { min-height: 100dvh; align-content: start; }
   .index-bar:has(#hub-narrow) ~ .index-events { margin-top: 0; }
   #hub-more { width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 680; letter-spacing: -0.03em; }
   #hub-more span { color: var(--color-slate-500); font-size: 14px; font-weight: 550; }

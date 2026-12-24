@@ -11,8 +11,8 @@
     var list = me.previousElementSibling;
     me.remove();
     var phone = matchMedia('(width < 640px)').matches, gone = [];
-    // 폰: 「완료 숨기기」를 켜 둔 방문자에게는 완료한 추천 대신 남은 것을 앞에 둔다
-    try { if (phone && localStorage.getItem('modumoa:hideDone:v1') === '1') gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
+    // 폰: 완료한 추천 대신 남은 것을 앞에 둔다
+    try { if (phone) gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
     var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
     var groups = {};
     [].forEach.call(list.children, function (li) {

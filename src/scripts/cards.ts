@@ -3,6 +3,7 @@
  * 페이지는 빌드 시점 날짜로 만들어지므로, 방문 시점의 한국 날짜로 D-day 를 다시 계산한다.
  */
 import './mine';
+import { isPhone } from './glide';
 import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, daysBetween, kstToday, readSet, toggleIn } from './store';
 
 const DDAY_COLORS = ['bg-rose-500', 'text-white', 'bg-amber-100', 'text-amber-800', 'bg-slate-100', 'text-slate-600', 'bg-slate-200', 'text-slate-500'];
@@ -92,14 +93,14 @@ warmCards();
 
 /**
  * 찜·완료를 누른 뒤 화면 아래에 잠깐 뜨는 알림. 켜면 「찜·완료」로 가는 길을, 끄면 되돌리기를 준다.
- * 「완료 숨김」을 켜 두면 카드가 바로 사라지므로 완료는 켤 때도 되돌리기를 준다.
+ * 폰의 목록과 「완료 숨기기」를 켠 PC 에서는 카드가 바로 사라지므로 완료는 켤 때도 되돌리기를 준다.
  */
 let toast: HTMLElement | null = null;
 let toastTimer = 0;
 function hideToast(): void {
   toast?.removeAttribute('data-show');
 }
-function notify(key: string, id: number, on: boolean): void {
+function notify(key: string, id: number, on: boolean, moved: boolean): void {
   if (!toast) {
     toast = document.createElement('div');
     toast.className = 'mark-toast';
@@ -110,7 +111,7 @@ function notify(key: string, id: number, on: boolean): void {
   }
   const text = document.createElement('span');
   const saved = key === SAVED_KEY;
-  text.textContent = saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? '완료로 표시했어요' : '완료 표시를 풀었어요';
+  text.textContent = saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? (moved ? '완료함으로 옮겼어요' : '완료로 표시했어요') : '완료 표시를 풀었어요';
   toast.replaceChildren(text);
   if (!(saved && on)) {
     const undo = document.createElement('button');
@@ -133,10 +134,12 @@ function notify(key: string, id: number, on: boolean): void {
   toastTimer = window.setTimeout(hideToast, 4000);
 }
 function mark(key: string, id: number, btn: HTMLElement): void {
+  // 폰의 메인·모음 목록에서는 완료한 카드가 빠진다 (바뀌면 단추도 문서에서 떨어지므로 먼저 본다)
+  const moved = key === DONE_KEY && isPhone() && Boolean(btn.closest('#event-grid, #hub-list[data-list-name]'));
   const on = toggleIn(key, id);
   // 「찜·완료」에서는 누른 줄이 바로 새로 그려진다. 방문 기록(track.ts)이 읽을 상태를 누른 단추에도 남긴다
   btn.setAttribute('aria-pressed', String(on));
-  notify(key, id, on);
+  notify(key, id, on, moved);
 }
 
 document.addEventListener('click', (e) => {

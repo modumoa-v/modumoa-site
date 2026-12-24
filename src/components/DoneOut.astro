@@ -1,0 +1,20 @@
+---
+/**
+ * 폰: 완료한 이벤트를 목록이 그려지기 전에 뺀다 (목록 바로 앞에 둔다).
+ * 그 뒤로는 각 목록의 스크립트가 맡고, 맡는 순간 이 규칙(#done-out)을 지운다.
+ */
+---
+
+<script is:inline>
+  (function () {
+    document.currentScript.remove();
+    var gone = [];
+    try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number).filter(Boolean); } catch (e) {}
+    if (!gone.length) return;
+    var css = document.head.appendChild(document.createElement('style')), cards = ':is(#event-grid, #hub-list) > .event-card';
+    css.id = 'done-out';
+    css.textContent = '@media (width < 640px) {' + cards + ':is(' + gone.map(function (id) { return '[data-id="' + id + '"]'; }).join() + ') { display: none; }' +
+      // 빠진 만큼 앞으로 당겨진 카드도 처음부터 제 높이로 (global.css 의 .cv-auto)
+      cards + ':nth-child(-n + 40) { content-visibility: visible; } }';
+  })();
+</script>

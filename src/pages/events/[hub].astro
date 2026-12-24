@@ -3,6 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import '../../styles/pc/index.css';
 import '../../styles/phone/lists.css';
 import EventCard from '../../components/EventCard.astro';
+import DoneOut from '../../components/DoneOut.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import DealRow from '../../components/DealRow.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
@@ -144,10 +145,25 @@ const jsonLd = [
           ))}
         </ol>
       ) : (
+        <>
+        <DoneOut />
         <div id="hub-list" data-list-name={`${hub.label} 모음`} data-rest={count > shown.length ? `/partials/hub/${hub.slug}/` : undefined} data-build-date={BUILD_DATE} data-on={CHIP_ON} data-off={CHIP_OFF} data-today-list={hub.slug === 'today' ? '' : undefined} class="index-events grid max-sm:mt-3 max-sm:gap-1.5">
           {shown.map((it) => <EventCard item={it} />)}
-          <script is:inline>window.fixDays && fixDays(); document.currentScript.remove();</script>
+          <p id="hub-done" hidden class="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center text-base font-bold text-slate-800">모두 완료했어요</p>
+          <script is:inline>
+            (function () {
+              var list = document.currentScript.parentNode;
+              document.currentScript.remove();
+              window.fixDays && fixDays();
+              if (!document.getElementById('done-out')) return;
+              // 폰: 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 자리를 잡아 두고, 더 받을 것이 없으면 다 했다고 알린다
+              var left = [].filter.call(list.querySelectorAll('.event-card'), function (c) { return getComputedStyle(c).display !== 'none'; }).length;
+              if (list.dataset.rest && left < 8) list.toggleAttribute('data-wait', true);
+              else if (!left) document.getElementById('hub-done').hidden = false;
+            })();
+          </script>
         </div>
+        </>
       )
     }
 
@@ -179,6 +195,8 @@ const jsonLd = [
 <script>
   import '../../scripts/fold';
   import { refreshDdays, syncMarks } from '../../scripts/cards';
+  import { glide, isPhone } from '../../scripts/glide';
+  import { CHANGE_EVENT, DONE_KEY, readSet } from '../../scripts/store';
 
   /** 「더 보기」와 좁혀 보기를 이 화면 안에서 처리한다. 상세를 보고 돌아오면 펼친 만큼과 보던 자리를 되살린다 */
   const STEP = 24;
@@ -191,6 +209,10 @@ const jsonLd = [
     let limit = saved?.n ?? first;
     let pick = saved?.pick ?? '';
     let rest: Promise<void> | null = list.dataset.rest ? null : Promise.resolve();
+    let all = !list.dataset.rest; // 나머지까지 다 받았는지
+    let done = readSet(DONE_KEY);
+    /** 폰: 완료한 카드는 목록에서 뺀다 */
+    const gone = (card: HTMLElement) => done.has(Number(card.dataset.id)) && isPhone();
 
     const scroller = (): Element => {
       const box = document.getElementById('page-scroll');
@@ -205,19 +227,23 @@ const jsonLd = [
           list.append(...tpl.content.querySelectorAll('.event-card'));
           refreshDdays(list);
           syncMarks(list);
+          all = true;
         })
         .catch((e) => {
           rest = null; // 다음에 누를 때 다시 시도한다
           throw e;
         }));
-    const fits = (card: HTMLElement) =>
+    const suits = (card: HTMLElement) =>
       !pick || (pick === 'today' ? card.dataset.deadline === list.dataset.buildDate : (card.dataset.tags ?? '').split(' ').includes(pick === 'high' ? '고보상' : pick));
 
     function render() {
       const cards = Array.from(list!.querySelectorAll<HTMLElement>('.event-card'));
-      const matched = cards.filter(fits);
+      const suited = cards.filter(suits);
+      const matched = suited.filter((card) => !gone(card));
       const shown = new Set(matched.slice(0, limit));
       for (const card of cards) card.hidden = !shown.has(card);
+      document.getElementById('hub-done')!.hidden = matched.length > 0 || !suited.length;
+      list!.removeAttribute('data-wait');
       const left = matched.length - shown.size;
       if (more) {
         more.hidden = left <= 0;
@@ -232,6 +258,26 @@ const jsonLd = [
         else chip.removeAttribute('aria-current');
       }
     }
+    /** 폰: 완료한 카드를 빼고 그만큼 채운다. 나머지를 받기 전에는 「더 보기」의 수를 셀 수 없어 카드만 먼저 뺀다 */
+    function sync() {
+      if (all) return render();
+      for (const card of list!.querySelectorAll<HTMLElement>('.event-card')) card.hidden = gone(card);
+      if (done.size && isPhone()) load().then(render, () => list!.removeAttribute('data-wait'));
+    }
+    if (done.size && isPhone()) sync();
+    document.getElementById('done-out')?.remove();
+    document.addEventListener(CHANGE_EVENT, () => {
+      const had = done.size;
+      done = readSet(DONE_KEY);
+      if (done.size !== had && isPhone()) glide(list, sync);
+    });
+    const again = () => {
+      done = readSet(DONE_KEY);
+      if (isPhone()) sync();
+    };
+    window.addEventListener('pageshow', (e) => e.persisted && again());
+    window.addEventListener('storage', (e) => e.key === DONE_KEY && again());
+    matchMedia('(width < 640px)').addEventListener('change', () => done.size && sync());
     const remember = () => history.replaceState({ ...history.state, hub: { n: limit, pick, y: Math.round(scroller().scrollTop) } }, '');
     /** 불러오지 못하면 링크가 가리키는 곳(같은 조건의 홈)으로 보낸다 */
     const go = (link: HTMLAnchorElement, change: () => void) =>

@@ -4,6 +4,7 @@ import '../styles/phone/home.css';
 import EventCard from '../components/EventCard.astro';
 import PrizePics from '../components/PrizePics.astro';
 import HomePicks from '../components/HomePicks.astro';
+import DoneOut from '../components/DoneOut.astro';
 import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
@@ -430,6 +431,7 @@ const LEVEL_HELP: Record<string, string> = {
     </script>
     <div id="home-list">
     <div class="office-th" aria-hidden="true"><span>경품·보상</span><span>이벤트명 · 주최</span><span>참여 방법</span><span>마감</span><span>찜·완료</span></div>
+    <DoneOut />
     <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       <script is:inline define:vars={{ size: LIST.pageSize }}>
         // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 보이는 네 번째 카드 뒤로 (옮기기 전에는 global.css 가 감춰 둔다).
@@ -439,15 +441,17 @@ const LEVEL_HELP: Record<string, string> = {
           var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
           var live = [].filter.call(grid.children, function (c) { return c.dataset.deadline >= today; });
           if (window.fixDays) fixDays();
-          if (matchMedia('(width >= 640px)').matches) {
-            if (!last) return me.remove();
-            // 「완료 숨기기」를 켜 둔 방문자: 완료한 줄이 잠깐 보였다 빠지지 않게 여기서 미리 뺀다
-            var gone = [];
-            try { if (localStorage.getItem('modumoa:hideDone:v1') === '1') gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
-            live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
-            live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
+          var pc = matchMedia('(width >= 640px)').matches, gone = [];
+          if (pc && !last) return me.remove();
+          // 폰과, PC 에서 「완료 숨기기」를 켜 둔 방문자: 완료한 줄이 잠깐 보였다 빠지지 않게 여기서 미리 뺀다
+          try { if (!pc || localStorage.getItem('modumoa:hideDone:v1') === '1') gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
+          live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
+          if (pc) live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
+          else {
+            if (picks && picks.parentNode !== grid && (live.length >= 4 || last)) me.before(picks);
+            // 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 아래 것이 올라오지 않게 자리를 잡아 둔다
+            if (last && gone.length && live.length < 8) grid.setAttribute('data-loading', '');
           }
-          else if (picks && picks.parentNode !== grid && (live.length >= 4 || last)) me.before(picks);
           me.remove();
         };
         document.currentScript.remove();
@@ -583,7 +587,7 @@ const LEVEL_HELP: Record<string, string> = {
     #filters-toggle-count-m:not([hidden]) + svg { display: none; }
     #search-input::-webkit-search-cancel-button { display: none; }
     /* 상세필터는 가장 많이 쓰는 조건 여덟 개(data-common)만 두 줄로. 모양은 styles/phone/home.css */
-    #detail-filters > [role='group'] > button:not([data-common], [data-hide-done]) { display: none; }
+    #detail-filters > [role='group'] > button:not([data-common]) { display: none; }
     /* 켜진 조건은 어디서나 초록 하나로 */
     #detail-filters button[data-active='true'] {
       border-color: var(--color-emerald-600);
@@ -602,6 +606,7 @@ const LEVEL_HELP: Record<string, string> = {
 
 <script>
   import { syncAll, warmCards } from '../scripts/cards';
+  import { glide } from '../scripts/glide';
   import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, FILTERS_OPEN_KEY, SEEN_KEY, SORT_KEY, addDays, kstToday, readFlag, readNumber, readSet, readText, writeFlag, writeNumber, writeText } from '../scripts/store';
 
   /** 필터 줄(st 상태 · lv 난이도 · pf 플랫폼 · rw 경품 · pz 경품 종류 · cat 분야)과 주소에 남길 때 쓰는 이름 */
@@ -705,6 +710,8 @@ const LEVEL_HELP: Record<string, string> = {
     // 검색어는 주소에 남기지 않고 방문 기록 항목(history.state)에만 둔다 — 상세를 보고 돌아오면 되살아난다
     let query = params.get('q') ?? (history.state?.q as string | undefined) ?? searchInput?.value ?? '';
     let hideDone = readFlag(HIDE_DONE_KEY);
+    /** 「완료 숨기기」는 PC·태블릿에만 있다. 폰에서는 완료하면 언제나 목록에서 빠진다 */
+    const hiding = () => hideDone && !narrow.matches;
     // 기준값(선택지·기본값)은 서버가 data-* 로 내려 준다 (src/lib/ui.ts)
     const AD_AFTER = Number(grid.dataset.adAfter) || 12;
     // 한 번에 보이는 개수 (고르는 칸은 없다)
@@ -724,7 +731,7 @@ const LEVEL_HELP: Record<string, string> = {
     // 상세를 보고 뒤로 왔을 때: 「더 보기」로 펼친 만큼 다시 펼치고 누른 카드를 보던 자리에 둔다.
     // 브라우저가 이전 화면을 통째로 보관하면 필요 없지만, 앱 속 브라우저처럼 새로 여는 곳에서는 처음으로 돌아가 버린다
     const cameBack = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward';
-    const spot = cameBack ? (history.state?.spot as { n: number; id: string; top: number } | undefined) : undefined;
+    const spot = cameBack ? (history.state?.spot as { n: number; id: string; top: number; next?: string[] } | undefined) : undefined;
     // 한 번 쓴 위치는 지운다 — 남아 있으면 나중에 다른 데를 보다 돌아왔을 때 옛 자리로 간다
     if (history.state?.spot) {
       try {
@@ -840,7 +847,7 @@ const LEVEL_HELP: Record<string, string> = {
         // 이름은 상세필터 칩의 것을 먼저 쓴다 (휴대폰 빠른 칩은 「신규」처럼 줄여 적는다)
         const chipsOf = (f: Facet) => chipEls.filter((b) => b.dataset.facet === f && b.dataset.value === sel[f]);
         const labelOf = (f: Facet) => (chipsOf(f).find((b) => detailBox?.contains(b)) || chipsOf(f)[0])?.dataset.label || sel[f] || '';
-        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : []), ...(hideDone && !wide.matches ? [{ key: 'done', text: '완료 숨김' }] : [])];
+        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : []), ...(hiding() && !wide.matches ? [{ key: 'done', text: '완료 숨김' }] : [])];
         // 빠른 단추만 켰을 때는 칸 자체가 켜져 보이므로 이 줄을 띄우지 않는다 (목록이 밀려 내려가지 않게)
         // 휴대폰에서 상세필터(검색창)를 열어 둔 동안에는 검색어를 되풀이하지 않는다 (입력 중인 검색창이 밀려 내려가지 않게)
         const typing = narrow.matches && detailBox?.dataset.open === 'true';
@@ -865,7 +872,7 @@ const LEVEL_HELP: Record<string, string> = {
       // 상세 필터 안에서만 보이는 조건(빠른 줄에 칩이 없는 것)을 고른 수
       if (detailCount) {
         // 「완료 숨김」도 상세필터 안에 있으므로 함께 센다
-        const n = picked.filter((f) => !chipEls.some((b) => isQuick(b) && b.dataset.facet === f && b.dataset.value === sel[f])).length + (hideDone ? 1 : 0);
+        const n = picked.filter((f) => !chipEls.some((b) => isQuick(b) && b.dataset.facet === f && b.dataset.value === sel[f])).length + (hiding() ? 1 : 0);
         for (const el of [detailCount, detailCountM]) {
           if (!el) continue;
           el.hidden = n === 0;
@@ -905,20 +912,33 @@ const LEVEL_HELP: Record<string, string> = {
       } else if (picksEl.parentElement === grid) grid!.closest('.event-results')?.before(picksEl);
     }
 
+    /** 폰: 추천 세 자리 가운데 완료한 자리에 다음 추천을 넣는다. 되돌리면 처음 차례로 돌아온다 */
+    const pickOrder = [...(picksEl?.querySelectorAll<HTMLElement>('[data-pick]') ?? [])];
+    function fillPicks() {
+      const next = [...pickOrder];
+      for (let i = 0; i < 3 && i < next.length; i++) {
+        const j = next[i].hidden ? next.findIndex((li, k) => k > 2 && !li.hidden) : -1;
+        if (j > 0) [next[i], next[j]] = [next[j], next[i]];
+      }
+      const box = next[0]?.parentElement;
+      if (box && next.some((li, i) => box.children[i] !== li)) box.append(...next);
+    }
+
     function apply() {
       const { iso: today, dow } = kstToday();
       weekEnd = addDays(today, (7 - dow) % 7);
       const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
       const loaded = cards.length >= total || !grid!.dataset.restUrl;
       const picked = FACETS.filter((f) => sel[f]);
-      const filtering = picked.length > 0 || terms.length > 0 || hideDone;
+      const filtering = picked.length > 0 || terms.length > 0 || hiding();
       const counts = new Map<HTMLButtonElement, number>(chipEls.map((b) => [b, 0]));
 
       const matched: HTMLElement[] = [];
+      let skipped = 0; // 폰: 조건에는 맞지만 완료해서 뺀 수. 건수에는 넣고 「더 보기」에서는 뺀다
       for (const card of cards) {
         const i = info(card);
         if (i.deadline < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
-        if (hideDone && done.has(i.id)) continue;
+        if (hiding() && done.has(i.id)) continue;
         if (terms.length && !terms.every((t) => i.hay.includes(t))) continue;
         // 고른 조건 중 이 카드가 못 맞춘 줄
         let missed: Facet | '' = '';
@@ -930,7 +950,10 @@ const LEVEL_HELP: Record<string, string> = {
             if (misses > 1) break;
           }
         }
-        if (misses === 0) matched.push(card);
+        if (misses === 0) {
+          if (narrow.matches && done.has(i.id)) skipped += 1;
+          else matched.push(card);
+        }
         // 칩 숫자: "다른 줄의 조건은 그대로 두고 이 칩을 누르면" 몇 건인지
         if (misses <= 1) {
           for (const b of chipEls) {
@@ -943,10 +966,11 @@ const LEVEL_HELP: Record<string, string> = {
       // 나머지 카드를 다 불러온 뒤에만 숫자를 바꾼다 (그 전에는 서버가 센 전체 기준 숫자)
       // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
       document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
-      // 마감이 지난 추천은 뺀다. 좁은 화면에서는 조건 없이 볼 때만 두고, 「완료 숨김」으로 가린 이벤트의 줄도 뺀다
+      // 마감이 지난 추천은 뺀다. 좁은 화면에서는 조건 없이 볼 때만 두고, 완료해서 목록에서 뺀 이벤트의 줄도 뺀다
       if (picksEl) {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];
-        for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || (!wide.matches && hideDone && done.has(Number(li.dataset.pick)));
+        for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || ((narrow.matches || (!wide.matches && hideDone)) && done.has(Number(li.dataset.pick)));
+        if (narrow.matches) fillPicks();
         // 넓은 화면에서는 늘 둔다 — 사라지면 누른 단추와 목록이 위로 튄다
         picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || (narrow.matches ? lines.slice(0, 3) : lines).every((li) => li.hidden));
       }
@@ -1004,17 +1028,19 @@ const LEVEL_HELP: Record<string, string> = {
       }
 
       const phoneClear = document.getElementById('phone-clear');
-      const phoneNames = [...picked.map((f) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label ?? sel[f] ?? ''), ...(query.trim() ? [query.trim()] : []), ...(hideDone ? ['완료 숨김'] : [])];
+      const phoneNames = [...picked.map((f) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label ?? sel[f] ?? ''), ...(query.trim() ? [query.trim()] : []), ...(hiding() ? ['완료 숨김'] : [])];
       if (phoneClear) phoneClear.hidden = phoneNames.length === 0;
       placePicks(shownCards);
 
       const shown = Math.min(matched.length, limit);
       // 나머지 카드를 아직 못 불러온 상태에서는 서버가 알려 준 전체 건수를 그대로 쓴다
       // 「오늘 마감」 하나만 켠 화면은 빌드한 날이 그대로면 서버가 센 수가 맞다 (다 불러오기 전에 적은 수가 잠깐 보이지 않게)
-      const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hideDone && today === newDate;
-      const knownTotal = loaded ? matched.length : onlyToday && !restFailed ? todayTotal : filtering ? matched.length : total;
+      const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hiding() && today === newDate;
+      const knownTotal = loaded ? matched.length + skipped : onlyToday && !restFailed ? todayTotal : filtering ? matched.length + skipped : total;
       const loading = filtering && !loaded && !restFailed && !onlyToday;
-      grid!.toggleAttribute('data-loading', loading);
+      // 폰: 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 자리를 잡아 둔다 (cardRead 와 같은 기준)
+      const few = narrow.matches && done.size > 0 && matched.length < 8 && !loaded && !restFailed;
+      grid!.toggleAttribute('data-loading', loading || few);
       // PC 는 조건이 없을 때의 전체 건수가 제목에 있으므로 비워 둔다. 휴대폰은 여기에만 건수가 나온다
       // PC 는 건수가 제목에 있으므로 화면 낭독기에만 읽어 준다. 다 불러오지 못했을 때만 보인다
       document.getElementById('result-count')?.classList.toggle('sm:sr-only', !(filtering && restFailed && !loaded));
@@ -1032,17 +1058,21 @@ const LEVEL_HELP: Record<string, string> = {
       if (doneCount) doneCount.textContent = loading ? '…' : String(knownTotal);
       if (totalEl) totalEl.hidden = !filtering;
       if (!loading && (loaded || restFailed || limit <= cards.length)) delete document.documentElement.dataset.filterWait;
-      if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading;
+      if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading || few;
       // 다 받지 못했으면 「없다」고 하지 않는다
       const partial = restFailed && !loaded;
-      if (emptyTitle) emptyTitle.textContent = partial ? '이벤트를 다 불러오지 못했습니다' : '조건에 맞는 이벤트가 없습니다';
-      if (emptyHint) emptyHint.textContent = partial ? '통신 상태를 확인하고 새로 고쳐 주세요.' : '필터를 바꾸거나 검색어를 지워 보세요.';
+      if (emptyTitle) emptyTitle.textContent = partial ? '이벤트를 다 불러오지 못했습니다' : skipped ? '모두 완료했어요' : '조건에 맞는 이벤트가 없습니다';
+      if (emptyHint) emptyHint.textContent = partial ? '통신 상태를 확인하고 새로 고쳐 주세요.' : skipped ? '완료한 이벤트는 찜·완료에 있어요.' : '필터를 바꾸거나 검색어를 지워 보세요.';
+      if (emptyEl && resetBtn) {
+        (emptyEl.firstElementChild as HTMLElement).hidden = skipped > 0;
+        resetBtn.hidden = skipped > 0 && !filtering; // 풀 조건이 없다
+      }
       if (keepBtn) {
-        keepBtn.hidden = !terms.length || !(picked.length || hideDone);
+        keepBtn.hidden = !terms.length || !(picked.length || hiding());
         keepBtn.textContent = `전체에서 「${query.trim()}」 찾기`;
       }
       if (moreWrap && moreCount) {
-        const remaining = knownTotal - shown;
+        const remaining = knownTotal - skipped - shown;
         moreWrap.hidden = remaining <= 0;
         moreCount.textContent = String(remaining);
       }
@@ -1181,7 +1211,7 @@ const LEVEL_HELP: Record<string, string> = {
     // 「모두 지우기」는 조건 줄에 보이는 것을 다 푼다. 「전체」 탭은 완료 숨김 설정을 남긴다 (줄에 계속 보인다)
     for (const b of [resetBtn, clearBtn, document.getElementById('phone-clear') as HTMLButtonElement | null]) {
       b?.addEventListener('click', () => {
-        if (hideDone) {
+        if (hiding()) {
           hideDone = false;
           writeFlag(HIDE_DONE_KEY, false);
         }
@@ -1205,7 +1235,7 @@ const LEVEL_HELP: Record<string, string> = {
     clearAllBtn?.addEventListener('click', resetAll);
     // 결과가 없을 때: 검색어는 그대로 두고 고른 조건만 푼다
     keepBtn?.addEventListener('click', () => {
-      if (hideDone) {
+      if (hiding()) {
         hideDone = false;
         writeFlag(HIDE_DONE_KEY, false);
       }
@@ -1253,8 +1283,10 @@ const LEVEL_HELP: Record<string, string> = {
     });
 
     document.addEventListener(CHANGE_EVENT, () => {
+      const had = done.size;
       done = readSet(DONE_KEY);
-      if (hideDone) apply();
+      if (narrow.matches && done.size !== had) glide(grid!, apply);
+      else if (hiding()) apply();
     });
     // 브라우저가 통째로 보관해 둔 화면으로 돌아왔을 때: 그 사이 완료한 것과 바뀐 날짜를 반영한다
     window.addEventListener('pageshow', (e) => {
@@ -1286,15 +1318,19 @@ const LEVEL_HELP: Record<string, string> = {
       const a = (e.target as HTMLElement).closest('a[href^="/deal/"]');
       const card = a?.closest<HTMLElement>('.event-card');
       if (!card) return;
+      // 폰: 상세에서 완료하고 돌아오면 이 카드는 없다 — 그 자리에 올라올 다음 카드를 적어 둔다
+      const all = [...grid!.querySelectorAll<HTMLElement>('.event-card')];
+      const next = narrow.matches ? all.slice(all.indexOf(card) + 1).slice(0, 3).map((c) => c.dataset.id) : undefined;
       try {
-        history.replaceState({ ...history.state, spot: { n: limit, id: card.dataset.id, top: Math.round(card.getBoundingClientRect().top) } }, '');
+        history.replaceState({ ...history.state, spot: { n: limit, id: card.dataset.id, top: Math.round(card.getBoundingClientRect().top), next } }, '');
       } catch {}
     });
     let holdSpot = Boolean(spot);
     /** 누른 카드를 보던 높이로. 그 사이 손을 대면 그만둔다 */
     function restoreSpot(frames = 3) {
       if (!holdSpot || !spot) return;
-      const card = grid!.querySelector<HTMLElement>(`.event-card[data-id="${CSS.escape(spot.id)}"]`);
+      let card: HTMLElement | null = null;
+      for (const id of [spot.id, ...(spot.next ?? [])]) card ??= grid!.querySelector<HTMLElement>(`.event-card[data-id="${CSS.escape(id)}"]`);
       if (card) {
         const box = document.getElementById('page-scroll');
         const scroller = box && getComputedStyle(box).overflowY !== 'visible' ? box : window;
@@ -1311,13 +1347,14 @@ const LEVEL_HELP: Record<string, string> = {
     // 초기화: 첫 화면은 서버가 그린 그대로 두고, 나머지 카드는 한가할 때 미리 불러온다
     syncChips();
     apply();
+    document.getElementById('done-out')?.remove();
     restoreSpot();
     const warm = () => ensureAll().then(() => {
       apply();
       restoreSpot();
       markNew();
     });
-    if (FACETS.some((f) => sel[f]) || query || hideDone || limit > cards.length || sortKey !== SERVER_SORT || kstToday().iso !== newDate) warm();
+    if (FACETS.some((f) => sel[f]) || query || hiding() || grid.hasAttribute('data-loading') || limit > cards.length || sortKey !== SERVER_SORT || kstToday().iso !== newDate) warm();
     else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 2500 });
     else setTimeout(warm, 1200);
   }
