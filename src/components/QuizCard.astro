@@ -2,7 +2,7 @@
 /** 퀴즈 묶음 하나: 머리말(앱 이름 또는 날짜 · 개수)과 정답 줄. 전체 · 앱별 · 지난 정답이 모두 이 모양이다 (폰은 카드, PC 는 styles/pc/quiz.css) */
 import QuizRow from './QuizRow.astro';
 import type { QuizRow as Row } from '../lib/apptech';
-import { markRuns, type Place } from '../scripts/quiz-split';
+import { markRuns, pagesOf, type Place } from '../scripts/quiz-split';
 interface Props {
   label: string;
   rows: Row[];
@@ -22,6 +22,8 @@ interface Props {
   place?: Place;
 }
 const { label, rows, color, group, hidden = false, limit = Infinity, href, place, app, fold } = Astro.props;
+// 폰 전체 화면에서 옆으로 넘길 장 (styles/phone/quiz.css)
+const turn = href ? pagesOf(rows, app) : undefined;
 ---
 
 <section data-quiz-group={group} hidden={hidden} aria-label={label} data-wide={place?.wide ? '' : undefined} style={place ? `--col:${place.col};--row:${place.row}` : undefined} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
@@ -41,8 +43,8 @@ const { label, rows, color, group, hidden = false, limit = Infinity, href, place
     )}
   </h2>
   <slot />
-  <dl class="divide-y divide-slate-100" data-quiz-rows>{markRuns(rows.slice(0, limit), app).map((r) => <QuizRow row={r} app={app} ask={Boolean(fold)} />)}</dl>
-  {/* 전체 화면에서 정답이 많은 앱: 폰은 네 개씩 옆으로 넘기고 PC 는 여섯 개만 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
+  <dl class="divide-y divide-slate-100" data-quiz-rows data-pages={turn && turn.pages > 1 ? turn.pages : undefined}>{markRuns(rows.slice(0, limit), app).map((r, i) => <QuizRow row={r} app={app} ask={Boolean(fold)} spot={turn?.spots[i]} />)}</dl>
+  {/* 전체 화면에서 정답이 많은 앱: 폰은 화면 절반 높이씩 옆으로 넘기고 PC 는 여섯 개만 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
   {href && (
     <a href={href} class="quiz-more hidden" style={color && `--app:${color}`} data-label={`퀴즈 모두 보기 ${label}`}>
       <span data-quiz-dots aria-hidden="true" />

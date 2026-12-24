@@ -4,18 +4,22 @@
  * 상자 없이 글자만 둔다. PC 의 전체 화면에서는 이름 | 정답 | 복사가 한 줄이고(styles/pc/quiz.css), 앱별 화면에서는 한 줄이 티켓이나 카드 한 장이다(styles/pc/quiz-app.css).
  * 폰에서는 한 줄이 티켓 한 장이고 오른쪽 조각이 복사 단추다 (styles/phone/quiz.css).
  */
-import { PART_NAMES, answersOf, titleParts, type RunRow } from '../scripts/quiz-split';
+import { PART_NAMES, answersOf, cellsOf, linesOf, spotStyle, titleParts, type RunRow, type Spot } from '../scripts/quiz-split';
 interface Props {
   row?: RunRow;
   app?: string;
   /** PC 에서 문제를 접어 두는 줄 (지난 정답) */
   ask?: boolean;
+  /** 폰 전체 화면에서 놓일 장과 자리 */
+  spot?: Spot;
 }
-const { row, app, ask = false } = Astro.props;
+const { row, app, ask = false, spot } = Astro.props;
 const many = row ? answersOf(row.answer, app) : [];
+const cells = cellsOf(linesOf(many));
+const style = [row && row.run > 1 && `--run:${row.run}`, spot && spotStyle(spot)].filter(Boolean).join(';');
 ---
 
-<div data-quiz-row data-run={row?.run ?? 1} style={row && row.run > 1 ? `--run:${row.run}` : undefined} class="px-4 py-3 max-sm:px-3.5">
+<div data-quiz-row data-run={row?.run ?? 1} style={style || undefined} data-first={spot?.top === 1 ? '' : undefined} data-last={spot?.last ? '' : undefined} class="px-4 py-3 max-sm:px-3.5">
   <dt>
     <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row && titleParts(row.title, app).map((v, i) => <span data-part={PART_NAMES[i]}>{v}</span>)}</span><span data-p class="hidden">{row?.short}</span>
     <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span></span>
@@ -25,7 +29,7 @@ const many = row ? answersOf(row.answer, app) : [];
   <dd class="mt-1 flex items-baseline gap-2">
     <span data-r class="hidden">{row && row.run !== 1 && <>{row.round}<small>{row.sub}</small></>}</span>
     <span data-k class="shrink-0 whitespace-nowrap text-[13px] font-bold text-sky-700">정답</span>
-    <strong data-a data-long={row && row.answer.length > 20 ? '' : undefined} data-many={many.length > 1 ? '' : undefined} class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{many.length > 1 ? many.map((v, i) => <>{i > 0 && <i>, </i>}<button type="button" data-one data-len={v.length > 4 ? Math.min(v.length, 6) : undefined} data-label="정답 복사">{v}</button></>) : row?.answer}</strong>
+    <strong data-a data-long={row && row.answer.length > 20 ? '' : undefined} data-many={many.length > 1 ? '' : undefined} class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{many.length > 1 ? many.map((v, i) => <>{i > 0 && <i>, </i>}<button type="button" data-one data-lead={cells[i].lead ? '' : undefined} style={`--w:${cells[i].span}`} data-len={v.length > 4 ? Math.min(v.length, 6) : undefined} data-label="정답 복사">{v}</button></>) : row?.answer}</strong>
     <button type="button" data-quiz-copy aria-label="정답 복사" data-label="정답 복사" class="hidden"></button>
   </dd>
 </div>

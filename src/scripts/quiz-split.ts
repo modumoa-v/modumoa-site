@@ -94,6 +94,69 @@ export function titleParts(title: string, app = ''): [string, string, string, st
  * 이어 적혀 있으므로 하나씩 나눈다 (따로 보여 주고 따로 복사한다). 다른 앱의 답은 나누지 않는다.
  */
 export const answersOf = (answer: string, app = ''): string[] => (app === '캐시워크' && answer.includes(', ') ? answer.split(', ').map((v) => v.trim()).filter(Boolean) : [answer]);
+
+/** 글자 폭의 어림: 한글 1, 숫자·영문 0.6, 띄어쓰기 0.3 */
+const widthOf = (v: string) => [...v].reduce((n, c) => n + (c === ' ' ? 0.3 : c < '\u0250' ? 0.6 : 1), 0);
+/** 한 줄에 셋 · 둘 · 하나를 놓을 때 한 칸에 들어가는 글자 수 */
+const ROOM = { 3: 6, 2: 9.5, 1: Infinity } as const;
+type Per = keyof typeof ROOM;
+/**
+ * 폰: 여러 답을 줄로 나눈다 — 한 줄에 셋까지, 줄마다 폭을 고르게 채운다. 셋은 한 줄, 넷은 2+2, 다섯은 3+2 나 2+3 중 글자가 더 넉넉한 쪽.
+ * 글자가 길어 칸에 들어가지 않으면 줄을 하나씩 늘린다.
+ */
+export function linesOf(answers: string[]): Per[] {
+  const wide = answers.map(widthOf);
+  const cuts = (left: number, lines: number): Per[][] =>
+    lines === 1 ? (left >= 1 && left <= 3 ? [[left as Per]] : []) : ([3, 2, 1] as Per[]).flatMap((n) => (left > n ? cuts(left - n, lines - 1).map((rest) => [n, ...rest]) : []));
+  for (let lines = Math.ceil(answers.length / 3); lines < answers.length; lines++) {
+    let best: Per[] | undefined;
+    let tight = 1;
+    for (const cut of cuts(answers.length, lines)) {
+      let at = 0;
+      const full = Math.max(...cut.map((n) => Math.max(...wide.slice(at, (at += n)).map((w) => w / ROOM[n])) + (n === 1 ? 0.5 : 0)));
+      if (full <= tight && (!best || full < tight)) [best, tight] = [cut, full];
+    }
+    if (best) return best;
+  }
+  return answers.map(() => 1);
+}
+/** 답마다 차지할 칸 (여섯 칸 가운데 2 · 3 · 6) */
+export const cellsOf = (lines: Per[]) => lines.flatMap((n) => Array.from({ length: n }, (_, i) => ({ span: 6 / n, lead: i === 0 })));
+
+/** 폰 전체 화면: 한 장의 높이. 문제 하나는 이름 한 칸 + 답 한 줄에 한 칸(44px)이고, 한 장은 화면의 절반을 넘지 않는다 */
+const PAGE = 9;
+export interface Spot {
+  page: number;
+  top: number;
+  span: number;
+  /** 그 장의 마지막 문제 — 남은 칸까지 늘어난다 */
+  last: boolean;
+}
+/** 앞에서부터 채우되, 남은 자리에 들어가지 않는 문제는 다음 장으로 넘기고 뒤에서 맞는 것을 당겨 온다 (장 아래가 비지 않게) */
+export function pagesOf(rows: QuizRow[], app = ''): { spots: Spot[]; pages: number } {
+  const spans = rows.map((r) => 1 + linesOf(answersOf(r.answer, app)).length);
+  const spots: Spot[] = [];
+  let left = rows.map((_, i) => i);
+  let page = 0;
+  while (left.length) {
+    page++;
+    let top = 1;
+    let end = -1;
+    left = left.filter((i) => {
+      if (top > 1 && top - 1 + spans[i] > PAGE) return true;
+      spots[i] = { page, top, span: spans[i], last: false };
+      top += spans[i];
+      end = i;
+      return false;
+    });
+    spots[end].last = true;
+  }
+  // 장마다 가장 긴 장의 높이에 맞춘다
+  const tall = Math.max(0, ...spots.map((s) => s.top + s.span - 1));
+  for (const s of spots) if (s.last) s.span = tall - s.top + 1;
+  return { spots, pages: page };
+}
+export const spotStyle = (s: Spot) => `--pg:${s.page};--top:${s.top};--span:${s.span}`;
 export const PART_NAMES = ['lead', 'kind', 'sep', 'rest'] as const;
 
 export interface RunRow extends QuizRow {

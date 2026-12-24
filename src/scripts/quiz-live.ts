@@ -3,7 +3,7 @@
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
 import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
-import { PART_NAMES, answersOf, markRuns, placeGroups, titleParts, unitsOf } from './quiz-split';
+import { PART_NAMES, answersOf, cellsOf, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -32,24 +32,36 @@ function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, liv
 function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) {
   const list = $('[data-quiz-rows]', group);
   if (!list || !tpl) return;
+  const turn = $('[data-quiz-dots]', group) ? pagesOf(rows, app) : undefined;
+  if (turn && turn.pages > 1) list.dataset.pages = String(turn.pages);
+  else delete list.dataset.pages;
   list.replaceChildren(
-    ...markRuns(rows, app).map((r) => {
+    ...markRuns(rows, app).map((r, at) => {
       const el = (tpl.content.cloneNode(true) as DocumentFragment).querySelector<HTMLElement>('[data-quiz-row]')!;
       for (const [k, v] of [['t', r.title], ['p', r.short], ['s', r.sub], ['q', r.question], ['a', r.answer]]) {
         const cell = $(`[data-${k}]`, el)!;
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
       }
+      const spot = turn?.spots[at];
+      if (spot) {
+        el.style.cssText = spotStyle(spot);
+        el.toggleAttribute('data-first', spot.top === 1);
+        el.toggleAttribute('data-last', spot.last);
+      }
       const cell = $('[data-a]', el)!;
       cell.toggleAttribute('data-long', r.answer.length > 20);
       const many = answersOf(r.answer, app);
       if (many.length > 1) {
         cell.dataset.many = '';
+        const cells = cellsOf(linesOf(many));
         cell.replaceChildren(
           ...many.flatMap((v, i) => {
             const one = document.createElement('button');
             one.type = 'button';
             one.dataset.one = '';
+            one.toggleAttribute('data-lead', cells[i].lead);
+            one.style.setProperty('--w', String(cells[i].span));
             if (v.length > 4) one.dataset.len = String(Math.min(v.length, 6));
             one.dataset.label = '정답 복사';
             one.textContent = v;
@@ -83,14 +95,14 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
   const l = $('[data-quiz-label]', group);
   if (l && label) l.textContent = label;
 }
-/** 폰 전체 화면: 옆으로 넘기는 묶음의 점 (한 장에 네 개). 지금 보이는 장이 길다 */
+/** 폰 전체 화면: 옆으로 넘기는 묶음의 점 (장은 scripts/quiz-split.ts 의 pagesOf). 지금 보이는 장이 길다 */
 function dots(group: HTMLElement) {
   const list = $('[data-quiz-rows]', group);
   const box = $('[data-quiz-dots]', group);
   if (!list || !box) return;
-  const pages = Math.ceil(list.children.length / 4);
+  const pages = Number(list.dataset.pages) || 1;
   if (box.children.length !== pages) box.replaceChildren(...Array.from({ length: pages }, () => document.createElement('i')));
-  const wide = (list.children[4] as HTMLElement | undefined)?.offsetLeft ?? 0;
+  const wide = (list.querySelectorAll<HTMLElement>('[data-first]')[1])?.offsetLeft ?? 0;
   const step = wide - ((list.children[0] as HTMLElement | undefined)?.offsetLeft ?? 0);
   const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
   const at = step > 0 ? (end && list.scrollLeft > 4 ? pages - 1 : Math.round(list.scrollLeft / step)) : 0;
