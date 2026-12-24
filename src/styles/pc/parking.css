@@ -35,13 +35,17 @@
   .ask-fill { background: var(--brand); transform: scaleX(var(--at)); transform-origin: left; }
   .ask-knob { position: absolute; top: 14px; right: var(--in); left: var(--in); height: 0; transform: translateX(calc(var(--at) * 100%)); will-change: transform; }
   .parking-ask [role='group']:not([data-drag]) :is(.ask-fill, .ask-knob) { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
-  .ask-knob svg { position: absolute; top: -16px; left: -28px; width: 56px; height: 32px; overflow: visible; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 65%; transition: transform 0.14s cubic-bezier(0.2, 0.75, 0.3, 1); }
+  .ask-knob svg { position: absolute; top: -34px; left: -28px; width: 56px; height: 47px; overflow: visible; transform-origin: 50% 80%; transition: transform 0.14s cubic-bezier(0.2, 0.75, 0.3, 1); }
+  .ask-knob [data-stack]:not([data-on]) { display: none; }
+  /* 한 겹이 늘거나 줄 때 살짝 내려앉는다 */
+  .parking-ask [data-drag] [data-stack][data-on] { animation: cash-drop 0.16s ease-out; }
+  @keyframes cash-drop { from { transform: translateY(-4px); } }
   .parking-ask [role='group']:has(#amount-range:hover) .ask-knob svg { transform: translateY(-1px) scale(1.045); }
-  .parking-ask [role='group'][data-drag] .ask-knob svg { transform: translateY(-3px) rotate(-4deg); }
+  .parking-ask [role='group'][data-drag] .ask-knob svg { transform: translateY(-2px); }
   .parking-ask [role='group']:has(#amount-range:focus-visible) .ask-knob svg { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 9px; }
-  #amount-range { appearance: none; position: absolute; z-index: 1; top: -2px; left: calc(var(--in) - 28px); width: calc(100% - 2 * var(--in) + 56px); height: 32px; margin: 0; padding: 0; background: none; opacity: 0; cursor: pointer; touch-action: pan-y; }
-  #amount-range::-webkit-slider-thumb { appearance: none; width: 56px; height: 32px; cursor: grab; }
-  #amount-range::-moz-range-thumb { width: 56px; height: 32px; border: 0; cursor: grab; }
+  #amount-range { appearance: none; position: absolute; z-index: 1; top: -20px; left: calc(var(--in) - 28px); width: calc(100% - 2 * var(--in) + 56px); height: 50px; margin: 0; padding: 0; background: none; opacity: 0; cursor: pointer; touch-action: pan-y; }
+  #amount-range::-webkit-slider-thumb { appearance: none; width: 56px; height: 50px; cursor: grab; }
+  #amount-range::-moz-range-thumb { width: 56px; height: 50px; border: 0; cursor: grab; }
   #amount-range:active, #amount-range:active::-webkit-slider-thumb, #amount-range:active::-moz-range-thumb { cursor: grabbing; }
   .parking-ask [data-amount] { position: absolute; top: 0; left: calc(var(--in) + (100% - 2 * var(--in)) * var(--t)); translate: -50%; min-width: 52px; height: 50px; padding: 31px 0 0; border: 0; border-radius: 6px; background: none; color: var(--color-slate-600); font-size: 14.5px; font-weight: 620; line-height: 19px; letter-spacing: -0.03em; text-align: center; white-space: nowrap; }
   .parking-ask [data-amount]:is(:hover, [data-active='true']) { color: var(--brand); }
@@ -206,5 +210,5 @@
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { gap: 2px; font-size: 11.5px; letter-spacing: -0.05em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .parking-ask [role='group'] :is(.ask-fill, .ask-knob, svg) { transition: none !important; }
+  .parking-ask [role='group'] :is(.ask-fill, .ask-knob, svg, [data-stack]) { transition: none !important; animation: none !important; }
 }

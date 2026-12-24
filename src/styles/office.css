@@ -143,9 +143,8 @@
   html[data-office] .deal-money > a > .deal-go b { font-size: 14px; font-weight: 600; }
   html[data-office] :is(.is-top .cards-top, #pt-list li > span:last-child) { mask: none; }
   html[data-office] .cards-item.is-top .cards-top > div > p > span:first-child { top: 0; height: 100%; border-right: 1px solid var(--color-slate-300); }
-  /* 파킹 막대의 티켓 손잡이도 색 없이 */
-  html[data-office] .ask-knob path { stroke: var(--ink); }
-  html[data-office] .ask-knob path:first-child { fill: var(--paper); }
+  /* 파킹 막대의 돈다발 손잡이도 색 없이 */
+  html[data-office] .ask-knob svg { filter: grayscale(1); }
   html[data-office] .parking-table tbody tr:nth-child(-n + 3)::before { border: 1px solid var(--color-slate-300); background: linear-gradient(var(--color-slate-300), var(--color-slate-300)) right var(--stub) center / 1px 100% no-repeat, var(--flat); }
   html[data-office] .daily-story { min-height: var(--tall, 0); border: 1px solid var(--color-slate-300); background: none; }
   html[data-office] :is(.daily-art, .daily-stub) { display: none; }
