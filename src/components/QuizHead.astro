@@ -19,7 +19,7 @@ interface Props {
 const { trail, date, name, basis = '', source, current } = Astro.props;
 ---
 
-<Breadcrumb trail={trail} phone="root" />
+<Breadcrumb trail={trail} phone="root" phoneName="오늘의 퀴즈 정답" />
 <header class="quiz-head mt-2">
   <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span data-quiz-date class="max-sm:sr-only">{date}</span> <span data-quiz-name>{name}</span> 정답</h1>
   <p class="mt-1.5 text-sm text-slate-600 max-sm:contents">

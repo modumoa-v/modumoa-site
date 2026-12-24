@@ -1,4 +1,4 @@
-/* 「카톡 복사」 단추 — 줄을 새로 만들지 않고 제목 줄·단추 줄의 오른쪽 끝에 놓는다 (퀴즈 화면) */
+/* 「공유」 단추 — 줄을 새로 만들지 않고 제목 줄·단추 줄의 오른쪽 끝에 놓는다 (퀴즈 화면) */
 .share-copy:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--color-slate-700); font-size: 14px; font-weight: 640; letter-spacing: -0.035em; white-space: nowrap; }
 .share-copy svg { flex: none; width: 16px; height: 16px; }
 .share-copy:hover { color: var(--brand); }
@@ -12,17 +12,14 @@
 @media (640px <= width < 1024px) {
   /* 태블릿: 기준 안내가 나온 날에는 글 링크를 접어 한 줄에 담는다 */
   .quiz-page:has(.share-copy:not([hidden])) .quiz-head:has([data-quiz-basis]:not(:empty)) .quiz-src { display: none; }
-  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head:has(.quiz-src) > p > [data-quiz-basis]:not(:empty) { right: 144px; max-width: 130px; }
-}
-@media (width < 350px) {
-  .quiz-body > .share-copy svg { display: none; }
+  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head:has(.quiz-src) > p > [data-quiz-basis]:not(:empty) { right: 94px; max-width: 130px; }
 }
 @media (width >= 640px) {
   .share-copy { height: 36px; padding: 0 14px; border: 1px solid var(--color-slate-300); border-radius: 18px; background: none; }
   /* 앱 단추 줄의 오른쪽 끝 */
   .quiz-body > .share-copy { bottom: calc(100% + 27px); }
   /* 그 자리에 있던 글 링크와 기준 안내는 단추 왼쪽으로 */
-  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-src { right: 144px; }
-  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head > p > [data-quiz-basis] { right: 118px; }
-  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head:has(.quiz-src) > p > [data-quiz-basis] { right: 248px; }
+  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-src { right: 94px; }
+  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head > p > [data-quiz-basis] { right: 94px; }
+  .quiz-page:has(.quiz-body > .share-copy:not([hidden])) .quiz-head:has(.quiz-src) > p > [data-quiz-basis] { right: 198px; }
 }

@@ -9,7 +9,7 @@ import { APPTECH_APPS, fullRow, groupRows, quizName } from '../../lib/apptech';
 import '../../styles/pc/quiz.css';
 import '../../styles/pc/quiz-app.css';
 import '../../styles/phone/quiz.css';
-import ShareCopy from '../../components/ShareCopy.astro';
+import ShareButton from '../../components/ShareButton.astro';
 import QuizLive from '../../components/QuizLive.astro';
 import QuizCard from '../../components/QuizCard.astro';
 import QuizPast from '../../components/QuizPast.astro';
@@ -31,6 +31,8 @@ const days = apptechDays(await dailyPosts(), app.key);
 const today = days.find((d) => d.date === BUILD_DATE);
 const past = days.filter((d) => d !== today);
 // 그날 정답이 있는 이름만 제목에 쓴다 — 없는 날 「행운퀴즈 정답」이라고 적으면 들어온 사람이 헛걸음한다
+// 묶음 제목은 전체 화면과 같게 적는다
+const group = groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label)));
 const name = quizName(app, today?.slots ?? []);
 const hasMain = name === app.main;
 const feed = { mode: app.key, date: today?.date ?? '', updatedAt: UPDATED_AT, items: (today?.slots ?? []).map(({ name, question, answer, note }) => ({ name, question, answer, note })) };
@@ -67,9 +69,9 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
 
     <section class="quiz-body mt-3" aria-label="오늘 정답">
-      <ShareCopy label="카톡 복사" track={`${app.label} 정답 카톡 복사`} quiz={app.label} hidden={!today} />
+      <ShareButton />
       <div class="quiz-full grid gap-3">
-        <QuizCard ticket group={app.key} app={app.label} label="오늘 정답" color={app.color} rows={groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))).rows}>
+        <QuizCard group={app.key} app={app.label} label={group.label} color={app.color} rows={group.rows}>
           <p id="quiz-none" hidden={Boolean(today)} class="px-4 py-4 text-[15px] leading-relaxed text-slate-700 max-sm:px-3.5">
             <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
           </p>

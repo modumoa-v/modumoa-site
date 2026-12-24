@@ -26,6 +26,9 @@ const TINTS = ['pay', 'food', 'coffee', 'voucher', 'tech', 'other'];
 const issuers = [...new Set(cards.map((c) => c.issuer))];
 const tintOf = (issuer: string) => TINTS[issuers.indexOf(issuer) % TINTS.length];
 
+/** 폰의 티켓은 좁아 「25만원」으로 적는다. 만 원 단위로 떨어지지 않으면 그대로 */
+const short = (n: number) => (n >= 10_000 && n % 10_000 === 0 ? [won(n / 10_000), '만원'] : [won(n), '원']);
+
 const title = `${year}년 ${month}월 신용카드 캐시백 비교`;
 const description =
   CARDS_IS_SAMPLE || !top
@@ -64,6 +67,7 @@ const jsonLd = [
       {oneDeadline && <p class="cards-closing max-sm:hidden" data-deadline={oneDeadline}><span>마감</span> <strong>{formatDateShort(oneDeadline)}</strong> <b data-dday>{ddayLabel(oneDeadline, BUILD_DATE)}</b></p>}
     </header>
 
+    {oneDeadline && <p class="cards-due sm:hidden" data-deadline={oneDeadline}>{formatDateShort(oneDeadline)} 마감 <b data-dday>{ddayLabel(oneDeadline, BUILD_DATE)}</b></p>}
     {CARDS_IS_SAMPLE && <div class="mt-4"><SampleNotice what="이 표의 카드와 금액" /></div>}
 
     {cards.length === 0 && <p class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-sm text-slate-500">진행 중인 캐시백 이벤트가 없습니다.</p>}
@@ -74,7 +78,7 @@ const jsonLd = [
           const diff = daysBetween(BUILD_DATE, c.deadline);
           const count = c.conditions.length + (c.note ? 1 : 0);
           /** 폰은 카드사를 바로 윗줄에 적으므로 이름 앞의 카드사를 뺀다 */
-          const short = c.name.startsWith(c.issuer) ? c.name.slice(c.issuer.length).trim() : undefined;
+          const bare = c.name.startsWith(c.issuer) ? c.name.slice(c.issuer.length).trim() : undefined;
           const spendBy = humanizeDates(c.spend_by, Number(BUILD_DATE.slice(0, 4)));
           return (
             <>
@@ -86,16 +90,17 @@ const jsonLd = [
                       <span class:list={['cards-issuer text-[15px] font-bold text-slate-700 sm:text-base', c.name.startsWith(c.issuer.replace(/카드$/, '')) && 'is-in-name']}>{c.issuer}</span>
                       <span class:list={['whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-bold tabular-nums', diff === 0 ? 'bg-rose-500 text-white' : diff <= 3 ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-600']} data-dday>{ddayLabel(c.deadline, BUILD_DATE)}</span>
                     </p>
-                    <h2 data-short={short} class="mt-1 text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-xl">{c.name}</h2>
+                    <h2 data-short={bare} class="mt-1 text-lg font-extrabold leading-snug tracking-tight text-slate-900 sm:text-xl">{c.name}</h2>
                   </div>
                   <p class="cards-cash text-right">
                     <span class="block text-[13px] font-semibold text-slate-500">캐시백</span>
-                    <span class="block whitespace-nowrap text-[28px] font-extrabold leading-tight tabular-nums tracking-tight text-emerald-700 sm:text-3xl">{won(c.cashback)}<span class="text-base">원</span></span>
+                    <span class="block whitespace-nowrap text-[28px] font-extrabold leading-tight tabular-nums tracking-tight text-emerald-700 max-sm:hidden sm:text-3xl">{won(c.cashback)}<span class="text-base">원</span></span>
+                    <span class="whitespace-nowrap sm:hidden"><b>{short(c.cashback)[0]}</b>{short(c.cashback)[1]}</span>
                   </p>
                 </div>
 
                 <dl class="mt-3.5 grid grid-cols-2 gap-x-4 gap-y-3 text-[15px] sm:grid-cols-4">
-                  <div><dt class="text-[13px] text-slate-500">이용 조건</dt><dd class="font-bold text-slate-900"><span class="whitespace-nowrap">{won(c.spend_required)}원</span><span class="max-sm:hidden"> · </span><span class="whitespace-nowrap max-sm:block max-sm:text-[13px] max-sm:font-medium max-sm:text-slate-500">{spendBy}</span></dd></div>
+                  <div><dt class="text-[13px] text-slate-500">이용 조건</dt><dd class="font-bold text-slate-900"><span class="whitespace-nowrap"><span class="max-sm:hidden">{won(c.spend_required)}원</span><span class="sm:hidden">{short(c.spend_required).join('')}</span></span><span class="max-sm:hidden"> · </span><span class="whitespace-nowrap max-sm:block max-sm:text-[13px] max-sm:font-medium max-sm:text-slate-500">{spendBy}</span></dd></div>
                   <div><dt class="text-[13px] text-slate-500">연회비</dt><dd class="font-bold text-slate-900">{c.annual_fee ? `${won(c.annual_fee)}원` : '없음'}</dd></div>
                   <div><dt class="text-[13px] text-slate-500">실수령</dt><dd class="font-bold tabular-nums text-slate-900">{won(c.cashback - c.annual_fee)}원</dd></div>
                   <div><dt class="text-[13px] text-slate-500">마감</dt><dd class="font-bold text-slate-900">{formatDateShort(c.deadline)}</dd></div>

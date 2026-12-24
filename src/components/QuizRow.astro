@@ -24,7 +24,7 @@ const { row, app, ask = false } = Astro.props;
   <dd class="mt-1 flex items-baseline gap-2">
     <span data-r class="hidden">{row && row.run !== 1 && <>{row.round}<small>{row.sub}</small></>}</span>
     <span data-k class="shrink-0 whitespace-nowrap text-[13px] font-bold text-sky-700">정답</span>
-    <strong data-a class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{row?.answer}</strong>
+    <strong data-a data-long={row && row.answer.length > 20 ? '' : undefined} class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{row?.answer}</strong>
     <button type="button" data-quiz-copy aria-label="정답 복사" data-label="정답 복사" class="hidden"></button>
   </dd>
 </div>

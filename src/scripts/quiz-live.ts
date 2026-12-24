@@ -40,6 +40,7 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
       }
+      $('[data-a]', el)!.toggleAttribute('data-long', r.answer.length > 20);
       $('[data-t]', el)!.replaceChildren(
         ...titleParts(r.title, app).map((v, i) => {
           const part = document.createElement('span');
@@ -91,7 +92,6 @@ if (box?.textContent && tpl) {
   const draw = (date: string, items: QuizSlot[], at: string) => {
     const today = kstToday().iso;
     const { apps, rest } = groupApptech(items);
-    box!.dataset.date = date; // 복사할 글의 날짜 (share-copy.ts)
     text('[data-quiz-date]', `${date.slice(0, 4)}년 ${monthDay(date)}`);
     const time = $('[data-quiz-time]');
     if (time && Date.parse(at) > Date.parse(base.updatedAt)) {
