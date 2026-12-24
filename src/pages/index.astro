@@ -63,7 +63,7 @@ const [buildYear, buildMonth] = BUILD_DATE.split('-').map(Number);
 // 홈은 탭·검색 결과에서 사이트 이름이 먼저 보이게 이름을 앞에 둔다
 // 검색 결과·메신저에 지난 날짜나 건수가 남지 않게, 바뀌는 숫자는 넣지 않는다
 const title = '오늘의 무료 경품 이벤트·퀴즈 정답';
-const description = `${buildYear}년 ${dateLabel} 기준 무료 경품 이벤트 모음 ${STATS.total}건. 기프티콘 이벤트·공모전 모음과 오늘 마감 ${STATS.today}건, 정답이 확인된 퀴즈 ${STATS.answers}건을 난이도·플랫폼·경품별로 골라 보세요.`;
+const description = `${buildYear}년 ${Number(BUILD_DATE.slice(5, 7))}월 무료 경품 이벤트 ${STATS.total}건·오늘 마감 ${STATS.today}건·퀴즈 정답 ${STATS.answers}건. 기프티콘·상품권·공모전을 한눈에 골라 보세요.`;
 
 const FAQ = [
   {
