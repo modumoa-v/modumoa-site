@@ -10,7 +10,7 @@ import MoneyLinks from '../../components/MoneyLinks.astro';
 import Faq from '../../components/Faq.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import { ACTIVE_ITEMS, formatDateLong } from '../../lib/events';
-import { guidesInOrder, type GuidePost } from '../../lib/content';
+import { guideShort, guidesInOrder, type GuidePost } from '../../lib/content';
 import { HUB_COUNTS, TAG_TO_HUB, hubBySlug, hubHref } from '../../lib/hubs';
 import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
@@ -151,7 +151,7 @@ const jsonLd = [
     <ArticleAside
       toc={toc}
       linksHeading="다른 가이드"
-      links={more.map((g) => ({ href: `/guides/${g.id}/`, label: g.data.title.split(' — ')[0], sub: g.data.category }))}
+      links={more.map((g) => ({ href: `/guides/${g.id}/`, label: guideShort(g), sub: g.data.category }))}
       moreHref="/guides/"
       moreLabel="가이드 전체"
     >
@@ -187,7 +187,7 @@ const jsonLd = [
               <li>
                 <a href={`/guides/${g.id}/`} class="flex items-center justify-between gap-3 px-4 py-3 text-sm hover:bg-slate-50">
                   <svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${guidePic(g.id)}`} /></svg>
-                  <span class="font-semibold text-slate-800">{g.data.title.split(' — ')[0]}{g.data.title.includes(' — ') && <span class="article-cut"> — {g.data.title.split(' — ').slice(1).join(' — ')}</span>}</span>
+                  <span class="font-semibold text-slate-800">{guideShort(g)}{g.data.title.includes(' — ') && <span class="article-cut"> — {g.data.title.split(' — ').slice(1).join(' — ')}</span>}</span>
                   <span class="shrink-0 text-slate-300" aria-hidden="true">→</span>
                 </a>
               </li>

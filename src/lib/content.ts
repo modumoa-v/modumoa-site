@@ -29,6 +29,9 @@ export async function guidePosts(): Promise<GuidePost[]> {
   return all.sort((a, b) => (b.data.updated ?? b.data.published).localeCompare(a.data.updated ?? a.data.published));
 }
 
+/** 목록에 쓰는 짧은 제목 — 「 — 」 뒤와 끝의 괄호를 뺀다. 글 안에서는 제목을 다 보여 준다 */
+export const guideShort = (g: GuidePost) => g.data.title.split(' — ')[0].replace(/\s*\([^()]*\)$/, '');
+
 /** 가이드 목록의 묶음 순서 */
 export const GUIDE_CATEGORIES = ['이벤트 참여', '당첨된 뒤', '지원금·환급', '돈 관리'] as const;
 /** 가이드 — 읽는 순서 (묶음 → order). 목록 화면의 번호표가 이 순서다 */

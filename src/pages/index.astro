@@ -9,7 +9,7 @@ import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
 import { ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz } from '../lib/events';
 import { HOME, LIST } from '../lib/ui';
-import { dailyPosts, guidePosts } from '../lib/content';
+import { dailyPosts, guidePosts, guideShort } from '../lib/content';
 import { homePicks } from '../lib/picks';
 import { PRIZES } from '../lib/prize';
 import { HUB_COUNTS } from '../lib/hubs';
@@ -498,7 +498,7 @@ const LEVEL_HELP: Record<string, string> = {
           {guides.map((g) => (
             <a href={`/guides/${g.id}/`} class="group rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-emerald-300 hover:shadow-md">
               <span class="text-xs font-bold text-emerald-700 max-sm:hidden">{g.data.category}</span>
-              <span class="mt-1 block text-[15px] font-bold leading-snug text-slate-900 group-hover:text-emerald-700">{g.data.title.split(' — ')[0]}</span>
+              <span class="mt-1 block text-[15px] font-bold leading-snug text-slate-900 group-hover:text-emerald-700">{guideShort(g)}</span>
             </a>
           ))}
         </div>

@@ -6,7 +6,7 @@ import '../../styles/pc/index.css';
 import '../../styles/phone/lists.css';
 import { guidePic } from '../../lib/guidePic';
 import { picSprite } from '../../lib/prizePic';
-import { GUIDE_CATEGORIES, guidesInOrder } from '../../lib/content';
+import { GUIDE_CATEGORIES, guideShort, guidesInOrder } from '../../lib/content';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 const path = '/guides/';
@@ -24,8 +24,8 @@ const jsonLd = [
   ...(real.length ? [itemList(Astro.site, '생활 혜택 가이드', real.map((g) => ({ name: g.data.title, path: `/guides/${g.id}/` })))] : []),
 ];
 
-// 번호표는 묶음이 바뀌어도 이어진다 (01, 02, …). 목록에는 「 — 」 앞의 짧은 제목만 쓴다
-const numbered = guides.map((g, i) => ({ g, no: String(i + 1).padStart(2, '0'), name: g.data.title.split(' — ')[0] }));
+// 번호표는 묶음이 바뀌어도 이어진다 (01, 02, …). 목록에는 짧은 제목만 쓴다
+const numbered = guides.map((g, i) => ({ g, no: String(i + 1).padStart(2, '0'), name: guideShort(g) }));
 const PIC: Record<(typeof GUIDE_CATEGORIES)[number], PicName> = { '이벤트 참여': 'survey', '당첨된 뒤': 'trophy', '지원금·환급': 'refund', '돈 관리': 'wallet' };
 const groups = GUIDE_CATEGORIES.map((name) => ({ name, list: numbered.filter((x) => x.g.data.category === name) })).filter((x) => x.list.length);
 ---
