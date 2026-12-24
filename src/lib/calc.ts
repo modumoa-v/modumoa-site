@@ -402,9 +402,11 @@ export function wonShort(n: number): string {
   return `${won(n)}원`;
 }
 
-/** 파킹통장 PC 눈금의 네 칸. 그 사이 금액은 금액 칸에 직접 넣는다 */
-export const RULER_STOPS = [1_000_000, 10_000_000, 50_000_000, 100_000_000];
-/** 눈금에서 금액의 자리 (0 = 왼쪽 끝, 1 = 오른쪽 끝). 네 칸은 같은 간격이고, 사이 금액은 두 칸 사이에 비례해 놓는다 */
+/** 파킹통장 PC 눈금의 다섯 칸 */
+export const RULER_STOPS = [1_000_000, 10_000_000, 30_000_000, 50_000_000, 100_000_000];
+/** 끌 때 멈추는 금액: 100만 원, 그다음은 1,000만 원씩 1억 원까지. 그 사이 금액은 금액 칸에 직접 넣는다 */
+export const RULER_STEPS = [1_000_000, ...Array.from({ length: 10 }, (_, i) => (i + 1) * 10_000_000)];
+/** 눈금에서 금액의 자리 (0 = 왼쪽 끝, 1 = 오른쪽 끝). 다섯 칸은 같은 간격이고, 사이 금액은 두 칸 사이에 비례해 놓는다 */
 export function rulerAt(amount: number): number {
   const i = RULER_STOPS.findIndex((s) => amount <= s);
   if (i < 0) return 1;

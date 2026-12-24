@@ -10,7 +10,7 @@
   .calc-page > .calc-lead { display: none; }
   /* 차례: 티켓 → (앞뒤 연봉 · 연봉표) → 접힌 줄들 → 이어 보는 화면 → 광고·후원 */
   .calc-board { display: contents; }
-  .calc-page > h1 { flex: none; margin-bottom: 13px; }
+  .calc-page > h1 { flex: none; }
   .calc-how { order: 1; }
   .calc-faq { order: 2; }
   .calc-board > :is(.calc-link, .calc-jump) { order: 3; }
@@ -47,7 +47,6 @@
   .calc-res::after { inset: auto 12px -0.75px; border-top: 1.5px dashed var(--color-slate-300); }
 
   /* 상품·유형 단추 — 금융 메뉴 줄과 같은 자리 */
-  .calc-page:has(.calc-tabs) > h1 { margin-bottom: 8px; }
   .calc-page .calc-box:has(.calc-tabs) { padding-top: 52px; }
   .calc-tabs { position: absolute; inset: 0 0 auto; gap: 4px; padding: 0; border-radius: 0; background: none; }
   .calc-tabs button { flex: 1; min-height: 44px; padding: 0 6px; border-radius: 22px; box-shadow: none; color: var(--color-slate-600); font-size: 15px; font-weight: 620; letter-spacing: -0.04em; }

@@ -34,9 +34,9 @@
   main nav[data-bar][aria-label] + * { margin-top: 0; }
   main nav[data-bar] + h1,
   main nav[data-bar] + header h1 { height: 1px; margin: 0 0 -1px; padding: 0; overflow: hidden; clip-path: inset(50%); font-size: 1px; line-height: 1px; white-space: nowrap; }
-  main nav[data-bar] + h1 { margin-bottom: 12px; }
+  main nav[data-bar] + h1 { margin-bottom: 7px; }
   main [data-bar-time]:not(.article-by) { display: none; }
-  main .article-by[data-bar-time] { margin: 0; padding: 13px 4px 0; }
+  main .article-by[data-bar-time] { margin: 0; padding: 8px 4px 0; }
   main [data-subnav='top'] { top: 8px; }
   main [data-subnav='top'] ~ * nav[data-bar] + :is(h1, header) { margin-bottom: 60px; }
 }

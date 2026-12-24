@@ -24,7 +24,7 @@
   .parking-ask + section { margin-top: 24px; }
 
   /* 금액별 화면의 요약 한 장 */
-  .parking-gap { display: flex; justify-content: space-between; gap: 12px; margin-top: 13px; padding: 13px 17px; border-radius: 16px; background: var(--paper); }
+  .parking-gap { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; padding: 13px 17px; border-radius: 16px; background: var(--paper); }
   .parking-gap div + div { text-align: right; }
   .parking-gap dt { color: var(--color-slate-500); font-size: 13px; font-weight: 550; line-height: 19px; letter-spacing: -0.04em; }
   .parking-gap dd { color: var(--color-slate-900); font-size: 20px; font-weight: 770; line-height: 27px; letter-spacing: -0.035em; }

@@ -1,6 +1,6 @@
 /* 폰의 안내 문서(소개 · 문의 · 이용 안내 · 개인정보) — 소제목마다 티켓 한 줄로 접어 둔다. 접고 펴는 일은 lists.css 의 data-folds */
 @media (width < 640px) {
-  .article-doc .prose-mm { margin-top: 13px; color: var(--color-slate-700); font-size: 16px; line-height: 1.65; }
+  .article-doc .prose-mm { margin-top: 7px; color: var(--color-slate-700); font-size: 16px; line-height: 1.65; }
   .article-doc .prose-mm > * { margin-top: 0; }
   .article-doc .prose-mm > h2 { min-height: 60px; margin: 10px 0 0; padding: 18px calc(var(--stub) + 8px) 18px 17px; line-height: 24px; color: var(--color-slate-900); font-size: 18px; font-weight: 720; letter-spacing: -0.045em; }
   .article-doc .prose-mm > h2:first-child { margin-top: 0; }

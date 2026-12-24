@@ -4,7 +4,7 @@
   .parking-page > header p { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; max-width: none; color: var(--color-slate-500); letter-spacing: -0.025em; }
   .parking-page > header time { margin: 0; color: var(--color-slate-500); font-size: 14px; }
 
-  /* 금액 고르는 칸 — 한 줄: 물음 | 금액 | 눈금 네 칸 */
+  /* 금액 고르는 칸 — 한 줄: 물음 | 금액 | 눈금 다섯 칸 */
   .parking-ask {
     position: relative;
     display: grid;
@@ -26,9 +26,11 @@
   .parking-ask input { height: 46px; padding: 0 25px 4px 0; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: clamp(23px, 2.25vw, 32px); font-weight: 810; line-height: 1.2; letter-spacing: -0.035em; caret-color: var(--brand); }
   .parking-ask label > span:last-child { right: 0; translate: 0 -58%; color: var(--color-slate-900); font-size: 20px; font-weight: 760; }
   /* 눈금: 양 끝 칸은 가장자리에서 --in 안쪽, 나머지는 같은 간격. 손잡이 자리는 --at (0~1, lib/calc.ts 의 rulerAt) */
-  .parking-ask [role='group'] { --in: 26px; --end: calc((100% - 2 * var(--in)) / 6 + var(--in)); grid-area: quick; position: relative; display: grid; grid-template-columns: var(--end) 1fr 1fr var(--end); gap: 0; height: 50px; overflow: visible; cursor: pointer; touch-action: pan-y; user-select: none; }
+  .parking-ask [role='group'] { --in: 26px; --end: calc((100% - 2 * var(--in)) / 8 + var(--in)); grid-area: quick; position: relative; display: grid; grid-template-columns: var(--end) 1fr 1fr 1fr var(--end); gap: 0; height: 50px; overflow: visible; cursor: pointer; touch-action: pan-y; user-select: none; }
   .parking-ask [role='group']::before { content: ''; position: absolute; top: 12px; left: var(--in); right: var(--in); height: 3px; border-radius: 2px; background: linear-gradient(var(--brand) 0 0) 0 / calc(var(--at) * 100%) 100% no-repeat var(--color-slate-200); }
   .parking-ask [role='group']::after { content: ''; position: absolute; top: 2px; left: calc(var(--in) + (100% - 2 * var(--in)) * var(--at) - 11.5px); width: 23px; height: 23px; border: 6px solid var(--brand); border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 3px var(--paper); cursor: grab; }
+  /* 칸 사이의 작은 눈금: 1,000만 원마다 하나 */
+  .parking-ask [role='group'] > i { position: absolute; top: 9px; left: calc(var(--in) + (100% - 2 * var(--in)) * var(--t) - 0.75px); width: 1.5px; height: 9px; background: var(--color-slate-400); pointer-events: none; }
   .parking-ask [role='group']:active::after { cursor: grabbing; }
   .parking-ask [role='group']:is(:hover, :focus-within)::after { transition: left 0.12s ease-out; }
   .parking-ask [data-amount] { position: relative; height: 50px; padding: 29px 0 0; border: 0; border-radius: 6px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 640; line-height: 21px; letter-spacing: -0.03em; text-align: center; white-space: nowrap; }

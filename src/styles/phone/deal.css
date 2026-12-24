@@ -4,7 +4,7 @@
 }
 @media (width < 640px) {
   .page-content:has(> .deal-page) { position: relative; }
-  .page-content nav[aria-label] + .deal-page { margin-top: 13px; }
+  .page-content nav[aria-label] + .deal-page { margin-top: 8px; }
 
   /* 위 조각 */
   .deal-top { border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }

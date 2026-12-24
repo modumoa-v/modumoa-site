@@ -1,5 +1,5 @@
 /** 파킹통장 — 금액을 바꾸면 금리·이자를 다시 계산하고 표의 줄을 순위대로 옮긴다 (금리 비교 · 금액별 순위) */
-import { bindAmountInput, effectiveRate, parkingInterest, RULER_STOPS, rulerAt, won, wonExact, type Tier } from '../lib/calc';
+import { bindAmountInput, effectiveRate, parkingInterest, RULER_STEPS, rulerAt, won, wonExact, type Tier } from '../lib/calc';
 
 const input = document.getElementById('amount-input') as HTMLInputElement | null;
 const table = document.getElementById('parking-table');
@@ -74,7 +74,7 @@ if (input && table) {
   };
   for (const b of quick) b.addEventListener('click', () => choose(Number(b.dataset.amount)));
 
-  // PC 눈금: 손잡이를 끌면 가장 가까운 칸으로 한 칸씩 옮겨 간다
+  // PC 눈금: 손잡이를 끌면 1,000만 원씩 옮겨 간다
   if (ruler) {
     const wide = matchMedia('(width >= 640px)');
     let from: number | null = null;
@@ -84,8 +84,8 @@ if (input && table) {
       ruler.setPointerCapture(e.pointerId);
       const box = ruler.getBoundingClientRect();
       const inset = parseFloat(getComputedStyle(ruler).getPropertyValue('--in'));
-      const n = RULER_STOPS.length - 1;
-      const amount = RULER_STOPS[Math.max(0, Math.min(n, Math.round(((e.clientX - box.left - inset) / (box.width - inset * 2)) * n)))];
+      const at = (e.clientX - box.left - inset) / (box.width - inset * 2);
+      const amount = RULER_STEPS.reduce((a, b) => (Math.abs(rulerAt(b) - at) < Math.abs(rulerAt(a) - at) ? b : a));
       if (won(amount) !== input.value) choose(amount);
     });
     for (const end of ['pointerup', 'pointercancel']) ruler.addEventListener(end, () => (from = null));

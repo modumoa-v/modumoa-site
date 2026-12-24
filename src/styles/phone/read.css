@@ -11,7 +11,7 @@
   .article-daily .article-meta > span:first-child, .article-guide .article-by > time { display: none; }
 
   /* 제목 티켓: 그림 | 날짜(묶음) / 제목 / 쓴 사람. 아래로 절취선, 이어지는 줄 */
-  .article-page nav[aria-label] + .article-head { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 16px; min-height: 124px; margin-top: 13px; padding: 18px 18px 18px 16px; border-radius: 16px; background: var(--paper); box-shadow: var(--card); }
+  .article-page nav[aria-label] + .article-head { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 16px; min-height: 124px; margin-top: 8px; padding: 18px 18px 18px 16px; border-radius: 16px; background: var(--paper); box-shadow: var(--card); }
   .article-face { grid-area: 1 / 1 / 4; width: 72px; height: 72px; }
   .article-page .article-head h1 { grid-area: 2 / 2; margin: 3px 0 4px; font-size: 21px; font-weight: 780; line-height: 1.33; letter-spacing: -0.045em; text-wrap: balance; }
   .article-lead, .article-dash, .article-tail, .article-cut { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
