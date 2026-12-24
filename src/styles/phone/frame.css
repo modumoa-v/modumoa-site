@@ -2,6 +2,7 @@
 @media (width < 640px) {
   body { background: var(--color-slate-100); letter-spacing: -0.02em; }
   body > header { border-color: var(--color-slate-200); background: var(--paper); backdrop-filter: none; }
+  body > header a[href='/'] > span { font-size: 23px; }
   #phone-date { color: var(--color-slate-500); font-size: 14px; font-weight: 550; }
   #phone-search { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--color-slate-900); }
   #head-search[data-open] { position: absolute; inset: 0 52px 0 0; z-index: 1; display: block; width: auto; max-width: none; padding: 5px 0 5px 12px; background: var(--paper); }
@@ -19,7 +20,13 @@
   .mark-toast :is(a, button) { color: #ffab92; }
 }
 
-/* 안쪽 화면의 제목 줄 (50) — 메인의 「진행 중 ○건」 줄과 같은 자리, 같은 높이. 화살표(data-bar)는 제목과 같은 줄, 갱신 시각(data-bar-time)은 오른쪽 끝 */
+/* 좁은 폰은 로고를 조금 줄여 메인의 건수·정렬·필터가 한 줄에 들어가게 한다. 화면을 옮겨도 로고 크기는 같다 */
+@media (width < 380px) {
+  body > header a[href='/'] > svg { width: 24px; height: 24px; }
+  body > header a[href='/'] > span { font-size: 20px; }
+}
+
+/* 안쪽 화면의 제목 줄 (50). 화살표(data-bar)는 제목과 같은 줄, 갱신 시각(data-bar-time)은 오른쪽 끝 */
 @media (width < 640px) {
   main:has(nav[data-bar])::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
   :has(> nav[data-bar]) { position: relative; }

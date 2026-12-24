@@ -63,7 +63,7 @@ const [buildYear, buildMonth] = BUILD_DATE.split('-').map(Number);
 // 홈은 탭·검색 결과에서 사이트 이름이 먼저 보이게 이름을 앞에 둔다
 // 검색 결과·메신저에 지난 날짜나 건수가 남지 않게, 바뀌는 숫자는 넣지 않는다
 const title = '오늘의 무료 경품 이벤트·퀴즈 정답';
-const description = `${buildYear}년 ${Number(BUILD_DATE.slice(5, 7))}월 무료 경품 이벤트 ${STATS.total}건·오늘 마감 ${STATS.today}건·퀴즈 정답 ${STATS.answers}건. 기프티콘·상품권·공모전을 한눈에 골라 보세요.`;
+const description = `${buildYear}년 ${buildMonth}월 무료 경품 이벤트 ${STATS.total}건·오늘 마감 ${STATS.today}건·퀴즈 정답 ${STATS.answers}건. 기프티콘·상품권·공모전을 한눈에 골라 보세요.`;
 
 const FAQ = [
   {
@@ -394,11 +394,12 @@ const LEVEL_HELP: Record<string, string> = {
     <!-- 폰의 상세필터 자리와 저장해 둔 정렬을 첫 화면부터 맞춘다 (깜빡임 방지) -->
     <script is:inline define:vars={{ firstPaint: firstItems.length, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
       var phone = window.matchMedia('(max-width: 639.98px)').matches;
-      // 휴대폰: 「상세필터」 단추가 이 도구줄에 있으므로 펼침 상자도 바로 아래로 옮긴다 (단추 위에서 펼쳐져 단추가 밀려나지 않게)
+      // 휴대폰: 건수·정렬·필터는 로고 줄 안에 넣고(줄을 하나 줄인다), 필터의 펼침 상자는 목록 맨 위에 둔다
       if (phone) {
         var bar = document.getElementById('result-bar');
         var box = document.getElementById('detail-filters');
-        if (bar && box) bar.after(box), box.prepend(document.getElementById('search-form')); // 검색창은 상세필터 맨 위에
+        document.getElementById('phone-search').before(bar);
+        if (box) document.getElementById('phone-quick').before(box), box.prepend(document.getElementById('search-form')); // 검색창은 상세필터 맨 위에
       }
       // 기본과 다른 정렬을 골라 둔 방문자: 전체 카드를 받아 다시 늘어놓을 때까지 목록을 흐리게 둔다 (순서가 눈앞에서 뒤바뀌지 않게).
       // 스크립트가 끝내 못 풀면 4초 뒤 스스로 푼다
@@ -1157,7 +1158,11 @@ const LEVEL_HELP: Record<string, string> = {
       apply();
     });
     const onNarrow = () => {
-      if (detailBox) document.getElementById(narrow.matches ? 'result-bar' : 'filter-line')?.after(detailBox);
+      const bar = document.getElementById('result-bar')!;
+      const quick = document.getElementById('phone-quick')!;
+      if (narrow.matches) document.getElementById('phone-search')!.before(bar);
+      else quick.before(bar);
+      if (detailBox) narrow.matches ? quick.before(detailBox) : document.getElementById('filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
       const first = limit === pageSize; // 「더 보기」를 누르지 않았으면 그 화면의 처음 개수로
       pageSize = sizeNow();
@@ -1167,7 +1172,7 @@ const LEVEL_HELP: Record<string, string> = {
     };
     narrow.addEventListener('change', onNarrow);
     // 이 스크립트가 오기 전에 화면을 돌렸으면 여기서 맞춘다
-    if (detailBox && (detailBox.previousElementSibling?.id === 'result-bar') !== narrow.matches) onNarrow();
+    if (detailBox && (detailBox.nextElementSibling?.id === 'phone-quick') !== narrow.matches) onNarrow();
     sortSelect?.addEventListener('change', () => {
       sortKey = pickSort(sortSelect.value) || SERVER_SORT;
       writeText(SORT_KEY, sortKey);

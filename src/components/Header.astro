@@ -56,7 +56,8 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
       </nav>
 
       <!-- 폰: 오늘 날짜와 검색 단추. 메뉴는 화면 맨 아래에 있다 (PhoneTabs.astro) -->
-      <time id="phone-date" class="ml-auto sm:hidden" datetime={BUILD_DATE}>{phoneDate(BUILD_DATE)}</time>
+      {/* 메인은 이 자리에 건수·정렬·필터가 들어온다 (pages/index.astro) */}
+      {Astro.url.pathname !== '/' && <time id="phone-date" class="ml-auto sm:hidden" datetime={BUILD_DATE}>{phoneDate(BUILD_DATE)}</time>}
       <button type="button" id="phone-search" class="sm:hidden" aria-label="검색" aria-expanded="false" aria-controls="head-search">
         <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.5" /><path d="m16 16 5.3 5.3" /></svg>
       </button>
