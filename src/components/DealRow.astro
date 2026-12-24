@@ -1,6 +1,6 @@
 ---
 import type { EventItem } from '../lib/events';
-import { BUILD_DATE, daysBetween, ddayLabel, formatDateShort, parseHint } from '../lib/events';
+import { answerLines, BUILD_DATE, daysBetween, ddayLabel, formatDateShort, parseHint } from '../lib/events';
 import { displayTitle } from '../lib/display';
 
 /** 데일리 글·허브에서 쓰는 한 줄 목록 (순번 · 제목 · 경품 · 정답) */
@@ -36,7 +36,7 @@ const ddayClass =
       showAnswer && answer && (
         <p class="relative z-10 mt-2 inline-flex cursor-text flex-wrap items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-3 py-1.5">
           <span class="rounded bg-sky-600 px-1.5 py-0.5 text-[11px] font-bold text-white">정답</span>
-          <span class="text-[15px] font-extrabold text-sky-900">{answer}</span>
+          <span class="text-[15px] font-extrabold text-sky-900">{answerLines(answer).map((s) => <span class="block">{s}</span>)}</span>
         </p>
       )
     }

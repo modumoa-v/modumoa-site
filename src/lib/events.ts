@@ -83,7 +83,13 @@ export const isIndexable = (it: EventItem): boolean => it.deadline >= addDaysISO
 
 /** hint 를 「참여 방법」과 「정답」으로 분리 */
 export function parseHint(item: EventItem): { method: string; answer: string } {
-  return { method: methodOf(item.hint), answer: answerOf(item.hint) };
+  // 「1② 11년」은 문제 번호와 보기 번호가 붙어 읽히지 않으므로 「1번 ② 11년」으로 띄운다
+  return { method: methodOf(item.hint), answer: answerOf(item.hint).replace(/(^|\/ ?)(\d{1,2}) ?(?=[①-⑳])/g, '$1$2번 ') };
+}
+/** 문제가 여럿인 정답(「1번 … / 2번 …」)은 문제마다 한 줄로 나눈다. 그 밖에는 한 줄 그대로 */
+export function answerLines(answer: string): string[] {
+  const lines = answer.split(/ ?\/ ?/);
+  return lines.length > 1 && lines.every((s) => /^\d{1,2}번 /.test(s)) ? lines : [answer];
 }
 export const hasAnswer = (it: EventItem): boolean => answerOf(it.hint) !== '';
 /** 퀴즈 이벤트 (정답을 아직 모르는 것도) */
