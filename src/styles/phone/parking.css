@@ -7,10 +7,11 @@
   .parking-ask > h2 { position: absolute; left: 3px; top: 0; font-size: 16px; font-weight: 720; line-height: 48px; letter-spacing: -0.04em; }
   .parking-ask > div:not([aria-live]) { display: block; margin: 0; }
   .parking-ask label { border-bottom: 1px solid var(--color-slate-300); }
-  .parking-ask label:focus-within { border-color: var(--brand); }
+  .parking-ask label:focus-within,
+  .parking-ask[data-open] label { border-color: var(--brand); }
   .parking-ask input { height: 48px; padding: 0 22px 0 132px; border: 0; border-radius: 0; background: none; box-shadow: none; font-size: 22px; font-weight: 770; letter-spacing: -0.035em; }
-  /* 한 번 눌러 금액만 펼친 동안에는 커서를 감춘다. 한 번 더 누르면 숫자판과 함께 나온다 (scripts/parking.ts) */
-  #amount-input[inputmode='none'] { caret-color: transparent; }
+  /* 금액만 펼친 동안에는 적는 칸이 아니다. 펼쳐진 채로 금액을 누르면 커서와 숫자판이 나온다 (scripts/parking.ts) */
+  #amount-input:read-only { caret-color: transparent; }
   .parking-ask label > span:last-child { right: 2px; color: var(--color-slate-900); font-size: 16px; font-weight: 580; }
   .parking-ask [role='group'],
   .parking-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 12px 0 0; }

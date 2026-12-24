@@ -88,23 +88,38 @@ if (input && table) {
   };
   // 폰: 금액을 누르면 고르는 단추가 펼쳐지고, 단추를 고르거나 다른 곳을 누르면 말려 올라간다 (모양은 phone/parking.css, PC 는 늘 막대)
   const ask = input.closest<HTMLElement>('.parking-ask');
-  // 폰: 처음 누르면 금액 고르는 칸만 펼치고, 펼쳐진 채로 한 번 더 누르면 숫자판을 올린다
+  // 폰: 처음 누르면 금액 고르는 칸만 펼친다(입력칸에는 들어가지 않는다). 펼쳐진 채로 금액을 누르면 그때 직접 적는다
   const phone = matchMedia('(width < 640px) and (pointer: coarse)');
-  const keys = (on: boolean) => (input.inputMode = on || !phone.matches ? 'numeric' : 'none');
-  keys(false);
+  const typing = (on: boolean) => (input.readOnly = !on && phone.matches);
+  const isOpen = () => !!ask?.hasAttribute('data-open');
   const fold = (open: boolean) => {
     ask?.toggleAttribute('data-open', open);
-    if (!open) keys(false);
+    if (!open) typing(false);
   };
-  let again = false;
-  input.addEventListener('pointerdown', () => (again = !!ask?.hasAttribute('data-open')));
-  input.addEventListener('click', () => {
-    if (!again || input.inputMode !== 'none') return;
-    keys(true);
-    input.blur(); // 이미 들어와 있는 칸은 다시 들어와야 숫자판이 뜬다
-    input.focus();
+  typing(false);
+  phone.addEventListener('change', () => typing(false));
+  let pressed = false; // 손가락으로 누르는 중 (키보드·낭독기로 들어온 것과 가른다)
+  let first = false; // 접혀 있을 때 누른 것
+  input.addEventListener('pointerdown', () => {
+    pressed = true;
+    first = phone.matches && !isOpen();
+    if (!first) typing(true);
   });
-  for (const type of ['focus', 'click']) input.addEventListener(type, () => fold(true));
+  input.addEventListener('mousedown', (e) => first && e.preventDefault());
+  input.addEventListener('click', () => {
+    if (!pressed) first = phone.matches && !isOpen();
+    pressed = false;
+    if (first) input.blur();
+    else if (input.readOnly || document.activeElement !== input) {
+      typing(true);
+      input.focus();
+    }
+    fold(true);
+  });
+  input.addEventListener('focus', () => {
+    if (!pressed) typing(true);
+    fold(true);
+  });
   input.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === 'Escape') fold(false);
   });
