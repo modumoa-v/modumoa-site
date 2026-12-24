@@ -102,6 +102,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
 <html lang="ko" data-page-type={pageType} data-ga-id={gaId || undefined} data-cf-beacon={cfBeaconToken || undefined} data-log-endpoint={logEndpoint || undefined}>
   <head>
     <meta charset="utf-8" />
+    {/* 스타일 파일이 늦게 와도 브라우저의 기본 여백(8px)만큼 밀리지 않게 한다 */}
+    <style is:inline>body{margin:0}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <!-- 새로 배포되는 순간에는 새 모양·동작 파일이 잠깐 없을 수 있고, 그 실패가 브라우저에 오래 저장된다.
