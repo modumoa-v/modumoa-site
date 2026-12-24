@@ -6,7 +6,8 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
   1. GET  /api/quiz   현재 KV 에 저장된 목록을 읽는다. 같은 날(KST) 것이면 이어 쓰고, 날짜가 바뀌었으면 비운다.
   2. src/content/daily/YYYY-MM-DD-event-roundup*.md 의 frontmatter `apptech` 를 시드로 합친다
      (토스·캐시워크·신한·KB 로 시작하는 이름만).
-  3. 공개 뉴스 피드(Google 뉴스 RSS)에서 시드가 비어 있는 앱의 오늘 정답을 보태 본다.
+  3. 언론사가 공개한 목록(SOURCES)에서 오늘 나온 퀴즈 기사를 찾아 본문의 정답을 읽고, 그래도 비는 퀴즈는
+     Google 뉴스 제목에서 찾는다. 시드에 있는 퀴즈는 「종류」로 가려 건너뛴다 (토스 두근두근이 있어도 행운퀴즈는 따로 모은다).
      실패하거나 쓸 만한 기사가 없으면 그냥 건너뛴다 (전체 실패 아님).
   4. 결과가 기존 KV 와 같으면 POST 하지 않고 끝낸다 (`no changes`).
   5. 달라졌으면 POST /api/quiz  Authorization: Bearer $QUIZ_PUSH_TOKEN
@@ -31,6 +32,7 @@ import sys
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 USER_AGENT = "modumoa-quiz-sync/1.0"  # Cloudflare 1010 방지 — 모든 요청에 붙인다
@@ -47,39 +49,34 @@ MAX_ITEMS = 80
 # 데일리 글 apptech 에서 받아들이는 이름 접두어
 SEED_PREFIXES = ("토스", "캐시워크", "신한", "KB")
 
-# 공개 뉴스 피드 자동 수집 — 시드에 없는 앱만, 오늘 기사에서, '정답' 뒤에 따옴표로 밝힌 것만 받는다
-PUBLIC_APPS = [
-    {
-        "prefix": "토스",
-        "name": "토스 행운퀴즈",
-        "query": "토스 행운퀴즈 정답",
-        "match": re.compile(r"토스.{0,20}(?:행운\s*퀴즈|퀴즈)"),
-    },
-    {
-        "prefix": "캐시워크",
-        "name": "캐시워크 돈버는퀴즈",
-        "query": "캐시워크 돈버는퀴즈 정답",
-        "match": re.compile(r"캐시워크"),
-    },
-    {
-        "prefix": "신한",
-        "name": "신한 쏠퀴즈",
-        "query": "신한 쏠퀴즈 정답",
-        "match": re.compile(r"쏠\s*퀴즈|신한.{0,20}퀴즈"),
-    },
-    {
-        "prefix": "KB",
-        "name": "KB Pay 오늘의 퀴즈",
-        "query": "KB Pay 오늘의 퀴즈 정답",
-        "match": re.compile(r"KB\s*Pay|KB\s*퀴즈|국민은행"),
-    },
+# 모으는 퀴즈의 종류. 같은 종류가 시드에 있으면 다시 모으지 않는다. many 는 하루에 여러 문제가 나오는 것 — 겹치지 않는 문제만 보탠다
+KINDS = [
+    {"name": "토스 행운퀴즈", "match": re.compile(r"토스\s*행운\s*퀴즈"), "query": "토스 행운퀴즈 정답", "many": True},
+    {"name": "캐시워크 돈버는퀴즈", "match": re.compile(r"캐시워크"), "query": "캐시워크 돈버는퀴즈 정답", "many": True},
+    {"name": "신한 쏠퀴즈", "match": re.compile(r"쏠\s*퀴즈|쏠\s*야구"), "query": "신한 쏠퀴즈 정답", "many": False},
+    {"name": "신한 SOL페이 퀴즈팡팡", "match": re.compile(r"퀴즈\s*팡팡"), "query": "", "many": False},
+    {"name": "KB Pay 오늘의 퀴즈", "match": re.compile(r"KB\s*Pay|KB\s*페이|리브메이트", re.I), "query": "KB Pay 오늘의 퀴즈 정답", "many": False},
+    {"name": "KB스타뱅킹 스타퀴즈", "match": re.compile(r"스타\s*퀴즈"), "query": "", "many": False},
 ]
+MAX_PER_KIND = 40  # 한 종류에서 하루에 보태는 최대 문제 수
+AUTO_NOTE = "뉴스 자동 수집"  # 자동으로 모은 것의 표시 — 이것만 나중 기사로 고친다
+
+# 본문을 읽는 언론사의 공개 목록 (앞에 있는 곳을 먼저 믿는다). robots.txt 가 막지 않는 주소만 쓴다
+SOURCES = [
+    "https://www.job-post.co.kr/rss/allArticle.xml",
+    "https://www.bntnews.co.kr/rss/allArticle.xml",
+    "https://www.bntnews.co.kr/article/list/bnt005000000",
+    "https://www.cbci.co.kr/news/articleList.html?view_type=sm&sc_word=" + urllib.parse.quote("돈버는퀴즈"),
+    "https://www.gametoc.co.kr/rss/allArticle.xml",
+]
+MAX_ARTICLES = 12  # 한 번에 여는 기사 수
+MAX_PAGE = 2_000_000  # 한 화면에서 읽는 최대 크기
 NEWS_RSS = "https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko"
 ANSWER_AFTER = re.compile(
     r"정답\s*(?:은|는|공개)?\s*[:：]?\s*[‘’'\"“”「『]([^‘’'\"“”「」『』\n]{1,40})[’'\"“”」』]"
 )
 REJECT_ANSWER = re.compile(r"[?？]|무엇|얼마|어디|누구|언제|공개\s*$")
-MAX_PUBLIC_ANSWER = 30
+MAX_PUBLIC_ANSWER = 60
 
 
 def warn(msg: str) -> None:
@@ -255,39 +252,179 @@ def extract_answer(title: str) -> str | None:
     return answer
 
 
-def collect_public(today: str, taken_prefixes: set[str]) -> list[dict]:
-    """시드·기존 목록에 없는 앱만, 오늘 날짜 기사 제목에서 정답을 보탠다. 모든 실패는 조용히 무시."""
+# ── 언론사 기사 본문 ─────────────────────────────────────────────────────────
+ARTICLE_LINK = re.compile(r'<a\b[^>]*href="([^"]*(?:/article/view/|articleView\.html\?idxno=)[^"]*)"[^>]*>(.*?)</a>', re.S)
+PUBLISHED = re.compile(r'(?:article|dd):published_time"\s+content="(\d{4}-\d\d-\d\d)')
+BODY_START = re.compile(r'<(?:div|article)\b[^>]*(?:itemprop="articleBody"|class="body_wrap")[^>]*>')
+BODY_END = re.compile(r"무단\s*전재|저작권자|관련\s*기사|기사제보")
+Q = "‘’'\"“”′`"
+QUOTED = rf"[{Q}]\s*([^{Q}\n]{{1,60}}?)\s*[{Q}]"
+LABELED = re.compile(r"^\[([^\]\n]{2,40})\]\s*(.+)$")  # 잡포스트: [퀴즈 이름] 문제 ↵ 정답은 '답'
+ANSWER_LINE = re.compile(rf"^정답은?\s*{QUOTED}")
+DASH_ANSWER = re.compile(r"^정답\s*[-:：]\s*(.{1,60})$")  # bnt 토스: 문제 이름 ↵ 정답 - 답
+CASHWALK = re.compile(rf"([^.。\n]{{2,60}}?)\s*(?:관련\s*)?(?:캐시워크\s*돈\s*버는\s*)?퀴즈의?\s*정답은\s*{QUOTED}\s*이?다")
+KB_PAY = re.compile(rf"KB\s*Pay\s*(?:리브메이트\s*)?오늘의\s*퀴즈\s*정답은\s*{QUOTED}", re.I)
+ASKED = re.compile(  # 게임톡: '이름' 관련 … 문제는 '문제'이다. … 정답은 [ 답 ]이다
+    r"(?:['‘]([^'’\n]{2,40})['’]\s*관련\s*)?(토스\s*행운퀴즈|캐시워크\s*돈버는퀴즈)[^'‘\n]{0,20}문제는\s*['‘](.{5,300}?)['’]이다\..{0,40}?정답은\s*\[\s*([^\]\n]{1,60}?)\s*\]", re.S)
+
+
+def plain(fragment: str) -> str:
+    """HTML 조각 → 글자. 문단이 바뀌는 곳은 줄을 바꾼다."""
+    fragment = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1>", " ", fragment)
+    fragment = re.sub(r"(?i)<br\s*/?>|</(?:p|div|li|h\d|tr|td)>", "\n", fragment)
+    text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
+    return "\n".join(line for line in (re.sub(r"[ \t\r\xa0]+", " ", x).strip() for x in text.split("\n")) if line)
+
+
+def kind_of(name: str) -> dict | None:
+    return next((k for k in KINDS if k["match"].search(name)), None)
+
+
+def list_articles(url: str) -> list[tuple[str, str]]:
+    """목록(RSS 또는 HTML)에서 (제목, 주소)를 뽑는다. 다른 사이트로 가는 주소는 버린다."""
+    _, body = http_request(url, timeout=6)
+    host = urllib.parse.urlsplit(url).netloc
+    if "<item" in body[:MAX_PAGE]:
+        pairs = []
+        for item in re.findall(r"<item\b[^>]*>(.*?)</item>", body, re.S):
+            title = re.search(r"<title>(.*?)</title>", item, re.S)
+            link = re.search(r"<link>(.*?)</link>", item, re.S)
+            if title and link:
+                strip = lambda x: html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", x)).strip()
+                pairs.append((strip(title.group(1)), strip(link.group(1))))
+    else:
+        pairs = [(" ".join(plain(t).split()), html.unescape(h)) for h, t in ARTICLE_LINK.findall(body)]
+    out = [(title, urllib.parse.urljoin(url, link)) for title, link in pairs]
+    return [(title, link) for title, link in out if link.startswith("https://") and urllib.parse.urlsplit(link).netloc == host]
+
+
+def read_article(url: str, today: str) -> str:
+    """오늘(KST) 나온 기사면 본문 글자, 아니면 빈 글자."""
+    _, page = http_request(url, timeout=6)
+    published = PUBLISHED.search(page)
+    start = BODY_START.search(page)
+    if not published or published.group(1) != today or not start:
+        return ""
+    text = plain(page[start.end():MAX_PAGE])
+    end = BODY_END.search(text)
+    return text[: end.start()] if end else text
+
+
+def parse_article(title: str, text: str) -> list[dict]:
+    """본문에서 (종류, 문제 이름, 문제, 답)을 뽑는다."""
+    found: list[dict] = []
+
+    def add(kind: dict | None, topic: str, question: str, answer: str) -> None:
+        answer = re.sub(r"\s+", " ", answer).strip(f" {Q}")
+        if kind and answer and len(answer) <= MAX_PUBLIC_ANSWER and not REJECT_ANSWER.search(answer):
+            found.append({"kind": kind["name"], "topic": topic.strip(f" {Q}"), "question": question.strip(), "answer": answer})
+
+    lines = text.split("\n")
+    for line, after in zip(lines, [*lines[1:], ""]):
+        labeled, answered = LABELED.match(line), ANSWER_LINE.match(after)
+        if labeled and answered:
+            add(kind_of(labeled.group(1)), "", labeled.group(2), answered.group(1))
+        dashed = DASH_ANSWER.match(after)
+        if dashed and len(line) <= 60 and KINDS[0]["match"].search(title):
+            add(KINDS[0], line, "", dashed.group(1))
+    if "캐시워크" in title:
+        for m in CASHWALK.finditer(text):
+            # 끝난 문제와 일반 설명 문장은 뺀다
+            if not re.match(r"\s*(?:종료된|이|해당)\s", m.group(1)) and "캐시워크" not in m.group(1):
+                add(KINDS[1], m.group(1), "", m.group(2))
+    for m in KB_PAY.finditer(text):
+        add(kind_of("KB Pay"), "", "", m.group(1))
+    for m in ASKED.finditer(text):
+        add(kind_of(m.group(2)), m.group(1) or "", m.group(3), m.group(4))
+    return found
+
+
+def same_quiz(a: dict, b: dict) -> bool:
+    """같은 종류의 두 문제가 같은 것인지 — 답이 같거나(순서 무관) 이름의 첫 낱말이 같고 낱말이 절반 넘게 겹치면 같다고 본다."""
+    def answers(it: dict) -> set[str]:
+        return {re.sub(r"\s+", "", x).lower() for x in it["answer"].split(",")}
+
+    def words(it: dict) -> list[str]:
+        return re.sub(r"[^\w가-힣 ]", " ", it["name"].partition(" — ")[2]).lower().split()
+
+    wa, wb = words(a), words(b)
+    if answers(a) == answers(b):
+        return True
+    return bool(wa and wb) and (wa == wb or (wa[0] == wb[0] and len(set(wa) & set(wb)) * 2 > min(len(set(wa)), len(set(wb)))))
+
+
+def collect_public(today: str, known: list[dict]) -> list[dict]:
+    """오늘 기사 본문에서, 그래도 빈 종류는 뉴스 제목에서 정답을 보탠다. 모든 실패는 그 출처만 건너뛴다."""
     month, day = int(today[5:7]), int(today[8:10])
-    date_re = re.compile(rf"(?<!\d){month}\s*월\s*{day}\s*일")
-    extras: list[dict] = []
-    for app in PUBLIC_APPS:
-        if app["prefix"] in taken_prefixes:
-            continue
+    date_re = re.compile(rf"(?<!\d)(?:{month}\s*월\s*)?{day}\s*일(?!\s*월)")
+    note = f"{month}월 {day}일 · {AUTO_NOTE}"
+
+    def attempt(job, arg, label: str, empty):
         try:
-            titles = fetch_news_titles(app["query"])
-        except Exception as exc:  # 피드가 막히거나 형식이 바뀌어도 전체 동작에는 영향 없음
-            warn(f"공개 피드 조회 실패[{app['prefix']}]({type(exc).__name__}) — 건너뜀")
+            return job(arg)
+        except Exception as exc:  # 막히거나 형식이 바뀌어도 전체 동작에는 영향 없음
+            warn(f"{label} 읽기 실패({type(exc).__name__}) — 건너뜀")
+            return empty
+
+    host = lambda url: urllib.parse.urlsplit(url).netloc
+    with ThreadPoolExecutor(5) as pool:
+        lists = list(pool.map(lambda u: attempt(list_articles, u, host(u), []), SOURCES))
+        picked: dict[str, str] = {}
+        for title, link in (pair for pairs in lists for pair in pairs):
+            # 날짜가 적힌 제목은 오늘 것만. 날짜가 없으면 발행일로 가린다
+            dated = re.search(r"\d+\s*일", title)
+            if "퀴즈" in title and kind_of(title) and (not dated or date_re.search(title)):
+                picked.setdefault(link, title)
+        chosen = list(picked.items())[:MAX_ARTICLES]
+        bodies = list(pool.map(lambda pair: attempt(lambda p: read_article(p[0], today), pair, host(pair[0]), ""), chosen))
+
+    extras: list[dict] = []
+
+    def offer(kind_name: str, topic: str, question: str, answer: str) -> None:
+        kind = next(k for k in KINDS if k["name"] == kind_name)
+        item = normalize_item({"name": f"{kind_name} — {topic}" if topic and kind["many"] else kind_name, "question": question, "answer": answer, "note": note})
+        if not item:
+            return
+        fixed = [it for it in known if kind_of(it["name"]) is kind and AUTO_NOTE not in it.get("note", "")]  # 사람이 쓴 것
+        mine = [it for it in extras if kind_of(it["name"]) is kind]
+        if not kind["many"] and (fixed or mine):
+            return
+        if len(mine) >= MAX_PER_KIND or any(it["name"] == item["name"] or same_quiz(it, item) for it in [*fixed, *mine]):
+            return
+        # 전에 다른 언론사에서 모은 같은 문제면 그 이름을 이어 쓴다 (한 문제가 두 줄이 되지 않게)
+        before = next((it for it in known if AUTO_NOTE in it.get("note", "") and kind_of(it["name"]) is kind and same_quiz(it, item)), None)
+        if before and all(it["name"] != before["name"] for it in mine):
+            item = {**before, **item, "name": before["name"]}
+        extras.append(item)
+
+    for (_, title), text in zip(chosen, bodies):
+        for q in parse_article(title, text):
+            offer(q["kind"], q["topic"], q["question"], q["answer"])
+
+    for kind in KINDS:
+        if not kind["query"] or any(kind_of(it["name"]) is kind for it in [*known, *extras]):
             continue
-        for title in titles:
-            if not date_re.search(title) or not app["match"].search(title):
-                continue
-            answer = extract_answer(title)
-            if not answer:
-                continue
-            item = normalize_item({
-                "name": app["name"],
-                "answer": answer,
-                "note": f"{month}월 {day}일 · 뉴스 제목 자동 수집",
-            })
-            if item:
-                extras.append(item)
-            break
+        strict = re.compile(rf"(?<!\d){month}\s*월\s*{day}\s*일")
+        for title in attempt(fetch_news_titles, kind["query"], f"뉴스 제목[{kind['name']}]", []):
+            # 다른 앱 정답이 앞에 오는 제목(「카카오뱅크 … 정답 ‘매주문’…토스 행운퀴즈도」)은 쓰지 않는다
+            head = title.split("정답")[0]
+            answer = extract_answer(title) if strict.search(title) and kind["match"].search(head) else None
+            if answer:
+                offer(kind["name"], "", "", answer)
+                break
     return extras
 
 
 # ── 병합 ────────────────────────────────────────────────────────────────────
 def merge_items(existing: list[dict], seeds: list[dict], extras: list[dict]) -> list[dict]:
-    """이름 기준 중복 제거. 순서: 기존 → 시드(같은 이름이면 시드가 덮어씀) → 공개 수집(빈 이름만)."""
+    """이름 기준 중복 제거. 순서: 기존 → 시드(같은 이름이면 시드가 덮어씀) → 공개 수집(빈 이름, 또는 전에 자동으로 모은 것만 고침)."""
+    # 시드가 들어온 문제는 전에 자동으로 모은 것을 뺀다 (같은 문제가 두 줄로 남지 않게)
+    def covered(item: dict) -> bool:
+        kind = kind_of(item["name"])
+        same = [it for it in seeds if kind and kind_of(it["name"]) is kind]
+        return AUTO_NOTE in item.get("note", "") and any(not kind["many"] or same_quiz(it, item) for it in same)
+
+    existing = [it for it in existing if not covered(it)]
     merged: list[dict] = []
     index: dict[str, int] = {}
 
@@ -299,7 +436,7 @@ def merge_items(existing: list[dict], seeds: list[dict], extras: list[dict]) -> 
                 filled = dict(old)
                 filled.update(item)
                 merged[index[name]] = filled
-            elif not old.get("answer") and item.get("answer"):
+            elif AUTO_NOTE in old.get("note", ""):
                 merged[index[name]] = item
             return
         index[name] = len(merged)
@@ -389,15 +526,10 @@ def main(argv: list[str]) -> int:
 
     seeds, used_files = load_seeds(today)
 
-    taken = {
-        app["prefix"]
-        for app in PUBLIC_APPS
-        if any(it["name"].startswith(app["prefix"]) for it in [*kept_items, *seeds])
-    }
     extras: list[dict] = []
     if not no_web:
         try:
-            extras = collect_public(today, taken)
+            extras = collect_public(today, [*kept_items, *seeds])
         except Exception as exc:  # 어떤 이유로도 공개 수집이 동기화를 막지 않는다
             warn(f"공개 수집 건너뜀({type(exc).__name__})")
             extras = []
