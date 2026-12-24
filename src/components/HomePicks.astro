@@ -26,7 +26,26 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
 {
   picks.length > 0 && (
     <section id="home-picks" aria-labelledby="home-picks-heading" data-track-section="home-picks" class="mx-auto mt-4 w-full min-w-0 max-w-site px-4 max-sm:my-1.5 max-sm:px-[13px] sm:px-6">
-      <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900 sm:text-[22px] sm:tracking-tight">오늘의 추천</h2>
+      <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900 sm:text-[22px] sm:tracking-tight">오늘의 추천<button type="button" id="picks-fold" class="max-sm:hidden" aria-expanded="true" aria-controls="picks-list"><span>접기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 15 6-6 6 6" /></svg></button></h2>
+      <script is:inline>
+        // PC: 추천을 접고 편다. 접어 둔 것은 다음에 와도 그대로 (처음 그릴 때는 pages/index.astro 가 맞춘다)
+        (function () {
+          var root = document.documentElement, btn = document.getElementById('picks-fold');
+          function show() {
+            var off = 'picksFold' in root.dataset;
+            btn.setAttribute('aria-expanded', String(!off));
+            btn.firstChild.textContent = off ? '펼치기' : '접기';
+          }
+          btn.onclick = function () {
+            var off = !('picksFold' in root.dataset);
+            if (off) root.dataset.picksFold = '';
+            else delete root.dataset.picksFold;
+            try { off ? localStorage.setItem('modumoa:picksFold:v1', '1') : localStorage.removeItem('modumoa:picksFold:v1'); } catch (e) {}
+            show();
+          };
+          show();
+        })();
+      </script>
       <ol id="picks-list" class="coupons">
         {picks.map(({ item, label }, i) => (
           <li class="coupon group relative min-w-0" data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-pick={item.id}>

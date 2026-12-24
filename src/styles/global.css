@@ -634,6 +634,15 @@ html[data-sort-wait] #event-grid {
   :not(#event-grid) > #home-picks { display: none; }
 }
 
+/* 태블릿·PC: 「오늘의 추천」 접기 */
+@media (width >= 640px) {
+  #picks-fold { display: inline-flex; align-items: center; gap: 2px; height: 28px; margin-left: 8px; padding: 0 8px; border-radius: 7px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.02em; vertical-align: 3px; }
+  #picks-fold:hover { background: var(--color-slate-100); color: var(--color-slate-900); }
+  #picks-fold svg { width: 15px; height: 15px; }
+  html[data-picks-fold] #picks-fold svg { rotate: 180deg; }
+  html[data-picks-fold] #home-picks .coupons { display: none !important; }
+}
+
 /* 태블릿 폭: 상세필터를 펼친 동안에는 「오늘의 추천」을 닫는다 — 조건과 결과 사이에 끼지 않게 */
 @media (640px <= width < 1024px) {
   html[data-filters-open] #home-picks { display: none; }

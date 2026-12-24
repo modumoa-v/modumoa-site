@@ -127,6 +127,10 @@ const LEVEL_HELP: Record<string, string> = {
 
 <BaseLayout brandFirst title={title} ogTitle="모두모아 — 무료 경품 이벤트·퀴즈 정답 모음" ogDescription="커피 쿠폰부터 상품권까지, 오늘 응모할 수 있는 이벤트를 모았어요." description={description} path="/" tab="deals" jsonLd={jsonLd}>
   <!-- 현황판: 제목 · 숫자 탭. PC 에서는 카드 목록과 같은 폭의 패널이라 넓은 화면의 양옆(광고 자리)을 침범하지 않는다. 상세필터를 펼치면 제목 한 줄만 남기고 그 자리에 검색창과 조건을 편다 (아래 style 의 #top-panel) -->
+  <script is:inline>
+    // PC: 접어 둔 추천은 처음 그릴 때부터 접혀 있게 한다 (들썩임 방지)
+    try { if (localStorage.getItem('modumoa:picksFold:v1') === '1') document.documentElement.dataset.picksFold = ''; } catch (e) {}
+  </script>
   <div id="home-board">
   <PrizePics items={ACTIVE_ITEMS} />
   <div id="top-panel" class="relative overflow-hidden border border-slate-200 sm:mx-auto sm:mt-5 sm:w-[calc(100%-3rem)] sm:max-w-[calc(var(--container-site)-3rem)] sm:rounded-3xl sm:shadow-sm bg-gradient-to-b from-emerald-50/80 via-white to-white max-sm:overflow-visible max-sm:border-0 max-sm:bg-none max-sm:bg-white">
