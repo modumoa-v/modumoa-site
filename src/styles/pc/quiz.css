@@ -4,16 +4,13 @@
   /* 새 정답을 확인하는 짧은 동안 정답 칸부터 아래를 비워 둔다 — 뜬 뒤에 칸이 움직이지 않게 (QuizHead) */
   [data-quiz-wait] :is(.quiz-body, .quiz-body ~ *) { visibility: hidden; }
 
-  /* 제목 오른쪽에 갱신 시각, 단추 줄 오른쪽에 글 링크 — 제목 아래 줄을 비워 다섯 화면의 단추가 같은 자리에 온다 */
+  /* 제목 오른쪽에 갱신 시각, 단추 줄 오른쪽에 기준 안내 — 제목 아래 줄을 비워 다섯 화면의 단추가 같은 자리에 온다 */
   .quiz-head { position: relative; }
   .quiz-head > p { margin: 0; font-size: 13px; line-height: 18px; }
   .quiz-head h1 { padding-right: 130px; }
   .quiz-head time { position: absolute; top: 0; right: 0; color: var(--color-slate-500); font-size: 13.5px; line-height: 36px; letter-spacing: -0.01em; }
-  .quiz-head > p > [data-quiz-basis],
-  .quiz-src { position: absolute; top: calc(100% + 38px); right: 0; margin: 0; translate: 0 -50%; }
+  .quiz-head > p > [data-quiz-basis] { position: absolute; top: calc(100% + 38px); right: 0; margin: 0; translate: 0 -50%; }
   .quiz-head > p > [data-quiz-basis] { max-width: 260px; text-align: right; text-wrap: balance; }
-  .quiz-head:has(.quiz-src) > p > [data-quiz-basis] { right: 104px; }
-  .quiz-src { color: var(--brand); font-size: 14px; font-weight: 680; line-height: 36px; }
 
   .quiz-tabs { gap: 6px; margin-top: 20px; }
   .quiz-tabs > a { min-height: 36px; height: 36px; padding: 0 17px; border: 0; border-radius: 20px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 680; letter-spacing: -0.025em; }

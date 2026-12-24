@@ -12,11 +12,9 @@ interface Props {
   name: string;
   /** 오늘 정답이 아닐 때만 적는 한마디. 날짜는 제목에 있다 */
   basis?: string;
-  /** 이 정답이 실린 오늘의 정리 글 */
-  source?: string;
   current?: string;
 }
-const { trail, date, name, basis = '', source, current } = Astro.props;
+const { trail, date, name, basis = '', current } = Astro.props;
 ---
 
 <Breadcrumb trail={trail} phone="root" phoneName="오늘의 퀴즈 정답" />
@@ -25,7 +23,6 @@ const { trail, date, name, basis = '', source, current } = Astro.props;
   <p class="mt-1.5 text-sm text-slate-600 max-sm:contents">
     <span data-quiz-basis class="max-sm:block max-sm:pb-2 max-sm:text-[13px] max-sm:empty:hidden">{basis}</span>
     <time data-bar-time data-quiz-time datetime={UPDATED_AT} class="whitespace-nowrap text-slate-500">{formatUpdatedAt()} 갱신</time>
-    {source && <a href={source} class="quiz-src ml-2 whitespace-nowrap font-semibold text-emerald-700 hover:underline max-sm:hidden" data-label="앱테크 정답이 실린 글">정답이 실린 글 →</a>}
   </p>
 </header>
 <QuizTabs current={current} />
