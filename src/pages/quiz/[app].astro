@@ -7,6 +7,7 @@ import { BUILD_DATE, UPDATED_AT, daysBetween, formatMonthDay } from '../../lib/e
 import { apptechDays, dailyPosts } from '../../lib/content';
 import { APPTECH_APPS, fullRow, groupRows, quizName } from '../../lib/apptech';
 import '../../styles/pc/quiz.css';
+import '../../styles/pc/quiz-app.css';
 import '../../styles/phone/quiz.css';
 import ShareCopy from '../../components/ShareCopy.astro';
 import QuizLive from '../../components/QuizLive.astro';
@@ -62,13 +63,13 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
 ---
 
 <BaseLayout title={title} description={description} path={path} tab="quiz" ogImage={pageOg(`quiz-${app.key}`)} ogTitle={`${app.label} 퀴즈 정답`} ogDescription={`${app.label} 앱테크 퀴즈 정답을 날짜별로 볼 수 있어요.`} noindex={stale} jsonLd={jsonLd}>
-  <div class="page-content quiz-page mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
+  <div class="page-content quiz-page quiz-one mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
 
     <section class="quiz-body mt-3" aria-label="오늘 정답">
       <ShareCopy label="카톡 복사" track={`${app.label} 정답 카톡 복사`} quiz={app.label} hidden={!today} />
       <div class="quiz-full grid gap-3">
-        <QuizCard group={app.key} app={app.label} label="오늘 정답" color={app.color} rows={groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))).rows}>
+        <QuizCard ticket group={app.key} app={app.label} label="오늘 정답" color={app.color} rows={groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label))).rows}>
           <p id="quiz-none" hidden={Boolean(today)} class="px-4 py-4 text-[15px] leading-relaxed text-slate-700 max-sm:px-3.5">
             <strong class="font-bold text-slate-900">오늘 정답은 아직 올라오지 않았습니다.</strong> 확인되는 대로 여기에 올립니다.
           </p>

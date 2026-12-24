@@ -76,6 +76,21 @@ export function placeGroups(all: { key: string; units: number }[], now: Record<s
   return out;
 }
 
+/**
+ * 이름을 앱별 화면(PC)의 이름표로 나눈다: [떼는 앱 이름, 이름표, 사이, 나머지]. 이어 붙이면 원래 이름과 같다.
+ * 「행운퀴즈 — KT 하이오더」 → 행운퀴즈 | KT 하이오더, 「두근두근 1등 찍기 (오후)」 → 두근두근 1등 찍기 | (오후).
+ * 퀴즈 종류가 적혀 있지 않은 이름(「소휘 샐러드구미」)은 이름표가 비고, 그 자리에는 앱 이름이 나온다 (styles/pc/quiz-app.css)
+ */
+export function titleParts(title: string, app = ''): [string, string, string, string] {
+  const word = `${app.split(' ')[0]} `;
+  const lead = word !== ' ' && word !== 'KB ' && title.startsWith(word) ? word : '';
+  const name = title.slice(lead.length);
+  const m = name.match(/^(.+?)( — )(.+)$/) ?? name.match(/^(.*(?:퀴즈|찍기))(\s*)(\([^()]*\))$/);
+  if (m) return [lead, m[1], m[2], m[3]];
+  return /퀴즈/.test(name) ? [lead, name, '', ''] : [lead, '', '', name];
+}
+export const PART_NAMES = ['lead', 'kind', 'sep', 'rest'] as const;
+
 export interface RunRow extends QuizRow {
   /** PC 에서 달리 적는 이름 (폰은 title 그대로): 묶음 제목에 있는 앱 이름(「신한 」)과 따로 적는 회차를 뗀다. 같으면 빈칸 */
   short: string;

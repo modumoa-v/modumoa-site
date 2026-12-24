@@ -3,7 +3,7 @@
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
 import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
-import { markRuns, placeGroups, unitsOf } from './quiz-split';
+import { PART_NAMES, markRuns, placeGroups, titleParts, unitsOf } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -40,6 +40,14 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
       }
+      $('[data-t]', el)!.replaceChildren(
+        ...titleParts(r.title, app).map((v, i) => {
+          const part = document.createElement('span');
+          part.dataset.part = PART_NAMES[i];
+          part.textContent = v;
+          return part;
+        }),
+      );
       el.dataset.run = String(r.run);
       if (r.run > 1) el.style.setProperty('--run', String(r.run));
       if (r.run !== 1) {

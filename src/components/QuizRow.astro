@@ -1,21 +1,25 @@
 ---
 /**
  * 퀴즈 정답 한 줄. row 가 없으면 빈 틀(<template> 안에 두고 scripts/quiz-live.ts 가 채운다).
- * 상자 없이 글자만 둔다. PC 에서는 이름 | 문제 | 정답 | 복사가 한 줄이고, 회차만 다른 줄은 이름과 문제를 한 번만 보인다 (모양은 styles/pc/quiz.css).
+ * 상자 없이 글자만 둔다. PC 의 전체 화면에서는 이름 | 정답 | 복사가 한 줄이고(styles/pc/quiz.css), 앱별 화면에서는 한 줄이 티켓이나 카드 한 장이다(styles/pc/quiz-app.css).
  * 폰에서는 한 줄이 티켓 한 장이고 오른쪽 조각이 복사 단추다 (styles/phone/quiz.css).
  */
-import type { RunRow } from '../scripts/quiz-split';
+import { PART_NAMES, titleParts, type RunRow } from '../scripts/quiz-split';
 interface Props {
   row?: RunRow;
+  app?: string;
+  /** PC 에서 문제를 접어 두는 줄 (지난 정답) */
+  ask?: boolean;
 }
-const { row } = Astro.props;
+const { row, app, ask = false } = Astro.props;
 ---
 
 <div data-quiz-row data-run={row?.run ?? 1} style={row && row.run > 1 ? `--run:${row.run}` : undefined} class="px-4 py-3 max-sm:px-3.5">
   <dt>
-    <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row?.title}</span><span data-p class="hidden">{row?.short}</span>
+    <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row && titleParts(row.title, app).map((v, i) => <span data-part={PART_NAMES[i]}>{v}</span>)}</span><span data-p class="hidden">{row?.short}</span>
     <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span></span>
     <span data-q hidden={!row?.question} class="mt-1 block break-keep text-sm font-normal leading-relaxed text-slate-600 text-pretty max-sm:mt-0.5">{row?.question}</span>
+    {ask && row?.question && <button type="button" data-quiz-ask class="hidden" aria-expanded="false" data-label="지난 문제 보기">문제<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>}
   </dt>
   <dd class="mt-1 flex items-baseline gap-2">
     <span data-r class="hidden">{row && row.run !== 1 && <>{row.round}<small>{row.sub}</small></>}</span>

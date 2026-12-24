@@ -3,6 +3,7 @@
 import QuizRow from './QuizRow.astro';
 import type { QuizRow as Row } from '../lib/apptech';
 import { markRuns, type Place } from '../scripts/quiz-split';
+import idea from '../assets/quiz/idea.svg?raw';
 interface Props {
   label: string;
   rows: Row[];
@@ -20,11 +21,13 @@ interface Props {
   fold?: 'open' | 'closed';
   /** PC 전체 화면에서 놓일 자리 */
   place?: Place;
+  /** 앱별 화면의 오늘 정답: 첫 정답을 큰 티켓으로 그린다 (PC) */
+  ticket?: boolean;
 }
-const { label, rows, color, group, hidden = false, limit = Infinity, href, place, app, fold } = Astro.props;
+const { label, rows, color, group, hidden = false, limit = Infinity, href, place, app, fold, ticket = false } = Astro.props;
 ---
 
-<section data-quiz-group={group} hidden={hidden} aria-label={label} data-wide={place?.wide ? '' : undefined} style={place && `--col:${place.col};--row:${place.row}`} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
+<section data-quiz-group={group} hidden={hidden} aria-label={label} data-wide={place?.wide ? '' : undefined} style={place ? `--col:${place.col};--row:${place.row}` : ticket ? `--name:'${app}'` : undefined} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
   <h2 class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 max-sm:px-3.5" style={color && `--app:${color}`}>
     {color && <span data-dot class="size-2.5 rounded-full" style={`background:${color}`} aria-hidden="true" />}
     <span data-quiz-label class="text-lg font-extrabold text-slate-900">{label}</span>
@@ -41,11 +44,12 @@ const { label, rows, color, group, hidden = false, limit = Infinity, href, place
     )}
   </h2>
   <slot />
-  <dl class="divide-y divide-slate-100" data-quiz-rows>{markRuns(rows.slice(0, limit), app).map((r) => <QuizRow row={r} />)}</dl>
+  {ticket && <span class="quiz-art hidden" aria-hidden="true"><Fragment set:html={idea} /><i></i></span>}
+  <dl class="divide-y divide-slate-100" data-quiz-rows>{markRuns(rows.slice(0, limit), app).map((r) => <QuizRow row={r} app={app} ask={Boolean(fold)} />)}</dl>
   {rows.length > limit && (
     <details class="group/more border-t border-slate-100">
       <summary class="flex min-h-12 cursor-pointer list-none items-center justify-center text-sm font-bold text-emerald-700 hover:bg-slate-50 group-open/more:hidden [&::-webkit-details-marker]:hidden" data-label="지난 정답 더 보기">{rows.length - limit}개 더 보기</summary>
-      <dl class="divide-y divide-slate-100">{markRuns(rows.slice(limit), app).map((r) => <QuizRow row={r} />)}</dl>
+      <dl class="divide-y divide-slate-100">{markRuns(rows.slice(limit), app).map((r) => <QuizRow row={r} app={app} ask={Boolean(fold)} />)}</dl>
     </details>
   )}
 </section>

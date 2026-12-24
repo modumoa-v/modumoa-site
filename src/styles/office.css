@@ -160,6 +160,15 @@
   html[data-office] .article-main .prose-mm .article-rank::before { justify-self: start; width: auto; border: 0; font-size: 16px; }
   html[data-office] .quiz-tabs > a { --c: var(--color-slate-100) !important; --ink: inherit !important; }
   html[data-office] .quiz-tabs > a > span, html[data-office] .quiz-app [data-dot] { display: none; }
+  html[data-office] .quiz-one { --card: var(--paper); --tint: var(--paper); }
+  html[data-office] .quiz-art { display: none; }
+  html[data-office] .quiz-one :is([data-quiz-row], #quiz-none):nth-child(n) { min-height: 0; padding: 14px 18px; border: 1px solid var(--color-slate-300); border-radius: 0; background: none; }
+  html[data-office] .quiz-one .quiz-app [data-quiz-row]:nth-child(n) [data-part='kind'], html[data-office] .quiz-one .quiz-app [data-quiz-row]:nth-child(n) [data-t]:has([data-part='kind']:empty)::before { padding: 0; background: none; color: inherit; }
+  html[data-office] .quiz-one .quiz-body [data-quiz-row]:nth-child(n) [data-a] { font-size: 20px; }
+  html[data-office] .quiz-one .quiz-past [data-a] { font-size: 18px; }
+  html[data-office] .quiz-one .quiz-body [data-quiz-row]:nth-child(n) [data-q] { color: var(--color-slate-600); }
+  html[data-office] .quiz-one .quiz-body [data-quiz-row]:nth-child(n):has([data-q][hidden]) dd { margin-bottom: 0; }
+  html[data-office] .quiz-one .quiz-app [data-quiz-copy]:nth-child(n) { height: 32px; padding: 0 10px; border: 1px solid var(--color-slate-400); border-radius: 0; background: var(--paper); color: var(--ink); font-size: 14px; }
   html[data-office] .quiz-all .quiz-app > h2 { height: 40px; padding: 0; border-bottom: 2px solid var(--accent); background: none; }
   html[data-office] .deal-acts :is([data-save-for], [data-done-for]) svg { display: none; }
 
