@@ -10,6 +10,8 @@ interface Props {
   back?: { name: string; path: string; follow?: boolean };
   /** 폰에서의 모양. 비우면 단계 수로 정한다 */
   phone?: 'read' | 'root' | 'sub';
+  /** 공유 단추를 이 줄에 둘지. 이벤트 상세는 티켓에 있으므로 끈다 */
+  share?: boolean;
 }
 const { trail, back } = Astro.props;
 const parents = trail.slice(0, -1).filter((t) => t.path);
@@ -18,7 +20,7 @@ const up = back ?? (last && { name: last.name, path: last.path!, follow: false }
 const phone = Astro.props.phone ?? (back || trail.length > 2 ? 'sub' : 'root');
 const here = trail.at(-1)?.name ?? '';
 /** 「공유」는 상세 화면(글 · 이벤트 · 계산기)에만 둔다. 목록과 메뉴 첫 화면에는 없다 */
-const share = phone === 'read' || (phone === 'sub' && !back);
+const share = Astro.props.share ?? (phone === 'read' || (phone === 'sub' && !back));
 ---
 
 <nav aria-label="현재 위치" data-bar={phone === 'read' ? undefined : phone} data-read={phone === 'read' ? '' : undefined} class="flex min-h-11 items-center text-[13px] text-slate-500">

@@ -10,6 +10,8 @@
   .deal-top { border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .deal-ticket { position: relative; display: grid; grid-template-columns: 72px minmax(0, 1fr); align-items: center; gap: 16px; min-height: 124px; padding: 18px 18px 18px 16px; }
   .deal-ticket > svg { width: 72px; height: 72px; }
+  .deal-share { position: absolute; top: 4px; right: 4px; display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-slate-600); }
+  .deal-share svg { width: 21px; height: 21px; }
   .deal-ticket::before { content: ''; position: absolute; inset: auto 12px 0; border-bottom: 1.5px dashed var(--color-slate-300); }
   .deal-ticket::after { content: ''; position: absolute; inset: auto 0 -6px; height: 12px; background: radial-gradient(circle at 0 50%, var(--color-slate-100) 6px, transparent 6.5px), radial-gradient(circle at 100% 50%, var(--color-slate-100) 6px, transparent 6.5px); }
   .deal-when { display: flex; align-items: center; color: var(--color-slate-500); font-size: 15px; font-weight: 600; line-height: 20px; }
