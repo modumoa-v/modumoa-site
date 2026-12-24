@@ -102,6 +102,49 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    <!-- 새로 배포되는 순간에는 새 모양·동작 파일이 잠깐 없을 수 있고, 그 실패가 브라우저에 오래 저장된다.
+         저장된 실패를 새로 받아 덮은 뒤 화면을 다시 연다 (세 번까지). 그동안 모양이 빠진 화면은 감춘다 -->
+    <script is:inline>
+      (function () {
+        var root = document.documentElement, busy = false, seen = {}, KEY = 'modumoa:reload';
+        function get(url, n) {
+          if (seen[url] && !n) return seen[url];
+          return (seen[url] = fetch(url, { cache: 'reload' }).then(function (r) {
+            if (!r.ok) throw 0;
+            return r.text();
+          }).then(function (text) {
+            // 동작 파일이 불러 쓰는 다른 파일까지
+            var more = /\.js$/.test(url) ? text.match(/["']\.\/[\w.$~-]+\.js["']/g) || [] : [];
+            return Promise.all(more.map(function (m) { return get(new URL(m.slice(1, -1), url).href); }));
+          }, function () {
+            if (n >= 12) throw 0;
+            return new Promise(function (ok) { setTimeout(ok, 1500); }).then(function () { return get(url, (n || 0) + 1); });
+          }));
+        }
+        addEventListener('error', function (e) {
+          var el = e.target, url = (el && (el.tagName === 'LINK' ? el.href : el.tagName === 'SCRIPT' && el.src)) || '';
+          if (url.indexOf(location.origin + '/_astro/')) return;
+          if (el.rel === 'stylesheet') root.style.visibility = 'hidden';
+          if (busy) return;
+          busy = true;
+          var tries = 9;
+          try { tries = Number(sessionStorage.getItem(KEY)) || 0; } catch (x) {}
+          var show = function () { root.style.visibility = ''; };
+          if (tries >= 3) return addEventListener('load', show);
+          var start = function () {
+            var all = [].map.call(document.querySelectorAll('link[href^="/_astro/"], script[src^="/_astro/"]'), function (x) { return x.href || x.src; });
+            Promise.all(all.map(function (u) { return get(u); })).then(function () {
+              sessionStorage.setItem(KEY, tries + 1);
+              location.reload();
+            }).catch(show);
+          };
+          if (document.readyState === 'loading') addEventListener('DOMContentLoaded', start);
+          else start();
+        }, true);
+        // 잘 열렸으면 센 것을 지운다
+        addEventListener('load', function () { if (!busy) try { sessionStorage.removeItem(KEY); } catch (x) {} });
+      })();
+    </script>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {/* 화면이 조각조각 뜨며 밀리지 않게, 바닥글까지 다 읽은 뒤 한 번에 그린다(모르는 브라우저는 무시한다) */}
