@@ -56,7 +56,8 @@ const jsonLd = [
         }
       </ul>
 
-      <div class="index-side">
+      {/* 폰에서만 — PC 는 연봉 계산기와 파킹통장 화면에 같은 것이 있다 */}
+      <div class="index-side sm:hidden">
         <section class="mt-10" aria-labelledby="salary-heading">
           <h2 id="salary-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-money" /></svg>연봉별 실수령액</h2>
           <ul class="index-sums index-pays mt-3 flex flex-wrap gap-2">

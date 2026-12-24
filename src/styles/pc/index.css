@@ -5,7 +5,7 @@
 }
 
 @media (width >= 640px) {
-  :is(.index-pic, .index-go, .index-sums svg, .index-note svg) { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  :is(.index-pic, .index-go, .index-note svg) { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .index-pic { width: 36px; height: 36px; color: var(--ink); stroke-width: 1.85; }
   .index-go { width: 19px; height: 19px; color: var(--color-slate-500); transition: transform 0.15s; }
 
@@ -31,8 +31,8 @@
   .index-cols .index-row > span:not(.index-no) { color: inherit; font-size: 17px; font-weight: 670; line-height: 1.45; letter-spacing: -0.032em; }
   .index-cols .index-no { width: 30px; color: var(--brand); font-size: 20px; font-weight: 795; line-height: 1.45; letter-spacing: -0.03em; }
 
-  /* 계산기: 왼쪽 도구 줄과 오른쪽 금액 칸의 끝을 맞춘다 */
-  .index-calc { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap: 36px 48px; margin-top: 26px; }
+  /* 계산기: 도구 다섯 줄 */
+  .index-calc { margin-top: 26px; }
   .index-tools { grid-auto-rows: 1fr; gap: 0; margin: 0; border-top: 2px solid var(--color-slate-900); }
   .index-tools .index-row { justify-content: flex-start; gap: 18px; padding-left: 4px; }
   .index-calc .index-pic { width: 42px; height: 42px; }
@@ -40,12 +40,6 @@
   .index-copy small { color: var(--color-slate-500); font-size: 14.5px; font-weight: 480; line-height: 1.5; letter-spacing: -0.022em; }
   .index-do { flex: none; margin-right: -12px; color: var(--brand); font-size: 14px; font-weight: 630; letter-spacing: -0.025em; opacity: 0; }
   .index-row:is(:hover, :focus-visible) .index-do { opacity: 1; }
-  .index-side > section { margin: 0; }
-  .index-side > section + section { margin-top: 36px; }
-  .index-sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 24px; margin: 0; }
-  .index-sums a { display: flex; align-items: center; justify-content: space-between; gap: 4px; min-height: 58px; padding: 12px 4px 12px 0; border: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 630; line-height: 1.45; letter-spacing: -0.025em; }
-  .index-sums svg { width: 15px; height: 18px; color: var(--color-slate-500); stroke-width: 1.9; }
-  .index-sums a:hover, .index-sums a:hover svg { color: var(--brand); }
 
   /* 모아보기 목록: 위에서 아래로 두 단 */
   .index-hubs { grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: minmax(0, 1fr); gap: 0 48px; margin-top: 26px; reading-flow: grid-order; }
@@ -199,12 +193,9 @@
   .index-ways .index-go { margin-left: auto; }
 }
 @media (640px <= width <= 1160px) {
-  .index-cols, .index-calc { column-gap: 32px; }
-  .index-calc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .index-cols { column-gap: 32px; }
   .index-hubs { column-gap: 32px; }
   :is(.index-tools, .index-hubs) .index-row { gap: 12px; }
-  .index-sums { column-gap: 14px; }
-  .index-sums a { font-size: 15px; }
   .index-copy small { font-size: 14px; }
 }
 @media (640px <= width <= 950px) {
@@ -212,13 +203,7 @@
   .index-cols .index-row { gap: 9px; }
   .index-cols .index-row > span:not(.index-no) { font-size: 15px; }
   .index-cols .index-no { width: 24px; font-size: 17px; }
-  .index-calc { grid-template-columns: minmax(0, 1fr); }
   .index-tools .index-row { min-height: 88px; }
-  .index-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
-  .index-side > section + section { margin: 0; }
-  .index-sums { column-gap: 9px; }
-  .index-sums a { min-height: 48px; padding-right: 0; font-size: 14px; }
-  .index-sums svg { width: 12px; }
   .index-hubs .index-row { gap: 10px; }
   .index-hubs .index-row > span > span:first-child { font-size: 16px; }
   .index-hubs .index-n { font-size: 15px; }

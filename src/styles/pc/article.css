@@ -246,3 +246,10 @@
   .article-aside > :is(.article-others, .article-short) { order: 1; margin-top: 38px; }
   .article-others ul, .article-short { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
 }
+
+/* 가이드의 「공유」는 제목 줄의 오른쪽 끝, 목차 바로 왼쪽에 둔다 (「홈」 줄의 오른쪽에는 금융·혜택 메뉴가 있다) */
+@media (width >= 1024px) {
+  .article-guide .article-main { position: relative; }
+  .article-guide .article-main > nav .page-share { position: absolute; top: 62px; right: 0; margin: 0; }
+  .article-guide .article-head h1 { padding-right: 96px; }
+}
