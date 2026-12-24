@@ -20,8 +20,9 @@
   [data-tone='1'] { --face: #c5e3fa; --soft: #345064; }
   [data-tone='2'] { --face: #ffd9bc; --soft: #64432f; }
   /* 티켓: 어디를 눌러도 글이 열린다 */
-  .daily-story { --stub: 160px; position: relative; display: flex; min-height: max(390px, var(--tall, 0px)); border-radius: 20px; background: var(--face); color: var(--ink); }
-  .daily-copy { display: flex; flex-direction: column; align-items: flex-start; width: 70%; padding: 43px 0 44px 48px; }
+  .daily-story { --stub: 160px; --art: 300px; position: relative; display: flex; min-height: max(390px, var(--tall, 0px)); border-radius: 20px; background: var(--face); color: var(--ink); }
+  /* 글자는 그림 앞에서 멈춘다 */
+  .daily-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(100% - var(--stub) - var(--art) + 6px); padding: 43px 0 44px 48px; }
   .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 750; }
   .daily-edition b, .daily-same b { flex: none; padding: 2px 10px; border-radius: 6px; font-size: 15px; font-weight: 800; line-height: 23px; }
   .daily-edition b { background: var(--ink); color: var(--face); }
@@ -37,7 +38,7 @@
   /* 제목의 첫 경품에 맞춘 그림 (lib/dailyArt.ts) */
   /* 그림과 절취선은 링크 위에 겹치므로 눌러도 아래 링크가 받게 한다 */
   .daily-art, .daily-stub { pointer-events: none; }
-  .daily-art { position: absolute; top: 50%; right: calc(var(--stub) - 2px); width: 350px; height: 330px; translate: 0 -50%; }
+  .daily-art { position: absolute; top: 50%; right: calc(var(--stub) - 2px); width: var(--art); height: 330px; translate: 0 -50%; }
   .daily-art > svg { display: block; width: 100%; height: 100%; }
   .daily-stub { position: absolute; inset: 0 0 0 auto; width: var(--stub); border-left: 1.5px dashed rgb(35 35 32 / 0.32); }
   .daily-stub::before { content: ''; position: absolute; top: 50%; left: 50%; width: 66px; height: 190px; opacity: 0.82; translate: -50% -50%; background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 12px, transparent 12px 14px, var(--ink) 14px 15px, transparent 15px 18px, var(--ink) 18px 20px, transparent 20px 21px, var(--ink) 21px 22px, transparent 22px 25px); }

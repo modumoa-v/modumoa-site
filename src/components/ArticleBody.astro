@@ -2,6 +2,7 @@
 /**
  * 글 본문 — 마크다운이 만든 HTML 에 PC 모양(styles/pc/article.css)과 폰 모양(styles/phone/read.css)이 쓸 표시만 단다. 글자와 순서는 그대로다.
  * - 순위: <ol> 의 모든 줄이 「<a href="/deal/…">경품</a> — 내용」일 때만. 끝의 「, ○월 ○일 마감」은 마감일로 나눈다.
+ *   PC 는 줄 전체가 링크이고 오른쪽 끝에 찜 단추(article-save)가 있다.
  *   폰에서는 이벤트 카드와 같은 티켓이 된다 (그림 · 짧은 경품 이름 · 찜·완료 단추는 article-only-phone)
  * - 두 칸 목록: <ul> 의 모든 줄이 「<strong>이름:</strong> 내용」일 때만
  * - 칸이 둘뿐인 표 (글 오른쪽에 놓는다)
@@ -39,6 +40,7 @@ function rankItem(li: string): string {
     `<svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-${pic}"/></svg>` +
     `<a href="${href}"><span class="article-name">${name}</span><span class="article-only-phone" aria-hidden="true">${phoneName(name)}</span>${people && `<span class="article-people">${open}${people}${close}</span>`}</a>${off(' — ')}<span class="article-how">${how}</span>` +
     `${due && `${off(comma)}<span class="article-due"${due === today ? ' data-today' : ''}>${due}</span>`}` +
+    `<button type="button" class="article-save" data-save-for="${id}" data-short aria-pressed="false" aria-label="찜: ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark"/></svg></button>` +
     `<span class="article-only-phone"><span class="mark-set">${markButton(`data-save-for="${id}"`, 'save-toggle', 'i-bookmark', '찜')}${markButton(`data-done-for="${id}"`, 'done-toggle', 'i-check', '완료')}</span></span></li>`
   );
 }

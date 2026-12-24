@@ -1,7 +1,9 @@
 ---
+import { MENU, TABS } from '../lib/site';
 /**
  * 화면 맨 위의 「지금 어디인지」 줄. 돌아가기와 경로가 한 줄이고, 모든 화면이 같은 자리에서 시작한다.
  * - PC · 태블릿: 왼쪽에 「‹ 홈 / 퀴즈」. 지금 화면 이름은 바로 아래 제목에 있으므로 적지 않는다.
+ *   금융·혜택 묶음은 「‹ 홈 / 금융·혜택 / 파킹통장」 처럼 묶음 이름과 고른 화면까지 적는다.
  * - 폰: 이 줄은 숨기고 로고 줄 오른쪽(Header.astro 의 #phone-bar)에 넣는다. read(글 · 상세)는 「‹ 이벤트 목록」 , 나머지는 화면 이름과 화살표. 메뉴 첫 화면(root)은 화살표도 없다.
  * back 을 주지 않으면 바로 위 단계로 간다. 상세처럼 여러 목록에서 들어오는 화면은 back.follow 를 켠다 — 마지막으로 보던 목록으로 바뀐다 (목록 기억은 BaseLayout).
  */
@@ -23,6 +25,12 @@ const phone = Astro.props.phone ?? (back || trail.length > 2 ? 'sub' : 'root');
 const here = Astro.props.phoneName ?? trail.at(-1)?.name ?? '';
 /** 「공유」는 상세 화면(글 · 이벤트 · 계산기)에만 둔다. 목록과 메뉴 첫 화면에는 없다 */
 const share = phone === 'read' || (phone === 'sub' && !back);
+/** 금융·혜택처럼 여러 화면을 묶은 메뉴 (lib/site.ts 의 sub) */
+const at = Astro.url.pathname.replace(/\/*$/, '/');
+const tab = TABS.find((t) => t.href !== '/' && at.startsWith(t.href));
+const group = tab && MENU.find((m) => m.sub && m.tabs.includes(tab.key));
+/** 묶음의 네 화면에서는 지금 화면의 메뉴 이름도 적는다 */
+const leaf = group && tab?.href === at ? tab.label : '';
 const phoneShare = share && Astro.props.phoneShare !== false;
 ---
 
@@ -40,8 +48,10 @@ const phoneShare = share && Astro.props.phoneShare !== false;
       <>
         {i > 0 && <span aria-hidden="true" class="text-slate-300">/</span>}
         <a href={t.path} class="shrink-0 font-semibold text-slate-600 hover:text-emerald-700">{t.name}</a>
+        {i === 0 && group && <><span aria-hidden="true" class="text-slate-300">/</span><span class="shrink-0">{group.label}</span></>}
       </>
     ))}
+    {leaf && <><span aria-hidden="true" class="text-slate-300">/</span><span aria-current="page" class="shrink-0 font-bold text-slate-900">{leaf}</span></>}
   </span>
   {share && (
     <button type="button" class="page-share max-sm:hidden" data-share-page data-label="공유">

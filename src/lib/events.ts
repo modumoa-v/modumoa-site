@@ -1,4 +1,5 @@
 import raw from '../data/events.json';
+import fixes from '../data/event-fixes.json';
 import { CARD, LIST, RECOMMEND } from './ui';
 import { LEVELS, answerOf, bansAutomation, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
 import { prizesOf } from './prize';
@@ -52,12 +53,15 @@ export const UPDATED_AT = data.updated_at;
 /** 죽은 링크·중복·조건이 맞지 않아 싣지 않은 건수. 자료에 없으면 0 이고, 화면에도 나오지 않는다 */
 export const EXCLUDED = Number.isInteger(data.excluded) && data.excluded! > 0 ? data.excluded! : 0;
 
+/** 원본보다 앞서는 바로잡은 값 (번호별) */
+const FIXES = fixes as unknown as Record<string, Partial<EventItem>>;
+
 /**
  * 원본 전체 항목 (최근 마감 참고분 포함).
  * 발표일 칸에 날짜가 아닌 글자("개별 안내" 등)가 오면 비워 둔다 — 발표 D-day·달력 계산이 깨지지 않게.
  * 더는 쓰지 않는 태그(10초컷)를 버리고 난이도를 다시 정한다(participation.mjs 의 tagsOf) — 원본은 이 저장소 밖에서 만들어져 다시 들어올 수 있다.
  */
-export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) => ({
+export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) => ({ ...it, ...FIXES[it.id] })).map((it) => ({
   ...it,
   announce: /^\d{4}-\d{2}-\d{2}$/.test(it.announce || '') ? it.announce : '',
   tags: tagsOf(it),

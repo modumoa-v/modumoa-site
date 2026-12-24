@@ -154,7 +154,12 @@
   html[data-office] .daily-edition b { color: var(--paper); }
   html[data-office] .daily-story:hover .daily-read { background: var(--ink); }
   html[data-office] .daily-same b { background: none; color: inherit; }
-  html[data-office] .article-main .prose-mm .article-rank { grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 6px; }
+  html[data-office] .article-main .prose-mm .article-rank { grid-template-columns: 30px minmax(0, 1fr) auto 44px; column-gap: 6px; }
+  html[data-office] .article-save { justify-self: end; width: 36px; height: 32px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; }
+  html[data-office] .article-save::after { content: '찜'; }
+  html[data-office] .article-save svg { display: none; }
+  html[data-office] .article-save:hover { background: var(--color-slate-100); }
+  html[data-office] .article-save[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
   html[data-office] .article-main .prose-mm .article-rank::before { justify-self: start; width: auto; border: 0; font-size: 16px; }
   html[data-office] .quiz-tabs > a { --c: var(--color-slate-100) !important; --ink: inherit !important; }
   html[data-office] .quiz-tabs > a > span, html[data-office] .quiz-app [data-dot] { display: none; }

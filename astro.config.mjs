@@ -22,6 +22,9 @@ const addDays = (iso, n) => {
 };
 
 const events = readJson('./src/data/events.json');
+// 원본보다 앞서는 바로잡은 값 (src/lib/events.ts 와 같다)
+const eventFixes = readJson('./src/data/event-fixes.json');
+events.items = events.items.map((/** @type {{id: number}} */ it) => ({ ...it, ...eventFixes[it.id] }));
 const parking = readJson('./src/data/parking.json');
 const cards = readJson('./src/data/cards.json');
 const benefits = readJson('./src/data/benefits.json');

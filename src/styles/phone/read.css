@@ -19,7 +19,7 @@
   .article-page .article-head .article-meta { display: contents; }
   .article-page .article-head :is(.article-meta > time, .article-kind) { grid-area: 1 / 2; margin: 0; color: var(--color-slate-500); font-size: 14.5px; font-weight: 600; }
   .article-page .article-head :is(.article-meta > span:last-child, .article-by) { grid-area: 3 / 2; margin: 0; color: var(--color-slate-500); font-size: 14.5px; font-weight: 500; }
-  .article-page .article-off { display: none; }
+  .article-page :is(.article-off, .article-save) { display: none; }
   /* 첫 문단과 같은 말이라 화면에서는 본문부터 읽게 한다 */
   .article-page .article-head .article-desc { display: none; }
 
