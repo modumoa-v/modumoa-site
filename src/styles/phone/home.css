@@ -39,6 +39,7 @@
   h2:has(#picks-open[aria-expanded='false']) + .coupons { display: none; }
   #home-picks .coupons { overflow: hidden; border: 0; border-radius: 16px; background: var(--paper); }
   #home-picks .coupon { gap: 10px; min-height: 60px; padding: 6px 13px; }
+  #home-picks .coupon:is(:nth-child(n + 4), [hidden]) { display: none; }
   #home-picks .coupon > .pk { flex: none; order: -1; width: 40px; height: 40px; }
   #home-picks .coupon p { width: auto; }
   #home-picks .coupon p span { color: var(--color-slate-500); font-size: 13px; font-weight: 600; }

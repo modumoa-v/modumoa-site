@@ -6,7 +6,7 @@ import { prizeOf, splitReward, type PrizeKey } from '../lib/prize';
 import { phoneName, picOf } from '../lib/prizePic';
 
 /**
- * 홈의 「오늘의 추천」 — 휴대폰은 세 줄, PC 는 티켓 열 장을 섞어 세 장씩 (내용은 src/lib/picks.ts 의 pickHome). PC 는 목록 바로 위,
+ * 홈의 「오늘의 추천」 — 열 건을 섞어 세 건씩 (휴대폰은 줄, PC 는 티켓) (내용은 src/lib/picks.ts 의 pickHome). PC 는 목록 바로 위,
  * 휴대폰은 이벤트가 먼저 보이도록 목록의 네 번째 카드 뒤에 놓는다 (자리는 index.astro 가 옮긴다).
  * 조건이나 검색어를 쓰는 동안에는 숨긴다 — 처음부터 조건이 붙은 주소로 들어오면 아래 스크립트가 그리기 전에 숨긴다.
  */
@@ -29,7 +29,7 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
       <h2 id="home-picks-heading" class="text-[15px] font-extrabold text-slate-900 sm:text-[22px] sm:tracking-tight"><span class="max-sm:hidden">오늘의 추천</span><button type="button" id="picks-open" class="sm:hidden" aria-expanded="false" aria-controls="picks-list"><span>오늘의 추천 <em>{Math.min(3, picks.length)}건</em></span>{picks.slice(0, 3).map(({ item }) => <svg class="pk" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(item.reward)}`} /></svg>)}<svg class="pk-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></h2>
       <ol id="picks-list" class="coupons max-sm:grid max-sm:auto-rows-fr max-sm:grid-cols-1 max-sm:divide-y max-sm:divide-slate-100 max-sm:border-b max-sm:border-slate-200">
         {picks.map(({ item, label }, i) => (
-          <li class:list={['coupon group relative min-w-0 max-sm:min-h-10 max-sm:items-center max-sm:gap-2 sm:order-none', i < 3 ? 'max-sm:flex' : 'max-sm:hidden']} data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-pick={item.id}>
+          <li class="coupon group relative min-w-0 max-sm:flex max-sm:min-h-10 max-sm:items-center max-sm:gap-2 sm:order-none" data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-pick={item.id}>
             <p class="flex items-center justify-between gap-2 max-sm:w-[4.25rem] max-sm:shrink-0">
               <span class="whitespace-nowrap text-[13px] font-extrabold text-emerald-800 sm:text-sm">{label}</span>
               <span class:list={['rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums max-sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-200/70 text-slate-700']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>

@@ -1,7 +1,7 @@
 ---
 /**
- * 추천 티켓(바로 앞의 ol.coupons)의 순서를 그리기 전에 섞는다 (640px 이상).
- * 보이는 것은 언제나 앞의 세 장이다 (global.css). 항목 순서를 섞은 뒤 한 바퀴씩 놓으므로 세 장의 항목은 겹치지 않는다.
+ * 추천 티켓(바로 앞의 ol.coupons)의 순서를 그리기 전에 섞는다.
+ * 보이는 것은 언제나 앞의 세 장이다 (global.css, 폰은 styles/phone/home.css). 폰은 접힌 줄(#picks-open)의 그림도 그 세 장에 맞춘다. 항목 순서를 섞은 뒤 한 바퀴씩 놓으므로 세 장의 항목은 겹치지 않는다.
  */
 ---
 
@@ -10,11 +10,13 @@
     var me = document.currentScript;
     var list = me.previousElementSibling;
     me.remove();
-    if (!matchMedia('(width >= 640px)').matches) return;
+    var phone = matchMedia('(width < 640px)').matches, gone = [];
+    // 폰: 「완료 숨기기」를 켜 둔 방문자에게는 완료한 추천 대신 남은 것을 앞에 둔다
+    try { if (phone && localStorage.getItem('modumoa:hideDone:v1') === '1') gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
     var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
     var groups = {};
     [].forEach.call(list.children, function (li) {
-      if (li.dataset.deadline < today) li.hidden = true;
+      if (li.dataset.deadline < today || gone.indexOf(Number(li.dataset.pick)) >= 0) li.hidden = true;
       (groups[li.dataset.kind] = groups[li.dataset.kind] || []).push(li);
     });
     function mix(a) {
@@ -28,5 +30,8 @@
     var kinds = mix(Object.keys(groups));
     kinds.forEach(function (k) { mix(groups[k]); });
     for (var n = 0; n < 2; n++) kinds.forEach(function (k) { if (groups[k][n]) list.append(groups[k][n]); });
+    [].slice.call(list.children).forEach(function (li) { if (li.hidden) list.append(li); });
+    var open = phone && document.getElementById('picks-open');
+    if (open) open.querySelectorAll('.pk use').forEach(function (u, i) { u.setAttribute('href', list.children[i].querySelector('.pk use').getAttribute('href')); });
   })();
 </script>
