@@ -4,10 +4,12 @@
  */
 .office-pick, .office-th { display: none; }
 @media (width >= 640px) {
-  .office-pick { display: flex; margin-left: 4px; }
-  .office-pick button { height: 36px; padding: 0 7px; color: var(--color-slate-500); font-size: 13px; font-weight: 560; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
+  .office-pick { display: flex; flex: none; justify-content: flex-end; align-items: center; margin-left: auto; }
+  .office-pick button { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 36px; color: var(--color-slate-500); font-size: 13px; font-weight: 560; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
   .office-pick button:hover { color: var(--color-slate-900); }
-  html:not([data-office]) .office-pick button:not(.office-open), html[data-office] .office-open { display: none; }
+  .office-switch i { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--color-slate-300); }
+  .office-switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 7px; background: #fff; }
+  html:not([data-office]) .office-tone { display: none; }
 
   /* ── 색 ── */
   html[data-office='white'] {
@@ -66,11 +68,13 @@
   html[data-office] body > header a[aria-label='모두모아 홈'] span { color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.05em; }
   html[data-office] #head-search svg, html[data-office] body > header a[href='/my/'] > svg { display: none; }
   html[data-office] #head-search input { height: 34px; padding-inline: 10px; border-color: var(--color-slate-400); background: var(--paper); font-size: 14px; }
-  html[data-office] body > header a[href='/my/'] { height: 34px; padding: 0 11px; border-color: var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
+  html[data-office] body > header a[href='/my/'] { justify-content: center; width: 101.1px; height: 34px; padding: 0; border-color: var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
   html[data-office] body > header a[href='/my/'][aria-current] { background: var(--solid); color: var(--paper); }
-  html[data-office] .office-pick { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--color-slate-200); }
-  html[data-office] .office-pick button { height: 32px; font-size: 14px; font-weight: 500; }
-  html[data-office] .office-pick button[aria-pressed='true'] { background: var(--solid); color: var(--paper); }
+  html[data-office] .office-switch { color: var(--ink); }
+  html[data-office] .office-switch i { background: var(--ink); }
+  html[data-office] .office-switch i::after { left: 14px; background: var(--paper); }
+  html[data-office] .office-tone { justify-content: center; width: 32px; margin-right: 4px; }
+  .office-tone i { width: 16px; height: 16px; border: 1.5px solid var(--ink); border-radius: 8px; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
 
   /* ── 추천 티켓 → 짧은 줄 ── */
   html[data-office] .coupons { gap: 0; margin-top: 0; border-top: 2px solid var(--solid); border-bottom: 1px solid var(--color-slate-300); }
@@ -200,4 +204,12 @@
   html[data-office] #home-board { grid-template-columns: 180px minmax(0, 1fr); column-gap: 18px; }
   html[data-office] :is(.office-th, .event-card) { --c-how: 112px; --c-when: 92px; }
   html[data-office] :is(.ec-how, .ec-when) small { display: block; margin: 0; }
+}
+
+/* 1024px 부터: 폭 0 으로 두고 왼쪽으로 넘치게 해 검색창·찜완료가 원래 자리에 그대로 있게 한다 (-52px = 옆 간격 40 + 틈 12) */
+@media (width >= 1024px) {
+  .office-pick { width: 0; margin-right: -40px; translate: -12px; }
+  html[data-office] .office-pick { margin-right: -24px; }
+  /* 켜고 꺼도 토글이 같은 자리에 있게, 줄어든 간격만큼 채운다 */
+  html[data-office] #head-search { margin-right: 16px; }
 }
