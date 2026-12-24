@@ -1,6 +1,6 @@
 {
-  "updated_at": "2026-12-24T12:20:43+09:00",
-  "total": 1518,
+  "updated_at": "2026-12-24T15:49:37+09:00",
+  "total": 1517,
   "items": [
     {
       "id": 684,
@@ -12919,12 +12919,14 @@
       "announce": "",
       "url": "https://www.npswebzine.kr/html/vol206/index.php",
       "tags": [
+        "구독",
         "퀴즈",
-        "무로그인",
-        "10초컷",
+        "폼제출",
+        "로그인필요",
+        "간단",
         "기프티콘"
       ],
-      "hint": "퀴즈 참여",
+      "hint": "구독·퀴즈 참여 · 네이버 로그인 필요 · 정답: 치매안심재산관리서비스",
       "added": "2026-12-24"
     },
     {
@@ -16017,12 +16019,13 @@
       "url": "https://modu.go.kr/front/qustnrNew/qustnrNewFrontView.do?menu_id=421&qustnr_id=ccebaa36cd5f4636a2c7e82a4d7f9714",
       "tags": [
         "모두의광장",
+        "설문",
         "로그인필요",
         "간단",
         "상품권",
         "기프티콘"
       ],
-      "hint": "모두의 광장 이벤트 — 참여 방법은 원문 공지에서 확인 · 로그인 필요",
+      "hint": "모두의 광장 설문 참여 · 로그인 필요",
       "added": "2026-12-24"
     },
     {
@@ -21362,7 +21365,7 @@
         "모두의광장",
         "설문",
         "로그인필요",
-        "간단",
+        "보통",
         "상품권",
         "기프티콘"
       ],
@@ -21576,7 +21579,7 @@
         "10초컷",
         "기프티콘"
       ],
-      "hint": "퀴즈 참여",
+      "hint": "퀴즈 참여 · 정답: ④ 해수욕장 시설 이용료",
       "added": "2026-12-24"
     },
     {
@@ -21600,25 +21603,6 @@
         "기프티콘"
       ],
       "hint": "구글폼 설문 참여 · 로그인 필요",
-      "added": "2026-12-24"
-    },
-    {
-      "id": 2367,
-      "org": "삼천리",
-      "title": "삼천리 온라인 사보 퀴즈 풀고 커피받자",
-      "category": "설문·퀴즈",
-      "reward": "메기커피 기프티콘 (20명)",
-      "won_amount": 0,
-      "deadline": "2026-12-28",
-      "announce": "",
-      "url": "https://sabo.samchully.co.kr/202612/event.php",
-      "tags": [
-        "퀴즈",
-        "무로그인",
-        "10초컷",
-        "기프티콘"
-      ],
-      "hint": "퀴즈 참여",
       "added": "2026-12-24"
     },
     {
@@ -26691,13 +26675,13 @@
       "reward": "ABP Personal 라이선스 1개 (템플릿·모듈·Suite 포함)",
       "won_amount": 0,
       "deadline": "2026-12-31",
-      "announce": "추첨 후 메일",
+      "announce": "",
       "url": "https://abp.io/community/raffles/abp-personal-license-december26-giveaway-ld4wwrhh",
       "tags": [
         "무로그인",
         "10초컷"
       ],
-      "hint": "참여 방법·조건은 원문 공지에서 확인하세요",
+      "hint": "참여 방법·조건은 원문 공지에서 확인하세요 · 발표: 추첨 후 이메일 안내",
       "added": "2026-12-24"
     },
     {
@@ -29693,13 +29677,13 @@
       "reward": "Excire Foto 2027 또는 Excire Search 2026 평생 라이선스 5명 (개당 £249)",
       "won_amount": 0,
       "deadline": "2027-01-01",
-      "announce": "추첨 후 메일",
+      "announce": "",
       "url": "https://advent.imaging-resource.com/day/11",
       "tags": [
         "무로그인",
         "10초컷"
       ],
-      "hint": "참여 방법·조건은 원문 공지에서 확인하세요",
+      "hint": "참여 방법·조건은 원문 공지에서 확인하세요 · 발표: 추첨 후 이메일 안내",
       "added": "2026-12-24"
     },
     {
@@ -29863,13 +29847,13 @@
       "reward": "11종 정품 키 전원 증정 (AOMEI Backupper, VideoProc Converter AI, Ashampoo Snap 17 등)",
       "won_amount": 0,
       "deadline": "2027-01-02",
-      "announce": "즉시 수령",
+      "announce": "",
       "url": "https://www.wisecleaner.com/cp/christmas2026/xmasgw.html",
       "tags": [
         "무로그인",
         "10초컷"
       ],
-      "hint": "참여 방법·조건은 원문 공지에서 확인하세요",
+      "hint": "참여 방법·조건은 원문 공지에서 확인하세요 · 즉시 수령(정품 키 즉시 증정)",
       "added": "2026-12-24"
     },
     {
@@ -30999,13 +30983,13 @@
       "reward": "Glary Utilities Pro 1년 키 (즉시)",
       "won_amount": 0,
       "deadline": "2027-01-08",
-      "announce": "즉시 수령",
+      "announce": "",
       "url": "https://www.glarysoft.com/giveaway/gup_aomeitech/",
       "tags": [
         "무로그인",
         "10초컷"
       ],
-      "hint": "참여 방법·조건은 원문 공지에서 확인하세요",
+      "hint": "참여 방법·조건은 원문 공지에서 확인하세요 · 즉시 수령(정품 키 즉시 증정)",
       "added": "2026-12-24"
     },
     {
