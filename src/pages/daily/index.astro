@@ -32,7 +32,7 @@ const posts = await dailyPosts();
 const roundup = posts.find(isRoundup);
 const roundupIsToday = roundup?.data.date === BUILD_DATE;
 const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
-// 큰 티켓: 그날 글마다 한 장. 첫 장만 보이고 나머지는 아래 줄로 둔다. 소개 글은 첫 문장만 적고,
+// 큰 티켓: 그날 글마다 한 장. 첫 장만 펼쳐 두고 나머지는 줄로 접는다. 소개 글은 첫 문장만 적고,
 // 제목은 「무료 경품 이벤트 — 내용」의 뒤쪽만 크게 적으며, 그림은 그 제목에 처음 나오는 경품으로 고른다
 const stories = (roundup ? [roundup, ...sameDay] : []).map((p) => {
   const line = dailyListTitle(p, { dropDate: true });
@@ -139,47 +139,63 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       {
         roundup && (
           <section aria-labelledby="roundup-heading" data-track-section="roundup">
-            <div class="daily-stack">
-              {stories.map((t, i) => (
-                <article id={`story-${i}`} class="daily-story" data-tone={t.tone} data-on={i === 0 ? '' : undefined}>
-                  <div class="daily-copy">
-                    <p class="daily-edition"><b>{t.tag}</b>{t.kicker}</p>
-                    <h2 id={i === 0 ? 'roundup-heading' : undefined}>{t.headline.split(/(?<=·)/).map((part) => <span>{part}</span>)}</h2>
-                    <p class="daily-summary">{t.summary}</p>
-                    <a href={t.href} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
-                  </div>
-                  <div class="daily-art" aria-hidden="true"><Fragment set:html={t.art} /></div>
-                  <i class="daily-stub" aria-hidden="true"></i>
-                </article>
-              ))}
-            </div>
             {stories.map((t, i) => (
-              <a href={t.href} class="daily-same" data-tone={t.tone} aria-controls={`story-${i}`} hidden={i === 0} data-label={`오늘의 정리 ${t.tag} 티켓 보기`}><b>{t.tag}</b><span>{t.line}</span></a>
+              <div class="daily-fold" data-tone={t.tone} data-open={i === 0 ? '' : undefined}>
+                <div class="daily-line"><div>
+                  <a href={t.href} class="daily-same" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`story-${i}`} data-label={`오늘의 정리 ${t.tag} 펼치기`}><b>{t.tag}</b><span>{t.line}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
+                </div></div>
+                <div id={`story-${i}`} class="daily-panel"><div>
+                  <article class="daily-story">
+                    <div class="daily-copy">
+                      <p class="daily-edition"><b>{t.tag}</b>{t.kicker}</p>
+                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{t.headline.split(/(?<=·)/).map((part) => <span>{part}</span>)}</h2>
+                      <p class="daily-summary">{t.summary}</p>
+                      <a href={t.href} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+                    </div>
+                    <div class="daily-art" aria-hidden="true"><Fragment set:html={t.art} /></div>
+                    <i class="daily-stub" aria-hidden="true"></i>
+                  </article>
+                </div></div>
+              </div>
             ))}
             <script is:inline>
-              // 줄을 누르면 위 티켓이 그 글로 바뀌고, 보고 있던 글은 줄로 내려온다. 티켓은 한자리에 겹쳐 두어 높이가 늘 같다
+              // 줄을 누르면 그 티켓이 펼쳐지고 펼쳐져 있던 것은 줄로 접힌다. 티켓 높이를 가장 큰 것에 맞춰 두어 아래 내용이 움직이지 않는다
               (function () {
                 var box = document.currentScript.parentElement;
-                var tickets = [].slice.call(box.querySelectorAll('.daily-story'));
-                var lines = [].slice.call(box.querySelectorAll('.daily-same'));
-                if (lines.length < 2) return;
-                // 숨은 티켓의 글꼴을 미리 받아 둔다 (바꾼 뒤에 글자 모양이 바뀌지 않게)
+                var folds = [].slice.call(box.querySelectorAll('.daily-fold'));
+                if (folds.length < 2) return;
+                // 보통은 정해 둔 높이(styles/pc/daily.css) 안에 들어온다. 제목이 유난히 긴 날에만 가장 큰 것에 맞춘다
+                var fit = function () {
+                  box.style.removeProperty('--tall');
+                  var size = folds.map(function (f) { return f.querySelector('.daily-story').offsetHeight; });
+                  var tall = Math.max.apply(null, size);
+                  if (tall > Math.min.apply(null, size)) box.style.setProperty('--tall', tall + 'px');
+                };
+                fit();
+                var wide = box.offsetWidth;
+                addEventListener('resize', function () { if (box.offsetWidth !== wide) { wide = box.offsetWidth; fit(); } });
+                new MutationObserver(fit).observe(document.documentElement, { attributes: true, attributeFilter: ['data-office'] });
+                // 접힌 티켓의 글꼴을 미리 받아 둔다 (펼친 뒤에 글자 모양이 바뀌지 않게)
                 addEventListener('load', function () {
-                  if (!box.offsetWidth || !document.fonts) return;
-                  box.querySelectorAll('.daily-story:not([data-on]) :is(.daily-edition, h2, .daily-summary)').forEach(function (e) { document.fonts.load(getComputedStyle(e).font, e.textContent).catch(function () {}); });
+                  if (!wide || !document.fonts) return;
+                  box.querySelectorAll('.daily-fold:not([data-open]) :is(.daily-edition, h2, .daily-summary)').forEach(function (e) { document.fonts.load(getComputedStyle(e).font, e.textContent).catch(function () {}); });
                 });
                 var turned = 0;
                 box.addEventListener('click', function (e) {
-                  // 줄을 두 번 이어 눌렀을 때 바뀐 티켓이 눌려 글로 넘어가지 않게 잠깐 막는다
-                  if (e.target.closest('.daily-read') && e.detail && Date.now() - turned < 350) return e.preventDefault();
-                  var at = lines.indexOf(e.target.closest('.daily-same'));
-                  if (at < 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+                  // 줄을 두 번 이어 눌렀을 때 그 자리에 펼쳐진 티켓이 눌려 글로 넘어가지 않게 잠깐 막는다
+                  if (e.target.closest('.daily-read') && e.detail && Date.now() - turned < 500) return e.preventDefault();
+                  var line = e.target.closest('.daily-same');
+                  if (!line || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
                   e.preventDefault();
                   turned = Date.now();
-                  tickets.forEach(function (t, i) { t.toggleAttribute('data-on', i === at); });
-                  lines.forEach(function (l, i) { l.hidden = i === at; });
-                  // 자판으로 눌렀으면 줄이 사라지므로 바뀐 티켓의 단추로 옮긴다
-                  if (!e.detail) tickets[at].querySelector('.daily-read').focus({ preventScroll: true });
+                  fit();
+                  var mine = line.closest('.daily-fold');
+                  folds.forEach(function (f) {
+                    f.toggleAttribute('data-open', f === mine);
+                    f.querySelector('.daily-same').setAttribute('aria-expanded', String(f === mine));
+                  });
+                  // 자판으로 눌렀으면 줄이 사라지므로 펼쳐진 티켓의 단추로 옮긴다
+                  if (!e.detail) mine.querySelector('.daily-read').focus({ preventScroll: true });
                 });
               })();
             </script>

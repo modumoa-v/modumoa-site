@@ -110,7 +110,6 @@
   /* 가이드 한 줄. 돌아왔을 때의 안내가 같은 칸에 겹쳐 있다 */
   .deal-guide { display: grid; justify-content: start; margin: 18px 0 0; }
   .deal-guide > a { grid-area: 1 / 1; display: flex; align-items: center; gap: 9px; height: 32px; color: var(--color-slate-900); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; }
-  .deal-guide:not([data-back]) > [data-after], .deal-guide[data-back] > a:not([data-after]) { visibility: hidden; }
   .deal-guide b { flex: none; color: var(--brand); font-size: 14px; font-weight: 720; }
   .deal-guide span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .deal-guide svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }

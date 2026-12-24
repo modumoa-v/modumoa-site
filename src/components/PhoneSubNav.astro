@@ -1,8 +1,8 @@
 ---
 /**
  * 메뉴 한 묶음(금융·혜택) 안의 화면끼리 오가는 단추. 묶음은 src/lib/site.ts 의 MENU 에서 정한다.
- * 휴대폰은 제목 바로 아래 한 줄, 넓은 화면은 「홈 / …」 경로와 같은 줄에 띄운다 (태블릿 오른쪽, PC 가운데) —
- * 자리를 따로 차지하지 않아야 경로와 제목이 다른 화면과 같은 높이에서 시작한다. 경로가 단추 밑으로 들어가지 않게 하는 폭은 global.css.
+ * 휴대폰은 제목 바로 아래 한 줄, 넓은 화면은 「홈」 바로 옆에 글자로 잇는다 (styles/pc/subnav.css) —
+ * 자리를 따로 차지하지 않아야 제목이 다른 화면과 같은 높이에서 시작한다.
  */
 import { MENU, TABS, type TabKey } from '../lib/site';
 
@@ -18,24 +18,24 @@ const items = (group?.sub ?? []).map(byKey);
 const more = (group?.more ?? []).map(byKey);
 /** 더보기 안의 화면을 보고 있으면 단추에 그 이름을 적는다 */
 const inMore = more.find((t) => t.key === tab);
-const ITEM = 'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] max-sm:min-h-11 max-sm:rounded-full max-sm:text-[15px] sm:relative sm:top-[22px] sm:h-9 sm:flex-none sm:px-4 sm:text-sm';
-const ON = 'bg-emerald-50 font-bold text-emerald-800 max-sm:bg-slate-900 max-sm:text-(--paper)';
-const OFF = 'bg-slate-100 max-sm:bg-transparent font-semibold text-slate-600 sm:hover:text-slate-900';
+const ITEM = 'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] max-sm:min-h-11 max-sm:rounded-full max-sm:text-[15px]';
+const ON = 'font-bold max-sm:bg-slate-900 max-sm:text-(--paper)';
+const OFF = 'font-semibold max-sm:text-slate-600';
 ---
 
 {
   group && (
-    <nav data-subnav={atTop ? 'top' : ''} class:list={[!atTop && 'max-sm:hidden', 'mx-auto flex max-w-site gap-1 px-3.5 max-sm:absolute max-sm:inset-x-0 max-sm:top-12 max-sm:z-10 sm:relative sm:z-10 sm:h-0 sm:justify-end sm:gap-1.5 sm:px-6 lg:justify-center']} aria-label={group.label}>
+    <nav data-subnav={atTop ? 'top' : ''} class:list={[!atTop && 'max-sm:hidden', 'mx-auto flex max-w-site gap-1 px-3.5 max-sm:absolute max-sm:inset-x-0 max-sm:top-12 max-sm:z-10']} aria-label={group.label}>
       {items.map((t) => (
         <a href={t.href} aria-current={t.key === tab ? 'page' : undefined} class:list={[ITEM, t.key === tab ? ON : OFF]}>{t.label}</a>
       ))}
       {more.length > 0 && (
-        <details data-more class="relative flex-1 sm:flex-none">
-          <summary class:list={[ITEM, 'cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden', inMore ? ON : OFF]} data-label="금융·혜택 더보기">
+        <details data-more class="relative flex-1">
+          <summary class:list={[ITEM, inMore && 'is-on', 'cursor-pointer list-none gap-1 [&::-webkit-details-marker]:hidden', inMore ? ON : OFF]} data-label="금융·혜택 더보기">
             {inMore?.label ?? '더보기'}
             <svg viewBox="0 0 24 24" class="size-4 transition-transform in-open:rotate-180" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </summary>
-          <div class="absolute right-0 top-full z-30 mt-1 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg sm:top-[62px]">
+          <div class="absolute right-0 top-full z-30 mt-1 min-w-36 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-lg">
             {more.map((t) => (
               <a href={t.href} aria-current={t.key === tab ? 'page' : undefined} class:list={['flex min-h-11 items-center whitespace-nowrap px-4 text-[15px] hover:bg-slate-50', t.key === tab ? 'font-bold text-emerald-800' : 'font-semibold text-slate-700']}>{t.label}</a>
             ))}

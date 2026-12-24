@@ -34,11 +34,7 @@
   .ask-fill { background: var(--brand); transform: scaleX(var(--at)); transform-origin: left; }
   .ask-knob { position: absolute; top: 14px; right: var(--in); left: var(--in); height: 0; transform: translateX(calc(var(--at) * 100%)); will-change: transform; }
   .parking-ask [role='group']:not([data-drag]) :is(.ask-fill, .ask-knob) { transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1); }
-  .ask-knob svg { position: absolute; top: -16px; left: -28px; width: 56px; height: 33px; overflow: visible; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 65%; transition: transform 0.14s cubic-bezier(0.2, 0.75, 0.3, 1); }
-  .ask-knob .shadow { fill: var(--ink); opacity: 0.16; transform: translateY(2.5px); }
-  .ask-knob .face { fill: #99e5c3; stroke: #232320; stroke-width: 2.2px; }
-  .ask-knob .coin { fill: #ffdb70; stroke: #232320; stroke-width: 1.8px; }
-  .ask-knob .detail { fill: none; stroke: #232320; stroke-width: 1.8px; }
+  .ask-knob svg { position: absolute; top: -16px; left: -28px; width: 56px; height: 32px; overflow: visible; stroke-linecap: round; stroke-linejoin: round; transform-origin: 50% 65%; transition: transform 0.14s cubic-bezier(0.2, 0.75, 0.3, 1); }
   .parking-ask [role='group']:has(#amount-range:hover) .ask-knob svg { transform: translateY(-1px) scale(1.045); }
   .parking-ask [role='group'][data-drag] .ask-knob svg { transform: translateY(-3px) rotate(-4deg); }
   .parking-ask [role='group']:has(#amount-range:focus-visible) .ask-knob svg { outline: 2px solid var(--brand); outline-offset: 4px; border-radius: 9px; }

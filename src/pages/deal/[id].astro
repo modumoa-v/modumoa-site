@@ -198,7 +198,6 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
         guide && (
           <p class="deal-guide" data-track-section="guide">
             <a href={`/guides/${guide.id}/`}><b>가이드</b><span>{guideShort(guide)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a>
-            {!closed && <a href="/guides/winner-check/" data-after><b>응모했다면</b><span>당첨되면 이렇게 확인하세요</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a>}
           </p>
         )
       }
@@ -247,13 +246,3 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
     </div>
   </div>
 </BaseLayout>
-
-<script>
-  // 응모하러 나갔다가 돌아오면 가이드 자리를 당첨 확인 안내로 바꾼다. 두 줄이 같은 칸에 겹쳐 있어 아무것도 밀리지 않는다
-  const line = document.querySelector<HTMLElement>('.deal-guide');
-  let went = false;
-  document.querySelector('.deal-join')?.addEventListener('click', () => (went = true));
-  document.addEventListener('visibilitychange', () => {
-    if (line && went && document.visibilityState === 'visible') line.dataset.back = '';
-  });
-</script>
