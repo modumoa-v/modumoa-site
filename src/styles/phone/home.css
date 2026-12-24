@@ -35,24 +35,19 @@
   html[data-filter-wait] #event-grid { position: relative; min-height: 100dvh; }
   html[data-filter-wait] #event-grid::before { content: ''; position: absolute; inset: 0; visibility: visible; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='98'%3E%3Crect width='100%25' height='98' rx='16' fill='%23fffefa'/%3E%3C/svg%3E") 0 0 / 100% 108px repeat-y; }
 
-  #home-picks { margin: 0; padding: 0; }
-  #home-picks h2 { font-size: 18px; letter-spacing: -0.04em; }
-  #picks-open { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 46px; padding: 0 5px; font-weight: 760; text-align: left; }
-  #picks-open span { margin-right: auto; }
-  #picks-open em { color: var(--brand); font-size: 16px; font-style: normal; font-weight: 680; }
-  #picks-open .pk { width: 32px; height: 32px; }
-  #picks-open .pk-go { width: 20px; height: 20px; color: var(--color-slate-500); transition: rotate 0.15s; }
-  #picks-open[aria-expanded='true'] .pk { display: none; }
-  #picks-open[aria-expanded='true'] .pk-go { rotate: 180deg; }
-  h2:has(#picks-open[aria-expanded='false']) + .coupons { display: none; }
-  #home-picks .coupons { overflow: hidden; border: 0; border-radius: 16px; background: var(--paper); }
-  #home-picks .coupon { gap: 10px; min-height: 60px; padding: 6px 13px; }
+  /* 오늘의 추천 — 아래 티켓(흰 판)과 헷갈리지 않게 옅은 주홍 바탕에 그림 셋을 가로로 놓는다 */
+  #home-picks { margin: 0; padding: 0 7px 13px; border-radius: 14px; background: var(--brand-soft); }
+  #home-picks h2 { display: flex; align-items: center; gap: 7px; height: 42px; padding: 3px 7px 0; color: var(--brand-ink); font-size: 16px; font-weight: 740; letter-spacing: -0.04em; }
+  #home-picks .pk-star { width: 18px; height: 18px; fill: currentColor; }
+  #home-picks .coupons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  #home-picks .coupon { display: flex; flex-direction: column; padding: 0 5px; text-align: center; }
   #home-picks .coupon:is(:nth-child(n + 4), [hidden]) { display: none; }
-  #home-picks .coupon > .pk { flex: none; order: -1; width: 40px; height: 40px; }
-  #home-picks .coupon p { width: auto; }
-  #home-picks .coupon p span { color: var(--color-slate-500); font-size: 13px; font-weight: 600; }
-  #home-picks .pk-name { display: block; color: var(--color-slate-900); font-size: 16px; font-weight: 740; line-height: 1.3; letter-spacing: -0.04em; text-wrap: balance; }
-  #home-picks .coupon > span { padding: 0; background: none; color: var(--brand); font-size: 14px; }
+  #home-picks .coupon + .coupon { border-left: 1px dashed color-mix(in srgb, var(--brand) 30%, transparent); }
+  #home-picks .coupon > .pk { order: -1; width: 48px; height: 48px; margin: 0 auto 4px; }
+  #home-picks .coupon p { justify-content: center; }
+  #home-picks .coupon p span { color: var(--brand-ink); font-size: 13.5px; font-weight: 600; letter-spacing: -0.03em; }
+  /* 이름이 한 줄이어도 두 줄 자리를 둬 아래 티켓의 자리가 늘 같다 */
+  #home-picks .pk-name { display: block; min-height: 2.6em; margin-top: 2px; color: var(--color-slate-900); font-size: clamp(14px, 3.9vw, 15.5px); font-weight: 720; line-height: 1.3; letter-spacing: -0.045em; text-wrap: balance; }
 }
 @media (width < 350px) {
   #result-count { font-size: 18px; }

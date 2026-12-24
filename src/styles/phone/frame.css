@@ -66,9 +66,8 @@
 
 /* 스크립트를 쓸 수 없는 폰: 눌러도 펼쳐지지 않으므로 모두 펼쳐 두고, 할 일이 없는 단추는 감춘다 */
 @media (width < 640px) and (scripting: none) {
-  h2:has(#picks-open) + .coupons { display: grid !important; }
   :is(.calc-foldable, .calc-faq) > :not(.calc-fold, .calc-head, #parking-top, .faq, script), #parking-top > :not(.calc-head, script), .calc-faq .faq > div { display: block !important; }
   .calc-in > label { display: flex !important; }
   .quiz-past .quiz-app > :is(dl, details) { display: block !important; }
-  :is(.calc-fold, .pk-go) > svg, #phone-search, .quiz-app [data-quiz-copy], .quiz-past [data-quiz-fold] { display: none !important; }
+  .calc-fold > svg, #phone-search, .quiz-app [data-quiz-copy], .quiz-past [data-quiz-fold] { display: none !important; }
 }

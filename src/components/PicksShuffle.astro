@@ -1,7 +1,7 @@
 ---
 /**
  * 추천 티켓(바로 앞의 ol.coupons)의 순서를 그리기 전에 섞는다.
- * 보이는 것은 언제나 앞의 세 장이다 (global.css, 폰은 styles/phone/home.css). 폰은 접힌 줄(#picks-open)의 그림도 그 세 장에 맞춘다. 항목 순서를 섞은 뒤 한 바퀴씩 놓으므로 세 장의 항목은 겹치지 않는다.
+ * 보이는 것은 언제나 앞의 세 장이다 (global.css, 폰은 styles/phone/home.css). 「오늘·내일·모레 끝나요」는 보는 날에 맞춰 고쳐 쓴다. 항목 순서를 섞은 뒤 한 바퀴씩 놓으므로 세 장의 항목은 겹치지 않는다.
  */
 ---
 
@@ -17,7 +17,13 @@
     var groups = {};
     [].forEach.call(list.children, function (li) {
       if (li.dataset.deadline < today || gone.indexOf(Number(li.dataset.pick)) >= 0) li.hidden = true;
-      (groups[li.dataset.kind] = groups[li.dataset.kind] || []).push(li);
+      var kind = li.dataset.kind;
+      if (/ 끝나요$/.test(kind)) {
+        kind = '끝';
+        var word = ['오늘', '내일', '모레'][(Date.parse(li.dataset.deadline) - Date.parse(today)) / 864e5];
+        if (word) li.querySelector('span').textContent = word + ' 끝나요';
+      }
+      (groups[kind] = groups[kind] || []).push(li);
     });
     function mix(a) {
       for (var i = a.length - 1; i > 0; i--) {
@@ -29,9 +35,7 @@
     }
     var kinds = mix(Object.keys(groups));
     kinds.forEach(function (k) { mix(groups[k]); });
-    for (var n = 0; n < 2; n++) kinds.forEach(function (k) { if (groups[k][n]) list.append(groups[k][n]); });
+    for (var n = 0; n < 3; n++) kinds.forEach(function (k) { if (groups[k][n]) list.append(groups[k][n]); });
     [].slice.call(list.children).forEach(function (li) { if (li.hidden) list.append(li); });
-    var open = phone && document.getElementById('picks-open');
-    if (open) open.querySelectorAll('.pk use').forEach(function (u, i) { u.setAttribute('href', list.children[i].querySelector('.pk use').getAttribute('href')); });
   })();
 </script>

@@ -36,7 +36,7 @@ const QUICK = [
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
 /** 휴대폰 목록 위에 늘 보이는 조건 — PC·폰을 합쳐 가장 많이 누른 것. 보이는 말은 네 글자로 맞춘다 */
-const PHONE_QUICK = ([['간단', '간단 참여'], ['오늘 신규', '오늘 신규'], ['오늘 마감', '오늘 마감']] as const).map(([l, text]) => ({ ...QUICK.find((t) => t.label === l)!, text }));
+const PHONE_QUICK = ([['간단', '간단 참여'], ['오늘 마감', '오늘 마감'], ['오늘 신규', '오늘 신규']] as const).map(([l, text]) => ({ ...QUICK.find((t) => t.label === l)!, text }));
 /** PC 왼쪽 칸의 단추 앞 그림 */
 const QUICK_ICON: Record<string, string> = {
   all: 'M4 6h16M4 12h16M4 18h16',
@@ -958,12 +958,6 @@ const LEVEL_HELP: Record<string, string> = {
       if (picksEl) {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];
         for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || (!wide.matches && hideDone && done.has(Number(li.dataset.pick)));
-        // 폰의 접힌 줄: 남은 추천의 수와 그림만
-        const openBtn = document.getElementById('picks-open');
-        const three = lines.slice(0, 3);
-        const em = openBtn?.querySelector('em');
-        if (em && narrow.matches) em.textContent = `${three.filter((li) => !li.hidden).length}건`;
-        openBtn?.querySelectorAll<SVGElement>('.pk').forEach((s, i) => (s.style.display = three[i]?.hidden ? 'none' : ''));
         // 넓은 화면에서는 늘 둔다 — 사라지면 누른 단추와 목록이 위로 튄다
         picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || (narrow.matches ? lines.slice(0, 3) : lines).every((li) => li.hidden));
       }
