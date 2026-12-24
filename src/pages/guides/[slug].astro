@@ -27,7 +27,7 @@ export async function getStaticPaths() {
     // 같은 묶음을 먼저, 그다음은 읽는 순서대로 이어지는 글
     const next = [...guides.slice(i + 1), ...guides.slice(0, i)];
     const rest = [...next.filter((g) => g.data.category === post.data.category), ...next.filter((g) => g.data.category !== post.data.category)];
-    return { params: { slug: post.id }, props: { post, others: rest.slice(0, 3), more: rest.slice(0, 6) } };
+    return { params: { slug: post.id }, props: { post, others: rest.slice(0, 3), more: rest.slice(0, 4) } };
   });
 }
 
@@ -40,11 +40,11 @@ const { post, others, more } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, category, published, updated, faq, event_tags, calc, sources, sample } = post.data;
 const path = `/guides/${post.id}/`;
-// 검색용 제목·H1: 제목에 연도가 없으면 마지막으로 고친 해를 앞에 붙인다 (예: 2026 출산·육아 지원금 총정리)
+// 검색용 제목: 제목에 연도가 없으면 마지막으로 고친 해를 앞에 붙인다 (예: 2026 출산·육아 지원금 총정리)
 const seoTitle = /\b20\d{2}\b/.test(title) ? title : `${(updated ?? published).slice(0, 4)} ${title}`;
-// 폰에서는 「 — 」 뒤를 작은 글씨로 다음 줄에 둔다
-const cut = seoTitle.indexOf(' — ');
-const [h1Main, h1Tail] = cut < 0 ? [seoTitle] : [seoTitle.slice(0, cut), seoTitle.slice(cut + 3)];
+// 화면의 제목에는 연도를 붙이지 않는다. 폰에서는 「 — 」 뒤를 작은 글씨로 다음 줄에 둔다
+const cut = title.indexOf(' — ');
+const [h1Main, h1Tail] = cut < 0 ? [title] : [title.slice(0, cut), title.slice(cut + 3)];
 const ogImage = `/og/guides/${post.id}.png`;
 const toc = headings.filter((h) => h.depth === 2);
 
@@ -151,7 +151,7 @@ const jsonLd = [
     <ArticleAside
       toc={toc}
       linksHeading="다른 가이드"
-      links={more.map((g) => ({ href: `/guides/${g.id}/`, label: g.data.title, sub: g.data.category }))}
+      links={more.map((g) => ({ href: `/guides/${g.id}/`, label: g.data.title.split(' — ')[0], sub: g.data.category }))}
       moreHref="/guides/"
       moreLabel="가이드 전체"
     >

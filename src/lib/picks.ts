@@ -94,7 +94,7 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
   const people = (it: EventItem) => Number(splitReward(shortReward(it.reward)).people.match(/\d[\d,]*/)?.[0].replace(/,/g, '') ?? 0);
   const first = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   const kinds: [string, (list: EventItem[], round: number) => EventItem[]][] = [
-    ['많이 봤어요', (l) => l.filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)],
+    ['자주 봤어요', (l) => l.filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)],
     // 정말 그날 끝나는 것만. 자정이 지나면 PicksShuffle.astro 가 말을 고친다
     ['끝나요', (l, round) => l.filter((it) => isEasy(it) && it.deadline === addDaysISO(BUILD_DATE, round))],
     ['많이 뽑아요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => people(b) - people(a))],

@@ -62,6 +62,9 @@ const tocItems = [...toc.map((h) => ({ href: `#${h.slug}`, text: h.text })), ...
 </aside>
 
 <script>
+  // 칸의 높이를 적어 둔다 (어디서 멈출지는 styles/pc/article.css)
+  const aside = document.querySelector<HTMLElement>('.article-aside');
+  if (aside) new ResizeObserver(() => aside.style.setProperty('--h', `${aside.offsetHeight}px`)).observe(aside);
   // 목차에서 지금 읽는 곳을 표시한다. 바로 앞에 누른 항목이 화면에 있고 더 내릴 수 없으면 그 항목
   const toc = [...document.querySelectorAll<HTMLAnchorElement>('.article-toc a')];
   const spots = toc.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
