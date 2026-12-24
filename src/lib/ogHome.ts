@@ -25,10 +25,9 @@ const img = (src: string, width: number, height: number, style = {}) => ({ type:
 export const homeCard = () =>
   box({ width: '100%', height: '100%', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', fontFamily: 'Pretendard', backgroundImage: `url(${BACK})`, backgroundSize: '1200px 630px' }, [
     box({ alignItems: 'center' }, [
-      img(LOGO, 104, 104, { marginRight: 22 }),
-      box({ color: CORAL, fontSize: 104, fontWeight: 700, letterSpacing: '-0.07em', lineHeight: 1 }, '모두모아'),
+      img(LOGO, 120, 120, { marginRight: 24 }),
+      box({ color: CORAL, fontSize: 120, fontWeight: 700, letterSpacing: '-0.07em', lineHeight: 1 }, '모두모아'),
     ]),
-    box({ marginTop: 44, color: INK, fontSize: 60, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.2 }, '무료 경품 이벤트'),
-    box({ marginTop: 4, color: INK, fontSize: 60, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.2 }, '퀴즈 정답 모음'),
-    box({ marginTop: 30, padding: '12px 28px', borderRadius: 999, backgroundColor: MINT, color: INK, fontSize: 30, fontWeight: 700, letterSpacing: '-0.02em' }, '마감일 · 참여 방법 · 정답을 한곳에'),
+    box({ marginTop: 48, color: INK, fontSize: 84, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.2 }, '무료 경품 이벤트'),
+    box({ marginTop: 2, color: INK, fontSize: 84, fontWeight: 700, letterSpacing: '-0.035em', lineHeight: 1.2 }, '퀴즈 정답 모음'),
   ]);
