@@ -24,11 +24,14 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
 """
 
 import datetime as dt
+import email.utils
 import html
 import json
 import os
 import re
 import sys
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -55,6 +58,7 @@ KINDS = [
     {"name": "캐시워크 돈버는퀴즈", "match": re.compile(r"캐시워크"), "query": "캐시워크 돈버는퀴즈 정답", "many": True},
     {"name": "신한 쏠퀴즈", "match": re.compile(r"쏠\s*퀴즈|쏠\s*야구"), "query": "신한 쏠퀴즈 정답", "many": False},
     {"name": "신한 SOL페이 퀴즈팡팡", "match": re.compile(r"퀴즈\s*팡팡"), "query": "", "many": False},
+    {"name": "신한 슈퍼SOL 출석퀴즈", "match": re.compile(r"출석\s*퀴즈"), "query": "", "many": False},
     {"name": "KB Pay 오늘의 퀴즈", "match": re.compile(r"KB\s*Pay|KB\s*페이|리브메이트", re.I), "query": "KB Pay 오늘의 퀴즈 정답", "many": False},
     {"name": "KB스타뱅킹 스타퀴즈", "match": re.compile(r"스타\s*퀴즈"), "query": "", "many": False},
 ]
@@ -63,13 +67,16 @@ AUTO_NOTE = "뉴스 자동 수집"  # 자동으로 모은 것의 표시 — 이�
 
 # 본문을 읽는 언론사의 공개 목록 (앞에 있는 곳을 먼저 믿는다). robots.txt 가 막지 않는 주소만 쓴다
 SOURCES = [
+    "https://www.wikitree.co.kr/news-sitemap.xml",
     "https://www.job-post.co.kr/rss/allArticle.xml",
     "https://www.bntnews.co.kr/rss/allArticle.xml",
     "https://www.bntnews.co.kr/article/list/bnt005000000",
     "https://www.cbci.co.kr/news/articleList.html?view_type=sm&sc_word=" + urllib.parse.quote("돈버는퀴즈"),
     "https://www.gametoc.co.kr/rss/allArticle.xml",
+    "https://www.vegannews.co.kr/news/search_result.html?search_and=1&search_exec=all&search_section=all&search=" + urllib.parse.quote("퀴즈 정답"),
 ]
-MAX_ARTICLES = 12  # 한 번에 여는 기사 수
+GATES = {"www.vegannews.co.kr": threading.Lock()}  # 한꺼번에 여러 장을 달라고 하면 거절하는 곳은 한 장씩 읽는다
+MAX_ARTICLES = 16  # 한 번에 여는 기사 수
 MAX_PAGE = 2_000_000  # 한 화면에서 읽는 최대 크기
 NEWS_RSS = "https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko"
 ANSWER_AFTER = re.compile(
@@ -232,13 +239,21 @@ def load_seeds(today: str) -> tuple[list[dict], list[str]]:
 
 
 # ── 공개 뉴스 피드 (실패해도 전혀 문제 없음) ─────────────────────────────────
-def fetch_news_titles(query: str, timeout: int = 6) -> list[str]:
+def fetch_news_titles(query: str, today: str, timeout: int = 6) -> list[str]:
+    """오늘(KST) 나온 기사의 제목만. 제목에는 해가 적혀 있지 않아 작년 같은 날 기사가 섞일 수 있다."""
     url = NEWS_RSS.format(query=urllib.parse.quote(query))
     status, body = http_request(url, headers={"Accept": "application/rss+xml, application/xml"}, timeout=timeout)
     if status != 200:
         return []
     titles = []
-    for m in re.finditer(r"<item\b.*?<title>(.*?)</title>", body, re.S):
+    for item in re.findall(r"<item\b.*?</item>", body, re.S):
+        m = re.search(r"<title>(.*?)</title>", item, re.S)
+        date = re.search(r"<pubDate>(.*?)</pubDate>", item)
+        try:
+            if not m or email.utils.parsedate_to_datetime(date.group(1)).astimezone(KST).date().isoformat() != today:
+                continue
+        except (AttributeError, TypeError, ValueError):
+            continue  # 날짜를 알 수 없으면 쓰지 않는다
         raw = m.group(1).strip()
         if raw.startswith("<![CDATA[") and raw.endswith("]]>"):
             raw = raw[9:-3]
@@ -263,9 +278,9 @@ def extract_answer(title: str) -> str | None:
 
 
 # ── 언론사 기사 본문 ─────────────────────────────────────────────────────────
-ARTICLE_LINK = re.compile(r'<a\b[^>]*href="([^"]*(?:/article/view/|articleView\.html\?idxno=)[^"]*)"[^>]*>(.*?)</a>', re.S)
+ARTICLE_LINK = re.compile(r'<a\b[^>]*href="([^"]*(?:/article/view/|articleView\.html\?idxno=|article\.html\?no=)[^"]*)"[^>]*>(.*?)</a>', re.S)
 PUBLISHED = re.compile(r'(?:article|dd):published_time"\s+content="(\d{4}-\d\d-\d\d)')
-BODY_START = re.compile(r'<(?:div|article)\b[^>]*(?:itemprop="articleBody"|class="body_wrap")[^>]*>')
+BODY_START = re.compile(r'<(?:div|article)\b[^>]*(?:itemprop="articleBody"|class="(?:body_wrap|article_body)")[^>]*>')
 BODY_END = re.compile(r"무단\s*전재|저작권자|관련\s*기사|기사제보")
 Q = "‘’'\"“”′`"
 QUOTED = rf"[{Q}]\s*([^{Q}\n]{{1,60}}?)\s*[{Q}]"
@@ -274,6 +289,8 @@ ANSWER_LINE = re.compile(rf"^정답은?\s*{QUOTED}")
 DASH_ANSWER = re.compile(r"^정답\s*[-:：]\s*(.{1,60})$")  # bnt 토스: 문제 이름 ↵ 정답 - 답
 CASHWALK = re.compile(rf"([^.。\n]{{2,60}}?)\s*(?:관련\s*)?(?:캐시워크\s*돈\s*버는\s*)?퀴즈의?\s*정답은\s*{QUOTED}\s*이?다")
 KB_PAY = re.compile(rf"KB\s*Pay\s*(?:리브메이트\s*)?오늘의\s*퀴즈\s*정답은\s*{QUOTED}", re.I)
+SECTION = re.compile(r"^(?:◆\s*(.{2,60})|(.{2,60}?)\s*정답)$")  # 비건뉴스 「◆ 퀴즈 이름」, 위키트리 「퀴즈 주제 정답」
+SECTION_ANSWER = re.compile(rf"정답은\s*(?:({QUOTED}(?:\s*,\s*{QUOTED})*)\s*(?:이다|다)\.|(\d[\d,.]*|[OX]|[^\s{Q}.,]{{2,20}}?)(?:이다|다)\.)")
 ASKED = re.compile(  # 게임톡: '이름' 관련 … 문제는 '문제'이다. … 정답은 [ 답 ]이다
     r"(?:['‘]([^'’\n]{2,40})['’]\s*관련\s*)?(토스\s*행운퀴즈|캐시워크\s*돈버는퀴즈)[^'‘\n]{0,20}문제는\s*['‘](.{5,300}?)['’]이다\..{0,40}?정답은\s*\[\s*([^\]\n]{1,60}?)\s*\]", re.S)
 
@@ -281,9 +298,19 @@ ASKED = re.compile(  # 게임톡: '이름' 관련 … 문제는 '문제'이다. 
 def plain(fragment: str) -> str:
     """HTML 조각 → 글자. 문단이 바뀌는 곳은 줄을 바꾼다."""
     fragment = re.sub(r"(?is)<(script|style|noscript)\b.*?</\1>", " ", fragment)
-    fragment = re.sub(r"(?i)<br\s*/?>|</(?:p|div|li|h\d|tr|td)>", "\n", fragment)
+    fragment = re.sub(r"(?i)<br\s*/?>|<h\d\b[^>]*>|</(?:p|div|li|h\d|tr|td|figcaption|figure)>", "\n", fragment)
     text = html.unescape(re.sub(r"<[^>]+>", "", fragment))
     return "\n".join(line for line in (re.sub(r"[ \t\r\xa0]+", " ", x).strip() for x in text.split("\n")) if line)
+
+
+def read_gently(url: str) -> str:
+    gate = GATES.get(urllib.parse.urlsplit(url).netloc)
+    if not gate:
+        return http_request(url, timeout=6)[1]
+    with gate:
+        body = http_request(url, timeout=6)[1]
+        time.sleep(0.7)
+        return body
 
 
 def kind_of(name: str) -> dict | None:
@@ -292,9 +319,12 @@ def kind_of(name: str) -> dict | None:
 
 def list_articles(url: str) -> list[tuple[str, str]]:
     """목록(RSS 또는 HTML)에서 (제목, 주소)를 뽑는다. 다른 사이트로 가는 주소는 버린다."""
-    _, body = http_request(url, timeout=6)
+    body = read_gently(url)
     host = urllib.parse.urlsplit(url).netloc
-    if "<item" in body[:MAX_PAGE]:
+    if "<news:title>" in body[:MAX_PAGE]:  # 뉴스 사이트맵
+        clean = lambda x: html.unescape(re.sub(r"<!\[CDATA\[|\]\]>", "", x)).strip()
+        pairs = [(clean(t), clean(u)) for u, t in re.findall(r"<url>\s*<loc>(.*?)</loc>.*?<news:title>(.*?)</news:title>", body, re.S)]
+    elif "<item" in body[:MAX_PAGE]:
         pairs = []
         for item in re.findall(r"<item\b[^>]*>(.*?)</item>", body, re.S):
             title = re.search(r"<title>(.*?)</title>", item, re.S)
@@ -310,7 +340,7 @@ def list_articles(url: str) -> list[tuple[str, str]]:
 
 def read_article(url: str, today: str) -> str:
     """오늘(KST) 나온 기사면 본문 글자, 아니면 빈 글자."""
-    _, page = http_request(url, timeout=6)
+    page = read_gently(url)
     published = PUBLISHED.search(page)
     start = BODY_START.search(page)
     if not published or published.group(1) != today or not start:
@@ -326,6 +356,7 @@ def parse_article(title: str, text: str) -> list[dict]:
 
     def add(kind: dict | None, topic: str, question: str, answer: str) -> None:
         answer = re.sub(r"\s+", " ", answer).strip(f" {Q}")
+        answer = re.sub(r"^([OX])\s*\(.*\)$", r"\1", answer)  # 「O(그렇다)」 → O
         if kind and answer and len(answer) <= MAX_PUBLIC_ANSWER and not REJECT_ANSWER.search(answer):
             found.append({"kind": kind["name"], "topic": topic.strip(f" {Q}"), "question": question.strip(), "answer": answer})
 
@@ -338,10 +369,25 @@ def parse_article(title: str, text: str) -> list[dict]:
         if dashed and len(line) <= 60 and KINDS[0]["match"].search(title):
             add(KINDS[0], line, "", dashed.group(1))
     if "캐시워크" in title:
-        for m in CASHWALK.finditer(text):
+        for m in CASHWALK.finditer(re.sub(r"(?m)^◆.*$", "", text)):  # 「◆」 소제목 아래는 아래쪽에서 읽는다
             # 끝난 문제와 일반 설명 문장은 뺀다
             if not re.match(r"\s*(?:종료된|이|해당)\s", m.group(1)) and "캐시워크" not in m.group(1):
                 add(KINDS[1], m.group(1), "", m.group(2))
+    # 소제목마다 한 문제: 소제목 바로 뒤 네 줄 안의 첫 정답만 쓴다
+    heads = [(i, m) for i, m in ((i, SECTION.match(line)) for i, line in enumerate(lines)) if m]
+    for (i, m), (stop, _) in zip(heads, [*heads[1:], (len(lines), None)]):
+        body = "\n".join(lines[i + 1 : min(stop, i + 5)]).split("참여 방법")[0]
+        got = SECTION_ANSWER.search(body)
+        head = m.group(1) or m.group(2)
+        # 「◆」 소제목은 그 자체가 퀴즈 이름이다. 주제만 적은 소제목은 기사 제목에서 종류를 읽는다
+        kind = kind_of(head) or (kind_of(title) if m.group(2) else None)
+        if not got or not kind:
+            continue
+        # 따옴표 없이 「○○이다」로 끝나면 「이」가 답의 글자인지 알 수 없어 쓰지 않는다
+        if got.group(1) is None and re.search(r"[가-힣]이다\.$", got.group(0)):
+            continue
+        quoted = re.findall(QUOTED, got.group(1)) if got.group(1) else [got.group(got.lastindex)]
+        add(kind, head if m.group(2) else "", "", ", ".join(quoted))
     for m in KB_PAY.finditer(text):
         add(kind_of("KB Pay"), "", "", m.group(1))
     for m in ASKED.finditer(text):
@@ -360,9 +406,10 @@ def same_quiz(a: dict, b: dict) -> bool:
     wa, wb = words(a), words(b)
     if answers(a) == answers(b):
         return True
-    # 한쪽이 답을 일부만 적은 것 (「하이오더」 와 「25, 하이오더」)
-    if set(wa) & set(wb) and (answers(a) < answers(b) or answers(b) < answers(a)):
-        return True
+    # 한쪽이 답을 일부만 적은 것 (「하이오더」 와 「25, 하이오더」). 이름이 달라도 겹친 답이 세 글자 넘는 말이면 같다고 본다
+    if answers(a) < answers(b) or answers(b) < answers(a):
+        if set(wa) & set(wb) or any(len(x) >= 3 and not x.isdigit() for x in answers(a) & answers(b)):
+            return True
     return bool(wa and wb) and (wa == wb or (wa[0] == wb[0] and len(set(wa) & set(wb)) * 2 > min(len(set(wa)), len(set(wb)))))
 
 
@@ -410,15 +457,24 @@ def collect_public(today: str, known: list[dict]) -> list[dict]:
             item = {**before, **item, "name": before["name"]}
         extras.append(item)
 
-    for (_, title), text in zip(chosen, bodies):
-        for q in parse_article(title, text):
+    parsed = [q for (_, title), text in zip(chosen, bodies) for q in parse_article(title, text)]
+    # 하루에 한 문제인 퀴즈의 답이 언론사마다 다르면 어느 쪽도 올리지 않는다 (틀린 답보다 빈칸이 낫다)
+    split: set[str] = set()
+    for kind in (k for k in KINDS if not k["many"]):
+        said = {re.sub(r"[\s,.]+", "", q["answer"]).lower() for q in parsed if q["kind"] == kind["name"]}
+        longest = max(said, key=len, default="")
+        if any(x not in longest for x in said):
+            split.add(kind["name"])
+            warn(f"{kind['name']} 답이 언론사마다 달라 올리지 않음: {' / '.join(sorted(said))}")
+    for q in parsed:
+        if q["kind"] not in split:
             offer(q["kind"], q["topic"], q["question"], q["answer"])
 
     for kind in KINDS:
-        if not kind["query"] or any(kind_of(it["name"]) is kind for it in [*known, *extras]):
+        if not kind["query"] or kind["name"] in split or any(kind_of(it["name"]) is kind for it in [*known, *extras]):
             continue
         strict = re.compile(rf"(?<!\d){month}\s*월\s*{day}\s*일")
-        for title in attempt(fetch_news_titles, kind["query"], f"뉴스 제목[{kind['name']}]", []):
+        for title in attempt(lambda word: fetch_news_titles(word, today), kind["query"], f"뉴스 제목[{kind['name']}]", []):
             # 다른 앱 정답이 앞에 오는 제목(「카카오뱅크 … 정답 ‘매주문’…토스 행운퀴즈도」)은 쓰지 않는다
             head = title.split("정답")[0]
             answer = extract_answer(title) if strict.search(title) and kind["match"].search(head) else None
