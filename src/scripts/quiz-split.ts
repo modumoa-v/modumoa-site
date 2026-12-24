@@ -10,6 +10,8 @@ export interface Place {
   col: string;
   row: string;
   wide: boolean;
+  /** 오른쪽 단을 혼자 쓰는 긴 묶음이 보여 줄 줄 수. 나머지는 「모두 보기」로 잇는다 */
+  show?: number;
 }
 const EVEN = 1.35;
 const sum = (list: { units: number }[]) => list.reduce((n, g) => n + g.units, 0);
@@ -22,7 +24,7 @@ const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : a);
 
 /**
  * 앱 묶음을 두 단에 나눈다. 두 단의 높이가 비슷해지는 쪽을 고르고, 어떻게 나눠도 한쪽이 비면
- * 가장 긴 묶음을 양쪽에 걸쳐 놓고(줄이 두 줄씩 나란히) 나머지로 다시 나눈다. 첫 묶음은 늘 왼쪽이다.
+ * 가장 긴 묶음을 오른쪽 단에 혼자 두고 왼쪽의 나머지와 같은 높이까지만 보인다(show). 나머지가 너무 짧으면 양쪽에 걸쳐 놓는다. 첫 묶음은 늘 왼쪽이다.
  * now: 지금 놓인 단. 새 정답이 더해져도 아직 고르면 묶음을 옮기지 않는다.
  */
 export function placeGroups(all: { key: string; units: number }[], now: Record<string, string> = {}): Record<string, Place> {
@@ -30,6 +32,7 @@ export function placeGroups(all: { key: string; units: number }[], now: Record<s
   let rest = shown;
   let left: typeof shown = [];
   let right: typeof shown = [];
+  let cap: { key: string; show: number; units: number } | undefined;
   const side = (n: string) => shown.filter((g) => now[g.key] === n);
   if (shown.length && side('1').length + side('2').length === shown.length && uneven(side('1'), side('2')) <= EVEN) {
     left = side('1');
@@ -46,7 +49,16 @@ export function placeGroups(all: { key: string; units: number }[], now: Record<s
       left = right = [];
       if (!rest.length) break;
       const top = rest.reduce((a, b) => (b.units > a.units ? b : a));
-      rest = rest.filter((g) => g !== top);
+      const others = rest.filter((g) => g !== top);
+      // 제목 3 · 모두 보기 2 를 빼고 한 줄에 2 씩
+      const show = Math.max(6, Math.floor((sum(others) - 5) / 2));
+      if (others.length && sum(others) >= 14 && top.units > 2 * show + 5) {
+        cap = { key: top.key, show, units: 2 * show + 5 };
+        left = others;
+        right = [{ key: top.key, units: cap.units }];
+        break;
+      }
+      rest = others;
     }
   }
   const out: Record<string, Place> = {};
@@ -54,8 +66,9 @@ export function placeGroups(all: { key: string; units: number }[], now: Record<s
   if (shown.length === 1 && shown[0].units <= 6) return { [shown[0].key]: { col: '1', row: '1', wide: false } };
   let line = 1;
   let paired = false;
+  const placed = new Set([...left, ...right].map((g) => g.key));
   for (const g of shown) {
-    if (!left.includes(g) && !right.includes(g)) {
+    if (!placed.has(g.key)) {
       out[g.key] = { col: '1 / -1', row: String(line++), wide: true };
     } else if (!paired) {
       // 두 단을 같은 칸 수로 쪼개 위아래 끝을 맞춘다
@@ -66,7 +79,7 @@ export function placeGroups(all: { key: string; units: number }[], now: Record<s
         let at = line;
         for (const x of list) {
           const span = (x.units * tracks) / total;
-          out[x.key] = { col, row: `${at} / span ${span}`, wide: false };
+          out[x.key] = { col, row: `${at} / span ${span}`, wide: false, show: x.key === cap?.key ? cap.show : undefined };
           at += span;
         }
       }
@@ -97,6 +110,8 @@ export const answersOf = (answer: string, app = ''): string[] => (app === '캐�
 
 /** 글자 폭의 어림: 한글 1, 숫자·영문 0.6, 띄어쓰기 0.3 */
 const widthOf = (v: string) => [...v].reduce((n, c) => n + (c === ' ' ? 0.3 : c < '\u0250' ? 0.6 : 1), 0);
+/** PC: 한 줄에 다 놓으면 넘칠 만큼 긴 답 묶음 — 글자를 조금 줄인다 */
+export const isFull = (answers: string[]) => answers.length > 1 && answers.reduce((n, v) => n + widthOf(v), 0) > 21;
 /** 한 줄에 셋 · 둘 · 하나를 놓을 때 한 칸에 들어가는 글자 수 */
 const ROOM = { 3: 6, 2: 9.5, 1: Infinity } as const;
 type Per = keyof typeof ROOM;

@@ -3,7 +3,7 @@
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
 import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
-import { PART_NAMES, answersOf, cellsOf, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf } from './quiz-split';
+import { PART_NAMES, answersOf, cellsOf, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -54,6 +54,7 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
       const many = answersOf(r.answer, app);
       if (many.length > 1) {
         cell.dataset.many = '';
+        cell.toggleAttribute('data-full', isFull(many));
         const cells = cellsOf(linesOf(many));
         cell.replaceChildren(
           ...many.flatMap((v, i) => {
@@ -167,6 +168,8 @@ if (box?.textContent && tpl) {
         el.style.setProperty('--col', p.col);
         el.style.setProperty('--row', p.row);
         el.toggleAttribute('data-wide', p.wide);
+        el.toggleAttribute('data-cap', p.show !== undefined);
+        el.querySelectorAll('[data-quiz-row]').forEach((row, i) => row.toggleAttribute('data-over', p.show !== undefined && i >= p.show));
       }
       const waiting = apps.filter((a) => !a.slots.length);
       text('#quiz-waiting [data-names]', waiting.map((a) => `${a.label}(${a.hint})`).join(' · '));

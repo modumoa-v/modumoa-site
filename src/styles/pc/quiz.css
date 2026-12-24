@@ -70,7 +70,7 @@
   .quiz-app [data-quiz-copy]:is([data-copied], :focus-visible) { color: var(--brand); opacity: 1; }
 
   /* 답이 여러 개인 퀴즈: 답마다 따로 누른다. 상자 없이 사이에 가는 선만 두어 다섯 개도 한 줄에 놓인다 */
-  .quiz-app [data-many] { --gap: 7px; display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--gap)); }
+  .quiz-app [data-many] { --gap: 7px; display: flex; flex-wrap: wrap; margin-left: calc(-1 * var(--gap)); clip-path: inset(-4px -4px -4px 1px); } /* 줄이 바뀌면 그 줄 맨 앞의 선은 잘려 보이지 않는다 */
   .quiz-app [data-many] > i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .quiz-app dd:has([data-many]) > [data-quiz-copy] { display: none; }
   .quiz-app dd:has([data-many]) { cursor: auto; }
@@ -80,6 +80,8 @@
 
   /* 전체 화면: 이름 | 정답 */
   .quiz-all { gap: 26px; }
+  .quiz-all [data-full] { --gap: 5px; }
+  .quiz-all [data-full] > [data-one] { font-size: 14.5px; }
   /* 묶음 제목은 앱의 색을 옅게 깐다 (높이는 밑줄 제목과 같다) */
   .quiz-all .quiz-app > h2:has(> [data-dot]) { height: 47px; padding: 0 14px; border: 0; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); }
   .quiz-all .quiz-app:not([hidden]) { display: flex; flex-direction: column; }
@@ -87,9 +89,10 @@
   .quiz-all [data-quiz-row] { --name: 42%; flex: auto; display: grid; grid-template-columns: 46% minmax(0, 1fr); align-items: center; gap: 16px; min-height: 51px; padding: 8px 2px; border-bottom: 1px solid var(--color-slate-200); }
   .quiz-all dt [data-q]:not([hidden]) { margin-top: 3px; font-size: 13.5px; }
 
-  /* 양쪽에 걸친 묶음이 여덟 개를 넘으면 여섯 개만 보이고 앱 화면으로 잇는다 */
+  /* 양쪽에 걸친 묶음이 여덟 개를 넘으면 여섯 개만, 오른쪽 단을 혼자 쓰는 묶음은 왼쪽과 같은 높이까지만 보이고 앱 화면으로 잇는다 */
+  .quiz-all [data-over] { display: none; }
   .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) [data-quiz-row]:nth-child(n + 7) { display: none; }
-  .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) > .quiz-more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 47px; margin-top: 12px; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); color: var(--color-slate-900); font-size: 16px; font-weight: 720; letter-spacing: -0.04em; }
+  .quiz-all :is([data-cap], [data-wide]:has([data-quiz-row]:nth-child(9))) > .quiz-more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 47px; margin-top: 12px; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); color: var(--color-slate-900); font-size: 16px; font-weight: 720; letter-spacing: -0.04em; }
   .quiz-all .quiz-app > .quiz-more:hover { color: var(--brand); }
   .quiz-more > [data-quiz-dots] { display: none; }
   .quiz-more::after { content: ''; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
@@ -116,10 +119,15 @@
   .quiz-all { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 48px; margin-bottom: -26px; }
   .quiz-all .quiz-app { grid-column: var(--col); grid-row: var(--row); margin-bottom: 26px; }
   .quiz-all [data-quiz-row] { grid-template-columns: var(--name) minmax(0, 1fr); }
-  .quiz-all [data-wide] [data-quiz-row] { --name: 36%; }
+  .quiz-all :is([data-wide], [data-cap]) [data-quiz-row] { --name: 36%; }
   /* 양쪽에 걸친 묶음은 줄을 두 줄씩 나란히 */
   .quiz-all [data-wide] dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
   .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-column: 1 / -1; grid-template-columns: calc((50% - 24px) * 0.36) minmax(0, 1fr); }
+}
+@media (1160px <= width < 1290px) {
+  .quiz-all [data-one] { font-size: 15.5px; }
+  .quiz-all [data-full] { --gap: 4px; }
+  .quiz-all [data-full] > [data-one] { font-size: 13.5px; }
 }
 @media (640px <= width < 1160px) {
   .quiz-all { column-gap: 32px; }
@@ -128,9 +136,11 @@
 @media (976px <= width < 1160px) {
   .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-template-columns: calc((50% - 16px) * 0.32) minmax(0, 1fr); }
   .quiz-all [data-quiz-row] { gap: 12px; }
-  .quiz-all [data-wide] [data-quiz-row] { --name: 32%; }
+  .quiz-all :is([data-wide], [data-cap]) [data-quiz-row] { --name: 32%; }
   .quiz-all [data-many] { --gap: 4.5px; }
   .quiz-all [data-one] { font-size: 14.5px; }
+  .quiz-all [data-full] { --gap: 3px; }
+  .quiz-all [data-full] > [data-one] { font-size: 12.5px; }
   .quiz-all dt :is([data-t], [data-p]) { font-size: 14.5px; }
   .quiz-all [data-a] { font-size: 18px; }
 }
