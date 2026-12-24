@@ -131,7 +131,7 @@ if (box?.textContent && tpl) {
     checkedAt = Date.now();
     const mineTurn = ++turn;
     try {
-      // 폰은 QuizHead 가 먼저 불러 둔 것을 쓴다
+      // QuizHead 가 먼저 불러 둔 것을 쓴다
       const w = window as { quizFeed?: Promise<Response> };
       const first = w.quizFeed;
       delete w.quizFeed;
