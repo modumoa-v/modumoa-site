@@ -9,7 +9,7 @@ import { won } from '../lib/calc';
 /**
  * 금융 비교·계산기로 넘기는 블록.
  * - affiliates.json 에 맞는 제휴 안내가 있으면 「제휴」 표시와 함께 먼저 보여 준다.
- * - PC·태블릿은 열 때마다 세 장의 순서와 내용(각 TOP 3 중 하나)이 바뀐다. 색은 BaseLayout 이 무작위로 고른다.
+ * - 열 때마다 세 장의 순서와 내용(각 TOP 3 중 하나)이 바뀐다. PC·태블릿의 색은 BaseLayout 이 무작위로 고른다.
  * - 없으면 사이트 안의 비교표·계산기로 연결한다. 샘플 데이터인 동안은 수치를 쓰지 않는다.
  */
 interface Props {
@@ -25,9 +25,9 @@ const parking = PARKING_IS_SAMPLE ? [] : rankParking(10000000).slice(0, 3);
 const cards = CARDS_IS_SAMPLE ? [] : activeCards(BUILD_DATE).slice(0, 3);
 const topParking = parking[0];
 const topCard = cards[0];
-// 열 때마다 바꿔 끼울 내용: n 은 큰 글자, s 는 아래 설명, h 는 주소
-const parkingAlts = parking.map((p) => ({ n: won(p.perDay), s: [`${p.bank} ${p.product}`] }));
-const cardAlts = cards.map((x) => ({ n: won(x.cashback), s: [issuerAndName(x.issuer, x.name)] }));
+// 열 때마다 바꿔 끼울 내용: n 은 큰 글자, s 는 아래 설명, o 는 폰의 작은 글자(어디 것인지), h 는 주소
+const parkingAlts = parking.map((p) => ({ n: won(p.perDay), s: [`${p.bank} ${p.product}`], o: p.bank }));
+const cardAlts = cards.map((x) => ({ n: won(x.cashback), s: [issuerAndName(x.issuer, x.name)], o: x.issuer }));
 const calcAlts = [
   { n: '연봉 실수령액', s: ['세금·4대 보험 뺀 월급'], h: '/calc/salary/' },
   { n: '예금·적금 이자', s: ['세금 떼고 받는 금액'], h: '/calc/interest/' },
@@ -43,11 +43,11 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
 
   <div class="deal-money mt-1.5 grid">
     <a href="/parking/" data-alts={JSON.stringify(parkingAlts)} class="max-sm:border-t max-sm:border-slate-200 max-sm:py-3 max-sm:transition max-sm:hover:border-emerald-300">
-      <span class="text-xs font-bold text-emerald-700 sm:text-slate-900"><svg class="money-icon max-sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 10-5 10 5v1H2zM5 12v6m4.7-6v6m4.6-6v6m4.7-6v6M2 21h20" /></svg>파킹통장{topParking ? <><span class="sm:hidden"> 금리 비교</span><span class="max-sm:hidden"> 1,000만 원</span></> : ' 금리 비교'}</span>
+      <span class="text-xs font-bold text-emerald-700 sm:text-slate-900"><svg class="money-icon max-sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m2 8 10-5 10 5v1H2zM5 12v6m4.7-6v6m4.6-6v6m4.7-6v6M2 21h20" /></svg>파킹통장{topParking ? <><span class="sm:hidden"> · <span data-m="o">{topParking.bank}</span></span><span class="max-sm:hidden"> 1,000만 원</span></> : ' 금리 비교'}</span>
       <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900">
         {topParking ? (
           <>
-            <span class="whitespace-nowrap sm:hidden">1,000만 원 맡기면</span> <span class="whitespace-nowrap sm:hidden">하루 {won(topParking.perDay)}원</span><span class="whitespace-nowrap max-sm:hidden">하루 <span class="figure">{won(topParking.perDay)}</span><span class="won">원</span></span>
+            <span class="whitespace-nowrap sm:hidden">1,000만 원 맡기면</span> <span class="whitespace-nowrap sm:hidden">하루 <span data-m="n">{won(topParking.perDay)}</span>원</span><span class="whitespace-nowrap max-sm:hidden">하루 <span class="figure">{won(topParking.perDay)}</span><span class="won">원</span></span>
           </>
         ) : (
           '내 금액으로 금리 순위 보기'
@@ -57,14 +57,14 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
       <span class="deal-go max-sm:hidden"><span>비교표</span><b>보기</b></span>
     </a>
     <a href="/cards/" data-alts={JSON.stringify(cardAlts)} class="max-sm:border-t max-sm:border-slate-200 max-sm:py-3 max-sm:transition max-sm:hover:border-sky-300">
-      <span class="text-xs font-bold text-sky-700 sm:text-slate-900"><svg class="money-icon max-sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.5" /><path d="M2 9.5h20M6 15h4" /></svg>{cardMonth}월 카드 캐시백</span>
-      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900">{topCard ? <><span class="sm:hidden">최대 {won(topCard.cashback)}원 캐시백</span><span class="max-sm:hidden">최대 <span class="figure">{won(topCard.cashback)}</span><span class="won">원</span></span></> : '신규 발급 캐시백 한눈에'}</span>
+      <span class="text-xs font-bold text-sky-700 sm:text-slate-900"><svg class="money-icon max-sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4.5" width="20" height="15" rx="2.5" /><path d="M2 9.5h20M6 15h4" /></svg>{cardMonth}월 카드 캐시백{topCard && <span class="sm:hidden"> · <span data-m="o">{topCard.issuer}</span></span>}</span>
+      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900">{topCard ? <><span class="sm:hidden">최대 <span data-m="n">{won(topCard.cashback)}</span>원 캐시백</span><span class="max-sm:hidden">최대 <span class="figure">{won(topCard.cashback)}</span><span class="won">원</span></span></> : '신규 발급 캐시백 한눈에'}</span>
       <span class="deal-sub max-sm:hidden">{topCard ? issuerAndName(topCard.issuer, topCard.name) : '이용 조건·연회비·마감일 비교'}</span>
       <span class="deal-go max-sm:hidden"><span>캐시백 표</span><b>보기</b></span>
     </a>
     <a href="/calc/" data-alts={JSON.stringify(calcAlts)} class="max-sm:border-t max-sm:border-slate-200 max-sm:py-3 max-sm:transition max-sm:hover:border-violet-300">
       <span class="text-xs font-bold text-violet-700 sm:text-slate-900"><svg class="money-icon max-sm:hidden" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2.5" /><path d="M8 7h8M8 12h.1m3.9 0h.1m3.9 0h.1M8 16.5h.1m3.9 0h.1m3.9 0h.1" stroke-width="2.2" /></svg>계산기</span>
-      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900"><span class="sm:hidden">세후 이자·지원금 바로 계산</span><span class="formula max-sm:hidden">{calcAlts[0].n}</span></span>
+      <span class="mt-0.5 block text-[15px] font-extrabold text-slate-900"><span class="sm:hidden" data-m="n">{calcAlts[0].n}</span><span class="formula max-sm:hidden">{calcAlts[0].n}</span></span>
       <span class="deal-sub max-sm:hidden">{calcAlts[0].s[0]}</span>
       <span class="deal-go max-sm:hidden"><span>계산기</span><b>보기</b></span>
     </a>
@@ -73,7 +73,6 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
     // 그려지기 전에 순서와 내용을 정한다 (뜬 뒤에 바뀌어 들썩이지 않게)
     (function () {
       var box = document.currentScript.previousElementSibling;
-      if (!matchMedia('(min-width: 640px)').matches) return;
       var list = [].slice.call(box.children);
       list.forEach(function (a) {
         var alts = JSON.parse(a.dataset.alts || '[]');
@@ -81,6 +80,7 @@ const cardMonth = Number(CARDS.month.split('-')[1]);
         if (!x) return;
         if (x.h) a.setAttribute('href', x.h);
         a.querySelector('.figure, .formula').textContent = x.n;
+        a.querySelectorAll('[data-m]').forEach(function (m) { m.textContent = x[m.dataset.m]; });
         var sub = a.querySelector('.deal-sub');
         sub.textContent = '';
         x.s.forEach(function (t, i) {
