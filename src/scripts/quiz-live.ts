@@ -59,8 +59,7 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
       return el;
     }),
   );
-  const n = $('[data-quiz-n]', group);
-  if (n) n.textContent = String(rows.length);
+  for (const n of group.querySelectorAll('[data-quiz-n]')) n.textContent = String(rows.length);
   const l = $('[data-quiz-label]', group);
   if (l && label) l.textContent = label;
 }

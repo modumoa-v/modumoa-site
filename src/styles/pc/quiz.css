@@ -81,6 +81,12 @@
   .quiz-all [data-quiz-row] { flex: auto; display: grid; grid-template-columns: 46% minmax(0, 1fr); align-items: center; gap: 16px; min-height: 51px; padding: 8px 2px; border-bottom: 1px solid var(--color-slate-200); }
   .quiz-all dt [data-q]:not([hidden]) { margin-top: 3px; font-size: 13.5px; }
 
+  /* 양쪽에 걸친 묶음이 여덟 개를 넘으면 여섯 개만 보이고 앱 화면으로 잇는다 */
+  .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) [data-quiz-row]:nth-child(n + 7) { display: none; }
+  .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) > .quiz-more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 47px; margin-top: 12px; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); color: var(--color-slate-900); font-size: 16px; font-weight: 720; letter-spacing: -0.04em; }
+  .quiz-all .quiz-app > .quiz-more:hover { color: var(--brand); }
+  .quiz-more::after { content: ''; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
+
   /* 추천: 홈과 같은 티켓 세 장 */
   .quiz-page .quiz-picks { margin-top: 38px; padding: 0; border: 0; border-radius: 0; background: none; }
   .quiz-page .quiz-picks > h2 { font-size: 22px; font-weight: 805; line-height: 30px; letter-spacing: -0.045em; }
@@ -110,9 +116,9 @@
 @media (640px <= width < 1160px) {
   .quiz-all { column-gap: 32px; }
   .quiz-all [data-wide] dl { column-gap: 32px; }
-  .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-template-columns: calc((50% - 16px) * 0.42) minmax(0, 1fr); }
 }
 @media (976px <= width < 1160px) {
+  .quiz-all [data-wide] [data-quiz-row]:last-child:nth-child(odd) { grid-template-columns: calc((50% - 16px) * 0.42) minmax(0, 1fr); }
   .quiz-all [data-quiz-row] { gap: 12px; }
   .quiz-all dt :is([data-t], [data-p]) { font-size: 14.5px; }
   .quiz-all [data-a] { font-size: 18px; }
