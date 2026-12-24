@@ -11,5 +11,6 @@ const PICS: Record<string, string> = {
   'unclaimed-refund-check': 'wallet2',
   'parking-account-choice': 'pay',
   'deposit-interest-tax': 'gold',
+  'hometown-donation': 'donation',
 };
 export const guidePic = (id: string): string => PICS[id] ?? 'book';
