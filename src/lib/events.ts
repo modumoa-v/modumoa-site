@@ -272,7 +272,7 @@ export function dealNotes(it: EventItem): string[] {
   const t = it.tags;
   return [
     ...(!t.includes('로그인필요') && !t.includes('무로그인') ? ['로그인이 필요한지는 원문 공지에서 확인하세요.'] : []),
-    ...(t.includes('고보상') ? ['5만 원을 넘는 경품은 제세공과금(22%)이 발생할 수 있습니다. 누가 부담하는지는 주최사 공지에 따릅니다.'] : []),
+    ...(t.includes('고보상') || (['공모전', '좌담회·실물'].includes(it.category) && rewardValue(it.reward) >= 50000) ? ['5만 원을 넘는 경품은 제세공과금(22%)이 발생할 수 있습니다. 누가 부담하는지는 주최사 공지에 따릅니다.'] : []),
   ];
 }
 

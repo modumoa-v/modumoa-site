@@ -95,10 +95,11 @@ export const isEasy = (it) => ['간단', '쉬움'].includes(levelOf(it));
  * 화면에서 쓰는 태그 — 원본의 난이도 태그를 떼고 levelOf 로 정한 하나를 붙인다.
  * 「무로그인」은 난이도가 아니라 로그인이 필요 없다는 표시로만 남긴다 (모아보기 /events/no-login/ 이 쓴다).
  * 좌담회 모집 글에 붙은 「무로그인」·「실물」은 맞지 않아 바꾼다.
+ * 공모전 상금과 좌담회 사례비는 응모해서 뽑히는 경품이 아니므로 「고보상」에 넣지 않는다.
  * @param {Item} it @returns {string[]}
  */
 export const tagsOf = (it) => {
-  const drop = [...RETIRED_TAGS, ...LEVELS, ...(isRecruit(it) ? ['무로그인'] : [])];
+  const drop = [...RETIRED_TAGS, ...LEVELS, ...(isRecruit(it) ? ['무로그인'] : []), ...(isRecruit(it) || ['공모전', '좌담회·실물'].includes(it.category) ? ['고보상'] : [])];
   const rest = it.tags.filter((t) => !drop.includes(t)).map((t) => (t === '실물' && isRecruit(it) ? '현금' : t));
   return [...new Set([...rest, levelOf(it)])];
 };
