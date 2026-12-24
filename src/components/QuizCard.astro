@@ -42,11 +42,11 @@ const { label, rows, color, group, hidden = false, limit = Infinity, href, place
   </h2>
   <slot />
   <dl class="divide-y divide-slate-100" data-quiz-rows>{markRuns(rows.slice(0, limit), app).map((r) => <QuizRow row={r} app={app} ask={Boolean(fold)} />)}</dl>
-  {/* 전체 화면에서 정답이 많은 앱: 폰은 네 개씩 옆으로 넘기고, PC 는 여섯 개만 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
+  {/* 전체 화면에서 정답이 많은 앱: 여섯 개만 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
   {href && (
     <a href={href} class="quiz-more hidden" style={color && `--app:${color}`} data-label={`퀴즈 모두 보기 ${label}`}>
       <span data-quiz-dots aria-hidden="true" />
-      <span><span class="max-sm:hidden">{app} 정답 </span><span data-quiz-n>{rows.length}</span>개 모두 보기</span>
+      <span>{app} 정답 <span data-quiz-n>{rows.length}</span>개 모두 보기</span>
     </a>
   )}
   {rows.length > limit && (
