@@ -47,7 +47,8 @@ const eventQuiz = ACTIVE_ITEMS.filter(hasAnswer);
 const eventQuizToday = eventQuiz.filter((it) => it.deadline === BUILD_DATE).length;
 
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${formatMonthDay(BUILD_DATE)}`;
-const title = `토스·캐시워크·신한·KB 퀴즈 정답 모음 (${fullDate})`;
+// 찾는 말을 앞에 두고, 날짜는 정답이 마지막으로 올라온 날을 적는다
+const title = `오늘의 퀴즈 정답 ${appDateLabel || formatMonthDay(BUILD_DATE)} — 토스·캐시워크·신한·KB`;
 const description =
   `${fullDate} 토스 행운퀴즈·캐시워크 돈버는퀴즈·신한 쏠·KB 등 앱테크 퀴즈 정답을 앱별로 정리했습니다.` +
   (answered.length ? ` 확인된 정답 ${answered.length}개(${appDateLabel} 기준).` : '') +
@@ -88,7 +89,7 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout brandFirst title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" jsonLd={jsonLd}>
+<BaseLayout title={title} description={description} path={path} tab="quiz" ogImage="/og/page/quiz.png" jsonLd={jsonLd}>
   <div class="page-content quiz-page mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <QuizHead trail={trail} date={fullDate} name="오늘의 퀴즈" basis={app ? basisText(app.date, BUILD_DATE) : ''} source={sourcePostId ? `/daily/${sourcePostId}/#app-quiz` : undefined} />
 

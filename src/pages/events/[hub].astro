@@ -41,7 +41,8 @@ const answers = items.filter(hasAnswer).length;
 
 // 퀴즈 모아보기는 「정답이 확인된 건수」를 앞세운다 (정답 없는 퀴즈까지 정답 건수로 세지 않는다)
 const headCount = asRows ? answers : count;
-const title = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel} ${hub.keyword}`;
+// 퀴즈 이벤트는 며칠씩 이어져 그날 날짜가 뜻이 없다. 날마다 바뀌는 앱 퀴즈(/quiz/)와 제목도 겹치지 않게 한다
+const title = asRows ? hub.heading : `${BUILD_DATE.slice(0, 4)}년 ${dateLabel} ${hub.keyword}`;
 const stats = [
   asRows ? `${dateLabel} 기준 퀴즈 ${count}건` : `${dateLabel} 기준 ${count}건`,
   hub.slug !== 'today' && closingToday > 0 ? `오늘 마감 ${closingToday}건` : '',

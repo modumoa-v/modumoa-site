@@ -33,7 +33,8 @@ const hasMain = name === app.main;
 const feed = { mode: app.key, date: today?.date ?? '', updatedAt: UPDATED_AT, items: (today?.slots ?? []).map(({ name, question, answer, note }) => ({ name, question, answer, note })) };
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${formatMonthDay(BUILD_DATE)}`;
 // 찾는 말(앱 이름)을 앞에 둔다 — 검색 결과에서 긴 제목은 뒤가 잘린다
-const title = `${name} 정답 ${fullDate}`;
+// 날짜는 정답이 마지막으로 올라온 날. 오늘 정답이 없는데 오늘 날짜를 적으면 들어온 사람이 헛걸음한다
+const title = `${quizName(app, days[0]?.slots ?? [])} 정답 ${formatMonthDay(days[0]?.date ?? BUILD_DATE)}`;
 const kinds = [...new Set(days.flatMap((d) => d.slots).map((q) => q.name.split(' — ')[0].replace(/\s*\(?(오전|오후)\)?$/, '').trim()))].slice(0, 3);
 const description = `${fullDate} ${name} 정답${today ? ` ${today.slots.length}개를 확인했습니다` : '은 아직 올라오지 않았습니다'}. ${kinds.join(', ')} 정답을 날짜별로 볼 수 있습니다.`;
 // 정답이 일주일 넘게 없으면 빈 화면이 검색에 걸리지 않게 한다
