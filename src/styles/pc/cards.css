@@ -8,7 +8,6 @@
   .cards-closing b { padding: 2px 7px; border-radius: 5px; background: var(--color-slate-900); color: var(--paper); font-size: 13px; line-height: 1.45; letter-spacing: 0; }
 
   .cards-table {
-    --ink: #232320;
     --line: 1px solid var(--color-slate-200);
     --rank: 7%;
     --height: 68px;
@@ -88,9 +87,9 @@
     right: 3.5%;
     width: 8%;
     height: 60%;
-    background: repeating-linear-gradient(#232320 0 2px, transparent 2px 4px, #232320 4px 5px, transparent 5px 7px, #232320 7px 11px, transparent 11px 12px, #232320 12px 13px, transparent 13px 16px, #232320 16px 18px, transparent 18px 19px, #232320 19px 20px, transparent 20px 22px, #232320 22px 25px, transparent 25px 28px);
+    background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 7px, var(--ink) 7px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px, var(--ink) 16px 18px, transparent 18px 19px, var(--ink) 19px 20px, transparent 20px 22px, var(--ink) 22px 25px, transparent 25px 28px);
   }
-  .cards-item.is-top .cards-top > div > p > span:first-child { top: 10%; width: var(--cut); height: 80%; border-right: 1px dashed #23232066; font-size: clamp(34px, 4vw, 56px); font-weight: 850; }
+  .cards-item.is-top .cards-top > div > p > span:first-child { top: 10%; width: var(--cut); height: 80%; border-right: 1px dashed color-mix(in srgb, var(--ink) 40.0%, transparent); font-size: clamp(34px, 4vw, 56px); font-weight: 850; }
   .is-top .cards-issuer { color: var(--ink); }
   .is-top .cards-issuer.is-in-name { display: none; }
   .is-top h2 { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(13px, 1.34vw, 18px); font-weight: 720; line-height: 1.25; letter-spacing: -0.035em; }

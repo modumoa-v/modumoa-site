@@ -29,7 +29,7 @@ const topCard = cards[0];
 const parkingAlts = parking.map((p) => ({ n: won(p.perDay), s: [`${p.bank} ${p.product}`], o: p.bank }));
 const cardAlts = cards.map((x) => ({ n: won(x.cashback), s: [issuerAndName(x.issuer, x.name)], o: x.issuer }));
 const calcAlts = [
-  { n: '연봉 실수령액', s: ['세금·4대 보험 뺀 월급'], h: '/calc/salary/' },
+  { n: '연봉 실수령액', s: ['세금·4대 보험 뺀 월급 실수령액'], h: '/calc/salary/' },
   { n: '예금·적금 이자', s: ['세금 떼고 받는 금액'], h: '/calc/interest/' },
   { n: '육아휴직 급여', s: ['휴직 중 달마다 받는 급여'], h: '/calc/parental-leave/' },
 ];

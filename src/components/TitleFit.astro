@@ -1,0 +1,18 @@
+---
+/**
+ * 글 제목(h1) 바로 뒤에 둔다. 한 줄에 아슬아슬하게 맞는 제목은 글꼴이 바뀌는 순간 두 줄이 되어 아래가 밀린다.
+ * 그런 제목만 그리기 전에 미리 두 줄로 정해 둔다 (폰은 제목을 따로 나누므로 하지 않는다).
+ */
+---
+
+<script is:inline>
+  (function (h) {
+    if (innerWidth < 640) return;
+    h.style.whiteSpace = 'nowrap';
+    var r = document.createRange();
+    r.selectNodeContents(h);
+    var fit = r.getBoundingClientRect().width / h.clientWidth;
+    h.style.whiteSpace = '';
+    if (fit > 0.96 && fit < 1.04) h.style.paddingRight = '8%';
+  })(document.currentScript.previousElementSibling);
+</script>

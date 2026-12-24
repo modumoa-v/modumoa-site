@@ -195,8 +195,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             const rank = (it) => (done.has(it.id) ? 1 : it.deadline < today ? 2 : 0);
             const mine = pick(saved).sort((a, b) => rank(a) - rank(b) || a.deadline.localeCompare(b.deadline));
             const rows = (items, inDone) => items.map((it) => row(it, saved.has(it.id), done.has(it.id), inDone));
-            fill('list-saved', rows(mine, false), text || '찜한 이벤트가 없습니다. 이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
-            fill('list-done', rows([...wait, ...rest], true), text || '완료한 이벤트가 없습니다. 참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
+            fill('list-saved', rows(mine, false), text || '찜한 이벤트가 없습니다.\n이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
+            fill('list-done', rows([...wait, ...rest], true), text || '완료한 이벤트가 없습니다.\n참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
             root.removeAttribute('data-wait');
           };
           window.myRecords = { draw, first: null };

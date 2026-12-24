@@ -340,6 +340,20 @@ const LEVEL_HELP: Record<string, string> = {
   </div>
 
   <HomePicks picks={picks} />
+  <script is:inline>
+    // 사무용 화면(PC): 추천을 왼쪽 메뉴 아래로 옮긴다. 끄면 제자리로 (styles/office.css)
+    (function () {
+      var picks = document.getElementById('home-picks'), side = document.getElementById('home-side'), spot = document.currentScript, wide = matchMedia('(width >= 1024px)');
+      window.officePicks = function () {
+        if (!picks) return;
+        var on = wide.matches && !!document.documentElement.dataset.office;
+        if (on && picks.parentNode !== side) side.append(picks);
+        else if (!on && picks.parentNode === side) spot.before(picks);
+      };
+      officePicks();
+      wide.addEventListener('change', officePicks);
+    })();
+  </script>
 
   <!-- 목록 -->
   <section class="event-results mx-auto mt-2.5 max-w-site px-4 sm:mt-3 sm:px-6" aria-label="이벤트 목록">
@@ -404,6 +418,7 @@ const LEVEL_HELP: Record<string, string> = {
       } catch (e) {}
     </script>
     <div id="home-list">
+    <div class="office-th" aria-hidden="true"><span>경품·보상</span><span>이벤트명 · 주최</span><span>참여 방법</span><span>마감</span><span>찜·완료</span></div>
     <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       <script is:inline define:vars={{ size: LIST.pageSize }}>
         // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 보이는 네 번째 카드 뒤로 (옮기기 전에는 global.css 가 감춰 둔다).

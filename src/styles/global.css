@@ -718,6 +718,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 /* 사이트 색 — 따뜻한 종이색 바탕에 주홍 하나. 화면마다 쓰는 회색·초록 클래스를 여기서 한꺼번에 바꾼다 */
 :root {
   --paper: #fffefa;
+  --ink: #232320;
   --brand: #e74724;
   --brand-ink: #b93215;
   --brand-soft: #fff1ea;
@@ -778,7 +779,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     height: 46px;
     border-radius: 7px;
     background: var(--tint);
-    color: #232320;
+    color: var(--ink);
     mask: radial-gradient(circle at left, transparent 3.7px, #000 4.4px) left / 52% 100% no-repeat, radial-gradient(circle at right, transparent 3.7px, #000 4.4px) right / 52% 100% no-repeat;
   }
   .ec-tile svg { width: 26px; height: 26px; }
@@ -839,7 +840,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .event-card .save-toggle > [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .event-card .mark-btn::before { inset: -8px -3px; }
   .save-toggle:is([aria-pressed='true'], :hover) { color: var(--brand); }
-  .event-card .done-toggle[aria-pressed='true'] { border-color: #232320; background: #232320; color: #fff; }
+  .event-card .done-toggle[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; }
 
   #title-line h1 > span { background: none; color: inherit; }
   #title-line h1 > span:last-of-type { color: var(--brand); }
@@ -878,7 +879,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #active-chips button { border-color: color-mix(in srgb, var(--brand) 35%, transparent); background: color-mix(in srgb, var(--brand) 9%, transparent); color: var(--brand); }
 
   /* 추천 쿠폰. --bars 는 티켓의 바코드 */
-  :root { --bars: repeating-linear-gradient(90deg, #232320 0 2px, transparent 2px 4px, #232320 4px 5px, transparent 5px 7px, #232320 7px 11px, transparent 11px 12px, #232320 12px 13px, transparent 13px 16px, #232320 16px 18px, transparent 18px 19px, #232320 19px 20px, transparent 20px 22px, #232320 22px 25px, transparent 25px 28px, #232320 28px 29px, transparent 29px 31px); }
+  :root { --bars: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 7px, var(--ink) 7px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px, var(--ink) 16px 18px, transparent 18px 19px, var(--ink) 19px 20px, transparent 20px 22px, var(--ink) 22px 25px, transparent 25px 28px, var(--ink) 28px 29px, transparent 29px 31px); }
   .coupons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 14px; }
   .coupon:not([hidden]) {
     --stub: 23%;
@@ -890,21 +891,21 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     min-height: calc(112px + 2.5 * var(--name));
     border-radius: 13px;
     background: var(--tint);
-    color: #232320;
+    color: var(--ink);
   }
   .coupon::before, .coupon::after { content: ''; position: absolute; right: calc(var(--stub) - 9px); width: 18px; height: 18px; border-radius: 50%; background: var(--paper); pointer-events: none; }
   .coupon::before { top: -9px; }
   .coupon::after { bottom: -9px; }
   .coupon > p:first-child { grid-area: 1 / 1; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; padding: 25px 0 0 24px; }
-  .coupon > p:first-child span { color: #232320; font-size: 14px; }
-  .coupon > p:first-child [data-dday] { padding: 3px 8px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 13px; }
+  .coupon > p:first-child span { color: var(--ink); font-size: 14px; }
+  .coupon > p:first-child [data-dday] { padding: 3px 8px; border-radius: 5px; background: var(--ink); color: var(--tint); font-size: 13px; }
   /* 세 줄이 어느 티켓에서나 같은 높이: 남은 날·찜 / 이름·명수 / 주최·바코드. 한 줄 이름은 두 줄 자리의 가운데에 둔다 */
   .coupon > h3 { grid-area: 2 / 1; padding: 10px 14px 25px 24px; }
   .coupon > h3 a { display: grid; grid-template-rows: calc(2.5 * var(--name)) auto; align-items: center; row-gap: 6px; }
   .coupon > h3 span:first-child { margin: 0; color: inherit; font-size: var(--name); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; }
-  .coupon > h3 span + span { display: block; margin: 0; overflow: hidden; color: #232320d9; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+  .coupon > h3 span + span { display: block; margin: 0; overflow: hidden; color: color-mix(in srgb, var(--ink) 85.1%, transparent); font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
   .coupon:hover > h3 span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-  .cp-stub { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--stub); padding-bottom: 12px; border-left: 1.5px dashed #23232055; line-height: 1.2; }
+  .cp-stub { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--stub); padding-bottom: 12px; border-left: 1.5px dashed color-mix(in srgb, var(--ink) 33.33%, transparent); line-height: 1.2; }
   /* 명수는 경품 이름과 같은 크기로, 이름의 가운데 높이에 둔다 */
   .cp-stub b { position: absolute; top: calc(50% + 3.5px); left: 0; right: 0; translate: 0 -50%; font-size: var(--name); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; text-align: center; white-space: nowrap; }
   .cp-stub b[data-long] { padding-inline: 4px; font-size: clamp(13px, 1.25vw, 17px); white-space: normal; overflow-wrap: anywhere; }
@@ -922,10 +923,10 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 
 /* 추천 티켓의 찜: 펀치로 뚫는 자리인 오른쪽 위 구석 */
 @media (width >= 640px) {
-  .cp-save { position: absolute; z-index: 1; top: 7px; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: #232320; }
+  .cp-save { position: absolute; z-index: 1; top: 7px; right: 7px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; color: var(--ink); }
   .cp-save svg { width: 24px; height: 24px; fill: none; }
-  .cp-save:hover svg { fill: #23232022; }
-  .cp-save[aria-pressed='true'] svg { fill: var(--paper); stroke: var(--paper); }
+  .cp-save:hover svg { fill: color-mix(in srgb, var(--ink) 13.33%, transparent); }
+  .cp-save[aria-pressed='true'] svg { fill: var(--paper); color: var(--paper); }
 }
 @media (640px <= width < 760px) {
   .coupon > p:first-child > span:first-child { display: none; }
@@ -998,6 +999,8 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #home-list { grid-area: list; min-width: 0; }
   #event-grid { margin: 0; }
   #home-side { grid-area: side; position: sticky; top: 85px; align-self: start; }
+  /* 휠을 내리면 목록의 마지막 줄에서 멈춘다 (「더 보기」 단추 높이만큼 덜 내려간다) */
+  #home-board:has(#more-wrap:not([hidden])) > #top-panel #home-side { margin-bottom: 74px; }
   #home-side h2 { height: 52px; border-bottom: 2px solid var(--color-slate-900); font-size: 19px; font-weight: 800; line-height: 38px; }
   #home-side h3 { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--color-slate-200); font-size: 17px; font-weight: 765; }
   :is(#quick-chips, #prize-chips) { display: grid; padding: 9px 0 0; }
@@ -1041,4 +1044,10 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   :is(.hit, a.daily-more, .daily-apptech, .calc-next a, .deal-head > a, .deal-back > a, .quiz-picks > a, .quiz-src, .index-other > p > a)::after { content: ''; position: absolute; inset: -11px -12px; }
   .deal-tags > a::after { content: ''; position: absolute; inset: -8px -2px; }
   nav[aria-label='현재 위치'] a:not(#way-back) { padding-block: 12px; }
+}
+/* 폰에서도 좁은 두 곳(메인 「가이드 전체」, 퀴즈 맨 아래 링크)은 눌리는 범위만 넓힌다 */
+@media (width < 640px) {
+  .hit { position: relative; }
+  .hit::after { content: ''; position: absolute; inset: -13px -10px; }
+  .quiz-page p > a.font-bold { padding-block: 11px; }
 }

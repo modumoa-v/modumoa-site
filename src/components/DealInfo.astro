@@ -53,7 +53,7 @@ const conds = cut > 0 ? method.slice(cut + 3).split(' · ') : [];
         {answer && (
           <p class="deal-answer mt-2 flex flex-wrap items-center gap-2">
             <span class="deal-k rounded-md bg-sky-600 px-2 py-0.5 text-xs font-bold text-white">정답</span>
-            <span class="deal-v text-xl font-extrabold text-sky-950">{answerLines(answer).map((s, i) => <>{i > 0 && <span class="whitespace-pre max-sm:hidden">{' / '}</span>}<span class="max-sm:block">{s}</span></>)}</span>
+            <span class="deal-v text-xl font-extrabold text-sky-950"><span>{answerLines(answer).map((s, i) => <>{i > 0 && <span class="max-sm:hidden">{' / '}</span>}<span class="inline-block max-sm:block">{s}</span></>)}</span></span>
           </p>
         )}
         <p class:list={['deal-v text-lg font-extrabold leading-snug text-sky-950', answer ? 'mt-2' : 'mt-1']}>

@@ -1,4 +1,5 @@
 ---
+import TitleFit from '../../components/TitleFit.astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
@@ -108,6 +109,7 @@ const jsonLd = [
       <Breadcrumb trail={trail} back={{ name: '오늘의 정리', path: '/daily/' }} phone="read" />
       <header class="article-head mt-4">
         <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]"><span class="article-lead">{h1Lead}</span>{h1Main}</h1>
+        <TitleFit />
         <svg class="article-only-phone article-face" viewBox="0 0 64 64" aria-hidden="true"><Fragment set:html={picSprite(['calendar'])} /><use href="#g-calendar" /></svg>
         <p class="article-meta mt-2 flex max-sm:flex-wrap items-center gap-2 text-xs font-bold text-emerald-700">
           <span class="rounded bg-emerald-50 px-1.5 py-0.5">{dailyLabel(post)}</span>

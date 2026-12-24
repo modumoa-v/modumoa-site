@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import iconSvg from '../../public/favicon.svg?raw';
 import '../styles/global.css';
 import '../styles/phone/frame.css';
+import '../styles/office.css';
 import Header from '../components/Header.astro';
 import PhoneSubNav from '../components/PhoneSubNav.astro';
 import PhoneTabs from '../components/PhoneTabs.astro';
@@ -108,6 +109,22 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <link rel="apple-touch-icon" href={`/apple-touch-icon.png?v=${iconV}`} />
     <link rel="manifest" href="/manifest.webmanifest" />
     {/* 브라우저가 먼저 띄우는 「설치하시겠어요?」 안내를 막는다. 홈 화면에 추가는 브라우저 메뉴에서 직접 할 수 있다 */}
+    <script is:inline>
+      // 사무용(흑백) 화면: 고른 색을 그리기 전에 건다 (styles/office.css, 고르는 단추는 Header.astro)
+      window.officeOn = function (pick) {
+        var d = document.documentElement.dataset, v = pick;
+        if (v === undefined) {
+          try { v = localStorage.getItem('modumoa:office:v1'); } catch (e) { v = d.office; }
+        }
+        if (v === 'white' || v === 'black') d.office = v;
+        else delete d.office;
+        document.querySelectorAll('[data-office-set]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.officeSet === (d.office || ''))); });
+        if (window.officePicks) officePicks();
+      };
+      officeOn();
+      addEventListener('storage', function (e) { if (e.key === 'modumoa:office:v1') officeOn(); });
+      addEventListener('pageshow', function (e) { if (e.persisted) officeOn(); });
+    </script>
     <!-- 티켓 색을 그리기 전에 여덟 색에서 무작위로 고른다. 쓰는 곳은 global.css 의 --t · --m, daily.css 의 --q -->
     <script is:inline>
       (function () {
@@ -265,7 +282,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         var key = 'modumoa:scroll:' + location.pathname + location.search;
         try {
           var nav = performance.getEntriesByType('navigation')[0];
-          if (inner() && nav && nav.type === 'back_forward') {
+          if (nav && nav.type === 'back_forward' && inner()) {
             var y = Number(sessionStorage.getItem(key) || 0);
             if (y > 0) {
               var go = function () {

@@ -47,7 +47,7 @@ function punch(btn: HTMLElement, first: boolean): void {
   run(machine.querySelector('[data-top]'), [{ transform: 'none' }, { transform: 'translateY(13px)' }, { transform: 'translateY(13px)' }, { transform: 'none' }], 250, HIT - 70);
   run(card, [{ transform: 'none' }, { transform: 'translateY(2px)' }, { transform: 'none' }], 190, HIT - 20, 'ease-out');
   // 찍히기 전에는 아직 빈 하트로 둔다
-  const empty = { fill: 'transparent', stroke: '#232320' };
+  const empty = { fill: 'transparent', color: '#232320' };
   run(icon, [empty, empty], HIT);
 
   // 뚫린 하트가 톡 튀어나와 곡선 하나로 머리글까지
@@ -81,8 +81,8 @@ document.getElementById('home-picks')?.addEventListener('click', (e) => {
   const btn = (e.target as Element | null)?.closest<HTMLElement>('.cp-save');
   if (!btn) return;
   running.get(btn)?.();
-  // 저장(cards.ts)은 이 다음에 문서까지 올라가서 된다. 지금 눌려 있으면 찜을 빼는 것이라 움직이지 않는다
-  if (btn.getAttribute('aria-pressed') !== 'true') punch(btn, !!document.querySelector<HTMLElement>('[data-my-count]')?.hidden);
+  // 저장(cards.ts)은 이 다음에 문서까지 올라가서 된다. 지금 눌려 있으면 찜을 빼는 것이라 움직이지 않는다. 사무용(흑백) 화면도 움직이지 않는다
+  if (btn.getAttribute('aria-pressed') !== 'true' && !document.documentElement.dataset.office) punch(btn, !!document.querySelector<HTMLElement>('[data-my-count]')?.hidden);
 });
 // 화면이 움직이면 자리가 어긋나므로 바로 치운다
 window.addEventListener('scroll', stopAll, { passive: true });

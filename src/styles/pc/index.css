@@ -6,7 +6,7 @@
 
 @media (width >= 640px) {
   :is(.index-pic, .index-go, .index-sums svg, .index-note svg) { flex: none; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .index-pic { width: 36px; height: 36px; color: #232320; stroke-width: 1.85; }
+  .index-pic { width: 36px; height: 36px; color: var(--ink); stroke-width: 1.85; }
   .index-go { width: 19px; height: 19px; color: var(--color-slate-500); transition: transform 0.15s; }
 
   /* 제목 옆 한 줄 안내 */
@@ -98,7 +98,7 @@
   .index-btn:hover { border-color: var(--color-slate-300); background: var(--color-slate-100); color: var(--color-slate-900); }
   #hub-more { min-height: 48px; padding: 0 32px; }
   .index-main { min-height: 46px; padding: 0 20px; border-radius: 8px; background: var(--brand); box-shadow: none; font-size: 16px; font-weight: 720; letter-spacing: -0.025em; }
-  .index-main:hover { background: #232320; }
+  .index-main:hover { background: var(--ink); }
 
   /* 다른 모음: 제목 줄 오른쪽에 전체 보기, 아래는 이름과 건수 */
   :is(.index-other, .index-faq, .index-sec) { margin-top: 42px; }
@@ -162,8 +162,8 @@
   .index-item .save-toggle:is([aria-pressed='true'], :hover) { color: var(--brand); }
   .index-item .save-toggle svg { width: 23px; height: 23px; }
   .index-item .save-toggle > [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .index-item .done-toggle[aria-pressed='true'] { border-color: #232320; background: #232320; color: #fff; }
-  .index-blank { padding: 26px 0; color: var(--color-slate-500); font-size: 15px; letter-spacing: -0.025em; text-align: left; }
+  .index-item .done-toggle[aria-pressed='true'] { border-color: var(--ink); background: var(--ink); color: #fff; }
+  .index-blank { display: grid; align-content: center; min-height: 101.4px; padding: 0; color: var(--color-slate-500); font-size: 15px; line-height: 1.6; letter-spacing: -0.025em; text-align: left; white-space: pre-line; } /* 이벤트 한 줄과 같은 높이 */
 
   /* 옮기기 | 마감일 놓치지 않기 */
   .index-care { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 48px; margin-top: 42px; }

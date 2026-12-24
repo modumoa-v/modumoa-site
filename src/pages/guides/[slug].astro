@@ -1,4 +1,5 @@
 ---
+import TitleFit from '../../components/TitleFit.astro';
 import { render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
@@ -87,6 +88,7 @@ const jsonLd = [
       <Breadcrumb trail={trail} phone="read" />
       <header class="article-head article-head-guide mt-4">
         <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{h1Main}{h1Tail && <><span class="article-dash"> — </span><span class="article-tail">{h1Tail}</span></>}</h1>
+        <TitleFit />
         <svg class="article-only-phone article-face" viewBox="0 0 64 64" aria-hidden="true"><Fragment set:html={picSprite([guidePic(post.id), ...others.map((g) => guidePic(g.id))])} /><use href={`#g-${guidePic(post.id)}`} /></svg>
         <p class="article-kind mt-2 text-xs font-bold text-emerald-700">{category}</p>
         <p class="article-desc mt-2 text-[15px] leading-relaxed text-slate-600">{description}</p>

@@ -100,15 +100,15 @@
     column-gap: 9px;
     padding: 19px 0 0;
     border: 0;
-    color: #232320;
+    color: var(--ink);
   }
   .parking-table tbody tr:nth-child(2) { --tint: var(--t2); }
   .parking-table tbody tr:nth-child(3) { --tint: var(--t3); }
   /* 티켓 바탕과 절취선, 위아래 홈 */
-  .parking-table tbody tr:nth-child(-n + 3)::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 122px; border-radius: 13px; background: repeating-linear-gradient(#23232055 0 4px, transparent 4px 7px) right var(--stub) center / 1.5px calc(100% - 26px) no-repeat, var(--tint); }
+  .parking-table tbody tr:nth-child(-n + 3)::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 122px; border-radius: 13px; background: repeating-linear-gradient(color-mix(in srgb, var(--ink) 33.33%, transparent) 0 4px, transparent 4px 7px) right var(--stub) center / 1.5px calc(100% - 26px) no-repeat, var(--tint); }
   .parking-table tbody tr:nth-child(-n + 3)::after { content: ''; position: absolute; top: 0; right: calc(var(--stub) - 9px); width: 18px; height: 122px; background: radial-gradient(circle at 50% 0, var(--paper) 8.6px, transparent 9.2px) top / 100% 10px no-repeat, radial-gradient(circle at 50% 100%, var(--paper) 8.6px, transparent 9.2px) bottom / 100% 10px no-repeat; pointer-events: none; }
   .parking-table tbody tr:nth-child(-n + 3) :is(td, span, summary, ul) { color: inherit; }
-  .parking-table tbody tr:nth-child(-n + 3) [data-cell='rank'] { grid-area: rank; display: block; width: auto; height: auto; margin: 0 0 0 var(--pad); padding: 5px 8px; border-radius: 5px; background: #232320; color: var(--tint); font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='rank'] { grid-area: rank; display: block; width: auto; height: auto; margin: 0 0 0 var(--pad); padding: 5px 8px; border-radius: 5px; background: var(--ink); color: var(--tint); font-size: 14px; font-weight: 800; line-height: 1.15; white-space: nowrap; }
   .parking-page:not(:has(#best-line[hidden])) .parking-table tbody tr:nth-child(-n + 3) [data-cell='rank']::after { content: '위'; margin-left: 1px; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) { grid-area: bank; flex-wrap: nowrap; align-self: center; min-width: 0; padding: 0; white-space: nowrap; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) > span { color: inherit; font-size: 14px; font-weight: 650; }
@@ -128,7 +128,7 @@
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='link'] { grid-area: foot; align-self: start; justify-self: end; margin: 9px 0 0; }
   .parking-table tr:nth-child(-n + 3) [data-cell='link'] a { height: 34px; padding: 0 11px; font-size: 13px; font-weight: 700; }
   .parking-table tr:nth-child(-n + 3) [data-cell='product'] details { grid-area: foot; }
-  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { height: 52px; margin: 0; padding: 0; color: #232320; font-weight: 650; }
+  .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary { height: 52px; margin: 0; padding: 0; color: var(--ink); font-weight: 650; }
   .parking-table tbody tr:nth-child(-n + 3) [data-cell='product'] summary:hover { color: var(--brand); }
   .parking-table tr:nth-child(-n + 3) details > ul { padding: 2px 8px 12px 17px; }
 

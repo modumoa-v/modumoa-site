@@ -1,0 +1,203 @@
+/*
+ * 사무용(흑백) 화면 — 머리글의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
+ * 640px 이상에서만 쓴다. 폰과 보통 화면은 이 파일의 영향을 받지 않는다. 기능과 자리는 그대로 두고 색과 모양만 바꾼다.
+ */
+.office-pick, .office-th { display: none; }
+@media (width >= 640px) {
+  .office-pick { display: flex; margin-left: 4px; }
+  .office-pick button { height: 36px; padding: 0 7px; color: var(--color-slate-500); font-size: 13px; font-weight: 560; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
+  .office-pick button:hover { color: var(--color-slate-900); }
+  html:not([data-office]) .office-pick button:not(.office-open), html[data-office] .office-open { display: none; }
+
+  /* ── 색 ── */
+  html[data-office='white'] {
+    --color-slate-50: #f7f7f7; --color-slate-100: #efefef; --color-slate-200: #d6d6d6; --color-slate-300: #bdbdbd; --color-slate-400: #767676; --color-slate-500: #595959; --color-slate-600: #474747; --color-slate-700: #333; --color-slate-800: #222; --color-slate-900: #111;
+    --color-emerald-50: #f5f5f5; --color-emerald-100: #ebebeb; --color-emerald-200: #d4d4d4; --color-emerald-300: #aaa; --color-emerald-400: #777; --color-emerald-500: #333; --color-emerald-600: #262626; --color-emerald-700: #222; --color-emerald-800: #1a1a1a; --color-emerald-900: #111;
+    --paper: #fff; --ink: #111; --color-white: #fff; --solid: #262626; --flat: #f4f4f4; --brand-soft: #efefef; --brand-line: #bdbdbd; color-scheme: light;
+  }
+  html[data-office='black'] {
+    --color-slate-50: #0c0c0c; --color-slate-100: #1d1d1d; --color-slate-200: #3a3a3a; --color-slate-300: #565656; --color-slate-400: #8f8f8f; --color-slate-500: #b4b4b4; --color-slate-600: #c6c6c6; --color-slate-700: #d6d6d6; --color-slate-800: #ececec; --color-slate-900: #fff;
+    --color-emerald-50: #141414; --color-emerald-100: #1f1f1f; --color-emerald-200: #3a3a3a; --color-emerald-300: #6a6a6a; --color-emerald-400: #999; --color-emerald-500: #dcdcdc; --color-emerald-600: #e4e4e4; --color-emerald-700: #eee; --color-emerald-800: #f2f2f2; --color-emerald-900: #fff;
+    --paper: #000; --ink: #fff; --color-white: #000; --solid: #e4e4e4; --flat: #171717; --brand-soft: #222; --brand-line: #565656; color-scheme: dark;
+  }
+  html[data-office] {
+    --brand: var(--ink); --brand-ink: var(--ink); --brand-deep: var(--ink);
+    --color-red-50: var(--color-emerald-50); --color-red-100: var(--color-emerald-100); --color-red-200: var(--color-emerald-200); --color-red-300: var(--color-emerald-300); --color-red-400: var(--color-emerald-400); --color-red-500: var(--color-emerald-500); --color-red-600: var(--color-emerald-600); --color-red-700: var(--color-emerald-700); --color-red-800: var(--color-emerald-800); --color-red-900: var(--color-emerald-900);
+    --color-orange-50: var(--color-emerald-50); --color-orange-100: var(--color-emerald-100); --color-orange-200: var(--color-emerald-200); --color-orange-300: var(--color-emerald-300); --color-orange-400: var(--color-emerald-400); --color-orange-500: var(--color-emerald-500); --color-orange-600: var(--color-emerald-600); --color-orange-700: var(--color-emerald-700); --color-orange-800: var(--color-emerald-800); --color-orange-900: var(--color-emerald-900);
+    --color-amber-50: var(--color-emerald-50); --color-amber-100: var(--color-emerald-100); --color-amber-200: var(--color-emerald-200); --color-amber-300: var(--color-emerald-300); --color-amber-400: var(--color-emerald-400); --color-amber-500: var(--color-emerald-500); --color-amber-600: var(--color-emerald-600); --color-amber-700: var(--color-emerald-700); --color-amber-800: var(--color-emerald-800); --color-amber-900: var(--color-emerald-900);
+    --color-yellow-50: var(--color-emerald-50); --color-yellow-100: var(--color-emerald-100); --color-yellow-200: var(--color-emerald-200); --color-yellow-300: var(--color-emerald-300); --color-yellow-400: var(--color-emerald-400); --color-yellow-500: var(--color-emerald-500); --color-yellow-600: var(--color-emerald-600); --color-yellow-700: var(--color-emerald-700); --color-yellow-800: var(--color-emerald-800); --color-yellow-900: var(--color-emerald-900);
+    --color-lime-50: var(--color-emerald-50); --color-lime-100: var(--color-emerald-100); --color-lime-200: var(--color-emerald-200); --color-lime-300: var(--color-emerald-300); --color-lime-400: var(--color-emerald-400); --color-lime-500: var(--color-emerald-500); --color-lime-600: var(--color-emerald-600); --color-lime-700: var(--color-emerald-700); --color-lime-800: var(--color-emerald-800); --color-lime-900: var(--color-emerald-900);
+    --color-green-50: var(--color-emerald-50); --color-green-100: var(--color-emerald-100); --color-green-200: var(--color-emerald-200); --color-green-300: var(--color-emerald-300); --color-green-400: var(--color-emerald-400); --color-green-500: var(--color-emerald-500); --color-green-600: var(--color-emerald-600); --color-green-700: var(--color-emerald-700); --color-green-800: var(--color-emerald-800); --color-green-900: var(--color-emerald-900);
+    --color-teal-50: var(--color-emerald-50); --color-teal-100: var(--color-emerald-100); --color-teal-200: var(--color-emerald-200); --color-teal-300: var(--color-emerald-300); --color-teal-400: var(--color-emerald-400); --color-teal-500: var(--color-emerald-500); --color-teal-600: var(--color-emerald-600); --color-teal-700: var(--color-emerald-700); --color-teal-800: var(--color-emerald-800); --color-teal-900: var(--color-emerald-900);
+    --color-cyan-50: var(--color-emerald-50); --color-cyan-100: var(--color-emerald-100); --color-cyan-200: var(--color-emerald-200); --color-cyan-300: var(--color-emerald-300); --color-cyan-400: var(--color-emerald-400); --color-cyan-500: var(--color-emerald-500); --color-cyan-600: var(--color-emerald-600); --color-cyan-700: var(--color-emerald-700); --color-cyan-800: var(--color-emerald-800); --color-cyan-900: var(--color-emerald-900);
+    --color-sky-50: var(--color-emerald-50); --color-sky-100: var(--color-emerald-100); --color-sky-200: var(--color-emerald-200); --color-sky-300: var(--color-emerald-300); --color-sky-400: var(--color-emerald-400); --color-sky-500: var(--color-emerald-500); --color-sky-600: var(--color-emerald-600); --color-sky-700: var(--color-emerald-700); --color-sky-800: var(--color-emerald-800); --color-sky-900: var(--color-emerald-900);
+    --color-blue-50: var(--color-emerald-50); --color-blue-100: var(--color-emerald-100); --color-blue-200: var(--color-emerald-200); --color-blue-300: var(--color-emerald-300); --color-blue-400: var(--color-emerald-400); --color-blue-500: var(--color-emerald-500); --color-blue-600: var(--color-emerald-600); --color-blue-700: var(--color-emerald-700); --color-blue-800: var(--color-emerald-800); --color-blue-900: var(--color-emerald-900);
+    --color-indigo-50: var(--color-emerald-50); --color-indigo-100: var(--color-emerald-100); --color-indigo-200: var(--color-emerald-200); --color-indigo-300: var(--color-emerald-300); --color-indigo-400: var(--color-emerald-400); --color-indigo-500: var(--color-emerald-500); --color-indigo-600: var(--color-emerald-600); --color-indigo-700: var(--color-emerald-700); --color-indigo-800: var(--color-emerald-800); --color-indigo-900: var(--color-emerald-900);
+    --color-violet-50: var(--color-emerald-50); --color-violet-100: var(--color-emerald-100); --color-violet-200: var(--color-emerald-200); --color-violet-300: var(--color-emerald-300); --color-violet-400: var(--color-emerald-400); --color-violet-500: var(--color-emerald-500); --color-violet-600: var(--color-emerald-600); --color-violet-700: var(--color-emerald-700); --color-violet-800: var(--color-emerald-800); --color-violet-900: var(--color-emerald-900);
+    --color-purple-50: var(--color-emerald-50); --color-purple-100: var(--color-emerald-100); --color-purple-200: var(--color-emerald-200); --color-purple-300: var(--color-emerald-300); --color-purple-400: var(--color-emerald-400); --color-purple-500: var(--color-emerald-500); --color-purple-600: var(--color-emerald-600); --color-purple-700: var(--color-emerald-700); --color-purple-800: var(--color-emerald-800); --color-purple-900: var(--color-emerald-900);
+    --color-fuchsia-50: var(--color-emerald-50); --color-fuchsia-100: var(--color-emerald-100); --color-fuchsia-200: var(--color-emerald-200); --color-fuchsia-300: var(--color-emerald-300); --color-fuchsia-400: var(--color-emerald-400); --color-fuchsia-500: var(--color-emerald-500); --color-fuchsia-600: var(--color-emerald-600); --color-fuchsia-700: var(--color-emerald-700); --color-fuchsia-800: var(--color-emerald-800); --color-fuchsia-900: var(--color-emerald-900);
+    --color-pink-50: var(--color-emerald-50); --color-pink-100: var(--color-emerald-100); --color-pink-200: var(--color-emerald-200); --color-pink-300: var(--color-emerald-300); --color-pink-400: var(--color-emerald-400); --color-pink-500: var(--color-emerald-500); --color-pink-600: var(--color-emerald-600); --color-pink-700: var(--color-emerald-700); --color-pink-800: var(--color-emerald-800); --color-pink-900: var(--color-emerald-900);
+    --color-rose-50: var(--color-emerald-50); --color-rose-100: var(--color-emerald-100); --color-rose-200: var(--color-emerald-200); --color-rose-300: var(--color-emerald-300); --color-rose-400: var(--color-emerald-400); --color-rose-500: var(--color-emerald-500); --color-rose-600: var(--color-emerald-600); --color-rose-700: var(--color-emerald-700); --color-rose-800: var(--color-emerald-800); --color-rose-900: var(--color-emerald-900);
+    --tint: var(--flat); --stock: var(--flat); --coupon: var(--flat);
+    --t1: var(--flat) !important; --t2: var(--flat) !important; --t3: var(--flat) !important; --m1: var(--flat) !important; --m2: var(--flat) !important; --m3: var(--flat) !important;
+    --q1: var(--flat) !important; --q2: var(--flat) !important; --q3: var(--flat) !important; --q4: var(--flat) !important; --q5: var(--flat) !important; --q6: var(--flat) !important;
+    --bars: none;
+    --anchor-top: 71px;
+    background: var(--paper);
+  }
+  html[data-office] :is(.pz-coffee, .pz-pay, .pz-voucher, .pz-food, .pz-tech, .pz-other, [data-tint]) { --tint: var(--flat); }
+
+  /* 연봉 공제 막대와 그 이름표는 회색 단계로 가른다 */
+  html[data-office] i[data-tint='tech'] { --tint: color-mix(in srgb, var(--ink) 82%, var(--paper)); }
+  html[data-office] i[data-tint='pay'] { --tint: color-mix(in srgb, var(--ink) 58%, var(--paper)); }
+  html[data-office] i[data-tint='coffee'] { --tint: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+  html[data-office] i[data-tint='voucher'] { --tint: color-mix(in srgb, var(--ink) 70%, var(--paper)); }
+  html[data-office] i[data-tint='food'] { --tint: color-mix(in srgb, var(--ink) 40%, var(--paper)); }
+  html[data-office] i[data-tint='other'] { --tint: color-mix(in srgb, var(--ink) 28%, var(--paper)); }
+
+  /* ── 모양: 모서리·그림자·그림 없음 ── */
+  html[data-office] *, html[data-office] *::before, html[data-office] *::after { border-radius: 0 !important; box-shadow: none !important; }
+  html[data-office] :focus-visible { outline: 2px solid var(--ink) !important; outline-offset: -2px; }
+  html[data-office] ::selection { background: var(--ink); color: var(--paper); }
+
+  /* ── 머리글: 낮고 조용하게 ── */
+  html[data-office] body > header { background: var(--paper); border-color: var(--color-slate-300); backdrop-filter: none; }
+  html[data-office] body > header a[aria-label='모두모아 홈'] svg { display: none; }
+  html[data-office] body > header a[aria-label='모두모아 홈'] span { color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.05em; }
+  html[data-office] #head-search svg, html[data-office] body > header a[href='/my/'] > svg { display: none; }
+  html[data-office] #head-search input { height: 34px; padding-inline: 10px; border-color: var(--color-slate-400); background: var(--paper); font-size: 14px; }
+  html[data-office] body > header a[href='/my/'] { height: 34px; padding: 0 11px; border-color: var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
+  html[data-office] body > header a[href='/my/'][aria-current] { background: var(--solid); color: var(--paper); }
+  html[data-office] .office-pick { margin-left: 8px; padding-left: 8px; border-left: 1px solid var(--color-slate-200); }
+  html[data-office] .office-pick button { height: 32px; font-size: 14px; font-weight: 500; }
+  html[data-office] .office-pick button[aria-pressed='true'] { background: var(--solid); color: var(--paper); }
+
+  /* ── 추천 티켓 → 짧은 줄 ── */
+  html[data-office] .coupons { gap: 0; margin-top: 0; border-top: 2px solid var(--solid); border-bottom: 1px solid var(--color-slate-300); }
+  html[data-office] .coupon:not([hidden]) { position: relative; grid-template: 'd n s' auto 'a a s' auto / auto minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; min-height: 0; padding: 11px 14px; background: none; color: var(--ink); }
+  html[data-office] .coupon::before, html[data-office] .coupon::after { content: none; }
+  html[data-office] .coupon > p:first-child { grid-area: d; gap: 8px; padding: 0; }
+  html[data-office] .coupon > p:first-child span { color: var(--color-slate-500); font-size: 14px; font-weight: 500; }
+  html[data-office] .coupon > p:first-child [data-dday] { padding: 0; background: none; color: var(--ink); font-size: 14px; font-weight: 700; }
+  html[data-office] .coupon > h3 { grid-area: a; padding: 0; }
+  html[data-office] .coupon > h3 a { display: block; }
+  html[data-office] .coupon > h3 span:first-child { font-size: 14.5px; font-weight: 700; line-height: 1.45; letter-spacing: -0.03em; }
+  html[data-office] .coupon > h3 span + span { color: var(--color-slate-500); }
+  html[data-office] .cp-stub { grid-area: n; position: static; display: block; width: auto; padding: 0; border: 0; }
+  html[data-office] .cp-stub b { position: static; display: block; padding: 0; translate: none; overflow: hidden; color: var(--color-slate-500); font-size: 14px !important; font-weight: 500; letter-spacing: -0.03em; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+  html[data-office] .cp-stub i { display: none; }
+  html[data-office] .cp-save { grid-area: s; position: relative; inset: auto; width: 36px; height: 32px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; }
+  html[data-office] .cp-save::after { content: '찜'; }
+  html[data-office] .cp-save svg { display: none; }
+  html[data-office] .cp-save:hover { background: var(--color-slate-100); }
+  html[data-office] .cp-save[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--paper); }
+
+  /* ── 이벤트 목록 → 표 (경품 | 이벤트명·주최 | 참여 방법 | 마감 | 찜·완료) ── */
+  html[data-office] .event-card:not([hidden]) { grid-template: 'reward title how when foot' auto / 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; column-gap: 0; align-items: center; min-height: 48px; padding: 3px 0; border-color: var(--color-slate-200); }
+  html[data-office] .cv-auto { contain-intrinsic-size: auto 48px; }
+  html[data-office] .event-card:hover { background: var(--color-slate-100); }
+  html[data-office] .ec-tile { display: none; }
+  html[data-office] .event-card .ec-reward { padding: 0 12px; font-size: 14.5px; font-weight: 700; letter-spacing: -0.03em; }
+  html[data-office] .ec-n { font-weight: 400; }
+  html[data-office] .ec-ok, html[data-office] .event-card.is-new .ec-reward::after { padding: 0; background: none; color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  html[data-office] .event-card.is-new .ec-reward::after { content: '신규'; color: var(--color-slate-500); }
+  html[data-office] .event-card .event-title, html[data-office] .event-card:not(:has(.ec-reward)) .event-title { grid-area: title; display: block; margin: 0; padding: 0 12px; color: var(--ink); font-size: 14px; font-weight: 400; line-height: 1.45; }
+  html[data-office] .event-title > * { display: block; }
+  html[data-office] .ec-org { max-width: none; padding: 0; border: 0; color: var(--color-slate-500); line-height: 1.45; }
+  html[data-office] :is(.ec-how, .ec-when) { font-size: 14px; }
+  html[data-office] :is(.ec-how, .ec-when) b { font-weight: 500; }
+  html[data-office] :is(.ec-how, .ec-when) small { display: inline; margin: 0 0 0 6px; font-size: 14px; }
+  html[data-office] .ec-how em[data-lv] { margin-left: 6px; padding: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 400; }
+  html[data-office] .ec-when b.bg-rose-500 { color: var(--ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  html[data-office] .mark-set { gap: 5px; justify-content: center; }
+  html[data-office] .event-card .ec-foot { justify-content: center; }
+  html[data-office] :is(.event-card, .index-item) .mark-btn { width: auto; height: 32px; padding: 0 9px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
+  html[data-office] :is(.event-card, .index-item) .mark-btn svg { display: none; }
+  html[data-office] :is(.event-card, .index-item) .save-toggle > [data-label] { position: static; width: auto; height: auto; clip-path: none; }
+  html[data-office] :is(.event-card, .index-item) .mark-btn:hover { background: var(--color-slate-100); }
+  html[data-office] :is(.event-card, .index-item) .mark-btn[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--paper); }
+
+  /* ── 다른 화면의 티켓: 홈·절취선·바코드·그림 없이 테두리만 ── */
+  html[data-office] :is(.deal-coupon, .deal-money > a, .is-top .cards-top, .calc-res) { border: 1px solid var(--color-slate-300); }
+  html[data-office] :is(.deal-coupon, .deal-money > a)::before, html[data-office] :is(.deal-coupon, .deal-money > a, .daily-stats)::after, html[data-office] .daily-stats a::before, html[data-office] .is-top .cards-top::after, html[data-office] .deal-money > a > .deal-go::after, html[data-office] .daily-answer::before, html[data-office] .daily-answer::after, html[data-office] .parking-table tbody tr:nth-child(-n + 3)::after { content: none; }
+  html[data-office] :is(.deal-stub i, .deal-art, .money-icon, .article-ticket, .index-pic) { display: none; }
+  html[data-office] .deal-coupon .deal-copy { grid-column: 1 / 3; padding-left: 26px; }
+  html[data-office] :is(.deal-stub, .deal-money > a > .deal-go) { border-left: 1px solid var(--color-slate-300); }
+  html[data-office] .deal-stub { margin-block: 0; }
+  html[data-office] .deal-money > a > .deal-go { inset-block: 0; }
+  html[data-office] :is(.is-top .cards-top, #pt-list li > span:last-child) { mask: none; }
+  html[data-office] .cards-item.is-top .cards-top > div > p > span:first-child { top: 0; height: 100%; border-right: 1px solid var(--color-slate-300); }
+  html[data-office] .parking-table tbody tr:nth-child(-n + 3)::before { border: 1px solid var(--color-slate-300); background: linear-gradient(var(--color-slate-300), var(--color-slate-300)) right var(--stub) center / 1px 100% no-repeat, var(--flat); }
+  html[data-office] .daily-stats { border: 1px solid var(--color-slate-300); }
+  html[data-office] .daily-stats a + a { border-left: 1px solid var(--color-slate-300); }
+  html[data-office] .daily-pc { --cut: 1px solid var(--color-slate-300); --gray: var(--color-slate-300); }
+  html[data-office] .daily-answer { border: 1px solid var(--color-slate-300); }
+  html[data-office] .article-main .prose-mm .article-rank { grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 6px; }
+  html[data-office] .article-main .prose-mm .article-rank::before { justify-self: start; width: auto; border: 0; font-size: 16px; }
+  html[data-office] .quiz-tabs > a { --c: var(--color-slate-100) !important; --ink: inherit !important; }
+  html[data-office] .quiz-tabs > a > span, html[data-office] .quiz-app [data-dot] { display: none; }
+  html[data-office] .quiz-all .quiz-app > h2 { height: 40px; padding: 0; border-bottom: 2px solid var(--solid); background: none; }
+  html[data-office] .deal-acts :is([data-save-for], [data-done-for]) svg { display: none; }
+
+  /* ── 마우스를 올렸을 때·알림·날짜에 남던 색 ── */
+  html[data-office] .daily-row:not(.daily-quiz) { grid-template-columns: minmax(0, 1fr) auto; }
+  html[data-office] .daily-row:not(.daily-quiz):hover { background: var(--color-slate-100); }
+  html[data-office] .cards-item:not(.is-top):has(summary:hover) { background: linear-gradient(var(--color-slate-100), var(--color-slate-100)) top / 100% var(--height) no-repeat; }
+  html[data-office='black'] .calc-fields select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
+  html[data-office] .index-meta > .index-ann { color: var(--ink); }
+  html[data-office] .my-count { background: var(--solid); color: var(--paper); }
+  html[data-office] .mark-toast { border: 1px solid var(--paper); background: var(--solid); color: var(--paper); }
+  html[data-office] .mark-toast :is(a, button) { color: var(--paper); text-decoration: underline; text-underline-offset: 3px; }
+  html[data-office] .event-card.is-done > :not(.ec-foot) { opacity: 0.85; }
+  html[data-office] .prose-mm code { background: var(--color-slate-100); }
+
+  /* ── 묶음 제목 ── */
+  html[data-office] :is(#guide-heading, .faq > h2, :is(.index-other, .index-faq) h2, .index-head, .quiz-page .quiz-picks > h2, .deal-head) { font-size: 16px; font-weight: 700; }
+  html[data-office] :is(.faq, .index-faq) summary { min-height: 42px; padding-block: 8px; font-size: 14.5px; font-weight: 500; }
+}
+
+/* 태블릿: 참여 방법 칸이 없다 */
+@media (640px <= width < 900px) {
+  html[data-office] .event-card:not([hidden]) { grid-template: 'reward title when foot' auto / 32% minmax(0, 1fr) 138px 100px; }
+}
+
+/* ── PC 메인: 왼쪽 메뉴(거르기·추천) | 표 ── */
+@media (width >= 1024px) {
+  html[data-office] body > header > div > div:first-child { height: 58px; gap: 24px; }
+  html[data-office] body > header nav { gap: 26px; }
+  html[data-office] body > header nav a { font-size: 15px; font-weight: 600; }
+  html[data-office] #home-board { grid-template: 'top top' 60px 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 0; }
+  html[data-office] #home-board::before { content: none !important; }
+  html[data-office] #title-line h1 { grid-area: top; align-self: center; height: auto; border: 0; font-size: 21px; font-weight: 700; line-height: 30px; }
+  html[data-office] #stamp { grid-area: top; display: flex; align-self: center; color: var(--color-slate-500); }
+  html[data-office] #result-bar { justify-self: stretch; height: 44px; padding-bottom: 8px; }
+  html[data-office] #result-bar::before { content: '이벤트 목록'; margin-right: auto; font-size: 16px; font-weight: 700; letter-spacing: -0.04em; }
+  html[data-office] #result-bar :is(#sort-select, #filters-toggle-m) { height: 32px; border: 1px solid var(--color-slate-400); background: var(--paper); font-size: 14px; }
+  html[data-office] #result-bar #sort-select { padding-left: 8px; }
+  html[data-office] #hide-done-pc { height: 32px; padding: 0 11px; border: 1px solid var(--color-slate-400); color: var(--ink); font-size: 14px; font-weight: 500; }
+  html[data-office] #hide-done-pc::before { content: none; }
+  html[data-office] #hide-done-pc[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--paper); }
+  html[data-office] #detail-filters { border-top: 1px solid var(--color-slate-300); }
+  html[data-office] .office-th { display: grid; grid-template-columns: 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; align-items: center; height: 36px; background: var(--solid); color: var(--paper); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
+  html[data-office] .office-th > span { padding: 0 12px; }
+  html[data-office] .office-th > span:nth-child(n + 3) { padding: 0; text-align: center; }
+
+  html[data-office] #home-side { position: static; }
+  html[data-office] :is(#home-side h2, #home-side h3) { display: flex; align-items: center; height: 36px; margin: 0; padding: 0 12px; border: 0; border-top: 2px solid var(--solid); background: var(--color-slate-100); font-size: 14px; font-weight: 700; line-height: 1.4; }
+  html[data-office] #home-side .coupon h3 { display: block; height: auto; padding: 0; border: 0; background: none; }
+  html[data-office] :is(#quick-chips, #prize-chips) { padding: 4px 0 16px; }
+  html[data-office] :is(#quick-chips, #prize-chips) button { height: 34px; margin: 0; padding: 0 12px; font-size: 14px; font-weight: 500; transition: none; }
+  html[data-office] :is(#quick-chips, #prize-chips) button :is(svg, i[class^='pz-']) { display: none; }
+  html[data-office] :is(#quick-chips, #prize-chips) button[data-active='true'] { background: var(--solid); color: var(--paper); font-weight: 600; }
+  html[data-office] #home-side #home-picks { margin: 0; }
+  html[data-office] #home-side .coupons { display: block; border: 0; }
+  html[data-office] #home-side .coupon { padding: 9px 4px 10px 12px; }
+  html[data-office] #home-side .coupons > .coupon ~ .coupon { border-top: 1px solid var(--color-slate-200); }
+  html[data-office] #home-side .coupon:not([hidden]) { grid-template: 'd s' auto 'a a' auto 'n n' auto / minmax(0, 1fr) auto; gap: 1px 8px; }
+  html[data-office] #home-side .coupon > p:first-child span { font-size: 13px; }
+}
+@media (900px <= width < 1320px) {
+  html[data-office] #home-board { grid-template-columns: 180px minmax(0, 1fr); column-gap: 18px; }
+  html[data-office] :is(.office-th, .event-card) { --c-how: 112px; --c-when: 92px; }
+  html[data-office] :is(.ec-how, .ec-when) small { display: block; margin: 0; }
+}

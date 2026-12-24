@@ -153,7 +153,6 @@
 /* 숫자 세 칸 티켓과 퀴즈 정답 티켓 (색은 global.css 의 티켓 색) */
 @media (width >= 640px) {
   .daily-pc {
-    --ink:#232320;
     --cut:1px dashed rgb(35 35 32 / 48%);
     --gray:#e1ded4;
   }

@@ -83,8 +83,8 @@
   .article-main .prose-mm .article-ranks { max-width: none; }
   .article-main .prose-mm h2 + .article-ranks { margin-top: -16px; }
   .article-main .prose-mm .article-rank { display: grid; grid-template: 'ticket name due' auto 'ticket how due' auto / 74px minmax(0, 1fr) auto; column-gap: 18px; align-items: center; margin: 0; padding: 13px 0; border-bottom: var(--line); line-height: 1.42; }
-  .article-main .prose-mm .article-rank::before { grid-area: ticket; position: static; z-index: 1; justify-self: end; display: grid; place-items: center; width: 31px; height: 32px; border-left: 1px dashed var(--color-slate-500); color: #232320; font-size: 17px; font-weight: 800; }
-  .article-ticket { grid-area: ticket; display: flex; align-items: center; width: 74px; height: 42px; padding-left: 10px; border-radius: 7px; background: var(--tint); color: #232320; mask: radial-gradient(circle at calc(100% - 31px) 0, transparent 4.2px, #000 4.8px) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - 31px) 100%, transparent 4.2px, #000 4.8px) bottom / 100% 51% no-repeat; }
+  .article-main .prose-mm .article-rank::before { grid-area: ticket; position: static; z-index: 1; justify-self: end; display: grid; place-items: center; width: 31px; height: 32px; border-left: 1px dashed var(--color-slate-500); color: var(--ink); font-size: 17px; font-weight: 800; }
+  .article-ticket { grid-area: ticket; display: flex; align-items: center; width: 74px; height: 42px; padding-left: 10px; border-radius: 7px; background: var(--tint); color: var(--ink); mask: radial-gradient(circle at calc(100% - 31px) 0, transparent 4.2px, #000 4.8px) top / 100% 51% no-repeat, radial-gradient(circle at calc(100% - 31px) 100%, transparent 4.2px, #000 4.8px) bottom / 100% 51% no-repeat; }
   .article-ticket svg { width: 24px; height: 24px; }
   .article-main .article-rank > a { grid-area: name; color: inherit; font-size: 18px; font-weight: 755; letter-spacing: -0.035em; text-decoration: none; }
   .article-main .article-rank > a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
@@ -115,7 +115,7 @@
   .article-main .quiz-picks { margin-top: 38px; padding: 0; border: 0; background: none; }
   .article-main .quiz-picks > ol:not(.coupons) { display: block; margin-top: -16px; }
   .article-main .quiz-picks li { gap: 16px; min-height: 0; padding: 13px 0; border: 0; border-bottom: var(--line); }
-  .article-main .quiz-picks li > span:first-child { width: 92px; padding: 5px 0; border-radius: 7px; background: var(--tint); color: #232320; font-size: 14px; font-weight: 730; text-align: center; }
+  .article-main .quiz-picks li > span:first-child { width: 92px; padding: 5px 0; border-radius: 7px; background: var(--tint); color: var(--ink); font-size: 14px; font-weight: 730; text-align: center; }
   .article-main .quiz-picks li > a > span:first-child { font-size: 17px; font-weight: 750; }
   .article-main .quiz-picks > a { position: absolute; top: 1px; right: 0; min-height: 30px; margin: 0; padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 680; }
 
