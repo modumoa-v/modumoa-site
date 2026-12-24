@@ -84,8 +84,7 @@
   .index-faq details > p { padding: 0 4px 12px; font-size: 15px; text-wrap: pretty; }
   .index-sec .deal-money { margin: 0 0 14px; }
 
-  /* 전체 이벤트: 정렬은 제목 오른쪽, 쪽 번호는 목록 아래 */
-  main nav[data-bar='sub'] + .index-top [data-bar-time] { display: block; }
+  /* 전체 이벤트: 쪽 번호는 목록 아래 */
   .index-pages { gap: 4px; margin-top: 18px; }
   .index-pages > a { min-width: 42px; height: 42px; border: 0; border-radius: 21px; background: none; color: var(--color-slate-700); font-size: 15px; }
   .index-pages > a[aria-current] { background: var(--color-slate-900); color: var(--paper); }

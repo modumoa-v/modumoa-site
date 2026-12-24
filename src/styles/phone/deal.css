@@ -1,13 +1,9 @@
-/* 폰의 이벤트 상세 — 제목 줄(50) 「‹ 이벤트 목록」 · 티켓 한 장(그림·남은 날·경품 / 절취선 / 할 일·날짜·단추) · 비슷한 이벤트 */
+/* 폰의 이벤트 상세 — 티켓 한 장(그림·남은 날·경품 / 절취선 / 할 일·날짜·단추) · 비슷한 이벤트 */
 @media (width >= 640px) {
   .deal-rows dl .deal-all { display: none; }
 }
 @media (width < 640px) {
-  /* 메인의 「진행 중 ○건」 줄과 같은 자리, 같은 높이 */
-  main:has(.deal-page)::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
   .page-content:has(> .deal-page) { position: relative; }
-  .page-content nav:has(+ .deal-page) { height: 50px; }
-  .page-content nav:has(+ .deal-page) #way-back { color: var(--color-slate-900); font-size: 18px; font-weight: 740; letter-spacing: -0.045em; }
   .page-content nav[aria-label] + .deal-page { margin-top: 13px; }
 
   /* 위 조각 */

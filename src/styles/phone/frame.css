@@ -3,11 +3,11 @@
   body { background: var(--color-slate-100); letter-spacing: -0.02em; }
   body > header { border-color: var(--color-slate-200); background: var(--paper); backdrop-filter: none; }
   body > header a[href='/'] > span { font-size: 23px; }
-  #phone-date { color: var(--color-slate-500); font-size: 14px; font-weight: 550; }
-  #phone-search { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; color: var(--color-slate-900); }
-  #head-search[data-open] { position: absolute; inset: 0 52px 0 0; z-index: 1; display: block; width: auto; max-width: none; padding: 5px 0 5px 12px; background: var(--paper); }
-  #head-search[data-open] > svg { left: 26px; }
-  #head-search[data-open] input { height: 42px; border-radius: 11px; font-size: 16px; }
+  /* 화면 이름 (되돌아갈 곳이 있으면 화살표와 함께) — 로고 줄 오른쪽 */
+  #phone-bar:not([hidden]) { display: flex; align-items: center; justify-content: flex-end; flex: 1; gap: 2px; min-width: 0; height: 52px; color: var(--color-slate-900); font-size: 17px; font-weight: 740; letter-spacing: -0.045em; }
+  #phone-bar > svg { flex: none; width: 20px; height: 20px; }
+  #phone-bar:not([href]) > svg { display: none; }
+  #phone-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   #phone-tabs { position: sticky; bottom: 0; z-index: 40; display: flex; flex: none; height: calc(60px + env(safe-area-inset-bottom)); padding: 0 4px env(safe-area-inset-bottom); border-top: 1px solid var(--color-slate-200); background: var(--paper); }
   #phone-tabs a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--color-slate-500); font-size: 12.5px; font-weight: 570; letter-spacing: -0.04em; white-space: nowrap; }
@@ -21,30 +21,24 @@
 }
 
 /* 좁은 폰은 로고를 조금 줄여 메인의 건수·정렬·필터가 한 줄에 들어가게 한다. 화면을 옮겨도 로고 크기는 같다 */
-@media (width < 380px) {
+@media (width < 350px) {
   body > header a[href='/'] > svg { width: 24px; height: 24px; }
   body > header a[href='/'] > span { font-size: 20px; }
+  #phone-bar:not([hidden]) { font-size: 16px; }
 }
 
-/* 안쪽 화면의 제목 줄 (50). 화살표(data-bar)는 제목과 같은 줄, 갱신 시각(data-bar-time)은 오른쪽 끝 */
+/* 안쪽 화면: 제목은 로고 줄에 있으므로 본문의 제목은 낭독기에만 읽어 주고, 돌아가기 줄과 갱신 시각은 뺀다 */
 @media (width < 640px) {
-  main:has(nav[data-bar])::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
   :has(> nav[data-bar]) { position: relative; }
-  main nav[data-bar] { position: absolute; z-index: 1; left: 0.875rem; top: 3px; }
-  main nav[data-bar='root'] { display: none; }
-  main nav[data-bar][aria-label] + * { position: relative; margin-top: 0; }
+  main nav:is([data-bar], [data-read]) { display: none; }
+  main nav[data-bar][aria-label] + * { margin-top: 0; }
   main nav[data-bar] + h1,
-  main nav[data-bar] + header h1 { height: 50px; overflow: hidden; color: var(--color-slate-900); font-size: 20px; font-weight: 790; line-height: 50px; letter-spacing: -0.05em; text-overflow: ellipsis; white-space: nowrap; }
-  main nav[data-bar='sub'] + h1,
-  main nav[data-bar='sub'] + header h1 { padding-left: 1.625rem; }
-  main nav[data-bar] + header:has([data-bar-time]) h1 { padding-right: 6.5rem; }
-  main [data-bar-time] { position: absolute; right: 0; top: 0; margin: 0; color: var(--color-slate-500); font-size: 13px; line-height: 50px; }
-  main [data-subnav='top'] { top: 58px; }
+  main nav[data-bar] + header h1 { height: 1px; margin: 0 0 -1px; padding: 0; overflow: hidden; clip-path: inset(50%); font-size: 1px; line-height: 1px; white-space: nowrap; }
+  main nav[data-bar] + h1 { margin-bottom: 12px; }
+  main [data-bar-time]:not(.article-by) { display: none; }
+  main .article-by[data-bar-time] { margin: 0; padding: 13px 4px 0; }
+  main [data-subnav='top'] { top: 8px; }
   main [data-subnav='top'] ~ * nav[data-bar] + :is(h1, header) { margin-bottom: 60px; }
-}
-@media (width < 390px) {
-  main nav[data-bar='sub'] + header [data-bar-time] { display: none; }
-  main nav[data-bar='sub'] + header:has([data-bar-time]) h1 { padding-right: 0; }
 }
 @media (width < 640px) {
   .page-content { padding-top: 0; }
@@ -60,6 +54,10 @@
   .deal-money > a:first-child { border-top: 0; }
   .deal-money > a > span:first-child { color: var(--color-slate-500); font-size: 13.5px; font-weight: 600; }
   .deal-money > a > span:nth-child(2) { font-size: 17px; font-weight: 740; letter-spacing: -0.04em; }
+  /* 왼쪽에 통장·카드 이름, 오른쪽에 금액 */
+  .money-m { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .money-m > span { min-width: 0; word-break: keep-all; }
+  .money-m > small { flex: none; color: var(--brand); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
 }
 
 /* 자주 묻는 질문: 상자 없이 줄만 (Faq) */
@@ -76,5 +74,5 @@
   :is(.calc-foldable, .calc-faq) > :not(.calc-fold, .calc-head, #parking-top, .faq, script), #parking-top > :not(.calc-head, script), .calc-faq .faq > div { display: block !important; }
   .calc-in > label { display: flex !important; }
   .quiz-past .quiz-app > :is(dl, details) { display: block !important; }
-  .calc-fold > svg, #phone-search, .quiz-app [data-quiz-copy], .quiz-past [data-quiz-fold] { display: none !important; }
+  .calc-fold > svg, .quiz-app [data-quiz-copy], .quiz-past [data-quiz-fold] { display: none !important; }
 }

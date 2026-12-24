@@ -3,8 +3,8 @@
   #top-panel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #top-panel :is(#filters, #title-line a, #top-intro) { display: none; }
   .event-results { margin-top: 0; padding: 0 13px; }
-  /* 로고와 돋보기 사이에 들어간다 (pages/index.astro 가 그리기 전에 옮긴다) */
-  #result-bar { position: relative; flex: 1; gap: 0; min-width: 0; height: 52px; }
+  /* 로고 오른쪽에 들어간다 (pages/index.astro 가 그리기 전에 옮긴다) */
+  #result-bar { position: relative; flex: 1; gap: 0; min-width: 0; height: 52px; margin-right: -6px; }
   #result-bar > div { gap: 0; }
   #result-count { color: var(--color-slate-500); font-size: 14.5px; font-weight: 600; letter-spacing: -0.03em; }
   #result-count em { font-style: normal; font-variant-numeric: tabular-nums; }
@@ -48,11 +48,10 @@
   #home-picks .coupon p span { color: var(--brand-ink); font-size: 13.5px; font-weight: 600; letter-spacing: -0.03em; }
   /* 이름이 한 줄이어도 두 줄 자리를 둬 아래 티켓의 자리가 늘 같다 */
   #home-picks .pk-name { display: block; min-height: 2.6em; margin-top: 2px; color: var(--color-slate-900); font-size: clamp(14px, 3.9vw, 15.5px); font-weight: 720; line-height: 1.3; letter-spacing: -0.045em; text-wrap: balance; }
-}
-@media (width < 350px) {
-  #result-count { font-size: 13px; }
-  :is(#sort-select, #filters-toggle-m) { font-size: 14px; }
-  #sort-select { padding: 0 17px 0 3px; }
-  #filters-toggle-m { padding: 0 3px; }
-  #filters-toggle-m > #filters-toggle-count-m + svg { display: none !important; }
+
+  /* 놓치기 쉬운 생활 혜택 — 제목만 한 판에 줄로 */
+  .home-guides > div + div { gap: 0; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .home-guides > div + div > a { display: flex; align-items: center; min-height: 52px; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
+  .home-guides > div + div > a + a { border-top: 1px solid var(--color-slate-200); }
+  .home-guides > div + div > a > span:nth-child(2) { margin: 0; font-size: 16px; font-weight: 680; letter-spacing: -0.04em; }
 }

@@ -50,5 +50,4 @@
   .cards-page .cards-table > .cards-item { padding-left: 13px; }
   .cards-item h2:not([data-short]), .cards-item h2[data-short]::after { font-size: 17px; }
   .cards-cash > span + span { font-size: 18px; }
-  .cards-page nav[data-bar] + header h1 { font-size: 18px; }
 }

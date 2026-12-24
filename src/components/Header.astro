@@ -1,6 +1,5 @@
 ---
 import { MENU, type TabKey } from '../lib/site';
-import { BUILD_DATE } from '../lib/events';
 import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 
 interface Props {
@@ -12,7 +11,6 @@ const tab: TabKey | null = isMy ? null : (Astro.props.tab ?? 'deals');
 const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
 const OFF = 'bg-slate-100 font-medium text-slate-600';
 const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-[15px] font-bold transition max-sm:size-10 max-sm:justify-center max-sm:border-0 max-sm:p-0';
-const phoneDate = (ymd: string) => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${ymd}T00:00:00Z`));
 const isOn = (tabs: TabKey[]) => tab !== null && tabs.includes(tab);
 const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAMPLE) || (tabs.includes('cards') && CARDS_IS_SAMPLE);
 ---
@@ -55,12 +53,8 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
         }
       </nav>
 
-      <!-- 폰: 오늘 날짜와 검색 단추. 메뉴는 화면 맨 아래에 있다 (PhoneTabs.astro) -->
-      {/* 메인은 이 자리에 건수·정렬·필터가 들어온다 (pages/index.astro) */}
-      {Astro.url.pathname !== '/' && <time id="phone-date" class="ml-auto sm:hidden" datetime={BUILD_DATE}>{phoneDate(BUILD_DATE)}</time>}
-      <button type="button" id="phone-search" class="sm:hidden" aria-label="검색" aria-expanded="false" aria-controls="head-search">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.6" cy="10.6" r="7.5" /><path d="m16 16 5.3 5.3" /></svg>
-      </button>
+      <!-- 폰: 화면 이름(되돌아갈 곳이 있으면 화살표와 함께). 글자는 Breadcrumb.astro 가 그리기 전에 넣는다. 메인은 이 자리에 건수·정렬·필터가 들어온다 (pages/index.astro) -->
+      {Astro.url.pathname !== '/' && <a id="phone-bar" class="sm:hidden" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg><span></span></a>}
 
       <!-- 사무용(흑백) 화면 켜고 끄기. 메뉴와 검색창 사이 빈 곳에 떠 있어 다른 것의 자리를 밀지 않는다. 켜면 왼쪽에 흰색·검은색을 바꾸는 단추가 나온다 (styles/office.css) -->
       <div class="office-pick">
@@ -126,28 +120,3 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
     </nav>
   </div>
 </header>
-
-<script>
-  // 폰: 날짜는 접속한 날로 고치고, 검색 단추를 누르면 머리글이 검색창으로 바뀐다
-  import { kstToday } from '../scripts/store';
-  const date = document.getElementById('phone-date') as HTMLTimeElement | null;
-  const today = kstToday().iso;
-  if (date && date.dateTime !== today) {
-    date.dateTime = today;
-    date.textContent = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', timeZone: 'UTC' }).format(new Date(`${today}T00:00:00Z`));
-  }
-  const open = document.getElementById('phone-search');
-  const form = document.getElementById('head-search') as HTMLFormElement | null;
-  const input = form?.querySelector('input');
-  if (open && form && input) {
-    const set = (on: boolean) => {
-      form.toggleAttribute('data-open', on);
-      open.setAttribute('aria-expanded', String(on));
-      open.setAttribute('aria-label', on ? '검색 닫기' : '검색');
-      if (on) input.focus();
-    };
-    open.addEventListener('click', () => set(!form.hasAttribute('data-open')));
-    form.addEventListener('submit', () => input.blur());
-    input.addEventListener('keydown', (e) => e.key === 'Escape' && matchMedia('(width < 640px)').matches && set(false));
-  }
-</script>
