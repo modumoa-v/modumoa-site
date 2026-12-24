@@ -40,7 +40,7 @@ const stories = (roundup ? [roundup, ...sameDay] : []).map((p) => {
   const headline = cut < 0 ? line : line.slice(cut + 3);
   return {
     href: `/daily/${p.id}/`,
-    tag: roundupIsToday ? dailyLabel(p).replace(/^이벤트 정리 /, '') : `${formatMonthDay(p.data.date)} ${dailyLabel(p).replace(/^이벤트 정리 /, '')}`,
+    tag: dailyLabel(p).replace(/^이벤트 정리 /, ''),
     // 차수마다 티켓 색이 다르다 (styles/pc/daily.css)
     tone: roundOf(p) % 3,
     line: keepDot(line),
