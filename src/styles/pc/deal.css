@@ -107,8 +107,18 @@
   .deal-acts [data-save-for][aria-pressed='true'] svg { fill: currentColor; }
   .deal-acts [data-done-for][aria-pressed='true'] { border-color: var(--done); background: var(--done); color: var(--paper); }
 
+  /* 가이드 한 줄. 돌아왔을 때의 안내가 같은 칸에 겹쳐 있다 */
+  .deal-guide { display: grid; justify-content: start; margin: 18px 0 0; }
+  .deal-guide > a { grid-area: 1 / 1; display: flex; align-items: center; gap: 9px; height: 32px; color: var(--color-slate-900); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; }
+  .deal-guide:not([data-back]) > [data-after], .deal-guide[data-back] > a:not([data-after]) { visibility: hidden; }
+  .deal-guide b { flex: none; color: var(--brand); font-size: 14px; font-weight: 720; }
+  .deal-guide span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .deal-guide svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .deal-guide > a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+
   /* 묶음 제목: 굵은 밑줄 */
   .deal-sec { margin-top: 42px; }
+  .deal-guide + .deal-sec { margin-top: 26px; }
   .deal-head { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); }
   h2.deal-head, .deal-head > h2 { font-size: 23px; font-weight: 805; line-height: 33px; letter-spacing: -0.045em; }
   .deal-head > a { gap: 5px; min-height: 0; color: var(--color-slate-900); font-size: 14px; font-weight: 650; letter-spacing: -0.025em; }

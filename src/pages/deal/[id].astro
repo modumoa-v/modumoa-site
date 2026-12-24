@@ -29,6 +29,7 @@ import { splitReward } from '../../lib/prize';
 import { phoneName, picOf } from '../../lib/prizePic';
 import { TAG_TO_HUB, hubHref, primaryHub } from '../../lib/hubs';
 import { breadcrumb, webPage } from '../../lib/seo';
+import { guidePosts, guideShort } from '../../lib/content';
 import { dealOg } from '../../lib/ogCard';
 import { dealShare } from '../../lib/ogText';
 
@@ -52,6 +53,11 @@ const hub = primaryHub(item);
 const hubLabel = hub?.slug === 'quiz' && !answer ? '퀴즈' : (hub?.label ?? '');
 // 4칸이면 4장, 3칸(또는 폰의 한 줄)이면 3장만 보여 빈칸이 남지 않게 한다
 const related = similarItems(item, 4);
+
+// 이 이벤트에 맞는 가이드 한 줄. 응모하고 돌아오면 같은 자리가 당첨 확인 안내로 바뀐다
+const has = (...tags: string[]) => tags.some((t) => item.tags.includes(t));
+const guideId = closed ? 'winner-check' : has('기프티콘') ? 'gifticon-expiry' : has('네이버폼', '구글폼') ? 'form-entry-check' : has('무로그인') ? 'no-login-event-guide' : 'event-privacy';
+const guide = (await guidePosts()).find((g) => g.id === guideId);
 
 const CATEGORY_LABEL: Record<string, string> = {
   SNS이벤트: 'SNS 이벤트',
@@ -186,6 +192,15 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
         </div>
       </header>
 
+      {
+        guide && (
+          <p class="deal-guide" data-track-section="guide">
+            <a href={`/guides/${guide.id}/`}><b>가이드</b><span>{guideShort(guide)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a>
+            {!closed && <a href="/guides/winner-check/" data-after><b>응모했다면</b><span>당첨되면 이렇게 확인하세요</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a>}
+          </p>
+        )
+      }
+
       <!-- 비슷한 이벤트 -->
       {
         related.length > 0 && (
@@ -230,3 +245,13 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
     </div>
   </div>
 </BaseLayout>
+
+<script>
+  // 응모하러 나갔다가 돌아오면 가이드 자리를 당첨 확인 안내로 바꾼다. 두 줄이 같은 칸에 겹쳐 있어 아무것도 밀리지 않는다
+  const line = document.querySelector<HTMLElement>('.deal-guide');
+  let went = false;
+  document.querySelector('.deal-join')?.addEventListener('click', () => (went = true));
+  document.addEventListener('visibilitychange', () => {
+    if (line && went && document.visibilityState === 'visible') line.dataset.back = '';
+  });
+</script>
