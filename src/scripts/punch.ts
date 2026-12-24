@@ -1,5 +1,5 @@
 /**
- * 홈 「오늘의 추천」 세 장의 찜 — 펀치가 하트를 꾹 찍고, 뚫린 하트가 머리글 「찜·완료」로 들어간다 (640px 이상).
+ * 티켓 세 장(홈 「오늘의 추천」, 퀴즈 「이런 이벤트는 어떠세요?」)의 찜 — 펀치가 하트를 꾹 찍고, 뚫린 하트가 머리글 「찜·완료」로 들어간다 (640px 이상).
  * 찜 저장·건수·알림은 cards.ts 가 누르는 즉시 한다. 여기서는 그림만 움직이므로 도중에 멈추거나 없어도 찜은 그대로다.
  * Windows 「애니메이션 효과」를 끈 PC 에서도 똑같이 보인다 (본인이 고르지 않았는데 꺼져 있는 회사 PC 가 많다 — wheel.ts 참고).
  */
@@ -77,13 +77,13 @@ function punch(btn: HTMLElement, first: boolean): void {
   Promise.all(all.map((a) => a.finished)).then(stop, () => {});
 }
 
-document.getElementById('home-picks')?.addEventListener('click', (e) => {
+document.addEventListener('click', (e) => {
   const btn = (e.target as Element | null)?.closest<HTMLElement>('.cp-save');
   if (!btn) return;
   running.get(btn)?.();
-  // 저장(cards.ts)은 이 다음에 문서까지 올라가서 된다. 지금 눌려 있으면 찜을 빼는 것이라 움직이지 않는다. 사무용(흑백) 화면도 움직이지 않는다
+  // 저장(cards.ts)보다 먼저 받는다(맨 아래 true). 지금 눌려 있으면 찜을 빼는 것이라 움직이지 않는다. 사무용(흑백) 화면도 움직이지 않는다
   if (btn.getAttribute('aria-pressed') !== 'true' && !document.documentElement.dataset.office) punch(btn, !!document.querySelector<HTMLElement>('[data-my-count]')?.hidden);
-});
+}, true);
 // 화면이 움직이면 자리가 어긋나므로 바로 치운다
 window.addEventListener('scroll', stopAll, { passive: true });
 window.addEventListener('resize', stopAll);
