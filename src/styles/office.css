@@ -78,7 +78,8 @@
   html[data-office] .office-switch i { background: var(--accent); }
   html[data-office] .office-switch i::after { left: 14px; background: var(--paper); }
   html[data-office] .office-tone { justify-content: center; width: 32px; margin-right: 4px; }
-  .office-tone i { width: 16px; height: 16px; border: 1.5px solid var(--ink); border-radius: 8px; background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+  .office-tone svg { width: 19px; height: 19px; }
+  html[data-office='white'] .office-tone [data-to='white'], html[data-office='black'] .office-tone [data-to='black'] { display: none; }
 
   /* ── 추천 티켓 → 짧은 줄 ── */
   html[data-office] .coupons { gap: 0; margin-top: 0; border-top: 2px solid var(--accent); border-bottom: 1px solid var(--color-slate-300); }
