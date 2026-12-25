@@ -17,9 +17,8 @@
   :is(.article-meta > span:first-child, .article-kind) { padding: 0; background: none; color: var(--brand); font-weight: 730; }
   :is(.article-meta > * + *, .article-head-guide .article-by, .article-by time) { padding-left: 12px; border-left: var(--line); color: var(--color-slate-500); font-weight: 520; line-height: 1; }
   .article-head-guide { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 12px; }
-  .article-head-guide > :is(h1, .article-desc) { grid-column: 1 / -1; }
+  .article-head-guide > h1 { grid-column: 1 / -1; }
   .article-head-guide .article-by { display: flex; gap: 12px; align-self: center; }
-  .article-head-guide .article-desc { grid-row: 3; }
   .article-desc, .article-main .prose-mm { color: var(--color-slate-900); font-size: 17px; font-weight: 460; line-height: 1.78; }
   .article-desc { max-width: 46em; margin-top: 18px; text-wrap: pretty; }
   .article-old { margin-top: 14px; padding: 10px 14px; border-radius: 7px; background: var(--color-slate-100); font-size: 15px; }
@@ -32,7 +31,7 @@
 
   /* 본문 */
   .article-main .prose-mm { margin-top: 12px; }
-  .article-doc .prose-mm { margin-top: 18px; }
+  :is(.article-doc, .article-guide) .prose-mm { margin-top: 18px; }
   .article-main .prose-mm > * + * { margin-top: 12px; }
   .article-main .prose-mm > :is(p, ul, ol, blockquote) { max-width: 46em; text-wrap: pretty; }
   .article-main .prose-mm > h2, .article-main section > h2, .article-more h2 {
@@ -171,11 +170,6 @@
   .article-turn > a > span + span { font-size: 16px; }
   .article-turn > a:hover > span + span { color: var(--brand); }
   .article-latest { margin-top: 24px; }
-  .article-next > ul { margin-top: -16px; border: 0; border-radius: 0; background: none; }
-  .article-next li { border: 0; border-bottom: var(--line); }
-  .article-next li > a { padding: 14px 2px; font-size: 16px; }
-  .article-next li > a:hover { background: none; }
-  .article-next li > a:hover span { color: var(--brand); }
   .article-more > div:first-child { position: relative; display: block; }
   .article-more > div:first-child > a { position: absolute; top: 5px; right: 0; color: var(--brand); font-size: 14px; }
   .article-more > .grid { margin-top: -16px; }
