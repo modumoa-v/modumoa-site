@@ -61,15 +61,23 @@
   .parking-table td:has([data-eff]) { grid-area: eff; align-self: center; padding-bottom: 17px; color: var(--color-slate-900); font-size: 17px; font-weight: 740; line-height: 24px; letter-spacing: -0.025em; text-align: center; }
   .parking-table td:has([data-eff]) > span { font-size: inherit; }
 
-  /* 1~3위 티켓: 순위와 은행이 한 줄, 오른쪽 조각에 금리 */
-  .parking-table tbody tr:nth-child(-n + 3) { grid-template: 'rank bank eff' auto 'name name eff' auto 'day day eff' auto / auto minmax(0, 1fr) var(--stub); --gap: 17px; margin-bottom: 10px; border-radius: 16px; box-shadow: 0 1px 3px #23232012; }
+  /* 1~3위 티켓: 왼쪽 색 띠에 순위, 가운데 상품, 오른쪽 조각에 금리 (카드 캐시백과 같은 모양·색) */
+  .parking-table tbody tr:nth-child(-n + 3) { --band: #ffdb70; grid-template: 'rank bank eff' minmax(37.5px, auto) 'rank name eff' auto 'rank day eff' minmax(37.5px, auto) / 44px minmax(0, 1fr) var(--stub); --gap: 16px; min-height: 104px; margin-bottom: 10px; padding: 0; border-radius: 16px; box-shadow: 0 1px 3px #23232012; }
   .parking-table tbody tr:nth-child(-n + 3)::before, .parking-table tbody tr:nth-child(-n + 3)::after { content: ''; position: absolute; right: calc(var(--stub) - 6px); width: 12px; height: 12px; border-radius: 50%; background: var(--color-slate-100); pointer-events: none; }
   .parking-table tbody tr:nth-child(-n + 3)::before { top: -6px; }
   .parking-table tbody tr:nth-child(-n + 3)::after { bottom: -6px; }
   .parking-table tbody tr:has(details[open])::after { display: none; }
-  .parking-table tr:nth-child(-n + 3) [data-cell='rank'] { align-self: end; padding-right: 7px; color: var(--brand); font-size: 14px; font-weight: 760; line-height: 20px; }
-  .parking-page:not(:has(#best-line[hidden])) .parking-table tr:nth-child(-n + 3) [data-cell='rank']::after { content: '위'; }
-  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(2) { font-size: 18px; }
+  .parking-table tbody tr:nth-child(2) { --band: #aaccfa; }
+  .parking-table tbody tr:nth-child(3) { --band: #ffbc9d; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='rank'] { display: flex; align-items: center; justify-content: center; align-self: stretch; border-radius: 16px 0 0 16px; background: var(--band); color: var(--ink); font-size: 28px; font-weight: 850; letter-spacing: -1.5px; }
+  .parking-page:not(:has(#best-line[hidden])) .parking-table tr:nth-child(-n + 3) [data-cell='rank']::after { content: '위'; margin: 9px 0 0 2px; font-size: 12px; font-weight: 750; letter-spacing: -0.5px; }
+  .parking-table tr:nth-child(-n + 3):has(details[open]) [data-cell='rank'] { border-bottom-left-radius: 0; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) { align-self: end; padding: 0 9px 0 13px; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(1) > span { font-size: 13px; line-height: 17px; }
+  .parking-table tr:nth-child(-n + 3) [data-cell='product'] > span:nth-child(2) { margin: 3px 0 5px; padding: 0 9px 0 13px; font-weight: 750; line-height: 21px; }
+  .parking-table tr:nth-child(-n + 3) td:has([data-day]) { padding: 0 0 0 13px; font-size: 13px; line-height: 17px; }
+  .parking-table tr:nth-child(-n + 3) :is([data-cell='product'] > span:nth-child(3), [data-cell='link']) { margin-left: 16px; }
+  .parking-table tr:nth-child(-n + 3) details > ul { padding-left: 33px; }
   .parking-table tbody tr:nth-child(-n + 3) td:has([data-eff]) { position: relative; display: flex; flex-wrap: wrap; place-content: center; align-items: baseline; align-self: stretch; color: var(--brand); font-size: 20px; font-weight: 780; }
   .parking-table tr:nth-child(-n + 3) td:has([data-eff])::before { content: attr(data-label); flex: 0 0 100%; color: var(--color-slate-500); font-size: 13px; font-weight: 550; line-height: 18px; letter-spacing: -0.04em; }
   .parking-table tr:nth-child(-n + 3) td:has([data-eff])::after { content: ''; position: absolute; inset: 10px auto 10px 0; border-left: 1.5px dashed var(--color-slate-300); }
