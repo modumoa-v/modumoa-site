@@ -9,7 +9,6 @@ import DealRow from '../../components/DealRow.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import HubChips from '../../components/HubChips.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import MoneyLinks from '../../components/MoneyLinks.astro';
 import Faq from '../../components/Faq.astro';
 import ListSearch from '../../components/ListSearch.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, formatUpdatedAt, hasAnswer } from '../../lib/events';
@@ -193,7 +192,6 @@ const jsonLd = [
     </section>
 
     <div data-folds class="index-faq mt-12"><Faq items={hub.faq} /></div>
-    <div data-folds class="index-sec mt-12 max-sm:hidden"><MoneyLinks placement="event" /></div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

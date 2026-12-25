@@ -34,7 +34,7 @@
   :is(.article-doc, .article-guide) .prose-mm { margin-top: 18px; }
   .article-main .prose-mm > * + * { margin-top: 12px; }
   .article-main .prose-mm > :is(p, ul, ol, blockquote) { max-width: 46em; text-wrap: pretty; }
-  .article-main .prose-mm > h2, .article-main section > h2, .article-more h2 {
+  .article-main .prose-mm > h2, .article-main section > h2 {
     max-width: none;
     margin: 38px 0 16px;
     padding-bottom: 11px;
@@ -170,9 +170,6 @@
   .article-turn > a > span + span { font-size: 16px; }
   .article-turn > a:hover > span + span { color: var(--brand); }
   .article-latest { margin-top: 24px; }
-  .article-more > div:first-child { position: relative; display: block; }
-  .article-more > div:first-child > a { position: absolute; top: 5px; right: 0; color: var(--brand); font-size: 14px; }
-  .article-more > .grid { margin-top: -16px; }
 
   /* 안내 칸: 제목과 같은 높이에서 시작한다. 칸 안에 스크롤을 만들지 않고, 칸 전체가 따라온다 (아래 950px 이상) */
   .article-aside { display: block; margin-top: 52px; padding-top: 6px; }

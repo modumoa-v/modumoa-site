@@ -8,7 +8,6 @@ import FillThree from '../../components/FillThree.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import MoneyLinks from '../../components/MoneyLinks.astro';
 import DealInfo from '../../components/DealInfo.astro';
 import ShareTicket from '../../components/ShareTicket.astro';
 import {
@@ -247,10 +246,6 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
       }
 
       <AdSlot placement="article" class="mt-6" />
-
-      <div class="max-sm:hidden sm:mt-[42px]">
-        <MoneyLinks placement="event" tags={item.tags} />
-      </div>
 
       <AdSlot placement="bottom" class="mt-10" />
     </article>
