@@ -77,7 +77,7 @@
   .deal-rows .deal-org { order: 1; }
   .deal-rows :is(.deal-answer, .deal-wait) > * { order: -1; }
   .deal-rows .deal-answer > .deal-v { font-size: 22px; font-weight: 800; }
-  .deal-rows :is(.deal-wait, .deal-pair) > .deal-v { font-size: 16px; font-weight: 600; }
+  .deal-rows .deal-wait > .deal-v { font-size: 16px; font-weight: 600; }
   .deal-rows .deal-wait > .deal-v { color: var(--color-slate-500); }
   .deal-rows .deal-dday { background: none; color: var(--brand); font-weight: 800; letter-spacing: -0.02em; }
   .deal-rows .deal-dday.bg-slate-200 { color: var(--color-slate-500); }
