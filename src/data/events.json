@@ -1,7 +1,7 @@
 {
- "updated_at": "2026-12-26T00:04:46+09:00",
- "total": 1628,
- "excluded": 802,
+ "updated_at": "2026-12-26T04:16:42+09:00",
+ "total": 1680,
+ "excluded": 806,
  "items": [
   {
    "id": 684,
@@ -12098,12 +12098,13 @@
    "tags": [
     "유튜브",
     "댓글",
+    "구독",
     "로그인필요",
     "간단",
     "10초컷",
     "상품권"
    ],
-   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "hint": "유튜브 구독·댓글 참여 · 로그인 필요",
    "added": "2026-12-26"
   },
   {
@@ -12579,6 +12580,304 @@
    ],
    "hint": "공모전 — 온라인 접수 (원문 공지에서 주제·규격 확인)",
    "added": "2026-12-16"
+  },
+  {
+   "id": 2996,
+   "org": "오산시",
+   "title": "오산시 「2026 오산시 유튜브 베스트 콘텐츠 어워드」",
+   "category": "SNS이벤트",
+   "reward": "[투썸] 카페라떼 R (30명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/post/UgkxqR6QFxBsI4daeS7BVjT4_AQWhON5X0eH",
+   "tags": [
+    "유튜브",
+    "로그인필요",
+    "간단"
+   ],
+   "hint": "유튜브 이벤트 — 참여 방법은 원문 공지에서 확인 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2993,
+   "org": "뱅크잇",
+   "title": "뱅크잇 「국가유공자 소원 빈칸 퀴즈」",
+   "category": "설문·퀴즈",
+   "reward": "네이버페이 포인트 5,000원권 기프티콘 (100명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhMTSHJI5BX",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "퀴즈",
+    "로그인필요",
+    "간단",
+    "네이버페이",
+    "기프티콘"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글·퀴즈 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2990,
+   "org": "자주",
+   "title": "자주 크리스마스 캡처 이벤트",
+   "category": "SNS이벤트",
+   "reward": "자주 밍크 플리스 파자마 + 퍼 지압슬리퍼 + 법랑 캐니스터 2종 선물세트 (5명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.instagram.com/reel/DhPrme2t6-L",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "캡처",
+    "로그인필요",
+    "보통",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2988,
+   "org": "TRA Media @tramedia",
+   "title": "TRA Media 「크리스마스 특집 방영 기념 마음 전하기 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "드림포뮬러 나이트 루틴 25명, 버닝포뮬러 식단관리 루틴 25명, 배달의민족 모바일 금액권 10명",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=OFGnWdaEEoc",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "상품권",
+    "실물"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2985,
+   "org": "쿠리렌",
+   "title": "쿠리렌 구독자 이벤트 치이카와 치아 마스코트",
+   "category": "SNS이벤트",
+   "reward": "모몽가 치아 마스코트 (1명), 카니 치아 마스코트 (1명), 시사 치아 마스코트 (1명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=dvR-W_z5qvY",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "구독",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "유튜브 구독·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2983,
+   "org": "피자스쿨",
+   "title": "피자스쿨 확대퀴즈",
+   "category": "설문·퀴즈",
+   "reward": "피자스쿨 피자 시식권",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhMXmzDTfAY",
+   "tags": [
+    "인스타",
+    "퀴즈",
+    "로그인필요",
+    "간단"
+   ],
+   "hint": "인스타그램 퀴즈 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2982,
+   "org": "재재",
+   "title": "재재 구독자 댓글 이벤트 - 2027년 월하소녀 신년운세 무료 쿠폰",
+   "category": "SNS이벤트",
+   "reward": "2027년 월하소녀 신년운세 무료 쿠폰 (10명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=V5s1fLi3eCY",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "구독",
+    "로그인필요",
+    "간단",
+    "10초컷"
+   ],
+   "hint": "유튜브 구독·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2980,
+   "org": "알라딘",
+   "title": "알라딘 「원태인 선수 응원 댓글 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "원태인 선수 사인볼",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://aladin.co.kr/events/wevent.aspx?EventId=319980",
+   "tags": [
+    "댓글",
+    "간단",
+    "실물"
+   ],
+   "hint": "댓글 참여",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2976,
+   "org": "먹는빵",
+   "title": "먹는빵 「서울일러스트레이션페어 v.22 소문내기 추첨」",
+   "category": "SNS이벤트",
+   "reward": "신상 굿즈 세트 (2명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhKwJVREXZ9",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "로그인필요",
+    "복잡",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2974,
+   "org": "초이프 (유튜브)",
+   "title": "초이프 (유튜브) 「초이프 인생 콜라겐 자유댓글 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "줄리스초이스 콜라겐 비오틴 본품 1박스 (10명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=DP0gzin28Rg",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2972,
+   "org": "또샀어?또삼언니 (유튜브)",
+   "title": "또샀어?또삼언니 (유튜브) 「또삼언니 X 그란디디에 연말 기획전 댓글 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "그란디디에 신상 홍차 에센스 (53,000원 상당) (3명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=G8sWvdVqF7o",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "고보상",
+    "실물"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요 · 실물 경품",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2971,
+   "org": "BK쿡웨어 코리아",
+   "title": "BK쿡웨어 코리아 「BK 우리동네 3스타 겨울 제철 메뉴 댓글 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "BK쿡웨어 세라믹 그래닛팬 28cm (3명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DgwpXfpPHlA",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2970,
+   "org": "무대뽀김피디 4K LIVE (유튜브)",
+   "title": "무대뽀김피디 4K LIVE (유튜브) 「루이·후이 마지막 날 한정판 배지 나눔 구독자 감사 특별 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "루이바오·후이바오 마지막 날 한정판 배지",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=QZrvQfaqB6c",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "좋아요",
+    "구독",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "유튜브 좋아요·구독·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2966,
+   "org": "육식캠퍼스",
+   "title": "육식캠퍼스 X 식스핏 구독자 이벤트",
+   "category": "SNS이벤트",
+   "reward": "영상 속 신발 5종 중 한 가지 상품 랜덤 (5명)",
+   "won_amount": 0,
+   "deadline": "2026-12-27",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=a5YOQeyru9c",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "좋아요",
+    "구독",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "유튜브 좋아요·구독·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
   },
   {
    "id": 2921,
@@ -19630,6 +19929,215 @@
    "added": "2026-12-16"
   },
   {
+   "id": 3023,
+   "org": "우마지무라농협",
+   "title": "우마지무라농협 「팔로워 1만 명 달성 축하 캠페인」",
+   "category": "SNS이벤트",
+   "reward": "호화 세트 1만 엔 상당 (합계 17종)",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DgoadlHp3m6",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3022,
+   "org": "에스토니아정부관광국",
+   "title": "에스토니아정부관광국 겨울 선물 캠페인",
+   "category": "SNS이벤트",
+   "reward": "에스토니아 선물 (스태프 선정)",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhRLtWTsu6X",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3021,
+   "org": "세계의 거리산책 by JTB",
+   "title": "세계의 거리산책 by JTB 「하와이 크리스마스 선물 캠페인 2026」",
+   "category": "SNS이벤트",
+   "reward": "캐리어 70L (2명) 또는 하와이 기념품 모둠 (3명)",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.instagram.com/p/Dg_oAoMkvx8",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3020,
+   "org": "MELLOWNEON (멜로우네온)",
+   "title": "MELLOWNEON (멜로우네온) 「26AW 겨울코디 선물 캠페인」",
+   "category": "SNS이벤트",
+   "reward": "스태프 추천 겨울 아이템 중 1종",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhNG4baGGwJ",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3019,
+   "org": "CREA",
+   "title": "CREA 겨울호 '선물 바이블 2027' 발매 기념 캠페인",
+   "category": "SNS이벤트",
+   "reward": "호시노리조트 리조나레 토마무 페어 숙박권 (1박 2일)",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.instagram.com/p/Dg9-oVRBXAc",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3014,
+   "org": "청주시",
+   "title": "청주시 「고향사랑기부는 청주시로! 연말 특별 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "2만원 상당 청주시 인기 답례품(청원생명쌀 5㎏, 한돈 삼겹살, 빵 세트 중 하나) 추가 증정",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://eventmoa.net/event/u1798225370670-115516d0",
+   "tags": [
+    "무로그인",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "참여 방법·조건은 원문 공지에서 확인하세요",
+   "added": "2026-12-26",
+   "detail": {
+    "limits": [
+     "10만원 이상 기부"
+    ],
+    "checked": "2026-12-26"
+   }
+  },
+  {
+   "id": 3013,
+   "org": "김퍼프 (유튜브)",
+   "title": "김퍼프 (유튜브) 「김퍼프 구독자 6만명 기념 Q&A 랜덤박스 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "랜덤박스 선물",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=ITxXHtT1ypQ",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "좋아요",
+    "구독",
+    "폼제출",
+    "로그인필요",
+    "보통",
+    "실물"
+   ],
+   "hint": "유튜브 좋아요·구독·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2995,
+   "org": "PAINTERS",
+   "title": "PAINTERS 「홀리데이 기브어웨이 - R.E.C. 후디 증정」",
+   "category": "SNS이벤트",
+   "reward": "PAINTERS R.E.C. HOODIE (5명)",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhM6GbszDQ-",
+   "tags": [
+    "인스타",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 이벤트 — 참여 방법은 원문 공지에서 확인 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2987,
+   "org": "안동문화원",
+   "title": "안동문화원 「차전놀이 퀴즈 도전 이벤트」",
+   "category": "설문·퀴즈",
+   "reward": "맘스터치 싸이버거 세트 (15명)",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhMjcbxEcUl",
+   "tags": [
+    "인스타",
+    "퀴즈",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 퀴즈 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2984,
+   "org": "글로우픽·온그리디언츠",
+   "title": "글로우픽·온그리디언츠 「글로우픽 온그리디언츠 로션 체험 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "온그리디언츠 로션 제품 (30명)",
+   "won_amount": 0,
+   "deadline": "2026-12-28",
+   "announce": "",
+   "url": "https://www.glowpick.com/events/15494",
+   "tags": [
+    "댓글",
+    "간단",
+    "실물"
+   ],
+   "hint": "댓글 참여",
+   "added": "2026-12-26"
+  },
+  {
    "id": 2958,
    "org": "학교도서관저널 @YeonYongHo",
    "title": "학교도서관저널 도서 증정 이벤트",
@@ -22590,6 +23098,48 @@
    "added": "2026-12-18"
   },
   {
+   "id": 2992,
+   "org": "트로이아르케(TROIAREUKE)",
+   "title": "트로이아르케(TROIAREUKE) 「트로이아르케 2026 LAST FOLLOW EVENT 스킨부스터 100명」",
+   "category": "SNS이벤트",
+   "reward": "아쿠아포린 스킨부스터 8ml (100명)",
+   "won_amount": 0,
+   "deadline": "2026-12-29",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhC4tebPr9c",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2967,
+   "org": "오리진케어",
+   "title": "오리진케어 「곡물도감 4,000만 팩 돌파 감사 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "곡물도감 콩물두유 (40명)",
+   "won_amount": 0,
+   "deadline": "2026-12-29",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhEhiXQI9Ev",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
    "id": 2956,
    "org": "소원나무 출판사 @sowonnamu",
    "title": "소원나무 출판사 「소원나무 이계생물수호부 신입 부원 모집 도서 증정 이벤트」",
@@ -25086,6 +25636,234 @@
    "added": "2026-12-16"
   },
   {
+   "id": 3012,
+   "org": "알라딘",
+   "title": "알라딘 「말자할매 고민 상담소 댓글 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "김영희 작가 손편지 3명, 알라딘 적립금 1,000원 100명",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://eventmoa.net/event/u1798225374478-a800861b",
+   "tags": [
+    "댓글",
+    "간단",
+    "실물"
+   ],
+   "hint": "댓글 참여",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2991,
+   "org": "N의 망상 유튜브",
+   "title": "N의 망상 유튜브 「N의 망상 EP.2 댓글 이벤트 숨보명 추천」",
+   "category": "SNS이벤트",
+   "reward": "네이버웹툰 쿠키 100개 (30명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=Yi7gnA1KQV8",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "복잡"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2989,
+   "org": "쿠쿠CUCKOO",
+   "title": "쿠쿠CUCKOO 「쿠쿠가 준비한 특별한 크리스마스 선물! 김고메 님을 찾습니다」",
+   "category": "SNS이벤트",
+   "reward": "쿠쿠 고메큐브 미니 김치냉장고",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://blog.naver.com/cuckoo_official/224528148295",
+   "tags": [
+    "인스타",
+    "네이버블로그",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "보통",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2986,
+   "org": "LG유플러스",
+   "title": "LG유플러스 TEAM SIMPLY EP.4 댓글 이벤트",
+   "category": "SNS이벤트",
+   "reward": "벨킨 마그네틱 무선 충전 패드 · BHC 콰삭킹+콜라1.25L (16명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=tXtygxDOsQc",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2981,
+   "org": "낭만육아 신다은 (유튜브)",
+   "title": "낭만육아 신다은 (유튜브) 「낭만육아 신다은 시즌2 오픈 기념 구독자 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "스타벅스 아메리카노 기프티콘 (10명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=mUTWGK_atxY",
+   "tags": [
+    "유튜브",
+    "구독",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "기프티콘"
+   ],
+   "hint": "유튜브 구독 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2978,
+   "org": "창비",
+   "title": "창비 『파인애플 고춧가루 레시피』 도서 증정 댓글 이벤트",
+   "category": "SNS이벤트",
+   "reward": "『파인애플 고춧가루 레시피』 (3명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://blog.naver.com/changbi_book/224527557368",
+   "tags": [
+    "네이버블로그",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "네이버 블로그 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2977,
+   "org": "오토인사이드",
+   "title": "오토인사이드 「니로 vs 코나 하이브리드 중고차, 모르고 사면 후회하는 옵션과 고질병! #댓글 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "[네이버페이] 포인트 2만원 (10명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=FM_q_k9e3-E",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "네이버페이"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2975,
+   "org": "기술사TV",
+   "title": "기술사TV 선한 댓글 이벤트 커피 쿠폰 증정",
+   "category": "SNS이벤트",
+   "reward": "커피 쿠폰 (10명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=4bkTvTKmPjQ",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "기프티콘"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2973,
+   "org": "김이스",
+   "title": "김이스 구독자 이벤트 반팔 울 니트 증정",
+   "category": "SNS이벤트",
+   "reward": "Day 1 착용 반팔 울 니트 (3명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=zA6lBRDveRE",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "좋아요",
+    "구독",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "유튜브 좋아요·구독·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2969,
+   "org": "청담추어정",
+   "title": "청담추어정 「따뜻한 안부 전하기 댓글 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "청담추어정 추어탕 3팩 (3명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhNI83GRbYG",
+   "tags": [
+    "인스타",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 2968,
+   "org": "우지커피",
+   "title": "우지커피 드라마 <나인투식스> 속 메뉴 찾기 이벤트",
+   "category": "SNS이벤트",
+   "reward": "우지커피 5천 원 금액권 (10명)",
+   "won_amount": 0,
+   "deadline": "2026-12-30",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhRqOkwB8Yu/",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "상품권"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
    "id": 2937,
    "org": "현대아울렛",
    "title": "현대아울렛 「Jingle Bells 댓글 이벤트」",
@@ -26433,6 +27211,319 @@
    ],
    "hint": "공모전 — 온라인 접수 (원문 공지에서 주제·규격 확인)",
    "added": "2026-12-16"
+  },
+  {
+   "id": 3030,
+   "org": "시만토닭 팜",
+   "title": "시만토닭 팜 「겨울 선물 기획 냄비세트 선물 캠페인」",
+   "category": "SNS이벤트",
+   "reward": "시만토닭 미즈타키 냄비세트 또는 닭 스키야키 냄비세트",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DguZtbOSuSB",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3029,
+   "org": "테스콤 키친",
+   "title": "테스콤 키친 「어느 쪽이 갖고 싶어? 모니터 캠페인」",
+   "category": "SNS이벤트",
+   "reward": "그릴 냄비 GP9100 H 또는 핫플레이트 THP40A-K 중 택1",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DgY9uASDdZW",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3028,
+   "org": "크리클라",
+   "title": "크리클라 선물 캠페인",
+   "category": "SNS이벤트",
+   "reward": "moku. 4장 구이 컨벡션 토스터",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhFd2gwE6MR",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3027,
+   "org": "Marisol",
+   "title": "Marisol 공식 인스타그램 선물 캠페인",
+   "category": "SNS이벤트",
+   "reward": "M7days 진주 장식 크루넥 니트 (차콜 또는 레드)",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DgW95V5B_x-",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3026,
+   "org": "다이와하우스 D-ROOM",
+   "title": "다이와하우스 D-ROOM 「드롱기 전자동 커피머신 마그니피카 S 선물 캠페인」",
+   "category": "SNS이벤트",
+   "reward": "드롱기 전자동 커피머신 마그니피카 S (화이트 또는 블랙)",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DgpKl6LEsu-",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3025,
+   "org": "JA전농군마",
+   "title": "JA전농군마 12월 선물 캠페인",
+   "category": "SNS이벤트",
+   "reward": "군마현산 딸기 '나나카'",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DgZM0KzEtdx",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3024,
+   "org": "판클 (FANCL)",
+   "title": "판클 (FANCL) 「판클숍 연말 선물 캠페인」",
+   "category": "SNS이벤트",
+   "reward": "마일드 클렌징 오일 1년분 (6병)",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DgpDshoiCBv",
+   "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3011,
+   "org": "제주특별자치도",
+   "title": "제주특별자치도 「2026 제주 한정 연말 고향사랑기부 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "1만원 상당 웰포인트 적립금(네이버페이 등 전환 가능, 매일 선착순 700명), 20만원 이상 기부 선착순 1,000명 춘식이 캐릭터 상품 뽑기…",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://eventmoa.net/event/u1798225376597-cd24b639",
+   "tags": [
+    "무로그인",
+    "10초컷",
+    "고보상",
+    "네이버페이"
+   ],
+   "hint": "참여 방법·조건은 원문 공지에서 확인하세요",
+   "added": "2026-12-26",
+   "detail": {
+    "limits": [
+     "제주 한정",
+     "10만원 이상 기부",
+     "매일 선착순"
+    ],
+    "checked": "2026-12-26"
+   }
+  },
+  {
+   "id": 3010,
+   "org": "알라딘 만권당",
+   "title": "알라딘 만권당 「2027 북 카운트다운 매일 책 읽고 퀴즈 맞히기」",
+   "category": "설문·퀴즈",
+   "reward": "매일 적립금 100원, 5일 이상 참가자 중 추첨 27명 적립금 1,000원 추가",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://eventmoa.net/event/u1798225378683-ceab676d",
+   "tags": [
+    "퀴즈",
+    "무로그인",
+    "10초컷"
+   ],
+   "hint": "퀴즈 참여",
+   "added": "2026-12-26",
+   "detail": {
+    "limits": [
+     "1일 1회",
+     "만권당 회원"
+    ],
+    "checked": "2026-12-26"
+   }
+  },
+  {
+   "id": 3009,
+   "org": "알라딘",
+   "title": "알라딘 「한줄평 투썸 카페라떼 기프티콘 추첨」",
+   "category": "SNS이벤트",
+   "reward": "투썸 카페라떼 기프티콘",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://eventmoa.net/event/u1798225380762-3ab4232d",
+   "tags": [
+    "댓글",
+    "로그인필요",
+    "보통",
+    "기프티콘"
+   ],
+   "hint": "댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3008,
+   "org": "블리츠웨이엔터테인먼트 채종협",
+   "title": "블리츠웨이엔터테인먼트 채종협 「[채종협] 수제 캘린더로 꺼내보는 2026년의 순간들 연간 캘린더 추억 공유 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "특별 선물(힌트: 나 혼자 집에 폴라로이드)",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://www.youtube.com/watch?v=MTzF_bHJdHM",
+   "tags": [
+    "유튜브",
+    "댓글",
+    "로그인필요",
+    "간단",
+    "10초컷",
+    "실물"
+   ],
+   "hint": "유튜브 댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
+  },
+  {
+   "id": 3007,
+   "org": "한화생명",
+   "title": "한화생명 「IRP 신규 가입·타사 연금계좌 이전 모바일 상품권 이벤트」",
+   "category": "SNS이벤트",
+   "reward": "모바일 상품권",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://eventmoa.net/event/u1798225384830-d76305f4",
+   "tags": [
+    "로그인필요",
+    "보통",
+    "상품권",
+    "기프티콘"
+   ],
+   "hint": "참여 방법·조건은 원문 공지에서 확인하세요 · 로그인 필요",
+   "added": "2026-12-26",
+   "detail": {
+    "limits": [
+     "신규 가입",
+     "타사 연금계좌 이전"
+    ],
+    "checked": "2026-12-26"
+   }
+  },
+  {
+   "id": 3006,
+   "org": "부산광역시 서구",
+   "title": "부산광역시 서구 「부산 서구 고향사랑기부제 연말 이벤트(2차)」",
+   "category": "SNS이벤트",
+   "reward": "추가 모바일 쿠폰 1만원 상당",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "2027-01-08",
+   "url": "https://eventmoa.net/event/u1798225387254-b7642aab",
+   "tags": [
+    "무로그인",
+    "10초컷",
+    "기프티콘"
+   ],
+   "hint": "참여 방법·조건은 원문 공지에서 확인하세요",
+   "added": "2026-12-26",
+   "detail": {
+    "limits": [
+     "10만원 이상 기부",
+     "서구 주민 제외"
+    ],
+    "checked": "2026-12-26"
+   }
+  },
+  {
+   "id": 3005,
+   "org": "골프저널",
+   "title": "골프저널 「제1회 골프저널 골프 기어 어워즈 설문조사」",
+   "category": "설문·퀴즈",
+   "reward": "4인 라운드권(1명), 가누다 베개 단품(2명), 다이아윙스 골프공 1더즌(10명), 유기농 화장품 세트(10명), 버디파파 볼라이너(7명)",
+   "won_amount": 0,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "url": "https://eventmoa.net/event/u1798225389319-d2a6482e",
+   "tags": [
+    "설문",
+    "폼제출",
+    "로그인필요",
+    "간단",
+    "실물"
+   ],
+   "hint": "설문 참여 · 네이버 로그인 필요",
+   "added": "2026-12-26"
   },
   {
    "id": 2963,
@@ -28586,16 +29677,18 @@
    "announce": "",
    "url": "https://docs.google.com/forms/d/e/1FAIpQLSdy1nyC2hSSVIGb9QYo-gYF9CmMyTzDtnxA0D20GmoTfqJ3Vw/viewform",
    "tags": [
+    "유튜브",
     "구글폼",
+    "구독",
     "설문",
+    "캡처",
     "폼제출",
     "로그인필요",
-    "간단",
-    "10초컷",
+    "보통",
     "기프티콘",
     "실물"
    ],
-   "hint": "구글폼 설문 참여 · 로그인 필요",
+   "hint": "유튜브 구독·설문 참여 · 로그인 필요",
    "added": "2026-12-23"
   },
   {
@@ -32286,6 +33379,29 @@
    ],
    "hint": "유튜브 좋아요·구독·댓글 참여 · 로그인 필요",
    "added": "2026-12-18"
+  },
+  {
+   "id": 2979,
+   "org": "노엘리",
+   "title": "노엘리 2nd 겨울 이벤트 (레드 쁘띠 머플러)",
+   "category": "SNS이벤트",
+   "reward": "레드 쁘띠 머플러 (1명), 메가커피 아메리카노 기프티콘 (20명)",
+   "won_amount": 0,
+   "deadline": "2027-01-04",
+   "announce": "",
+   "url": "https://www.instagram.com/p/DhYUgZTsXt2/",
+   "tags": [
+    "인스타",
+    "댓글",
+    "팔로우",
+    "좋아요",
+    "로그인필요",
+    "간단",
+    "기프티콘",
+    "실물"
+   ],
+   "hint": "인스타그램 팔로우·좋아요·댓글 참여 · 로그인 필요",
+   "added": "2026-12-26"
   },
   {
    "id": 2512,
