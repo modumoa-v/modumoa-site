@@ -31,8 +31,8 @@
   .index-cols .index-row > span:not(.index-no) { color: inherit; font-size: 17px; font-weight: 670; line-height: 1.45; letter-spacing: -0.032em; }
   .index-cols .index-no { width: 30px; color: var(--brand); font-size: 20px; font-weight: 795; line-height: 1.45; letter-spacing: -0.03em; }
 
-  /* 계산기: 도구 다섯 줄 */
-  .index-calc { margin-top: 26px; }
+  /* 계산기: 도구 다섯 줄은 왼쪽 단에만 두고 오른쪽 단은 비워 둔다 (줄이 양옆으로 길어지지 않게) */
+  .index-calc { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); column-gap: 48px; margin-top: 26px; }
   .index-tools { grid-auto-rows: 1fr; gap: 0; margin: 0; border-top: 2px solid var(--color-slate-900); }
   .index-tools .index-row { justify-content: flex-start; gap: 18px; padding-left: 4px; }
   .index-calc .index-pic { width: 42px; height: 42px; }
@@ -193,7 +193,8 @@
   .index-ways .index-go { margin-left: auto; }
 }
 @media (640px <= width <= 1160px) {
-  .index-cols { column-gap: 32px; }
+  .index-cols, .index-calc { column-gap: 32px; }
+  .index-calc { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); }
   .index-hubs { column-gap: 32px; }
   :is(.index-tools, .index-hubs) .index-row { gap: 12px; }
   .index-copy small { font-size: 14px; }
@@ -203,6 +204,7 @@
   .index-cols .index-row { gap: 9px; }
   .index-cols .index-row > span:not(.index-no) { font-size: 15px; }
   .index-cols .index-no { width: 24px; font-size: 17px; }
+  .index-calc { grid-template-columns: minmax(0, 1fr); }
   .index-tools .index-row { min-height: 88px; }
   .index-hubs .index-row { gap: 10px; }
   .index-hubs .index-row > span > span:first-child { font-size: 16px; }
