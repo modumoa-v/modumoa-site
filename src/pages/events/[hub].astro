@@ -13,7 +13,7 @@ import MoneyLinks from '../../components/MoneyLinks.astro';
 import Faq from '../../components/Faq.astro';
 import ListSearch from '../../components/ListSearch.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, formatUpdatedAt, hasAnswer } from '../../lib/events';
-import { HUBS, hubFirst, hubItems, type Hub } from '../../lib/hubs';
+import { TOMORROW, TOMORROW_HUB, HUBS, hubFirst, hubItems, type Hub } from '../../lib/hubs';
 import { breadcrumb, faqPage, itemList, webPage } from '../../lib/seo';
 import { hubOg } from '../../lib/ogCard';
 
@@ -40,6 +40,9 @@ const homeHref = `/?${new URLSearchParams(hub.home)}#filters`;
 const easy = items.filter((it) => it.tags.includes('간단')).length;
 const closingToday = items.filter((it) => it.deadline === BUILD_DATE).length;
 const answers = items.filter(hasAnswer).length;
+/** 자정이 지나고 새로 빌드하기 전에 보여 줄 건수 (BaseLayout 의 fixDays 가 바꿔 끼운다) */
+const nextItems = hub.slug === 'today' ? hubItems(TOMORROW_HUB) : items.filter((it) => it.deadline > BUILD_DATE);
+const nextCount = hub.slug === 'quiz' ? nextItems.filter(hasAnswer).length : nextItems.length;
 
 // 퀴즈 모아보기는 「정답이 확인된 건수」를 앞세운다 (정답 없는 퀴즈까지 정답 건수로 세지 않는다)
 const headCount = asRows ? answers : count;
@@ -58,9 +61,9 @@ const stats = [
  */
 const own = new URLSearchParams(hub.home);
 const narrow = [
-  { key: 'f', value: 'today', label: '오늘 마감', n: closingToday },
-  { key: 'lv', value: '간단', label: '간단', n: easy },
-  { key: 'rw', value: 'high', label: '고보상', n: items.filter((it) => it.tags.includes('고보상')).length },
+  { key: 'f', value: 'today', label: '오늘 마감', n: closingToday, next: nextItems.filter((it) => it.deadline === TOMORROW).length },
+  { key: 'lv', value: '간단', label: '간단', n: easy, next: nextItems.filter((it) => it.tags.includes('간단')).length },
+  { key: 'rw', value: 'high', label: '고보상', n: items.filter((it) => it.tags.includes('고보상')).length, next: nextItems.filter((it) => it.tags.includes('고보상')).length },
 ]
   .filter((x) => !asRows && x.n > 0 && x.n < count && (!own.has(x.key) || (own.get('f') === 'week' && x.key === 'f')))
   .map((x) => {
@@ -98,7 +101,7 @@ const jsonLd = [
 
     <header class="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 max-sm:mt-0.5">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-        {hub.heading} <span class="whitespace-nowrap text-emerald-600">{headCount}건</span>
+        {hub.heading} <span class="whitespace-nowrap text-emerald-600" data-next={`${nextCount}건`}>{headCount}건</span>
       </h1>
       <time datetime={UPDATED_AT} class="text-[13px] text-slate-500 max-sm:hidden">{formatUpdatedAt()} 갱신</time>
     </header>
@@ -108,13 +111,13 @@ const jsonLd = [
       (asRows || narrow.length > 0) && (
         <nav id="hub-narrow" class="index-tabs mt-3 flex flex-wrap gap-1.5 max-sm:mt-0 max-sm:min-h-11 max-sm:items-center max-sm:gap-1 max-sm:[&>:nth-child(5)]:hidden" aria-label="이 모음에서 좁혀 보기">
           {asRows ? (
-            <span class:list={[CHIP, CHIP_ON]} aria-current="true">정답 확인 <span class="tabular-nums">{headCount}</span></span>
+            <span class:list={[CHIP, CHIP_ON]} aria-current="true">정답 확인 <span class="tabular-nums" data-next={nextCount}>{headCount}</span></span>
           ) : (
-            <a href={path} class:list={[CHIP, CHIP_ON]} data-narrow="" aria-current="true" data-label={`${hub.label} 전체`}>전체 <span class="tabular-nums">{headCount}</span></a>
+            <a href={path} class:list={[CHIP, CHIP_ON]} data-narrow="" aria-current="true" data-label={`${hub.label} 전체`}>전체 <span class="tabular-nums" data-next={nextCount}>{headCount}</span></a>
           )}
           {asRows && count > answers && <a href="/?f=quiz#filters" class:list={[CHIP, 'border-slate-200 bg-white text-slate-700 transition hover:border-emerald-300 hover:text-emerald-700']} data-label="퀴즈 전체">전체 퀴즈 <span class="tabular-nums opacity-70">{count}</span></a>}
           {narrow.map((x) => (
-            <a href={x.href} class:list={[CHIP, CHIP_OFF]} data-narrow={x.value} data-label={`${hub.label} + ${x.label}`}>{x.label} <span class="tabular-nums opacity-70">{x.n}</span></a>
+            <a href={x.href} class:list={[CHIP, CHIP_OFF]} data-narrow={x.value} data-label={`${hub.label} + ${x.label}`}>{x.label} <span class="tabular-nums opacity-70" data-next={x.next}>{x.n}</span></a>
           ))}
           {asRows && <a href="/quiz/" class:list={[CHIP, 'index-link border-slate-200 bg-white text-sky-800 transition hover:border-sky-300']} data-label="오늘의 퀴즈 정답(앱테크)으로"><span class="max-sm:hidden">토스·캐시워크</span> <b class="max-sm:hidden" style="font-weight:inherit">앱테크 정답 →</b><b class="sm:hidden" style="font-weight:inherit">앱테크 정답</b></a>}
         </nav>
@@ -156,8 +159,10 @@ const jsonLd = [
               var list = document.currentScript.parentNode;
               document.currentScript.remove();
               window.fixDays && fixDays();
-              if (!document.getElementById('done-out')) return;
-              // 폰: 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 자리를 잡아 두고, 더 받을 것이 없으면 다 했다고 알린다
+              // 자정이 지난 뒤의 「오늘 마감」은 내일 마감이던 것으로 채운다
+              if (window.staleDay && 'todayList' in list.dataset) list.dataset.rest = '/partials/hub/tomorrow/';
+              if (!document.getElementById('done-out') && !window.staleDay) return;
+              // 앞의 것을 거의 다 완료했거나(폰) 마감이 지나 빠졌으면 나머지를 받을 때까지 자리를 잡아 두고, 더 받을 것이 없으면 다 했다고 알린다
               var left = [].filter.call(list.querySelectorAll('.event-card'), function (c) { return getComputedStyle(c).display !== 'none'; }).length;
               if (list.dataset.rest && left < 8) list.toggleAttribute('data-wait', true);
               else if (!left) document.getElementById('hub-done').hidden = false;
@@ -197,7 +202,7 @@ const jsonLd = [
   import '../../scripts/fold';
   import { refreshDdays, syncMarks } from '../../scripts/cards';
   import { glide, isPhone } from '../../scripts/glide';
-  import { CHANGE_EVENT, DONE_KEY, readSet } from '../../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, kstToday, readSet } from '../../scripts/store';
 
   /** 「더 보기」와 좁혀 보기를 이 화면 안에서 처리한다. 상세를 보고 돌아오면 펼친 만큼과 보던 자리를 되살린다 */
   const STEP = 24;
@@ -212,6 +217,10 @@ const jsonLd = [
     let rest: Promise<void> | null = list.dataset.rest ? null : Promise.resolve();
     let all = !list.dataset.rest; // 나머지까지 다 받았는지
     let done = readSet(DONE_KEY);
+    const today = kstToday().iso;
+    const live = (card: HTMLElement) => card.dataset.deadline! >= today;
+    /** 빌드한 뒤 날이 바뀌어 앞의 카드가 빠졌는지 */
+    const stale = today > list.dataset.buildDate!;
     /** 폰: 완료한 카드는 목록에서 뺀다 */
     const gone = (card: HTMLElement) => done.has(Number(card.dataset.id)) && isPhone();
 
@@ -235,15 +244,17 @@ const jsonLd = [
           throw e;
         }));
     const suits = (card: HTMLElement) =>
-      !pick || (pick === 'today' ? card.dataset.deadline === list.dataset.buildDate : (card.dataset.tags ?? '').split(' ').includes(pick === 'high' ? '고보상' : pick));
+      !pick || (pick === 'today' ? card.dataset.deadline === today : (card.dataset.tags ?? '').split(' ').includes(pick === 'high' ? '고보상' : pick));
 
     function render() {
       const cards = Array.from(list!.querySelectorAll<HTMLElement>('.event-card'));
-      const suited = cards.filter(suits);
+      const suited = cards.filter((card) => live(card) && suits(card));
       const matched = suited.filter((card) => !gone(card));
       const shown = new Set(matched.slice(0, limit));
       for (const card of cards) card.hidden = !shown.has(card);
-      document.getElementById('hub-done')!.hidden = matched.length > 0 || !suited.length;
+      const none = document.getElementById('hub-done')!;
+      none.hidden = matched.length > 0 || (!suited.length && !stale);
+      if (!suited.length) none.textContent = '지금은 해당하는 이벤트가 없습니다';
       list!.removeAttribute('data-wait');
       const left = matched.length - shown.size;
       if (more) {
@@ -263,9 +274,9 @@ const jsonLd = [
     function sync() {
       if (all) return render();
       for (const card of list!.querySelectorAll<HTMLElement>('.event-card')) card.hidden = gone(card);
-      if (done.size && isPhone()) load().then(render, () => list!.removeAttribute('data-wait'));
+      if (stale || (done.size && isPhone())) load().then(render, () => list!.removeAttribute('data-wait'));
     }
-    if (done.size && isPhone()) sync();
+    if (stale || (done.size && isPhone())) sync();
     document.getElementById('done-out')?.remove();
     document.addEventListener(CHANGE_EVENT, () => {
       const had = done.size;

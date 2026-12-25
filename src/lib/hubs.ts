@@ -208,6 +208,9 @@ export const hubFirst = (count: number) => (count <= HUB_FIRST * 1.5 ? count : H
 export const HUB_COUNTS: Record<string, number> = Object.fromEntries(
   HUBS.map((h) => [h.slug, h.slug === 'quiz' ? hubItems(h).filter(hasAnswer).length : hubItems(h).length]),
 );
+/** 자정이 지나고 새로 빌드하기 전에 「오늘 마감」이 대신 보여 줄 것 */
+export const TOMORROW = addDaysISO(BUILD_DATE, 1);
+export const TOMORROW_HUB: Hub = { ...HUBS.find((h) => h.slug === 'today')!, slug: 'tomorrow', filter: (it) => it.deadline === TOMORROW };
 export const hubBySlug = (slug: string) => HUBS.find((h) => h.slug === slug);
 export const hubHref = (slug: string) => `/events/${slug}/`;
 

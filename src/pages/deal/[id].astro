@@ -176,9 +176,23 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
               closed ? 'border border-slate-300 bg-white text-slate-600 hover:bg-slate-50' : 'deal-join bg-emerald-600 text-white hover:bg-emerald-700',
             ]}
           >
-            {closed ? '원문 공지 보기' : '원문에서 참여하기'}
+            <span>{closed ? '원문 공지 보기' : '원문에서 참여하기'}</span>
             <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg>
           </a>
+          {!closed && (
+            <script is:inline>
+              // 빌드한 뒤 마감이 지났으면 그리기 전에 참여 단추를 거둔다
+              (function () {
+                var me = document.currentScript, a = me.previousElementSibling;
+                me.remove();
+                if (!window.staleDay || a.closest('.deal-page').dataset.deadline >= staleDay) return;
+                fixDays();
+                a.classList.remove('deal-join', 'bg-emerald-600', 'text-white', 'hover:bg-emerald-700');
+                a.classList.add('bg-white', 'text-slate-600');
+                a.firstElementChild.textContent = '원문 공지 보기';
+              })();
+            </script>
+          )}
           <div class="flex gap-2">
             <button type="button" data-save-for={item.id} aria-pressed="false" class:list={[TOGGLE, 'flex-1 whitespace-nowrap']}>
               <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" aria-hidden="true"><use href="#i-bookmark" /></svg>

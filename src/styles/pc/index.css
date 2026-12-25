@@ -125,7 +125,7 @@
 
   /* 찜·완료 */
   /* 기록을 읽는 동안 바닥글이 올라와 있다가 밀리지 않게 */
-  #my-root[data-wait] { min-height: 100vh; }
+  :is(#my-root, #hub-list)[data-wait] { min-height: 100vh; align-content: start; }
   .index-note strong { font-weight: 700; }
   .index-none { margin-top: 26px; }
   .index-none > div { margin: 0; }
