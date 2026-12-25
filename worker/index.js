@@ -142,7 +142,7 @@ function ipOf(request) {
 
 function deviceOf(ua) {
   if (!ua) return 'unknown';
-  if (/bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|scrapy|yeti|daumoa/i.test(ua)) return 'bot';
+  if (/bot|crawl|spider|slurp|preview|headless|lighthouse|monitor|curl|wget|python|scrapy|yeti|daumoa|-user\//i.test(ua)) return 'bot';
   if (/ipad|tablet|sm-t|sm-x/i.test(ua)) return 'tablet';
   if (/mobi|iphone|android/i.test(ua)) return 'mobile';
   return 'desktop';

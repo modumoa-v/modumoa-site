@@ -417,7 +417,7 @@ export const DATACENTER_ORGS = [
 ];
 const DATACENTER = new RegExp(`(^|[^a-z])(${DATACENTER_ORGS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`, 'i');
 /** 자동화 도구가 남기는 User-Agent 낱말 (서버가 이미 거르는 것 밖의 것까지) */
-const BOT_UA = /headless|bot\b|bot\/|crawl|spider|python|curl|wget|scrapy|phantom|selenium|puppeteer|playwright|lighthouse|pagespeed|gtmetrix|pingdom|uptime|http-?client|okhttp|go-http|java\/|axios|node-fetch|libwww|preview/i;
+const BOT_UA = /headless|bot\b|bot\/|crawl|spider|python|curl|wget|scrapy|phantom|selenium|puppeteer|playwright|lighthouse|pagespeed|gtmetrix|pingdom|uptime|http-?client|okhttp|go-http|java\/|axios|node-fetch|libwww|preview|-user\//i;
 /** 한 화면만 열고 떠난 기록이 없는 방문을 의심하기까지 기다리는 시간 (아직 보고 있는 방문을 의심하지 않기 위해) */
 const QUIET_MS = 30 * 60 * 1000;
 /** 같은 곳에서 연 탭들을 한 방문으로 잇는 간격 */
