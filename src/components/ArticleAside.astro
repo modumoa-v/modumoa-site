@@ -65,7 +65,7 @@ const tocItems = [...toc.map((h) => ({ href: `#${h.slug}`, text: h.text })), ...
   // 칸의 높이를 적어 둔다 (어디서 멈출지는 styles/pc/article.css)
   const aside = document.querySelector<HTMLElement>('.article-aside');
   if (aside) new ResizeObserver(() => aside.style.setProperty('--h', `${aside.offsetHeight}px`)).observe(aside);
-  // 목차에서 지금 읽는 곳을 표시한다. 바로 앞에 누른 항목이 화면에 있고 더 내릴 수 없으면 그 항목
+  // 목차에서 지금 읽는 곳을 표시한다: 화면 위쪽 40% 선을 지난 마지막 제목. 눌러서 온 제목이 아직 맨 위에 있거나 더 내릴 수 없으면 누른 항목
   const toc = [...document.querySelectorAll<HTMLAnchorElement>('.article-toc a')];
   const spots = toc.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
   if (toc.length) {
@@ -73,10 +73,10 @@ const tocItems = [...toc.map((h) => ({ href: `#${h.slug}`, text: h.text })), ...
     const mark = () => {
       waiting = false;
       const tops = spots.map((el) => el?.getBoundingClientRect().top ?? Infinity);
-      let now = Math.max(0, tops.findLastIndex((y) => y <= 130));
+      let now = Math.max(0, tops.findLastIndex((y) => y <= Math.max(130, innerHeight * 0.4)));
       const picked = toc.findIndex((a) => a.hash === location.hash);
       const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-      if (atEnd && picked > now && tops[picked] < innerHeight) now = picked;
+      if (picked >= 0 && ((tops[picked] >= 0 && tops[picked] <= 130) || (atEnd && picked > now && tops[picked] < innerHeight))) now = picked;
       toc.forEach((a, i) => (i === now ? a.setAttribute('aria-current', 'location') : a.removeAttribute('aria-current')));
     };
     // 목차는 PC 에만 있다. 창을 넓히면 바로 맞도록 폭은 그때그때 본다

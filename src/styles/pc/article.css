@@ -207,8 +207,8 @@
 
 /* 두 칸 표는 글 오른쪽에 놓는다 */
 @media (width >= 950px) {
-  /* 고정되는 자리는 처음 자리와 같아 스크롤을 시작해도 움직이지 않는다. 화면보다 길면(--h) 끝이 보일 때까지 올라간 뒤 멈춘다 */
-  .article-aside { position: sticky; top: min(149px, calc(100vh - var(--h, 0px) - 24px)); align-self: start; }
+  /* 고정되는 자리는 처음 자리와 같아 스크롤을 시작해도 움직이지 않는다. 화면보다 길면(--h) 올라가되 머리줄 아래에서 멈춘다 (목차가 늘 보이게) */
+  .article-aside { position: sticky; top: clamp(79px, calc(100vh - var(--h, 0px) - 24px), 149px); align-self: start; }
   .article-main .prose-mm > h2 { clear: both; }
   .article-main .prose-mm > .article-two { float: right; width: 42%; margin: 0 0 38px 54px; }
   .article-daily .article-main .prose-mm > h2 + .article-two { float: none; width: 100%; margin-left: 0; }
