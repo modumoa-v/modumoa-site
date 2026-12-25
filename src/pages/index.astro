@@ -1121,6 +1121,9 @@ const LEVEL_HELP: Record<string, string> = {
       const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hiding() && today === newDate;
       const knownTotal = loaded ? matched.length + skipped : onlyToday && !restFailed ? todayTotal : filtering ? matched.length + skipped : total;
       const loading = filtering && !loaded && !restFailed && !onlyToday;
+      // 다 세기 전에도 조건이 하나면 서버가 그 단추에 세어 둔 수를 쓰고, 여럿이면 앞의 수를 그대로 둔다 (「…」가 스치지 않게)
+      const one = loading && picked.length === 1 && !terms.length && !hiding() ? chipEls.filter((b) => b.dataset.facet === picked[0] && b.dataset.value === sel[picked[0]!]).map((b) => b.querySelector('[data-count]')?.textContent).find(Boolean) : '';
+      const served = one ? Number(one).toLocaleString('ko-KR') : '';
       // 폰: 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 자리를 잡아 둔다 (cardRead 와 같은 기준)
       const few = narrow.matches && done.size > 0 && matched.length < 8 && !loaded && !restFailed;
       grid!.toggleAttribute('data-loading', loading || few);
@@ -1133,12 +1136,12 @@ const LEVEL_HELP: Record<string, string> = {
         what.dataset.what = '';
         what.textContent = phoneNames.length === 0 ? '진행 중' : phoneNames.length === 1 ? phoneNames[0] : `조건 ${phoneNames.length}개`;
         const num = document.createElement('em');
-        num.textContent = loading ? '…' : `${filtering && restFailed && !loaded ? '일부 ' : ''}${knownTotal.toLocaleString('ko-KR')}건`;
+        num.textContent = loading ? (served ? `${served}건` : countEl.querySelector('em')?.textContent || '') : `${filtering && restFailed && !loaded ? '일부 ' : ''}${knownTotal.toLocaleString('ko-KR')}건`;
         countEl.replaceChildren(what, ' ', num);
       } else if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? '' : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal.toLocaleString('ko-KR')}개` : `${knownTotal.toLocaleString('ko-KR')}개 찾음`;
       // PC 제목의 큰 숫자는 지금 보이는 목록의 건수다
       if (titleCount && !loading) titleCount.textContent = knownTotal.toLocaleString('ko-KR');
-      if (doneCount) doneCount.textContent = loading ? '…' : knownTotal.toLocaleString('ko-KR');
+      if (doneCount && (served || !loading)) doneCount.textContent = served || knownTotal.toLocaleString('ko-KR');
       if (totalEl) totalEl.hidden = !filtering;
       // 「오늘 마감」은 건수를 미리 알아도 보여 줄 만큼 카드가 모일 때까지 기다린다 — 몇 장만 보였다가 「더 보기」가 밀려나지 않게
       const enough = filtering ? matched.length >= Math.min(upTo(), knownTotal - skipped) : upTo() <= cards.length;
