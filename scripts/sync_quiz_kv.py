@@ -5,7 +5,7 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
 
   1. GET  /api/quiz   현재 KV 에 저장된 목록을 읽는다. 같은 날(KST) 것이면 이어 쓰고, 날짜가 바뀌었으면 비운다.
   2. src/content/daily/YYYY-MM-DD-event-roundup*.md 의 frontmatter `apptech` 를 시드로 합친다
-     (토스·캐시워크·신한·KB 로 시작하는 이름만).
+     (SEED_PREFIXES 에 있는 앱 이름으로 시작하는 것만).
   3. 언론사가 공개한 목록(SOURCES)에서 오늘 나온 퀴즈 기사를 찾아 본문의 정답을 읽고, 그래도 비는 퀴즈는
      Google 뉴스 제목에서 찾는다. 시드에 있는 퀴즈는 「종류」로 가려 건너뛴다 (토스 두근두근이 있어도 행운퀴즈는 따로 모은다).
      실패하거나 쓸 만한 기사가 없으면 그냥 건너뛴다 (전체 실패 아님).
@@ -52,9 +52,13 @@ LIMITS = {"name": 120, "question": 400, "answer": 200, "note": 120}
 MAX_ITEMS = 80
 
 # 데일리 글 apptech 에서 받아들이는 이름 접두어
-SEED_PREFIXES = ("토스", "캐시워크", "신한", "KB")
+SEED_PREFIXES = (
+    "토스", "캐시워크", "신한", "KB", "비트버니", "카카오뱅크", "카뱅", "하나원큐", "카카오페이", "캐시닥", "타임스프레드", "지니어트",
+    "케이뱅크", "NH", "모니모", "H.Point", "H포인트", "OK캐쉬백", "OK캐시백", "오퀴즈",
+)
 
-# 모으는 퀴즈의 종류. 같은 종류가 시드에 있으면 다시 모으지 않는다. many 는 하루에 여러 문제가 나오는 것 — 겹치지 않는 문제만 보탠다
+# 모으는 퀴즈의 종류. 같은 종류가 시드에 있으면 다시 모으지 않는다. many 는 하루에 여러 문제가 나오는 것 — 겹치지 않는 문제만 보탠다.
+# rounds 는 시각마다 문제가 바뀌는 것 — 이름 뒤에 회차(「오전 8시」)를 붙인다
 KINDS = [
     {"name": "토스 행운퀴즈", "match": re.compile(r"토스\s*행운\s*퀴즈"), "query": "토스 행운퀴즈 정답", "many": True},
     {"name": "캐시워크 돈버는퀴즈", "match": re.compile(r"캐시워크"), "query": "캐시워크 돈버는퀴즈 정답", "many": True},
@@ -63,6 +67,13 @@ KINDS = [
     {"name": "신한 슈퍼SOL 출석퀴즈", "match": re.compile(r"출석\s*퀴즈"), "query": "", "many": False},
     {"name": "KB Pay 오늘의 퀴즈", "match": re.compile(r"KB\s*Pay|KB\s*페이|리브메이트", re.I), "query": "KB Pay 오늘의 퀴즈 정답", "many": False},
     {"name": "KB스타뱅킹 스타퀴즈", "match": re.compile(r"스타\s*퀴즈"), "query": "", "many": False},
+    {"name": "비트버니 OX퀴즈", "match": re.compile(r"비트버니[^‘'…]{0,12}OX", re.I), "query": "", "many": False},
+    {"name": "비트버니 상식퀴즈", "match": re.compile(r"비트버니"), "query": "비트버니 퀴즈 정답", "many": False},
+    {"name": "카카오뱅크 OX퀴즈", "match": re.compile(r"(?:카카오뱅크|카뱅)\s*OX", re.I), "query": "", "many": False},
+    {"name": "카카오뱅크 AI 이모지 퀴즈", "match": re.compile(r"(?:카카오뱅크|카뱅)[^‘'…]{0,8}(?:AI|이모지)", re.I), "query": "카카오뱅크 AI 퀴즈 정답", "many": True, "rounds": True},
+    {"name": "하나원큐 축구Play 퀴즈", "match": re.compile(r"하나원큐[^‘'…]{0,8}축구", re.I), "query": "", "many": False},
+    {"name": "하나원큐 OX퀴즈", "match": re.compile(r"하나원큐[^‘'…]{0,14}OX", re.I), "query": "", "many": False},
+    {"name": "카카오페이 퀴즈타임", "match": re.compile(r"카카오페이[^‘'…]{0,4}퀴즈\s*타임"), "query": "카카오페이 퀴즈타임 정답", "many": True, "rounds": True},
 ]
 MAX_PER_KIND = 40  # 한 종류에서 하루에 보태는 최대 문제 수
 CARRY_DAYS = 3  # 지난 캐시워크 정답을 이어 보여 주는 날수
@@ -73,14 +84,12 @@ AUTO_NOTE = "뉴스 자동 수집"  # 자동으로 모은 것의 표시 — 이�
 SOURCES = [
     "https://www.wikitree.co.kr/news-sitemap.xml",
     "https://www.job-post.co.kr/rss/allArticle.xml",
-    "https://www.bntnews.co.kr/rss/allArticle.xml",
-    "https://www.bntnews.co.kr/article/list/bnt005000000",
     "https://www.cbci.co.kr/news/articleList.html?view_type=sm&sc_word=" + urllib.parse.quote("돈버는퀴즈"),
     "https://www.gametoc.co.kr/rss/allArticle.xml",
     "https://www.vegannews.co.kr/news/search_result.html?search_and=1&search_exec=all&search_section=all&search=" + urllib.parse.quote("퀴즈 정답"),
 ]
 GATES = {"www.vegannews.co.kr": threading.Lock()}  # 한꺼번에 여러 장을 달라고 하면 거절하는 곳은 한 장씩 읽는다
-MAX_ARTICLES = 16  # 한 번에 여는 기사 수
+MAX_ARTICLES = 24  # 한 번에 여는 기사 수
 MAX_PAGE = 2_000_000  # 한 화면에서 읽는 최대 크기
 NEWS_RSS = "https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko"
 ANSWER_AFTER = re.compile(
@@ -217,7 +226,7 @@ def parse_apptech(front: str) -> list[dict]:
 
 
 def load_seeds(today: str) -> tuple[list[dict], list[str]]:
-    """오늘 날짜의 event-roundup*.md 에서 apptech 시드(토스·캐시워크·신한·KB 시작 이름만)를 모은다."""
+    """오늘 날짜의 event-roundup*.md 에서 apptech 시드(SEED_PREFIXES 로 시작하는 이름만)를 모은다."""
     seeds: list[dict] = []
     used: list[str] = []
     pattern = f"{today}-event-roundup*.md"
@@ -306,11 +315,17 @@ Q = "‘’'\"“”′`"
 QUOTED = rf"[{Q}]\s*([^{Q}\n]{{1,60}}?)\s*[{Q}]"
 LABELED = re.compile(r"^\[([^\]\n]{2,40})\]\s*(.+)$")  # 잡포스트: [퀴즈 이름] 문제 ↵ 정답은 '답'
 ANSWER_LINE = re.compile(rf"^정답은?\s*{QUOTED}")
-DASH_ANSWER = re.compile(r"^정답\s*[-:：]\s*(.{1,60})$")  # bnt 토스: 문제 이름 ↵ 정답 - 답
+DASH_ANSWER = re.compile(r"^정답\s*[-:：]\s*(.{1,60})$")  # 토스: 문제 이름 ↵ 정답 - 답
 CASHWALK = re.compile(rf"([^.。\n]{{2,60}}?)\s*(?:관련\s*)?(?:캐시워크\s*돈\s*버는\s*)?퀴즈의?\s*정답은\s*{QUOTED}\s*이?다")
 KB_PAY = re.compile(rf"KB\s*Pay\s*(?:리브메이트\s*)?오늘의\s*퀴즈\s*정답은\s*{QUOTED}", re.I)
 SECTION = re.compile(r"^(?:◆\s*(.{2,60})|(.{2,60}?)\s*정답)$")  # 비건뉴스 「◆ 퀴즈 이름」, 위키트리 「퀴즈 주제 정답」
 SECTION_ANSWER = re.compile(rf"정답은\s*(?:({QUOTED}(?:\s*,\s*{QUOTED})*)\s*(?:이다|다)\.|(\d[\d,.]*|[OX]|[^\s{Q}.,]{{2,20}}?)(?:이다|다)\.)")
+SENTENCE_ANSWER = re.compile(SECTION_ANSWER.pattern.replace("정답은", "(?:답은|퀴즈는|문항은|문제는|빈칸은)", 1))  # 「답은 ‘O’다」 「OX 퀴즈는 ‘X’다」
+QUIZ_WORD = re.compile(r"((?:축구\s*Play|상식|OX|AI(?:\s*이모지)?)\s*퀴즈)", re.I)
+ROUND = re.compile(r"(아침|오전|낮|점심|오후|저녁|밤)\s*(\d{1,2})\s*시")
+ROUND_ANSWER = re.compile(r"((?:아침|오전|낮|점심|오후|저녁|밤)\s*\d{1,2}\s*시)\s*정답은\s*\[\s*([^\]\n]{1,60}?)\s*\]")  # 게임톡: 오전 8시 정답은 [ 답 ]이다
+# 문장 앞의 순서 말은 퀴즈 이름이 아니다: 「두번째 문제는 ○○」 「마지막 퀴즈는 ○○」
+LEAD_IN = re.compile(r"^(?:.{0,16}\s)?(?:문제|문항|퀴즈)[는은]\s+")
 ASKED = re.compile(  # 게임톡: '이름' 관련 … 문제는 '문제'이다. … 정답은 [ 답 ]이다
     r"(?:['‘]([^'’\n]{2,40})['’]\s*관련\s*)?(토스\s*행운퀴즈|캐시워크\s*돈버는퀴즈)[^'‘\n]{0,20}문제는\s*['‘](.{5,300}?)['’]이다\..{0,40}?정답은\s*\[\s*([^\]\n]{1,60}?)\s*\]", re.S)
 
@@ -370,11 +385,47 @@ def read_article(url: str, today: str) -> str:
     return text[: end.start()] if end else text
 
 
+def round_of(text: str) -> str:
+    """글 속의 첫 시각 → 「오전 8시」 「낮 12시」 「저녁 8시」. 언론사마다 다르게 적어도(아침 8시 · 오후 12시) 같은 회차면 같은 말이 된다."""
+    m = ROUND.search(text)
+    if not m:
+        return ""
+    hour = int(m.group(2)) % 12
+    if hour == 0:
+        return "낮 12시"
+    if m.group(1) in ("아침", "오전"):
+        return f"오전 {hour}시"
+    return f"{'저녁' if hour >= 6 else '오후'} {hour}시"
+
+
+def section_answers(head: str, body: str) -> list[tuple[dict, str, str]]:
+    """「◆」 소제목 아래의 (종류, 문장, 답). 한 소제목에 퀴즈가 둘이면(「카카오뱅크 OX·NH올원뱅크 디깅퀴즈」) 답이 적힌 문장과 차례대로 짝짓고,
+    수가 맞지 않으면 문장에 퀴즈 이름이 적힌 것만 쓴다 — 다른 앱의 답이 붙지 않게."""
+    answered = [(x, m) for x in re.split(r"(?<=다\.)\s+|\n", body) if (m := SENTENCE_ANSWER.search(x))]
+    app = head.split()[0]
+    parts = [x.strip() for x in head.split("·")]
+    kinds = [kind_of(x) or kind_of(f"{app} {x}") for x in parts]
+    if len(answered) == len(parts):
+        pairs = list(zip(kinds, answered))
+    elif len(parts) == 1 and kinds[0] and not all(QUIZ_WORD.search(x[0]) for x in answered):
+        pairs = [(kinds[0], x) for x in answered[:1]]
+    else:
+        pairs = [(kind_of(f"{app} {w.group(1)}") if (w := QUIZ_WORD.search(x[0])) and len({y.split()[0] for y in parts if kind_of(y)}) <= 1 else None, x) for x in answered]
+    out = []
+    for kind, (sentence, m) in pairs:
+        # 따옴표 없이 「○○이다」로 끝나면 「이」가 답의 글자인지 알 수 없어 쓰지 않는다
+        if kind and not (m.group(1) is None and re.search(r"[가-힣]이다\.$", m.group(0))):
+            out.append((kind, sentence, ", ".join(re.findall(QUOTED, m.group(1))) if m.group(1) else m.group(m.lastindex)))
+    return out
+
+
 def parse_article(title: str, text: str) -> list[dict]:
     """본문에서 (종류, 문제 이름, 문제, 답)을 뽑는다."""
     found: list[dict] = []
 
     def add(kind: dict | None, topic: str, question: str, answer: str) -> None:
+        if kind and kind.get("rounds"):
+            topic = round_of(topic)
         answer = re.sub(r"\s+", " ", answer).strip(f" {Q}")
         answer = re.sub(r"^([OX])\s*\(.*\)$", r"\1", answer)  # 「O(그렇다)」 → O
         if kind and answer and len(answer) <= MAX_PUBLIC_ANSWER and not REJECT_ANSWER.search(answer):
@@ -392,22 +443,35 @@ def parse_article(title: str, text: str) -> list[dict]:
         for m in CASHWALK.finditer(re.sub(r"(?m)^◆.*$", "", text)):  # 「◆」 소제목 아래는 아래쪽에서 읽는다
             # 끝난 문제와 일반 설명 문장은 뺀다
             if not re.match(r"\s*(?:종료된|이|해당)\s", m.group(1)) and "캐시워크" not in m.group(1):
-                add(KINDS[1], m.group(1), "", m.group(2))
+                add(KINDS[1], LEAD_IN.sub("", m.group(1).strip()), "", m.group(2))
+    of_title = kind_of(title)
+    # 회차가 있는 퀴즈: 회차와 답이 한 문장에 있는 것 (「25일 오전 8시 출제된 카카오뱅크 AI 이모지 퀴즈의 정답은 ‘성운’이다」)
+    for sentence in re.split(r"(?<=다\.)\s+|\n", text):
+        kind, m = kind_of(sentence.split("답은")[0]), SENTENCE_ANSWER.search(sentence)
+        if kind and kind.get("rounds") and m and m.group(1) and round_of(sentence):
+            add(kind, sentence, "", ", ".join(re.findall(QUOTED, m.group(1))))
+    if of_title and of_title.get("rounds"):
+        for m in ROUND_ANSWER.finditer(text):
+            add(of_title, m.group(1), "", m.group(2))
     # 소제목마다 한 문제: 소제목 바로 뒤 네 줄 안의 첫 정답만 쓴다
     heads = [(i, m) for i, m in ((i, SECTION.match(line)) for i, line in enumerate(lines)) if m]
     for (i, m), (stop, _) in zip(heads, [*heads[1:], (len(lines), None)]):
         body = "\n".join(lines[i + 1 : min(stop, i + 5)]).split("참여 방법")[0]
+        if m.group(1):
+            for kind, sentence, answer in section_answers(m.group(1), body):
+                add(kind, sentence if kind.get("rounds") else "", "", answer)
+            continue
         got = SECTION_ANSWER.search(body)
-        head = m.group(1) or m.group(2)
-        # 「◆」 소제목은 그 자체가 퀴즈 이름이다. 주제만 적은 소제목은 기사 제목에서 종류를 읽는다
-        kind = kind_of(head) or (kind_of(title) if m.group(2) else None)
+        head = m.group(2)
+        # 주제만 적은 소제목은 기사 제목에서 종류를 읽는다
+        kind = kind_of(head) or of_title
         if not got or not kind:
             continue
         # 따옴표 없이 「○○이다」로 끝나면 「이」가 답의 글자인지 알 수 없어 쓰지 않는다
         if got.group(1) is None and re.search(r"[가-힣]이다\.$", got.group(0)):
             continue
         quoted = re.findall(QUOTED, got.group(1)) if got.group(1) else [got.group(got.lastindex)]
-        add(kind, head if m.group(2) else "", "", ", ".join(quoted))
+        add(kind, head, "", ", ".join(quoted))
     for m in KB_PAY.finditer(text):
         add(kind_of("KB Pay"), "", "", m.group(1))
     for m in ASKED.finditer(text):
@@ -491,8 +555,17 @@ def collect_public(today: str, known: list[dict]) -> list[dict]:
         if any(x not in longest for x in said):
             split.add(kind["name"])
             warn(f"{kind['name']} 답이 언론사마다 달라 올리지 않음: {' / '.join(sorted(said))}")
+    # 같은 회차의 답이 다르게 적힌 것도 올리지 않는다
+    rounds: dict[tuple[str, str], set[str]] = {}
     for q in parsed:
-        if q["kind"] not in split:
+        if q["topic"] and next(k for k in KINDS if k["name"] == q["kind"]).get("rounds"):
+            rounds.setdefault((q["kind"], q["topic"]), set()).add(re.sub(r"[\s,.]+", "", q["answer"]).lower())
+    unsure = {key for key, said in rounds.items() if len(said) > 1}
+    for kind_name, topic in unsure:
+        warn(f"{kind_name} {topic} 답이 언론사마다 달라 올리지 않음")
+    # 회차가 적힌 것을 먼저 담는다 (같은 답이 회차 없이 또 있으면 겹친 것으로 빠진다)
+    for q in sorted(parsed, key=lambda q: not q["topic"]):
+        if q["kind"] not in split and (q["kind"], q["topic"]) not in unsure:
             offer(q["kind"], q["topic"], q["question"], q["answer"])
 
     for kind in KINDS:
