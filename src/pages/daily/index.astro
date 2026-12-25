@@ -211,7 +211,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       <section aria-labelledby="picks-heading" data-track-section="daily-picks">
         <div class="daily-head">
           <h2 id="picks-heading">오늘의 추천</h2>
-          <a href="/" class="daily-more">진행 중 <strong>{STATS.total.toLocaleString('ko-KR')}건</strong><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+          <a href="/" class="daily-more"><strong>{STATS.total.toLocaleString('ko-KR')}건</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
         </div>
         <ol class="daily-picks">
           {picks.map(({ item, label }, i) => {
@@ -232,7 +232,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
           <section aria-labelledby="answers-heading" data-track-section="daily-quiz-entry">
             <div class="daily-head">
               <h2 id="answers-heading">{app.date === BUILD_DATE ? '오늘의' : formatMonthDay(app.date)} 퀴즈 정답</h2>
-              <a href="/quiz/" class="daily-more" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기">{answered.length}개 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+              <a href="/quiz/" class="daily-more" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기"><strong>{answered.length}개</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
             </div>
             <dl class="daily-answers">
               {topQuiz.map((q) => <div><dt>{q.app && <b>{q.app}</b>} {q.title}</dt><dd>{q.answer}</dd></div>)}
