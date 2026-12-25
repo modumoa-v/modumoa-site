@@ -346,20 +346,6 @@ const LEVEL_HELP: Record<string, string> = {
   </div>
 
   <HomePicks picks={picks} />
-  <script is:inline>
-    // 사무용 화면(PC): 추천을 왼쪽 메뉴 아래로 옮긴다. 끄면 제자리로 (styles/office.css)
-    (function () {
-      var picks = document.getElementById('home-picks'), side = document.getElementById('home-side'), spot = document.currentScript, wide = matchMedia('(width >= 1024px)');
-      window.officePicks = function () {
-        if (!picks) return;
-        var on = wide.matches && !!document.documentElement.dataset.office;
-        if (on && picks.parentNode !== side) side.append(picks);
-        else if (!on && picks.parentNode === side) spot.before(picks);
-      };
-      officePicks();
-      wide.addEventListener('change', officePicks);
-    })();
-  </script>
 
   <!-- 목록 -->
   <section class="event-results mx-auto mt-2.5 max-w-site px-4 sm:mt-3 sm:px-6" aria-label="이벤트 목록">

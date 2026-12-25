@@ -177,7 +177,6 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         if (v === 'white' || v === 'black') d.office = v;
         else delete d.office;
         document.querySelectorAll('.office-switch').forEach(function (b) { b.setAttribute('aria-checked', String(!!d.office)); });
-        if (window.officePicks) officePicks();
       };
       officeOn();
       addEventListener('storage', function (e) { if (e.key === 'modumoa:office:v1') officeOn(); });

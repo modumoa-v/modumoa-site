@@ -195,13 +195,15 @@
   html[data-office] .event-card:not([hidden]) { grid-template: 'reward title when foot' auto / 32% minmax(0, 1fr) 138px 100px; }
 }
 
-/* ── PC 메인: 왼쪽 메뉴(거르기·추천) | 표 ── */
+/* ── PC 메인: 추천 한 줄 / 왼쪽 메뉴 | 표 ── */
 @media (width >= 1024px) {
   html[data-office] body > header > div > div:first-child { height: 58px; gap: 24px; }
   html[data-office] body > header nav { gap: 26px; }
   html[data-office] body > header nav a { font-size: 15px; font-weight: 600; }
-  html[data-office] #home-board { grid-template: 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 16px; }
-  html[data-office] #home-board::before { content: none !important; }
+  html[data-office] #home-board { grid-template: 'picks picks' auto 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 16px; }
+  /* 추천이 읽히기 전에 비워 두는 자리 */
+  html[data-office] #home-board::before { height: 121px; }
+  html[data-office][data-picks-fold] #home-board::before { height: 54px; }
   /* 제목 · 갱신 시각 | 정렬·필터 한 줄. 왼쪽 「빠른 고르기」와 같은 높이(36px)로 시작한다 */
   html[data-office] #title-line { grid-area: head; display: flex; align-items: center; gap: 12px; height: 36px; margin: 0; padding: 0; }
   html[data-office] #title-line h1 { height: auto; border: 0; font-size: 19px; font-weight: 700; line-height: 36px; white-space: nowrap; }
@@ -221,17 +223,20 @@
 
   html[data-office] #home-side { position: static; }
   html[data-office] :is(#home-side h2, #home-side h3) { display: flex; align-items: center; height: 36px; margin: 0; padding: 0 12px; border: 0; border-top: 2px solid var(--accent); background: var(--color-slate-100); font-size: 14px; font-weight: 700; line-height: 1.4; }
-  html[data-office] #home-side .coupon h3 { display: block; height: auto; padding: 0; border: 0; background: none; }
   html[data-office] :is(#quick-chips, #prize-chips) { padding: 4px 0 16px; }
   html[data-office] :is(#quick-chips, #prize-chips) button { height: 34px; margin: 0; padding: 0 12px; font-size: 14px; font-weight: 500; transition: none; }
   html[data-office] :is(#quick-chips, #prize-chips) button :is(svg, i[class^='pz-']) { display: none; }
   html[data-office] :is(#quick-chips, #prize-chips) button[data-active='true'] { background: var(--solid); color: var(--on); font-weight: 600; }
-  html[data-office] #home-side #home-picks { margin: 0; }
-  html[data-office] #home-side .coupons { display: block; border: 0; }
-  html[data-office] #home-side .coupon { padding: 9px 4px 10px 12px; }
-  html[data-office] #home-side .coupons > .coupon ~ .coupon { border-top: 1px solid var(--color-slate-200); }
-  html[data-office] #home-side .coupon:not([hidden]) { grid-template: 'd s' auto 'a a' auto 'n n' auto / minmax(0, 1fr) auto; gap: 1px 8px; }
-  html[data-office] #home-side .coupon > p:first-child span { font-size: 13px; }
+  /* 오늘의 추천: 제목 줄 아래 세 칸, 칸마다 두 줄 */
+  html[data-office] #home-picks { margin: 0 0 18px; }
+  html[data-office] #home-picks > h2 { display: flex; align-items: center; height: 36px; margin: 0; padding: 0 12px; border-top: 2px solid var(--accent); background: var(--color-slate-100); font-size: 14px; font-weight: 700; line-height: 1.4; }
+  html[data-office] .coupons { border-top: 0; }
+  html[data-office] .coupon:not([hidden]) { height: 66px; padding: 0 12px; align-content: center; }
+  html[data-office] .coupon:not([hidden]) ~ .coupon { border-left: 1px solid var(--color-slate-200); }
+  html[data-office] .coupon > h3 a { display: flex; align-items: baseline; gap: 8px; }
+  html[data-office] .coupon > h3 a > span { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  html[data-office] .coupon > h3 a > .pk-name { display: none; }
+  html[data-office] .coupon > h3 a > span:last-child { flex: 0 1000 auto; }
 }
 @media (width < 1320px) {
   html[data-office] #new-note { display: none; }
