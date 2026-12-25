@@ -1,24 +1,23 @@
 name: Quiz KV sync
 
 # 오늘의 앱테크 퀴즈 정답(데일리 글 apptech + 공개 뉴스 피드)을 모아 /api/quiz KV 로 올린다.
-# 빌드·커밋·푸시는 하지 않는다. 저장소 권한은 읽기만, 비밀값은 QUIZ_PUSH_TOKEN 하나뿐.
-# 스케줄은 UTC 기준 (KST = UTC + 9시간).
+# 빌드·커밋·푸시는 하지 않는다. 비밀값은 QUIZ_PUSH_TOKEN 하나뿐.
+#
+# GitHub 예약은 자주 건너뛴다(12/25: 65번 중 22번만 실행). 그래서 예약에 기대지 않고
+#   1) 한 번 켜지면 약 50분 동안 10분마다 확인하고 (scripts/quiz_loop.sh)
+#   2) 끝날 때 다음 실행을 스스로 부른다.
+# 예약은 이 이어달리기가 끊겼을 때 다시 켜는 용도다. 이미 돌고 있으면 뒤에 하나만 줄을 선다.
+# 멈추려면: Actions → Quiz KV sync → ··· → Disable workflow 를 누른 뒤 돌고 있는 실행을 취소한다.
 
 on:
   schedule:
-    # KST 00:05~00:55 (UTC 15:05~15:55) — 10분 간격
-    - cron: '5-55/10 15 * * *'
-    # KST 06:05~08:55 (UTC 21:05~23:55) — 30분 간격
-    - cron: '5,35 21-23 * * *'
-    # KST 09:05~16:55 (UTC 00:05~07:55) — 10분 간격
-    - cron: '5-55/10 0-7 * * *'
-    # KST 17:05~21:05 (UTC 08:05~12:05) — 1시간 간격
-    - cron: '5 8-12 * * *'
-  # 수동 테스트용 버튼
+    - cron: '7,27,47 * * * *'
+  # 처음 켤 때와 시험할 때 쓰는 버튼
   workflow_dispatch:
 
 permissions:
   contents: read
+  actions: write # 다음 실행을 부르는 데만 쓴다
 
 concurrency:
   group: quiz-sync
@@ -26,8 +25,9 @@ concurrency:
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 65
     steps:
       - name: Checkout (스크립트와 데일리 글만)
         uses: actions/checkout@v4
@@ -37,8 +37,19 @@ jobs:
             scripts
             src/content/daily
 
-      - name: Sync quiz answers to KV
+      - name: Sync quiz answers to KV (약 50분, 10분마다)
         env:
           QUIZ_API_URL: https://modumoai.com/api/quiz
           QUIZ_PUSH_TOKEN: ${{ secrets.QUIZ_PUSH_TOKEN }}
-        run: python3 scripts/sync_quiz_kv.py
+          QUIZ_STATE_DIR: ${{ runner.temp }}/quiz-state
+        run: bash scripts/quiz_loop.sh
+
+      # 줄 서 있는 예약 실행이 있으면 그것이 바로 이어받으므로 부르지 않는다.
+      # 앞 단계가 실패했거나 취소했을 때도 부르지 않는다 (고장 난 채로 쉬지 않고 도는 일을 막고, 예약이 다시 켠다)
+      - name: 다음 실행 부르기
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          waiting=$(gh run list --workflow quiz-sync.yml --limit 10 --json status --jq '[.[] | select(.status == "pending" or .status == "queued")] | length' || echo 0)
+          if [ "$waiting" = "0" ]; then gh workflow run quiz-sync.yml --ref main; else echo "이미 줄 서 있는 실행이 있음"; fi

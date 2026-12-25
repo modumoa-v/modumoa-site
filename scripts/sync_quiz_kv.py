@@ -26,6 +26,7 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
 """
 
 import datetime as dt
+import difflib
 import email.utils
 import html
 import json
@@ -87,7 +88,12 @@ SOURCES = [
     "https://www.cbci.co.kr/news/articleList.html?view_type=sm&sc_word=" + urllib.parse.quote("돈버는퀴즈"),
     "https://www.gametoc.co.kr/rss/allArticle.xml",
     "https://www.vegannews.co.kr/news/search_result.html?search_and=1&search_exec=all&search_section=all&search=" + urllib.parse.quote("퀴즈 정답"),
+    "https://www.hansbiz.co.kr/rss/S1N49.xml",
+    "https://www.bizwnews.com/rss/allArticle.xml",
+    "https://www.namdonews.com/rss/allArticle.xml",
 ]
+# 이곳의 캐시워크 답은 초성 힌트와 맞거나, 다른 언론사가 같은 문제에 같은 답을 적었을 때만 올린다 (하루 한 문제인 퀴즈는 다른 곳과 똑같이 다룬다)
+CHECKED_HOSTS = {"www.hansbiz.co.kr", "www.bizwnews.com"}
 GATES = {"www.vegannews.co.kr": threading.Lock()}  # 한꺼번에 여러 장을 달라고 하면 거절하는 곳은 한 장씩 읽는다
 MAX_ARTICLES = 24  # 한 번에 여는 기사 수
 MAX_PAGE = 2_000_000  # 한 화면에서 읽는 최대 크기
@@ -97,6 +103,13 @@ ANSWER_AFTER = re.compile(
 )
 REJECT_ANSWER = re.compile(r"[?？]|무엇|얼마|어디|누구|언제|공개\s*$")
 MAX_PUBLIC_ANSWER = 60
+# 몇 곳이 같은 답을 적어야 올리는지. 1 이면 한 곳만 적은 답도 올리고(다르게 적힌 것만 보류), 2 면 두 곳이 같을 때만 올린다
+MIN_SOURCES = 2 if os.environ.get("QUIZ_MIN_SOURCES", "").strip() == "2" else 1
+# 차례와 차례 사이에 이어 쓰는 것을 두는 폴더 (.github/workflows/quiz-sync.yml 이 정한다. 없으면 이어 쓰지 않는다)
+#   held.json  보류한 문제 — 한 언론사가 잠깐 안 열린 차례에 보류한 답이 도로 올라가지 않게 한다
+#   read.json  이미 읽은 기사 — 한 번 올리면 고치지 않는 곳(READ_ONCE)의 기사를 10분마다 다시 열지 않는다
+STATE_DIR = os.environ.get("QUIZ_STATE_DIR", "").strip()
+READ_ONCE = {"www.hansbiz.co.kr", "www.bizwnews.com", "www.namdonews.com"}
 
 
 # GitHub Actions 에서는 실행 화면 맨 위에 보이게 남긴다 (기록을 열지 않아도 어디가 막혔는지 알 수 있게)
@@ -369,16 +382,19 @@ def list_articles(url: str) -> list[tuple[str, str]]:
                 pairs.append((strip(title.group(1)), strip(link.group(1))))
     else:
         pairs = [(" ".join(plain(t).split()), html.unescape(h)) for h, t in ARTICLE_LINK.findall(body)]
-    out = [(title, urllib.parse.urljoin(url, link)) for title, link in pairs]
+    # 목록에 http 로 적는 곳(한스경제·비즈월드)이 있어 https 로 바꿔 연다
+    out = [(title, re.sub(r"^http://", "https://", urllib.parse.urljoin(url, link))) for title, link in pairs]
     return [(title, link) for title, link in out if link.startswith("https://") and urllib.parse.urlsplit(link).netloc == host]
 
 
-def read_article(url: str, today: str) -> str:
-    """오늘(KST) 나온 기사면 본문 글자, 아니면 빈 글자."""
+def read_article(url: str, today: str) -> str | None:
+    """오늘(KST) 나온 기사면 본문 글자, 다른 날 기사면 빈 글자, 화면 모양이 달라 읽을 수 없으면 None."""
     page = read_gently(url)
     published = PUBLISHED.search(page)
     start = BODY_START.search(page)
-    if not published or published.group(1) != today or not start:
+    if not published or not start:
+        return None
+    if published.group(1) != today:
         return ""
     text = plain(page[start.end():MAX_PAGE])
     end = BODY_END.search(text)
@@ -479,26 +495,238 @@ def parse_article(title: str, text: str) -> list[dict]:
     return found
 
 
+# ── 정해진 틀로 쓰는 언론사 ─────────────────────────────────────────────────
+JAMO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ"
+HINT = re.compile(r"힌트\s*[:：]?\s*([^)）\"”\n]{1,60})")
+BLANK = re.compile(r"(?<![A-Za-z0-9])(?:[O○◯](?:\s?[O○◯])+|0(?:,?0)+|ㅇ{2,})(?![A-Za-z0-9])")
+HANSBIZ_ASK = re.compile(r'^(.{2,60}?)\s*캐시워크\s*돈\s*버는\s*퀴즈\s*문제는\s*["“]\s*(.+)["”]\s*이다\.?$')
+HANSBIZ_ANSWER = re.compile(r"^(.{2,60}?)\s*캐시워크\s*돈\s*버는\s*퀴즈\s*정답은\s*['‘](.{1,80}?)['’]\s*이?다\.?$")
+BIZWORLD_NOW = re.compile(r'^현재\s*출제되고\s*있는\s*문제는\s*["“](.+)["”]\s*(.*?)\s*관련.{0,12}?정답은\s*(.+?)\s*(?:등)?이?다\.?$')
+BIZWORLD_KB = re.compile(r"^이번\s*문제는\s*[\"“](.+)[\"”]\s*(?:이다\.|으?로)\s*정답은\s*['‘](.{1,60}?)['’]\s*이?다\.?", re.M)
+NAMDO_ASK = re.compile(r"비트버니\s*퀴즈\s*문제는\s*[‘'](.{5,300}?)[’']\s*\n")
+
+
+def initials(text: str) -> str:
+    """한글은 초성으로, 나머지 글자와 숫자는 그대로. 빈칸과 기호는 뺀다: 「SK하이닉스」 → 「skㅎㅇㄴㅅ」."""
+    return "".join(JAMO[(ord(c) - 0xAC00) // 588] if "가" <= c <= "힣" else c.lower() for c in text if c.isalnum())
+
+
+def hints_in(text: str) -> list[str]:
+    """「ㅋㅍ, ㅅㅁ, 숫자」 처럼 적힌 힌트를 하나씩. 초성이 없는 것(「숫자」 「○○개입」)도 자리를 지키게 남긴다."""
+    return [x for x in (re.sub(r"\s+", "", x) for x in re.split(r"[,/·]", text)) if x]
+
+
+def check_hint(answer: str, hints: list[str], question: str = "") -> str:
+    """답을 힌트와 맞춰 본 결과: 「맞음」 「어긋남」 「확인 못 함」. 답 전부가 초성 힌트와 하나씩 짝이 맞아야 「맞음」 이다."""
+    left = [initials(x) for x in answer.split(", ")]
+    usable = [h.lower() for h in hints if sum(c in JAMO for c in h) >= 2 and re.fullmatch(rf"[{JAMO}A-Za-z0-9]+", h)]
+    for h in usable:
+        if h not in left:
+            return "어긋남"
+        left.remove(h)
+    if usable:
+        return "맞음" if not left else "확인 못 함"
+    # 초성이 없으면 글자 수만 본다. 길이가 맞는 것은 증거가 되지 못하고, 어느 빈칸과도 안 맞으면 틀린 것이다
+    sizes = {len(re.sub(r"[\s,]", "", b)) for b in BLANK.findall(question)}
+    if sizes and len(left) == 1 and len(left[0]) not in sizes:
+        return "어긋남"
+    return "확인 못 함"
+
+
+def parse_hansbiz(text: str, today: str) -> list[dict]:
+    """한스경제: 기사 하나에 캐시워크 한 문제. 문제 문장이 없는 기사도 있다."""
+    out, ask = [], None
+    for line in text.split("\n"):
+        if m := HANSBIZ_ASK.match(line):
+            ask = m
+        elif m := HANSBIZ_ANSWER.match(line):
+            question = ask.group(2).strip() if ask and ask.group(1) == m.group(1) else ""
+            hints = hints_in(h.group(1)) if (h := HINT.search(question)) else []
+            out.append({"kind": KINDS[1]["name"], "topic": m.group(1), "question": question, "answer": m.group(2), "check": check_hint(m.group(2), hints, question)})
+    return out
+
+
+def parse_bizworld(text: str, today: str) -> list[dict]:
+    """비즈월드: 지난 문제 수십 개가 뒤에 붙는다. 캐시워크는 「현재 출제되고 있는 문제」 한 문장만, KB Pay 는 오늘 날짜를 적은 바로 다음 문제만 쓴다.
+    바로 뒤의 「또」 나 말머리 없는 문장은 어제 문제가 그대로 남은 때가 있어(12/23) 쓰지 않는다."""
+    day = rf"{int(today[5:7])}월\s*{int(today[8:10])}일"
+    lines = text.split("\n")
+    out = []
+    for i, line in enumerate(lines):
+        if re.search(rf"캐시워크.*{day}.*현재\s*출제됐다", line):
+            now = next((m for x in lines[i + 1 : i + 6] if (m := BIZWORLD_NOW.match(x))), None)
+            if now:
+                answer = ", ".join(re.findall(r"['‘]([^'’]{1,60})['’]", now.group(3)))
+                out.append({"kind": KINDS[1]["name"], "topic": now.group(1), "question": "", "answer": answer, "check": check_hint(answer, hints_in(now.group(2)))})
+        elif re.search(rf"오늘의\s*퀴즈['’]?\s*{day}.*문제가.*나왔다", line):
+            if m := BIZWORLD_KB.match("\n".join(lines[i + 1 : i + 3]).replace("\n", " ")):
+                out.append({"kind": kind_of("KB Pay")["name"], "topic": "", "question": m.group(1), "answer": m.group(2)})
+    return out
+
+
+def parse_namdo(text: str, today: str) -> list[dict]:
+    """남도일보: 비트버니 하루 한 문제."""
+    m = re.search(rf"비트버니\s*퀴즈\s*{int(today[5:7])}월\s*{int(today[8:10])}일\s*정답은\s*(?:바로\s*)?[‘']([^’'\n]{{1,60}})[’']", text)
+    if not m:
+        return []
+    ask = NAMDO_ASK.search(text)
+    kind = "비트버니 OX퀴즈" if m.group(1).strip() in ("O", "X") else "비트버니 상식퀴즈"
+    return [{"kind": kind, "topic": "", "question": ask.group(1) if ask else "", "answer": m.group(1).strip()}]
+
+
+PARSERS = {"www.hansbiz.co.kr": parse_hansbiz, "www.bizwnews.com": parse_bizworld, "www.namdonews.com": parse_namdo}
+
+
+def parse_from(host: str, title: str, text: str, today: str) -> list[dict]:
+    """언론사에 맞는 방법으로 읽고, 어디서 왔는지와 힌트 검산 결과를 붙인다."""
+    if host in PARSERS:
+        found = [q for q in PARSERS[host](text, today) if q["answer"] and len(q["answer"]) <= MAX_PUBLIC_ANSWER and not REJECT_ANSWER.search(q["answer"])]
+    else:
+        found = parse_article(title, text)
+        for q in found:
+            hint = HINT.search(q["question"])
+            q["check"] = check_hint(q["answer"], hints_in(hint.group(1))) if hint else "확인 못 함"
+    return [{"check": "확인 못 함", **q, "host": host} for q in found]
+
+
+def answer_key(answer: str) -> str:
+    """답을 견줄 때 쓰는 꼴: 띄어쓰기·쉼표·마침표·물결의 차이는 다른 답으로 보지 않는다 (「오전 6시 ~ 오전 10시」 와 「오전 6시~오전 10시」)."""
+    return re.sub(r"[\s,.~∼〜～-]+", "", answer).lower()
+
+
+def full_name(q: dict) -> str:
+    many = next(k for k in KINDS if k["name"] == q["kind"])["many"]
+    return f"{q['kind']} — {q['topic']}" if q["topic"] and many else q["kind"]
+
+
+def differs(x: str, y: str) -> bool:
+    """한쪽이 다른 쪽을 품으면(「하이오더」 와 「25, 하이오더」) 덜 적은 것으로 본다. 숫자끼리는 똑같아야 한다."""
+    return x != y and ((x.isdigit() and y.isdigit()) or (x not in y and y not in x))
+
+
+def disputed(parsed: list[dict]) -> tuple[list[dict], list[dict]]:
+    """언론사마다 답이 다른 문제(보류)와 두 곳 이상이 같은 답을 적은 문제(확정). 답의 모양(시간·숫자·긴 말)은 따지지 않는다."""
+    rows = [{**q, "name": full_name(q)} for q in parsed]
+    held, sure = [], []
+    for a in rows:
+        kind = next(k for k in KINDS if k["name"] == a["kind"])
+        cash = kind is KINDS[1]
+        for b in rows:
+            if a is b or a["kind"] != b["kind"]:
+                continue
+            x, y = answer_key(a["answer"]), answer_key(b["answer"])
+            if kind.get("rounds"):
+                same = bool(a["topic"]) and a["topic"] == b["topic"]
+            else:
+                # 하루 여러 문제인 것은 같은 문제일 때만 견준다. 캐시워크는 같은 상품으로 다른 문제를 내므로 문제 문장까지 같아야 한다. 한 언론사가 따로 적은 둘은 다른 문제다
+                same = not kind["many"] or (a["host"] != b["host"] and same_ask(a, b, guess=not cash))
+            if x == y and a["host"] != b["host"] and (not cash or same_ask(a, b, guess=True)):
+                sure.append(a)
+            elif same and differs(x, y):
+                held.append(a)
+    return held, sure
+
+
+def is_held(item: dict, held: list[dict]) -> bool:
+    kind = kind_of(item["name"])
+    for h in held:
+        if not kind or kind["name"] != h["kind"]:
+            continue
+        if not kind["many"] or (kind.get("rounds") and item["name"] == h["name"]):
+            return True
+        if not kind.get("rounds"):
+            same_answer = answer_key(item.get("answer", "")) == answer_key(h["answer"])
+            if same_ask(item, h, guess=kind is not KINDS[1] or same_answer):
+                return True
+    return False
+
+
+def remember_held(today: str, held: list[dict], sure: list[dict]) -> list[dict]:
+    """앞 차례에 보류한 것을 이어 받는다. 두 곳이 같은 답으로 모이면 풀린다. 파일이 없거나 깨졌으면 이번 차례 것만 쓴다."""
+    before = load_state("held", today) or []
+    out = held + [h for h in before if not is_held(h, held) and not is_held(h, sure)]
+    save_state("held", today, out)
+    return out
+
+
+def load_state(name: str, today: str):
+    """앞 차례가 남긴 것. 폴더가 없거나 날이 바뀌었거나 깨졌으면 없는 것으로 본다."""
+    if not STATE_DIR:
+        return None
+    try:
+        saved = json.loads((Path(STATE_DIR) / f"{name}.json").read_text(encoding="utf-8"))
+        return saved["data"] if saved["date"] == today else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def save_state(name: str, today: str, data) -> None:
+    if not STATE_DIR:
+        return
+    try:
+        Path(STATE_DIR).mkdir(parents=True, exist_ok=True)
+        (Path(STATE_DIR) / f"{name}.json").write_text(json.dumps({"date": today, "data": data}, ensure_ascii=False), encoding="utf-8")
+    except OSError as exc:
+        warn(f"{name} 을 적어 두지 못함({type(exc).__name__})")
+
+
+def topic_words(it: dict) -> list[str]:
+    return re.sub(r"[^\w가-힣 ]", " ", it["name"].partition(" — ")[2]).lower().split()
+
+
+def same_topic(a: dict, b: dict) -> bool:
+    """이름의 첫 낱말이 같고 낱말이 절반 넘게 겹치는지."""
+    wa, wb = topic_words(a), topic_words(b)
+    return bool(wa and wb) and (wa == wb or (wa[0] == wb[0] and len(set(wa) & set(wb)) * 2 > min(len(set(wa)), len(set(wb)))))
+
+
+def asked(it: dict) -> str:
+    """문제 문장을 견줄 때 쓰는 꼴: 힌트와 기호를 빼고 빈칸은 □ 하나로 적는다. 짧은 것은 문제 문장으로 보지 않는다."""
+    text = re.sub(r"[(（][^()（）]*힌트[^()（）]*[)）]", "", it.get("question") or "")
+    text = re.sub(r"[^\w□]|_", "", BLANK.sub("□", text)).lower()
+    return text if len(text) >= 20 else ""
+
+
+def blank_part(question: str) -> str:
+    """문제에서 빈칸 둘레의 짧은 말."""
+    text = re.sub(r"[(（][^()（）]*힌트[^()（）]*[)）]", "", question)
+    m = re.search(rf"(?:\S{{1,8}}\s+)?\S{{0,8}}(?:{BLANK.pattern})[가-힣]{{0,6}}", text)
+    return (m.group(0) if m else text[:16]).strip()
+
+
+def same_ask(a: dict, b: dict, guess: bool) -> bool:
+    """같은 문제인지. 둘 다 문제 문장이 있으면 문장으로 가리고, 가릴 수 없으면 이름이 비슷할 때 guess 를 따른다.
+    같은 상품이라도 문제가 다르면 답이 다르다 — 이름만 보고 같은 문제로 묶지 않는다."""
+    qa, qb = asked(a), asked(b)
+    if qa and qb:
+        if qa == qb or (qa in qb or qb in qa) and ("□" in qa) == ("□" in qb):
+            return True
+        ha, hb = (sorted(hints_in(h.group(1))) if (h := HINT.search(it["question"])) else [] for it in (a, b))
+        if (ha and hb and ha != hb) or difflib.SequenceMatcher(None, qa, qb, autojunk=False).ratio() < 0.5:
+            return False
+    return guess and same_topic(a, b)
+
+
 def same_quiz(a: dict, b: dict) -> bool:
-    """같은 종류의 두 문제가 같은 것인지 — 답이 같거나(순서 무관) 이름의 첫 낱말이 같고 낱말이 절반 넘게 겹치면 같다고 본다."""
+    """같은 종류의 두 문제가 같은 것인지 — 답이 같거나(순서 무관) 같은 문제(same_ask)면 같다고 본다.
+    캐시워크를 자동으로 모은 것끼리는 이름만 비슷하면 다른 문제로 둔다. 사람이 쓴 것과 견줄 때는 같은 문제로 보아 사람 것이 남는다."""
     def answers(it: dict) -> set[str]:
         return {re.sub(r"\s+", "", x).lower() for x in it["answer"].split(",")}
 
-    def words(it: dict) -> list[str]:
-        return re.sub(r"[^\w가-힣 ]", " ", it["name"].partition(" — ")[2]).lower().split()
-
-    wa, wb = words(a), words(b)
+    wa, wb = topic_words(a), topic_words(b)
     if answers(a) == answers(b):
         return True
     # 한쪽이 답을 일부만 적은 것 (「하이오더」 와 「25, 하이오더」). 이름이 달라도 겹친 답이 세 글자 넘는 말이면 같다고 본다
     if answers(a) < answers(b) or answers(b) < answers(a):
         if set(wa) & set(wb) or any(len(x) >= 3 and not x.isdigit() for x in answers(a) & answers(b)):
             return True
-    return bool(wa and wb) and (wa == wb or (wa[0] == wb[0] and len(set(wa) & set(wb)) * 2 > min(len(set(wa)), len(set(wb)))))
+    auto = all(AUTO_NOTE in it.get("note", "") for it in (a, b))
+    return same_ask(a, b, guess=not (auto and kind_of(a["name"]) is KINDS[1]))
 
 
-def collect_public(today: str, known: list[dict]) -> list[dict]:
-    """오늘 기사 본문에서, 그래도 빈 종류는 뉴스 제목에서 정답을 보탠다. 모든 실패는 그 출처만 건너뛴다."""
+def collect_public(today: str, known: list[dict]) -> tuple[list[dict], list[dict]]:
+    """오늘 기사 본문에서, 그래도 빈 종류는 뉴스 제목에서 정답을 보탠다. 모든 실패는 그 출처만 건너뛴다.
+    돌려주는 것: (보탤 정답, 언론사마다 답이 달라 보류한 문제)"""
     month, day = int(today[5:7]), int(today[8:10])
     date_re = re.compile(rf"(?<!\d)(?:{month}\s*월\s*)?{day}\s*일(?!\s*월)")
     note = f"{month}월 {day}일 · {AUTO_NOTE}"
@@ -517,11 +745,17 @@ def collect_public(today: str, known: list[dict]) -> list[dict]:
         for title, link in (pair for pairs in lists for pair in pairs):
             # 날짜가 적힌 제목은 오늘 것만. 날짜가 없으면 발행일로 가린다
             dated = re.search(r"\d+\s*일", title)
-            if "퀴즈" in title and kind_of(title) and (not dated or date_re.search(title)):
+            if ("퀴즈" in title or "캐시워크 종합" in title) and kind_of(title) and (not dated or date_re.search(title)):
                 picked.setdefault(link, title)
         # 오늘 날짜가 제목에 적힌 것부터 연다 (날짜 없는 지난 기사가 자리를 차지하지 않게)
-        chosen = sorted(picked.items(), key=lambda pair: not date_re.search(pair[1]))[:MAX_ARTICLES]
-        bodies = list(pool.map(lambda pair: attempt(lambda p: read_article(p[0], today), pair, host(pair[0]), ""), chosen))
+        kept = load_state("read", today) or {}
+        chosen = sorted(picked.items(), key=lambda pair: not date_re.search(pair[1]))
+        fresh = {link for link, _ in [pair for pair in chosen if pair[0] not in kept][:MAX_ARTICLES]}
+        chosen = [pair for pair in chosen if pair[0] in kept or pair[0] in fresh]
+        bodies = list(pool.map(lambda pair: kept[pair[0]] if pair[0] in kept else attempt(lambda p: read_article(p[0], today), pair, host(pair[0]), None), chosen))
+        # 못 연 것(None)은 적지 않아 다음 차례에 다시 연다. 다른 날 기사("")는 어느 언론사 것이든 다시 열 까닭이 없다
+        save_state("read", today, {link: text for (link, _), text in zip(chosen, bodies) if text == "" or (text and host(link) in READ_ONCE)})
+        bodies = [text or "" for text in bodies]
 
     # 막혔는데도 빈 화면만 오는 곳을 알아볼 수 있게 매체별로 목록에 나온 수와 오늘 읽은 기사 수를 남긴다
     read = [host(link) for (link, _), text in zip(chosen, bodies) if text]
@@ -538,38 +772,49 @@ def collect_public(today: str, known: list[dict]) -> list[dict]:
         mine = [it for it in extras if kind_of(it["name"]) is kind]
         if not kind["many"] and (fixed or mine):
             return
-        if len(mine) >= MAX_PER_KIND or any(it["name"] == item["name"] or same_quiz(it, item) for it in [*fixed, *mine]):
+        if len(mine) >= MAX_PER_KIND or any(same_quiz(it, item) for it in [*fixed, *mine]):
             return
         # 전에 다른 언론사에서 모은 같은 문제면 그 이름을 이어 쓴다 (한 문제가 두 줄이 되지 않게)
         before = next((it for it in known if AUTO_NOTE in it.get("note", "") and kind_of(it["name"]) is kind and same_quiz(it, item)), None)
         if before and all(it["name"] != before["name"] for it in mine):
             item = {**before, **item, "name": before["name"]}
+        elif any(it["name"] == item["name"] and asked(it) and asked(item) for it in [*known, *mine]):
+            # 상품은 같은데 문제가 다른 것: 이름이 겹치면 한쪽이 지워지므로 빈칸 둘레의 말을 이름에 붙인다
+            item["name"] = clip_text(f"{item['name']} · {blank_part(item['question'])}", LIMITS["name"])
+        if any(it["name"] == item["name"] for it in [*fixed, *mine]):
+            return
         extras.append(item)
 
-    parsed = [q for (_, title), text in zip(chosen, bodies) for q in parse_article(title, text)]
-    # 하루에 한 문제인 퀴즈의 답이 언론사마다 다르면 어느 쪽도 올리지 않는다 (틀린 답보다 빈칸이 낫다)
-    split: set[str] = set()
-    for kind in (k for k in KINDS if not k["many"]):
-        said = {re.sub(r"[\s,.]+", "", q["answer"]).lower() for q in parsed if q["kind"] == kind["name"]}
-        longest = max(said, key=len, default="")
-        if any(x not in longest for x in said):
-            split.add(kind["name"])
-            warn(f"{kind['name']} 답이 언론사마다 달라 올리지 않음: {' / '.join(sorted(said))}")
-    # 같은 회차의 답이 다르게 적힌 것도 올리지 않는다
-    rounds: dict[tuple[str, str], set[str]] = {}
+    parsed = [q for (link, title), text in zip(chosen, bodies) for q in parse_from(host(link), title, text, today)]
+    # 힌트와 어긋나는 답은 어디서 왔든 쓰지 않는다
     for q in parsed:
-        if q["topic"] and next(k for k in KINDS if k["name"] == q["kind"]).get("rounds"):
-            rounds.setdefault((q["kind"], q["topic"]), set()).add(re.sub(r"[\s,.]+", "", q["answer"]).lower())
-    unsure = {key for key, said in rounds.items() if len(said) > 1}
-    for kind_name, topic in unsure:
-        warn(f"{kind_name} {topic} 답이 언론사마다 달라 올리지 않음")
+        if q["check"] == "어긋남":
+            warn(f"{full_name(q)} 답 「{q['answer']}」 이 힌트와 어긋나 버림 ({q['host']})")
+    parsed = [q for q in parsed if q["check"] != "어긋남"]
+    # 답이 언론사마다 다르면 어느 쪽도 올리지 않는다 (틀린 답보다 빈칸이 낫다)
+    now_held, sure = disputed(parsed)
+    for name in sorted({h["name"] for h in now_held}):
+        warn(f"{name} 답이 언론사마다 달라 보류: {' / '.join(sorted({h['answer'] for h in now_held if h['name'] == name}))}")
+    held = remember_held(today, now_held, sure)
+    ident = lambda q: (q["host"], full_name(q), answer_key(q["answer"]))
+    agreed = {ident(q) for q in sure}
     # 회차가 적힌 것을 먼저 담는다 (같은 답이 회차 없이 또 있으면 겹친 것으로 빠진다)
     for q in sorted(parsed, key=lambda q: not q["topic"]):
-        if q["kind"] not in split and (q["kind"], q["topic"]) not in unsure:
+        two = ident(q) in agreed
+        if MIN_SOURCES > 1 and not two:
+            continue
+        if q["kind"] == KINDS[1]["name"] and q["host"] in CHECKED_HOSTS and q["check"] != "맞음" and not two:
+            print(f"quiz-sync: 확인 못 해 올리지 않음 — {full_name(q)} → {q['answer']} ({q['host']})", file=sys.stderr)
+            continue
+        if not is_held({**q, "name": full_name(q)}, held):
             offer(q["kind"], q["topic"], q["question"], q["answer"])
+    pairs = {(q["kind"], answer_key(q["answer"])) for q in sure}
+    both = sum((kind_of(it["name"])["name"], answer_key(it["answer"])) in pairs for it in extras)
+    print(("::notice::" if IN_ACTIONS else "") + f"quiz-sync: 두 곳 이상 일치 {both} · 한 곳만 {len(extras) - both} · 보류 {len(held)}", file=sys.stderr)
 
     for kind in KINDS:
-        if not kind["query"] or kind["name"] in split or any(kind_of(it["name"]) is kind for it in [*known, *extras]):
+        # 제목 한 줄은 한 곳의 말이므로 두 곳을 요구할 때는 쓰지 않는다
+        if MIN_SOURCES > 1 or not kind["query"] or any(h["kind"] == kind["name"] for h in held) or any(kind_of(it["name"]) is kind for it in [*known, *extras]):
             continue
         strict = re.compile(rf"(?<!\d){month}\s*월\s*{day}\s*일")
         for title in attempt(lambda word: fetch_news_titles(word, today), kind["query"], f"뉴스 제목[{kind['name']}]", []):
@@ -579,7 +824,7 @@ def collect_public(today: str, known: list[dict]) -> list[dict]:
             if answer:
                 offer(kind["name"], "", "", answer)
                 break
-    return extras
+    return extras, held
 
 
 # ── 병합 ────────────────────────────────────────────────────────────────────
@@ -697,7 +942,9 @@ def main(argv: list[str]) -> int:
     extras: list[dict] = []
     if not no_web:
         try:
-            extras = collect_public(today, [*kept_items, *seeds])
+            extras, held = collect_public(today, [*kept_items, *seeds])
+            # 먼저 올렸는데 나중에 다른 답이 나온 것은 내린다 (사람이 쓴 것은 그대로 둔다)
+            kept_items = [it for it in kept_items if AUTO_NOTE not in it.get("note", "") or not is_held(it, held)]
         except Exception as exc:  # 어떤 이유로도 공개 수집이 동기화를 막지 않는다
             warn(f"공개 수집 건너뜀({type(exc).__name__})")
             extras = []
