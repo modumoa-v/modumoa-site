@@ -121,7 +121,9 @@
   html[data-office] :is(.event-card, .index-item) .mark-btn svg { display: none; }
   html[data-office] :is(.event-card, .index-item) .save-toggle > [data-label] { position: static; width: auto; height: auto; clip-path: none; }
   html[data-office] :is(.event-card, .index-item) .mark-btn:hover { background: var(--color-slate-100); }
-  html[data-office] :is(.event-card, .index-item) .mark-btn[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
+  html[data-office] :is(.event-card, .index-item) .mark-btn[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); box-shadow: none; color: var(--on); font-weight: 500; rotate: none; }
+  html[data-office] .done-toggle::after { content: none !important; }
+  html[data-office] .deal-acts [data-done-for][aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
 
   /* ── 다른 화면의 티켓: 홈·절취선·바코드·그림 없이 테두리만 ── */
   html[data-office] :is(.deal-coupon, .deal-money > a, .is-top .cards-top, .calc-res) { border: 1px solid var(--color-slate-300); }

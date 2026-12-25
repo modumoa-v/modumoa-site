@@ -40,7 +40,7 @@ const conds = cut > 0 ? method.slice(cut + 3).split(' · ').filter((c) => c !== 
       </div>
       <div class="deal-stub">
         {people ? <><small class="sr-only">당첨 인원</small><b>{people}</b></> : <span>{kinds.map((k, i) => <>{i > 0 && <>·<wbr /></>}{k}</>)}</span>}
-        <i aria-hidden="true"></i>
+        <i aria-hidden="true"><em class="deal-seal"><svg viewBox="0 0 24 24"><use href="#i-check" /></svg>완료</em></i>
       </div>
     </div>
   )

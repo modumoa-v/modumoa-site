@@ -40,15 +40,13 @@ export function syncMarks(root: ParentNode = document): void {
     const on = done.has(Number(btn.dataset.doneFor));
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
-    if (label) label.textContent = btn.hasAttribute('data-short') ? '완료' : on ? '참여 완료' : '완료 표시';
-    if (label) btn.dataset.track = label.textContent!; // 폰용 글자까지 합쳐 기록되지 않게
+    if (label) btn.dataset.track = btn.hasAttribute('data-short') ? '완료' : on ? '참여 완료' : '완료 표시'; // 통계에만 쓰는 이름. 화면의 글자는 언제나 「완료」
   });
   root.querySelectorAll<HTMLElement>('[data-save-for]').forEach((btn) => {
     const on = saved.has(Number(btn.dataset.saveFor));
     btn.setAttribute('aria-pressed', String(on));
     const label = btn.querySelector<HTMLElement>('[data-label]');
-    if (label) label.textContent = btn.hasAttribute('data-short') ? '찜' : on ? '찜함' : '찜하기'; // 카드에서는 색만 바뀐다
-    if (label) btn.dataset.track = label.textContent!;
+    if (label) btn.dataset.track = btn.hasAttribute('data-short') ? '찜' : on ? '찜함' : '찜하기'; // 화면의 글자는 언제나 「찜」
   });
 
   // 홈 탭 줄의 「찜」 — 찜한 것이 있을 때만 보인다
@@ -110,7 +108,7 @@ function notify(key: string, id: number, on: boolean, moved: boolean): void {
   }
   const text = document.createElement('span');
   const saved = key === SAVED_KEY;
-  text.textContent = saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? (moved ? '완료함으로 옮겼어요' : '완료로 표시했어요') : '완료 표시를 풀었어요';
+  text.textContent = saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? (moved ? '완료로 옮겼어요' : '완료했어요') : '완료를 뺐어요';
   toast.replaceChildren(text);
   if (!(saved && on)) {
     const undo = document.createElement('button');

@@ -153,10 +153,9 @@
   .index-item .mark-btn svg { width: 15px; height: 15px; }
   .index-item .mark-btn::before { inset: -8px -3px; }
   .index-item .save-toggle { width: 38px; padding: 0; border: 0; background: none; color: var(--color-slate-400); }
-  .index-item .save-toggle:is([aria-pressed='true'], :hover) { color: var(--brand); }
+  .index-item .save-toggle:is([aria-pressed='true'], :hover) { background: none; color: var(--brand); }
   .index-item .save-toggle svg { width: 23px; height: 23px; }
   .index-item .save-toggle > [data-label] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .index-item .done-toggle[aria-pressed='true'] { border-color: var(--done); background: var(--done); color: var(--paper); }
   /* 많을 때: 한 장씩 옆으로 넘긴다. 줄의 높이를 모든 장이 같이 쓰므로 넘겨도 아래가 움직이지 않는다 */
   .index-mine[data-paged] { display: grid; grid-template-rows: repeat(var(--per), auto); grid-auto-flow: column; grid-auto-columns: 100%; column-gap: 24px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .index-mine[data-paged] > .index-item { align-content: center; }

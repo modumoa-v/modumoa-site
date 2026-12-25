@@ -379,18 +379,16 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
         var read = function (k) {
           try { return JSON.parse(localStorage.getItem(k) || '[]').map(Number); } catch (e) { return []; }
         };
-        var mark = function (key, name, prop, short, long) {
+        var mark = function (key, name, prop) {
           var ids = read(key);
           if (ids.length) document.querySelectorAll('[data-' + name + ']').forEach(function (b) {
             if (ids.indexOf(Number(b.dataset[prop])) < 0) return;
             b.setAttribute('aria-pressed', 'true');
-            var t = b.querySelector('[data-label]');
-            if (t) t.textContent = b.hasAttribute('data-short') ? short : long;
           });
           return ids;
         };
-        mark('modumoa:saved:v1', 'save-for', 'saveFor', '찜', '찜함');
-        var done = mark('modumoa:done:v1', 'done-for', 'doneFor', '완료', '참여 완료');
+        mark('modumoa:saved:v1', 'save-for', 'saveFor');
+        var done = mark('modumoa:done:v1', 'done-for', 'doneFor');
         if (done.length) document.querySelectorAll('.event-card').forEach(function (c) {
           if (done.indexOf(Number(c.dataset.id)) < 0) return;
           c.classList.add('is-done');

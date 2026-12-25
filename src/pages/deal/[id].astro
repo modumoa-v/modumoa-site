@@ -197,11 +197,11 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
           <div class="flex gap-2">
             <button type="button" data-save-for={item.id} aria-pressed="false" class:list={[TOGGLE, 'flex-1 whitespace-nowrap']}>
               <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" aria-hidden="true"><use href="#i-bookmark" /></svg>
-              <span data-label class="max-sm:hidden">찜하기</span><span class="sm:hidden">찜</span>
+              <span data-label>찜</span>
             </button>
             <button type="button" data-done-for={item.id} aria-pressed="false" class:list={[TOGGLE, 'flex-1 whitespace-nowrap']}>
               <svg viewBox="0 0 24 24" class="h-4 w-4" aria-hidden="true"><use href="#i-check" /></svg>
-              <span data-label class="max-sm:hidden">완료 표시</span><span class="sm:hidden">완료</span>
+              <span data-label>완료</span>
             </button>
           </div>
         </div>
