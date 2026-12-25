@@ -83,7 +83,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
 
     {past.length > 0 && (
       <section class="quiz-past mt-8" aria-labelledby="past-heading" data-track-section="quiz-past">
-        <h2 id="past-heading" class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답<small class="max-sm:hidden">(최근 {past.length}일)</small><button type="button" data-past-toggle class="max-sm:hidden" aria-expanded={today ? 'false' : 'true'} aria-label="지난 정답 펼치기" data-label="지난 정답"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></h2>
+        <h2 id="past-heading" class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답<small class="max-sm:hidden">(최근 {past.length}일)</small><button type="button" data-past-toggle aria-expanded={today ? 'false' : 'true'} aria-label="지난 정답 펼치기" data-label="지난 정답"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></h2>
         <div class="quiz-full grid gap-3"><QuizPast days={past} label={app.label} open={!today} /></div>
       </section>
     )}

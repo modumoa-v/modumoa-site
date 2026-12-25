@@ -91,9 +91,14 @@
   .quiz-app:has(> #quiz-none:not([hidden])) [data-count] { display: none; }
   #quiz-waiting, #quiz-no-main { margin-top: 12px; padding: 0 4px; font-size: 14px; text-wrap: pretty; }
 
-  /* 지난 정답: 날짜마다 한 줄로 접어 둔다 */
-  .quiz-past { margin-top: 24px; }
-  .quiz-past > h2 { margin: 0; padding: 0 4px 6px; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
+  /* 지난 정답: 제목 한 줄로 접어 두고, 펼치면 날짜마다 한 줄이다 */
+  .quiz-past { margin-top: 14px; }
+  .quiz-past + .quiz-picks { margin-top: 14px; }
+  .quiz-past > h2 { position: relative; display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 4px; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
+  .quiz-past [data-past-toggle] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; color: var(--color-slate-500); }
+  .quiz-past [data-past-toggle] > svg { width: 20px; height: 20px; }
+  .quiz-past [data-past-toggle][aria-expanded='true'] > svg { rotate: 180deg; }
+  .quiz-past:has([data-past-toggle][aria-expanded='false']) > .quiz-full { display: none; }
   .quiz-page .quiz-past .quiz-full { gap: 0; }
   .quiz-past .quiz-app { border-top: 1px solid var(--color-slate-200); }
   .quiz-past .quiz-app > h2 { min-height: 50px; padding-right: 32px; }
