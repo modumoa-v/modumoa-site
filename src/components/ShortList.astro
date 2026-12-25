@@ -3,6 +3,7 @@ import EventCard from './EventCard.astro';
 import type { EventItem } from '../lib/events';
 import { phoneOrg } from '../lib/prizePic';
 import { realAnswer } from '../lib/picks';
+import FillThree from './FillThree.astro';
 
 /** 폰 「오늘의 정리」의 짧은 목록. 이벤트는 티켓으로, 퀴즈는 주최와 정답만 적는다 (모양은 styles/phone/daily.css) */
 interface Props {
@@ -26,8 +27,8 @@ const { id, heading, items, moreHref, moreLabel, answers = false } = Astro.props
       </div>
       {answers ? (
         <ol class="dp-paper">
-          {items.map((it) => (
-            <li class="dp-answer" data-deadline={it.deadline}>
+          {items.map((it, i) => (
+            <li class="dp-answer" data-id={it.id} data-deadline={it.deadline} hidden={i >= 3}>
               <h3><a href={`/deal/${it.id}/`} aria-label={it.title}>{phoneOrg(it.org) || it.title}</a></h3>
               <p><span class="sr-only">정답 </span>{realAnswer(it)}</p>
             </li>
@@ -35,9 +36,10 @@ const { id, heading, items, moreHref, moreLabel, answers = false } = Astro.props
         </ol>
       ) : (
         <div class="dp-cards">
-          {items.map((it) => <EventCard item={it} />)}
+          {items.map((it, i) => <EventCard item={it} hidden={i >= 3} />)}
         </div>
       )}
+      <FillThree />
     </section>
   )
 }
