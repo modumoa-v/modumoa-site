@@ -75,8 +75,8 @@ export function addDaysISO(iso: string, n: number): string {
 
 /** 마감 후에도 상세 페이지를 유지하는 기간(일). 데일리 글·외부 링크가 하루 만에 깨지지 않게 한다 */
 export const CLOSED_KEEP_DAYS = 30;
-/** 마감 후 검색 색인을 유지하는 기간(일). astro.config.mjs 의 값과 같아야 한다 */
-export const CLOSED_INDEX_DAYS = 7;
+/** 마감 후 검색 색인을 유지하는 기간(일). 0 = 마감 다음 날부터 noindex (응모할 수 없는 화면이 검색에 나오지 않게). astro.config.mjs 의 값과 같아야 한다 */
+export const CLOSED_INDEX_DAYS = 0;
 
 /** 진행 중(마감일이 빌드 날짜와 같거나 이후)인 항목만 */
 export const ACTIVE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= BUILD_DATE).sort(

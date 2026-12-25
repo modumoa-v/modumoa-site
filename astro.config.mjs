@@ -29,8 +29,8 @@ const parking = readJson('./src/data/parking.json');
 const cards = readJson('./src/data/cards.json');
 const benefits = readJson('./src/data/benefits.json');
 const today = kstDate();
-// src/lib/events.ts 의 CLOSED_INDEX_DAYS 와 같은 값이어야 한다.
-const indexableFrom = addDays(today, -7);
+// 마감한 이벤트는 다음 날부터 사이트맵에서 뺀다. src/lib/events.ts 의 CLOSED_INDEX_DAYS(0)와 맞춘다.
+const indexableFrom = today;
 const noindexDeals = new Set(events.items.filter((/** @type {{deadline: string}} */ it) => it.deadline < indexableFrom).map((/** @type {{id: number}} */ it) => `/deal/${it.id}/`));
 
 /** 마크다운 frontmatter 에서 필요한 값만 가볍게 읽는다 (sitemap lastmod · 샘플 제외용) */
