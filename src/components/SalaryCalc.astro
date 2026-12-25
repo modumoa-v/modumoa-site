@@ -72,9 +72,6 @@ const DEDUCTIONS = [
     }
   </ul>
 
-  {/* 폰: 비과세액·가족 수는 접어 두고 지금 조건만 한 줄로 보인다 */}
-  <CalcFold class="calc-cond" label="계산 조건"><span><b>계산 조건</b><small id="s-cond">월 비과세 {wonExact(MEAL_NONTAX)} · 본인 포함 1명</small></span></CalcFold>
-
   <div class="calc-fields mt-4 grid gap-4 sm:grid-cols-2">
     <label class="block">
       <span class="text-xs font-semibold text-slate-500">부양가족 수 (본인·자녀 포함)</span>
@@ -196,8 +193,6 @@ const DEDUCTIONS = [
       const nontaxHint = $('s-nontax-hint');
       nontaxHint.textContent = nontaxHit ? `최대 ${wonExact(MAX_NONTAX)}까지 계산합니다.` : r.monthly > 0 && nontaxAsked > r.monthly ? `비과세는 월급 ${won(r.monthly)}원까지만 적용했습니다.` : '';
       nontaxHint.hidden = nontaxHint.textContent === '';
-      const kids = Number(kidsEl.value) || 0;
-      $('s-cond').textContent = `월 비과세 ${wonExact(r.monthly > 0 ? r.nontax : nontaxAsked)} · 본인 포함 ${family}명${kids ? ` · 자녀 ${kids}명` : ''}`;
 
       // 4대보험료에는 하한이 있어, 월급이 아주 적으면 공제 합계가 월급보다 커진다. 음수 실수령액 대신 까닭을 알린다
       const short = r.deductions > r.monthly;

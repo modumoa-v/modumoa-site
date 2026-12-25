@@ -1,4 +1,4 @@
-/* 폰의 연봉 계산기 — 결과 판에 그림을 두고, 비과세액과 가족 수는 「계산 조건」에 접는다. 공통 모양은 calc.css */
+/* 폰의 연봉 계산기 — 결과 판에 그림을 둔다. 공통 모양은 calc.css */
 @media (width < 640px) {
   /* 결과: 그림 | 이름 / 숫자 */
   #salary-calc .calc-res { --lab: 68px; grid-template-columns: 54px minmax(0, 1fr); column-gap: 14px; padding-block: 16px 12px; }
@@ -24,12 +24,7 @@
   #s-annual { font-size: 22px; }
   #s-annual-read { display: none; }
   #salary-calc .calc-quick { order: 1; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); }
-  .calc-page .calc-cond { order: 2; min-height: 64px; border-top: 1px solid var(--color-slate-200); }
-  .calc-cond span { min-width: 0; }
-  .calc-cond :is(b, small) { display: block; font-weight: inherit; }
-  .calc-cond small { margin-top: 2px; overflow: hidden; color: var(--color-slate-500); font-size: 14px; font-weight: 510; line-height: 20px; text-overflow: ellipsis; white-space: nowrap; }
   #salary-calc label:has(#s-nontax, select) { order: 3; border-top: 1px solid var(--color-slate-200); }
-  .calc-in:has(> .calc-cond[aria-expanded='false']) label:has(#s-nontax, select) { display: none; }
 
   /* 가까운 연봉 */
   .calc-near { gap: 10px; margin: 10px 0 0; }
