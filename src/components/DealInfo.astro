@@ -1,5 +1,5 @@
 ---
-import { answerLines, dealNotes, extraNeeds, parseHint, type EventItem } from '../lib/events';
+import { answerLines, dealNotes, extraNeeds, limitsOf, parseHint, type EventItem } from '../lib/events';
 import { PRIZES, prizeOf, splitReward } from '../lib/prize';
 
 /**
@@ -13,6 +13,7 @@ interface Props {
 const { item, part } = Astro.props;
 const { method, answer } = parseHint(item);
 const extra = extraNeeds(item);
+const limits = limitsOf(item);
 const notes = dealNotes(item);
 
 const reward = item.reward || '경품 정보는 원문 공지에서 확인하세요';
@@ -61,6 +62,7 @@ const conds = cut > 0 ? method.slice(cut + 3).split(' · ').filter((c) => c !== 
           {cut > 0 ? <><span class="sm:hidden">{method.slice(0, cut)}{conds.length > 0 && <span class="deal-cond">{conds.map((c) => <span>{c}</span>)}</span>}</span><span class="max-sm:hidden">{method.slice(0, cut)}<span class="deal-cond">{method.slice(cut)}</span></span></> : <span>{method || '참여 방법·조건은 원문 공지에서 확인하세요.'}</span>}
           <slot />
         </p>
+        {limits && <p class="deal-pair mt-1.5 text-[15px] font-bold text-sky-900"><span class="deal-k">참여 제한</span><span class="deal-v">{limits}</span></p>}
         {extra.length > 0 && (
           <p class="deal-pair mt-1.5 text-[15px] font-bold text-sky-900"><span class="deal-k">함께 필요</span><span class="deal-v">{extra.join(' · ')}</span></p>
         )}

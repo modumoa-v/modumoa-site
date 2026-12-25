@@ -18,6 +18,8 @@ export interface EventItem {
   hint: string;
   /** 선택: 처음 수집한 날짜 (YYYY-MM-DD). 있으면 「오늘 신규」 판별에 먼저 쓴다 */
   added?: string;
+  /** 선택: 원문에 적힌 대상·횟수 제한. 상세 화면은 limits 만 쓴다 (DATA.md) */
+  detail?: { limits?: string[] };
 }
 
 interface EventsFile {
@@ -262,6 +264,11 @@ export function extraNeeds(it: EventItem): string[] {
     ...steps(it).filter((s) => !method.includes(s.split(' ')[0])),
     ...PLACES.filter(([tag, , written]) => it.tags.includes(tag) && !written.test(method)).map(([, label]) => label),
   ];
+}
+/** 상세 화면의 「참여 제한」: 원문에 적힌 대상·횟수. 없으면 빈 글자이고 줄도 나오지 않는다 */
+export function limitsOf(it: EventItem): string {
+  const limits = it.detail?.limits;
+  return Array.isArray(limits) ? limits.map((s) => String(s).trim()).filter(Boolean).join(', ') : '';
 }
 /** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
 export function dealNotes(it: EventItem): string[] {
