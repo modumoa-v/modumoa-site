@@ -141,7 +141,7 @@ const LEVEL_HELP: Record<string, string> = {
     <div id="title-line" class="mx-auto flex max-w-site items-center px-4 max-sm:min-h-12 max-sm:gap-1 max-sm:px-3.5 max-sm:pt-1 sm:gap-3 sm:px-6 sm:pt-7">
       <h1 class="text-[22px] font-extrabold leading-tight tracking-tight text-slate-900 max-sm:mr-auto max-sm:text-[17px] sm:text-[32px]">
         <span class="whitespace-nowrap max-sm:sr-only">{buildYear}년 {buildMonth}월</span> <span class="whitespace-nowrap">무료 경품 이벤트</span>{' '}
-        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden"><span class="lg:hidden">오늘 </span><span id="title-count" data-live-total>{STATS.total}</span>건</span>
+        <span class="whitespace-nowrap bg-gradient-to-r from-emerald-600 to-blue-600 bg-clip-text text-transparent max-sm:hidden"><span class="lg:hidden">오늘 </span><span id="title-count" data-live-total>{STATS.total.toLocaleString('ko-KR')}</span>건</span>
       </h1>
       <!-- 오른쪽 끝: 새 이벤트 알림 · 갱신 시각 · 오늘의 정리. 휴대폰은 오늘의 정리만 -->
       <p id="stamp" class="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-slate-500 max-sm:hidden">
@@ -195,7 +195,7 @@ const LEVEL_HELP: Record<string, string> = {
       <div id="home-side" class="sm:max-lg:contents">
           <h2 class="max-lg:hidden">빠른 고르기</h2>
           <div id="quick-chips" class="py-0.5" role="group" aria-label="빠른 필터">
-            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true"><svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON.all} /></svg>전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length}</span></button>
+            <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true"><svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON.all} /></svg>전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}</span></button>
             {QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden', t.phoneOnly && 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value] ?? (t.value === 'high' ? '경품 표기 금액 5만 원 이상' : undefined)}>
                 {QUICK_ICON[t.value] && <svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON[t.value]} /></svg>}{t.phoneLabel ? <><i class="not-italic max-sm:hidden">{t.label}</i><i class="not-italic sm:hidden">{t.phoneLabel}</i></> : t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
@@ -366,7 +366,7 @@ const LEVEL_HELP: Record<string, string> = {
     <!-- 넓은 화면: 왼쪽에 정렬·찾은 개수(무엇부터 볼지), 오른쪽에 개수·보기 방식(어떻게 볼지). 휴대폰: 왼쪽에 개수, 오른쪽에 정렬·상세필터 -->
     <div id="result-bar" class="flex flex-wrap max-sm:flex-nowrap items-center justify-between gap-x-2 gap-y-1.5 sm:gap-y-2">
       <p class="sm:order-2 sm:ml-1 sm:mr-auto text-[13px] text-slate-600 max-sm:min-w-0 max-sm:truncate sm:text-sm" aria-live="polite">
-        <span id="result-count" class="sm:sr-only whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden"><span data-what>진행 중</span> <em>{ACTIVE_ITEMS.length}건</em></span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length}</span>개 중)</span></span>
+        <span id="result-count" class="sm:sr-only whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden"><span data-what>진행 중</span> <em>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}건</em></span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}</span>개 중)</span></span>
         <button type="button" id="phone-clear" hidden class="sm:hidden" aria-label="조건 모두 지우기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg></button>
       </p>
       <div class="flex shrink-0 items-center gap-2 max-sm:gap-1 sm:contents">
@@ -478,7 +478,7 @@ const LEVEL_HELP: Record<string, string> = {
 
     <div id="more-wrap" class="mt-7 text-center" hidden={restCount <= 0 || undefined}>
       <button id="more-btn" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-emerald-300 hover:text-emerald-700">
-        더 보기 <span class="text-slate-400"><span class="max-sm:hidden">(</span><span id="more-count">{restCount}</span>건 남음<span class="max-sm:hidden">)</span></span>
+        더 보기 <span class="text-slate-400"><span class="max-sm:hidden">(</span><span id="more-count">{restCount.toLocaleString('ko-KR')}</span>건 남음<span class="max-sm:hidden">)</span></span>
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
     </div>
@@ -981,7 +981,7 @@ const LEVEL_HELP: Record<string, string> = {
         picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || (narrow.matches ? lines.slice(0, 3) : lines).every((li) => li.hidden));
       }
       if (loaded) {
-        const live = String(cards.filter((c) => info(c).deadline >= today).length);
+        const live = cards.filter((c) => info(c).deadline >= today).length.toLocaleString('ko-KR');
         for (const el of document.querySelectorAll('[data-live-total]')) el.textContent = live;
         for (const b of chipEls) {
           const n = counts.get(b) ?? 0;
@@ -1056,12 +1056,12 @@ const LEVEL_HELP: Record<string, string> = {
         what.dataset.what = '';
         what.textContent = phoneNames.length === 0 ? '진행 중' : phoneNames.length === 1 ? phoneNames[0] : `조건 ${phoneNames.length}개`;
         const num = document.createElement('em');
-        num.textContent = loading ? '…' : `${filtering && restFailed && !loaded ? '일부 ' : ''}${knownTotal}건`;
+        num.textContent = loading ? '…' : `${filtering && restFailed && !loaded ? '일부 ' : ''}${knownTotal.toLocaleString('ko-KR')}건`;
         countEl.replaceChildren(what, ' ', num);
-      } else if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? '' : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal}개` : `${knownTotal}개 찾음`;
+      } else if (countEl) countEl.textContent = loading ? '불러오는 중' : !filtering ? '' : restFailed && !loaded ? `일부만 불러옴 · ${knownTotal.toLocaleString('ko-KR')}개` : `${knownTotal.toLocaleString('ko-KR')}개 찾음`;
       // PC 제목의 큰 숫자는 지금 보이는 목록의 건수다
-      if (titleCount && !loading) titleCount.textContent = String(knownTotal);
-      if (doneCount) doneCount.textContent = loading ? '…' : String(knownTotal);
+      if (titleCount && !loading) titleCount.textContent = knownTotal.toLocaleString('ko-KR');
+      if (doneCount) doneCount.textContent = loading ? '…' : knownTotal.toLocaleString('ko-KR');
       if (totalEl) totalEl.hidden = !filtering;
       if (!loading && canSort && (loaded || restFailed || limit <= cards.length)) delete document.documentElement.dataset.filterWait;
       if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading || few;
@@ -1080,7 +1080,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (moreWrap && moreCount) {
         const remaining = knownTotal - skipped - shown;
         moreWrap.hidden = remaining <= 0;
-        moreCount.textContent = String(remaining);
+        moreCount.textContent = remaining.toLocaleString('ko-KR');
       }
     }
 

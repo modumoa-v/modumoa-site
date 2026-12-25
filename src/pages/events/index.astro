@@ -10,7 +10,7 @@ import { breadcrumb, itemList, webPage } from '../../lib/seo';
 
 const path = '/events/';
 const title = '이벤트 모아보기';
-const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${ACTIVE_ITEMS.length}건을 오늘 마감, 퀴즈 정답, 간단 참여, 네이버페이, 기프티콘 등 ${HUBS.length}가지 기준으로 나눠 볼 수 있습니다.`;
+const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${ACTIVE_ITEMS.length.toLocaleString('ko-KR')}건을 오늘 마감, 퀴즈 정답, 간단 참여, 네이버페이, 기프티콘 등 ${HUBS.length}가지 기준으로 나눠 볼 수 있습니다.`;
 const trail = [
   { name: '홈', path: '/' },
   { name: '모아보기', path },
@@ -62,7 +62,7 @@ const half = Math.ceil(rows.length / 2);
                 <svg class="index-pic" aria-hidden="true"><use href={`#index-${r.pic}`} /></svg>
                 <span class="flex min-w-0 flex-1 items-baseline justify-between gap-2">
                   <span class="text-base font-extrabold"><span class="max-sm:hidden">{r.name}</span><span class="sm:hidden">{r.short}</span></span>
-                  <span class:list={['index-n shrink-0 text-sm font-bold tabular-nums', last ? 'text-emerald-300' : 'text-emerald-700']}>{r.n}건</span>
+                  <span class:list={['index-n shrink-0 text-sm font-bold tabular-nums', last ? 'text-emerald-300' : 'text-emerald-700']}>{r.n.toLocaleString('ko-KR')}건</span>
                 </span>
                 <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>
               </a>

@@ -11,7 +11,7 @@ import { STATS } from '../lib/events';
   path="/about/"
 >
   <p>
-    {SITE.name}는 공공기관·지자체·기업이 공개한 <strong>이벤트와 생활 혜택 정보를 한곳에 정리해 보여 주는 비공식 정보 사이트</strong>입니다. 지금 진행 중인 이벤트 <span class="article-num">{STATS.total}건</span>을 마감일·경품·참여 방법 기준으로 정리하고 있습니다.
+    {SITE.name}는 공공기관·지자체·기업이 공개한 <strong>이벤트와 생활 혜택 정보를 한곳에 정리해 보여 주는 비공식 정보 사이트</strong>입니다. 지금 진행 중인 이벤트 <span class="article-num">{STATS.total.toLocaleString('ko-KR')}건</span>을 마감일·경품·참여 방법 기준으로 정리하고 있습니다.
   </p>
 
   <p class="article-only-phone">
@@ -44,7 +44,7 @@ import { STATS } from '../lib/events';
   <p>마감일이나 정답이 원문과 다르면 <a href="/contact/">문의</a>로 알려 주세요. 확인하는 대로 고칩니다.</p>
 
   <nav slot="aside" class="article-short" aria-label="바로 가기">
-    <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20v4H2zM4 12v9h16v-9m-8-4v13m0-13c-9 0-7-8-3-5q2 1 3 5c9 0 7-8 3-5q-2 1-3 5" /></svg><span>진행 중인 이벤트 <b>{STATS.total}건</b> 보기</span></a>
+    <a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20v4H2zM4 12v9h16v-9m-8-4v13m0-13c-9 0-7-8-3-5q2 1 3 5c9 0 7-8 3-5q-2 1-3 5" /></svg><span>진행 중인 이벤트 <b>{STATS.total.toLocaleString('ko-KR')}건</b> 보기</span></a>
     <a href="/events/today/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 13a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 8v5l3 1.5M2 5l3-3m14 0 3 3M6.5 20 5 22m12.5-2 1.5 2" /></svg><span>오늘 마감 <b>{STATS.today}건</b></span></a>
     <a href="/quiz/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5.4 3c-1.3.8-1.9 1.4-1.9 2.5M12 18h.01M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z" /></svg><span>앱테크 퀴즈 정답</span></a>
     <a href="/calc/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2.5h14v19H5zM9 7h6M9 12h.1M12 12h.1M15 12h.1M9 16h.1M12 16h.1M15 16h.1" /></svg><span>계산기</span></a>

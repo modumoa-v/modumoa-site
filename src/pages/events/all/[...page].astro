@@ -17,7 +17,7 @@ const { page } = Astro.props as { page: Page<EventItem> };
 const n = page.currentPage;
 const path = n === 1 ? '/events/all/' : `/events/all/${n}/`;
 const title = `전체 이벤트 ${n}/${page.lastPage}쪽`;
-const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${page.total}건을 마감이 가까운 순서로 정리한 목록입니다. ${page.start + 1}~${page.end + 1}번째 이벤트.`;
+const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${page.total.toLocaleString('ko-KR')}건을 마감이 가까운 순서로 정리한 목록입니다. ${page.start + 1}~${page.end + 1}번째 이벤트.`;
 const trail = [
   { name: '홈', path: '/' },
   { name: '모아보기', path: '/events/' },
@@ -36,7 +36,7 @@ const pages = Array.from({ length: page.lastPage }, (_, i) => i + 1);
   <div class="mx-auto max-w-site px-3.5 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} />
     <header class="index-top">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total}건</span></h1>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">전체 이벤트 <span class="text-emerald-600">{page.total.toLocaleString('ko-KR')}건</span></h1>
       <p data-bar-time class="index-note text-[15px] text-slate-600"><span>마감 임박순<span class="max-sm:hidden"> · {n}/{page.lastPage}쪽</span></span></p>
     </header>
 

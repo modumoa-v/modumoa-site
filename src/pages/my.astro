@@ -42,7 +42,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
       <section class="index-none mt-5 hidden group-data-empty/my:block max-sm:mt-3" aria-labelledby="empty-heading" data-track-section="my-empty">
         <h2 id="empty-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900">아직 저장한 것이 없어요. 이건 어떠세요?</h2>
         <div class="mt-4 grid max-sm:gap-1.5">{picks.map((it) => <EventCard item={it} />)}</div>
-        <p class="mt-4"><a href="/" class="index-main inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700">진행 중인 이벤트 {ACTIVE_ITEMS.length}건 보기 →</a></p>
+        <p class="mt-4"><a href="/" class="index-main inline-flex min-h-11 items-center rounded-xl bg-emerald-600 px-5 text-[15px] font-bold text-white transition hover:bg-emerald-700">진행 중인 이벤트 {ACTIVE_ITEMS.length.toLocaleString('ko-KR')}건 보기 →</a></p>
       </section>
 
       <div class="group-data-empty/my:hidden">

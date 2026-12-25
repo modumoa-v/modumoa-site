@@ -54,6 +54,8 @@ const guides = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/guides' }),
   schema: z.object({
     title: z.string().min(5).max(70),
+    /** 목록에 쓰는 짧은 제목 (폰에서 한 줄에 들어가게 20자 안쪽) */
+    short: z.string().min(3).max(24).optional(),
     description: z.string().min(20).max(170),
     /** 목록에서 묶어 보여 줄 분류 — 목록 화면은 이 순서대로 묶는다 */
     category: z.enum(['이벤트 참여', '당첨된 뒤', '지원금·환급', '돈 관리']),

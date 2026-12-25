@@ -74,7 +74,7 @@ const lastLinks = [
   ...(topHub && HUB_COUNTS[topHub.slug] > 0
     ? [{ href: hubHref(topHub.slug), name: `지금 참여할 수 있는 ${topHub.label} 이벤트 ${HUB_COUNTS[topHub.slug]}건` }]
     : events.length > 0
-      ? [{ href: '/', name: `지금 참여할 수 있는 이벤트 ${ACTIVE_ITEMS.length}건` }]
+      ? [{ href: '/', name: `지금 참여할 수 있는 이벤트 ${ACTIVE_ITEMS.length.toLocaleString('ko-KR')}건` }]
       : []),
 ];
 
