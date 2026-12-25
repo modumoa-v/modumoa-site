@@ -523,6 +523,11 @@ const LEVEL_HELP: Record<string, string> = {
   html[data-filter-wait] #event-grid { visibility: hidden; }
   /* 나머지 카드를 받는 동안 목록 자리를 지킨다 — 맞는 카드만 남아 짧아지면 아래 영역이 올라왔다가 다시 내려간다 */
   html[data-filter-wait] #event-grid, #event-grid[data-loading] { min-height: 100vh; align-content: start; }
+  /* 태블릿: 늦게 뜨는 새 이벤트 알림은 갱신 시각 위에 겹쳐 띄운다 — 줄을 차지하면 아래가 통째로 밀린다 */
+  @media (640px <= width < 1024px) {
+    #stamp { position: relative; }
+    #new-note { position: absolute; right: 0; bottom: 100%; }
+  }
   /* 태블릿 폭 숫자 탭: 상자 없이 글자와 숫자만 한 줄로 놓고, 켜진 것에만 밑줄을 긋는다. 더 넓으면 왼쪽 칸으로 간다 (global.css 의 #home-board) */
   @media (640px <= width < 1024px) {
     #filter-line {
