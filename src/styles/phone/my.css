@@ -4,8 +4,8 @@
   #my-root[data-wait] { min-height: 100dvh; }
 
   .index-seg { gap: 8px; height: 44px; margin: 8px 0; padding: 0; background: none; }
-  .index-seg > .index-tab { min-height: 44px; border-radius: 22px; background: color-mix(in srgb, var(--c) 13%, var(--paper)); box-shadow: none; color: var(--color-slate-900); font-size: 15px; font-weight: 630; letter-spacing: -0.04em; transition: none; }
-  .index-seg > .index-tab[aria-selected='true'] { background: var(--c); color: var(--paper); font-weight: 700; }
+  .index-seg > .index-tab { --u: var(--c); min-height: 44px; background: none; box-shadow: none; color: var(--color-slate-600); font-size: 15px; font-weight: 630; letter-spacing: -0.04em; transition: none; }
+  .index-seg > .index-tab[aria-selected='true'] { color: var(--color-slate-900); font-weight: 740; }
   .index-seg > .index-tab > span { font-size: 14px; }
   /* 찜은 주황, 완료는 초록 (카드의 단추와 같은 색) */
   #tab-saved { --c: var(--brand); }

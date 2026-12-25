@@ -2,10 +2,10 @@
 @media (width < 640px) {
   /* 앱 고르는 줄: 다섯 화면 모두 같은 자리, 같은 폭 넷. 전체 화면에서는 모두 꺼져 있고, 하나를 고르면 그 앱만 켜진다 */
   .quiz-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
-  .quiz-tabs > a { min-height: 44px; padding: 0 4px; border: 0; border-radius: 22px; background: var(--paper); color: var(--color-slate-900); font-size: 15px; font-weight: 660; letter-spacing: -0.04em; }
+  .quiz-tabs > a { --u: var(--c); justify-content: center; gap: 5px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--color-slate-800); font-size: 15px; font-weight: 660; letter-spacing: -0.04em; }
   .quiz-tabs > a:first-child { display: none; }
-  .quiz-tabs > a[aria-current='page'] { background: var(--c); color: var(--ink); }
-  .quiz-tabs > a > span { display: none; }
+  .quiz-tabs > a[aria-current='page'] { background: none; color: var(--color-slate-900); font-weight: 760; }
+  .quiz-tabs > a > span { width: 7px; height: 7px; background: var(--c); }
 
   /* 오늘 것이 아닐 때의 한마디는 앱 줄 아래에 한 줄로 둔다 */
   .quiz-head { position: relative; }
@@ -144,7 +144,7 @@
   .quiz-page #money-heading { padding: 0 4px; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
 }
 @media (width < 350px) {
-  .quiz-tabs > a { padding: 0 4px; font-size: 14.5px; }
+  .quiz-tabs > a { padding: 0; font-size: 14.5px; }
   .quiz-app [data-quiz-row] { padding: 15px 10px 15px 14px; }
   .quiz-app [data-a] { font-size: 19px; }
   .quiz-app [data-a][data-long] { font-size: 18px; }

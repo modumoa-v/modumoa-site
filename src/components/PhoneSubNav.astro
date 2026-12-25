@@ -18,8 +18,8 @@ const items = (group?.sub ?? []).map(byKey);
 const more = (group?.more ?? []).map(byKey);
 /** 더보기 안의 화면을 보고 있으면 단추에 그 이름을 적는다 */
 const inMore = more.find((t) => t.key === tab);
-const ITEM = 'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] max-sm:min-h-11 max-sm:rounded-full max-sm:text-[15px]';
-const ON = 'font-bold max-sm:bg-slate-900 max-sm:text-(--paper)';
+const ITEM = 'flex min-h-9 flex-1 items-center justify-center whitespace-nowrap rounded-lg text-[13px] max-sm:min-h-11 max-sm:text-[15px]';
+const ON = 'nav-on font-bold max-sm:text-slate-900';
 const OFF = 'font-semibold max-sm:text-slate-600';
 ---
 

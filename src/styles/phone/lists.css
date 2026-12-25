@@ -50,9 +50,11 @@
   .index-hub:has(#hub-narrow) h1 > span { display: none; }
   .index-hub h1 > span, .index-top h1 > span { color: var(--brand); font-variant-numeric: tabular-nums; }
   #hub-narrow { flex-wrap: nowrap; justify-content: space-between; gap: 2px; height: 44px; margin: 8px 0; }
-  #hub-narrow > * { flex: auto; justify-content: center; min-height: 44px; padding: 0 6px; border: 0; border-radius: 22px; background: none; color: var(--color-slate-700); font-size: 15px; font-weight: 630; letter-spacing: -0.04em; transition: none; }
-  #hub-narrow > [aria-current] { background: var(--color-slate-900); color: var(--paper); }
+  #hub-narrow > * { flex: auto; justify-content: center; min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--color-slate-600); font-size: 15px; font-weight: 630; letter-spacing: -0.04em; transition: none; }
+  #hub-narrow > [aria-current] { color: var(--color-slate-900); font-weight: 740; }
+  #hub-narrow > * { gap: 0; }
   #hub-narrow span { font-size: 14px; opacity: 1; }
+  #hub-narrow span::before { content: ' '; white-space: pre; } /* 밑줄이 건수까지 이어지게 */
   .index-events { gap: 10px; margin-top: 8px; }
   #hub-list[data-wait] { min-height: 100dvh; align-content: start; }
   .index-bar:has(#hub-narrow) ~ .index-events { margin-top: 0; }

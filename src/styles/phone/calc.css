@@ -49,8 +49,8 @@
   /* 상품·유형 단추 — 금융 메뉴 줄과 같은 자리 */
   .calc-page .calc-box:has(.calc-tabs) { padding-top: 52px; }
   .calc-tabs { position: absolute; inset: 0 0 auto; gap: 4px; padding: 0; border-radius: 0; background: none; }
-  .calc-tabs button { flex: 1; min-height: 44px; padding: 0 6px; border-radius: 22px; box-shadow: none; color: var(--color-slate-600); font-size: 15px; font-weight: 620; letter-spacing: -0.04em; }
-  .calc-tabs button[aria-pressed='true'] { background: var(--color-slate-900); box-shadow: none; color: var(--paper); }
+  .calc-tabs button { flex: 1; min-height: 44px; padding: 0 6px; background: none; box-shadow: none; color: var(--color-slate-600); font-size: 15px; font-weight: 620; letter-spacing: -0.04em; }
+  .calc-tabs button[aria-pressed='true'] { background: none; box-shadow: none; color: var(--color-slate-900); font-weight: 740; }
   #leave-calc .calc-tabs button:nth-child(2) { flex: 1.65; }
 
   /* 넣는 칸: 이름 | 값 단위 — 한 줄에 하나 */
