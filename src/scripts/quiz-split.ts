@@ -3,8 +3,23 @@
  */
 import type { QuizRow } from '../lib/apptech';
 
-/** 묶음의 대략 높이: 제목 3 · 한 줄 2 · 두 줄로 접힐 줄 3 */
-export const unitsOf = (rows: QuizRow[]) => (rows.length ? 3 + rows.reduce((n, r) => n + (r.answer.length > 18 || r.title.length > 20 || r.question ? 3 : 2), 0) : 0);
+/**
+ * 이름판: 캐시워크처럼 문제가 많은 앱은 이름만 모두 깔아 두고, 고른 이름의 답을 그 위의 한자리에 크게 보여 준다 (styles/quiz-board.css).
+ * 여섯 개가 안 되는 날은 보통 목록이 더 빠르다.
+ */
+export const isBoard = (app: string | undefined, n: number) => app === '캐시워크' && n > 5;
+/** 이름을 찾기 쉽게 가나다순 */
+export const boardOrder = (rows: QuizRow[]) => [...rows].sort((a, b) => a.title.localeCompare(b.title, 'ko'));
+/** 고른 답을 놓을 줄. 폰은 이 줄대로, PC 는 이어서 한 줄로 놓는다 */
+export const viewLines = (answers: string[]): string[][] => {
+  let at = 0;
+  return linesOf(answers).map((n) => answers.slice(at, (at += n)));
+};
+/** 어느 이름을 골라도 높이가 같도록 가장 긴 답의 줄 수만큼 자리를 잡아 둔다 */
+export const viewTall = (rows: QuizRow[], app = '') => Math.max(1, ...rows.map((r) => viewLines(answersOf(r.answer, app)).length));
+
+/** 묶음의 대략 높이: 제목 3 · 한 줄 2 · 두 줄로 접힐 줄 3. 이름판은 답 자리 2 와 세 이름에 2 */
+export const unitsOf = (rows: QuizRow[], app?: string) => isBoard(app, rows.length) ? 5 + 2 * Math.ceil(rows.length / 3) : (rows.length ? 3 + rows.reduce((n, r) => n + (r.answer.length > 18 || r.title.length > 20 || r.question ? 3 : 2), 0) : 0);
 
 export interface Place {
   col: string;

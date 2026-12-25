@@ -36,7 +36,7 @@ const groups = [
   { key: REST.key, app: undefined, label: REST.label, color: undefined, rows: rest.map((s) => fullRow(s, app?.date ?? '')) },
 ];
 // PC 는 두 단. 한쪽이 비지 않게 정답 개수로 자리를 정한다
-const places = placeGroups(groups.map((g) => ({ key: g.key, units: unitsOf(g.rows) })));
+const places = placeGroups(groups.map((g) => ({ key: g.key, units: unitsOf(g.rows, g.app) })));
 const waiting = apps.filter((a) => a.slots.length === 0);
 const feed = { mode: 'all', date: app?.date ?? '', updatedAt: UPDATED_AT, items: answered.map(({ name, question, answer, note }) => ({ name, question, answer, note })) };
 

@@ -3,7 +3,7 @@
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
 import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
-import { PART_NAMES, answersOf, cellsOf, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf } from './quiz-split';
+import { PART_NAMES, answersOf, boardOrder, cellsOf, isBoard, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf, viewLines, viewTall } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -32,7 +32,14 @@ function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, liv
 function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) {
   const list = $('[data-quiz-rows]', group);
   if (!list || !tpl) return;
-  const turn = $('[data-quiz-dots]', group) ? pagesOf(rows, app) : undefined;
+  const board = Boolean($('[data-quiz-view]', group)) && isBoard(app, rows.length);
+  const old = $('[data-quiz-row][data-pick] [data-t]', group)?.textContent;
+  group.toggleAttribute('data-board', board);
+  if (board) {
+    rows = boardOrder(rows);
+    group.style.setProperty('--tall', String(viewTall(rows, app)));
+  }
+  const turn = !board && $('[data-quiz-dots]', group) ? pagesOf(rows, app) : undefined;
   if (turn && turn.pages > 1) list.dataset.pages = String(turn.pages);
   else delete list.dataset.pages;
   list.replaceChildren(
@@ -91,11 +98,61 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
       return el;
     }),
   );
+  if (board) {
+    const names = [...list.querySelectorAll<HTMLElement>('[data-quiz-row]')];
+    for (const el of names) {
+      const dt = $('dt', el)!;
+      dt.setAttribute('role', 'button');
+      dt.tabIndex = 0;
+      dt.dataset.label = '퀴즈 이름 고르기';
+    }
+    choose(names.find((el) => $('[data-t]', el)!.textContent === old) ?? names[0]);
+  }
   for (const n of group.querySelectorAll('[data-quiz-n]')) n.textContent = String(rows.length);
   dots(group);
   const l = $('[data-quiz-label]', group);
   if (l && label) l.textContent = label;
 }
+/** 이름판: 고른 이름의 답을 위의 한자리에 보여 준다 */
+function choose(row: HTMLElement) {
+  const group = row.closest<HTMLElement>('[data-quiz-group]')!;
+  for (const el of group.querySelectorAll<HTMLElement>('[data-quiz-row]')) {
+    el.toggleAttribute('data-pick', el === row);
+    $('dt', el)!.setAttribute('aria-pressed', String(el === row));
+  }
+  $('[data-view-name]', group)!.textContent = $('[data-t]', row)!.textContent;
+  $('[data-view-sub]', group)!.textContent = $('[data-s]', row)!.textContent;
+  const ask = document.createElement('p');
+  ask.textContent = $('[data-q]', row)!.textContent;
+  const cell = $('[data-a]', row)!;
+  const ones = [...cell.querySelectorAll('[data-one]')].map((el) => el.textContent ?? '');
+  $('[data-view-answers]', group)!.replaceChildren(
+    ...viewLines(ones.length ? ones : [cell.textContent ?? '']).map((line) => {
+      const box = document.createElement('div');
+      for (const v of line) {
+        const one = document.createElement('button');
+        one.type = 'button';
+        one.dataset.one = '';
+        one.dataset.label = '정답 복사';
+        one.textContent = v;
+        box.append(one);
+      }
+      return box;
+    }),
+    ...(ask.textContent ? [ask] : []),
+  );
+}
+const nameOf = (e: Event) => (e.target as Element | null)?.closest<HTMLElement>('.quiz-app[data-board] dt')?.parentElement;
+document.addEventListener('click', (e) => {
+  const row = nameOf(e);
+  if (row) choose(row);
+});
+document.addEventListener('keydown', (e) => {
+  const row = e.key === 'Enter' || e.key === ' ' ? nameOf(e) : null;
+  if (!row) return;
+  e.preventDefault();
+  choose(row);
+});
 /** 폰 전체 화면: 옆으로 넘기는 묶음의 점 (장은 scripts/quiz-split.ts 의 pagesOf). 지금 보이는 장이 길다 */
 function dots(group: HTMLElement) {
   const list = $('[data-quiz-rows]', group);
@@ -158,7 +215,7 @@ if (box?.textContent && tpl) {
         if (!el) continue;
         const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, a.slots.map((q) => briefRow(q, a.label)));
         fill(el, g.rows, a.key === REST.key ? '' : a.label, g.label);
-        units.push({ key: a.key, units: unitsOf(g.rows) });
+        units.push({ key: a.key, units: unitsOf(g.rows, a.key === REST.key ? undefined : a.label) });
         now[a.key] = el.hidden ? '' : el.style.getPropertyValue('--col').trim();
         el.hidden = a.slots.length === 0;
       }
@@ -168,8 +225,9 @@ if (box?.textContent && tpl) {
         el.style.setProperty('--col', p.col);
         el.style.setProperty('--row', p.row);
         el.toggleAttribute('data-wide', p.wide);
-        el.toggleAttribute('data-cap', p.show !== undefined);
-        el.querySelectorAll('[data-quiz-row]').forEach((row, i) => row.toggleAttribute('data-over', p.show !== undefined && i >= p.show));
+        const show = el.hasAttribute('data-board') ? undefined : p.show;
+        el.toggleAttribute('data-cap', show !== undefined);
+        el.querySelectorAll('[data-quiz-row]').forEach((row, i) => row.toggleAttribute('data-over', show !== undefined && i >= show));
       }
       const waiting = apps.filter((a) => !a.slots.length);
       text('#quiz-waiting [data-names]', waiting.map((a) => `${a.label}(${a.hint})`).join(' · '));

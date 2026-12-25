@@ -14,15 +14,18 @@ interface Props {
   spot?: Spot;
   /** PC 전체 화면에서 감추는 줄 (「모두 보기」로 잇는다) */
   over?: boolean;
+  /** 이름판의 이름 */
+  name?: boolean;
+  pick?: boolean;
 }
-const { row, app, ask = false, spot, over = false } = Astro.props;
+const { row, app, ask = false, spot, over = false, name = false, pick = false } = Astro.props;
 const many = row ? answersOf(row.answer, app) : [];
 const cells = cellsOf(linesOf(many));
 const style = [row && row.run > 1 && `--run:${row.run}`, spot && spotStyle(spot)].filter(Boolean).join(';');
 ---
 
-<div data-quiz-row data-over={over ? '' : undefined} data-run={row?.run ?? 1} style={style || undefined} data-first={spot?.top === 1 ? '' : undefined} data-last={spot?.last ? '' : undefined} class="px-4 py-3 max-sm:px-3.5">
-  <dt>
+<div data-quiz-row data-pick={pick ? '' : undefined} data-over={over ? '' : undefined} data-run={row?.run ?? 1} style={style || undefined} data-first={spot?.top === 1 ? '' : undefined} data-last={spot?.last ? '' : undefined} class="px-4 py-3 max-sm:px-3.5">
+  <dt role={name ? 'button' : undefined} tabindex={name ? 0 : undefined} aria-pressed={name ? String(pick) as 'true' | 'false' : undefined} data-label={name ? '퀴즈 이름 고르기' : undefined}>
     <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row && titleParts(row.title, app).map((v, i) => <span data-part={PART_NAMES[i]}>{v}</span>)}</span><span data-p class="hidden">{row?.short}</span>
     <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span></span>
     <span data-q hidden={!row?.question} class="mt-1 block break-keep text-sm font-normal leading-relaxed text-slate-600 text-pretty max-sm:mt-0.5">{row?.question}</span>
