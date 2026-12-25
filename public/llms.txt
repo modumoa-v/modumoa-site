@@ -16,5 +16,5 @@
 
 ## 더 자세한 내용
 
-- [진행 중인 이벤트 요약](https://modumoai.com/llms-full.txt): 사이트를 새로 만들 때마다 갱신되는 마감 임박·추천 이벤트와 종류별 건수
+- [진행 중인 이벤트 전체 목록](https://modumoai.com/llms-full.txt): 진행 중인 모든 이벤트의 경품·마감일·발표일·참여 방법과 앱테크 퀴즈 정답. 하루에 여러 번 갱신
 - [사이트 소개](https://modumoai.com/about/): 정보를 모으고 고치는 방법

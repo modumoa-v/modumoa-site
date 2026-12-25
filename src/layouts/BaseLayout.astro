@@ -233,6 +233,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     {/* PC·태블릿: 문서가 끝까지 온 뒤 한 번에 그린다. 내려 보던 자리에서 새로고침할 때 맨 위가 잠깐 보였다가 튀지 않게 (모르는 브라우저는 무시한다) */}
     <link rel="expect" href="#page-end" blocking="render" media="(min-width: 640px)" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} — 오늘의 정리·가이드`} href="/rss.xml" />
+    <link rel="alternate" type="text/plain" title={`${SITE.name} — 진행 중인 이벤트 전체 목록`} href="/llms-full.txt" />
 
     <!-- Open Graph -->
     <meta property="og:type" content={ogType} />
