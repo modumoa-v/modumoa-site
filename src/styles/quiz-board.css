@@ -58,3 +58,13 @@
   .quiz-all .quiz-view [data-view-answers], .quiz-all .quiz-view [data-view-answers] > div { gap: 0 14px; }
   .quiz-page .quiz-all .quiz-view [data-one] { font-size: 17px; }
 }
+
+/* 문제가 많은 앱(캐시워크)의 찾기 (components/QuizFind.astro). 찾는 동안에는 결과만 보인다 */
+.quiz-find { position: relative; display: flex; align-items: center; height: 44px; border-bottom: 1px solid var(--color-slate-300); color: var(--color-slate-600); }
+.quiz-find:focus-within { border-color: var(--color-slate-600); }
+.quiz-find > svg { flex: none; width: 18px; height: 18px; margin: 0 9px 0 2px; }
+.quiz-find > input { flex: 1; min-width: 0; height: 43px; border: 0; background: none; color: var(--color-slate-900); letter-spacing: -0.03em; outline: 0; appearance: none; }
+.quiz-find > input::placeholder { color: var(--color-slate-500); opacity: 1; }
+.quiz-find > input::-webkit-search-cancel-button { width: 40px; height: 43px; margin: 0; background: var(--color-slate-500); cursor: pointer; appearance: none; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='m6 6 12 12M18 6 6 18'/%3E%3C/svg%3E") center / 18px no-repeat; }
+.quiz-one[data-finding] > :is(.quiz-body, .quiz-past:not(.quiz-found)) { display: none; }
+.quiz-found [data-none] { padding: 32px 8px; color: var(--color-slate-600); font-size: 15px; text-align: center; }

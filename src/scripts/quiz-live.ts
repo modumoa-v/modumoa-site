@@ -2,8 +2,8 @@
  * 퀴즈 화면의 새 정답 반영 — 화면을 열 때와 앱에 다녀와 다시 볼 때 /api/quiz 를 확인한다.
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
-import { APPTECH_APPS, REST, appOf, basisText, briefRow, fullRow, groupApptech, groupRows, monthDay, quizName, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
-import { PART_NAMES, answersOf, boardOrder, cellsOf, isBoard, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf, viewLines, viewTall } from './quiz-split';
+import { APPTECH_APPS, REST, appOf, basisText, briefRow, dayOfOld, fullRow, groupApptech, groupRows, monthDay, quizName, todayOnly, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
+import { PART_NAMES, answersOf, askParts, brandsOf, cellsOf, isBoard, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf, viewLines, viewTall } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -36,7 +36,6 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
   const old = $('[data-quiz-row][data-pick] [data-t]', group)?.textContent;
   group.toggleAttribute('data-board', board);
   if (board) {
-    rows = boardOrder(rows);
     group.style.setProperty('--tall', String(viewTall(rows, app)));
   }
   const turn = pagesOf(rows, app);
@@ -50,13 +49,18 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
       }
-      const spot = turn.spots[at];
-      if (spot) {
-        el.style.cssText = spotStyle(spot);
-        el.dataset.page = String(spot.page);
-        el.toggleAttribute('data-first', spot.top === 1);
-        el.toggleAttribute('data-last', spot.last);
+      const [lead, ask] = askParts(r.question);
+      if (lead) {
+        const head = document.createElement('span');
+        head.dataset.leadIn = '';
+        head.textContent = lead;
+        $('[data-q]', el)!.replaceChildren(head, ask);
       }
+      const spot = turn.spots[at];
+      el.style.cssText = spotStyle(spot);
+      el.dataset.page = String(spot.page);
+      el.toggleAttribute('data-first', spot.top === 1);
+      el.toggleAttribute('data-last', spot.last);
       const cell = $('[data-a]', el)!;
       cell.toggleAttribute('data-long', r.answer.length > 20);
       const many = answersOf(r.answer, app);
@@ -110,7 +114,15 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
     choose(names.find((el) => $('[data-t]', el)!.textContent === old) ?? names[0]);
   }
   for (const n of group.querySelectorAll('[data-quiz-n]')) n.textContent = String(rows.length);
-  for (const n of group.querySelectorAll('[data-quiz-day]')) n.textContent = String(turn.count);
+  const names = $('[data-names]', group);
+  if (names) names.textContent = brandsOf(rows);
+  const more = $('[data-past-more]', group);
+  if (more) {
+    const limit = Number(more.dataset.pastMore);
+    more.hidden = rows.length <= limit;
+    more.textContent = `${rows.length - limit}개 더 보기`;
+    [...list.children].forEach((el, i) => el.toggleAttribute('data-over', i >= limit));
+  }
   dots(group);
   const l = $('[data-quiz-label]', group);
   if (l && label) l.textContent = label;
@@ -174,6 +186,25 @@ for (const group of document.querySelectorAll<HTMLElement>('.quiz-app[data-slide
   $('[data-quiz-rows]', group)?.addEventListener('scroll', () => dots(group), { passive: true });
 }
 
+/** 앱별 화면: 지난 며칠에서 이어 온 문제를 그 날짜 묶음에 넣는다. 정리 글에 이미 있는 것은 그대로 두고, 묶음이 없는 날짜의 것은 돌려준다 */
+function addPast(olds: QuizSlot[], app: string): QuizSlot[] {
+  const lost: QuizSlot[] = [];
+  for (const day of new Set(olds.map(dayOfOld))) {
+    const mine = olds.filter((q) => dayOfOld(q) === day);
+    const group = $(`[data-day="${day}"]`);
+    if (!group) {
+      lost.push(...mine);
+      continue;
+    }
+    const cell = (el: HTMLElement, k: string) => $(`[data-${k}]`, el)?.textContent ?? '';
+    const have = [...group.querySelectorAll<HTMLElement>('[data-quiz-row]')].map((el) => ({ name: cell(el, 't'), note: cell(el, 's'), question: cell(el, 'q'), answer: cell(el, 'a') }));
+    const add = groupRows(app, mine.map((q) => fullRow(q, '', app))).rows.map((r) => ({ name: r.title, note: '', question: r.question, answer: r.answer }));
+    const all = uniqueQuiz([...have, ...add], 'first');
+    if (all.length > have.length) fill(group, all.map((q) => ({ title: q.name, sub: q.note, question: q.question, answer: q.answer })), app);
+  }
+  return lost;
+}
+
 const text = (q: string, v: string) => {
   const el = $(q);
   if (el) el.textContent = v;
@@ -216,7 +247,7 @@ if (box?.textContent && tpl) {
       for (const a of [...apps, { ...REST, slots: rest }]) {
         const el = $(`[data-quiz-group="${a.key}"]`);
         if (!el) continue;
-        const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, a.slots.map((q) => briefRow(q, a.label)));
+        const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, todayOnly(a.slots).map((q) => briefRow(q, a.label)));
         fill(el, g.rows, a.key === REST.key ? '' : a.label, g.label);
         units.push({ key: a.key, units: unitsOf(g.rows, a.key === REST.key ? undefined : a.label) });
         now[a.key] = el.hidden ? '' : el.style.getPropertyValue('--col').trim();
@@ -262,7 +293,12 @@ if (box?.textContent && tpl) {
       const live = (await res.json()) as QuizFeed;
       if (!Array.isArray(live?.items) || mineTurn !== turn) return; // 늦게 온 옛 답은 버린다
       // 앱별 화면은 그 앱의 정답만 본다
-      const mine = base.mode === 'all' ? live.items : (groupApptech(live.items).apps.find((a) => a.key === base.mode)?.slots ?? []);
+      let mine = base.mode === 'all' ? live.items : (groupApptech(live.items).apps.find((a) => a.key === base.mode)?.slots ?? []);
+      if (base.mode !== 'all') {
+        const olds = mine.filter(dayOfOld);
+        const now = mine.filter((q) => !dayOfOld(q));
+        keepPlace(() => (mine = [...now, ...addPast(olds, APPTECH_APPS.find((a) => a.key === base.mode)!.label)]));
+      }
       // 오늘 정답이 없는 앱별 화면에는 오늘 받은 것만 넣는다 (지난 정답은 아래에 따로 있다)
       const next = merge({ ...base, date: base.date || kstToday().iso }, { updated_at: live.updated_at, items: mine });
       if (!next || JSON.stringify(next.items) === drawn) return;

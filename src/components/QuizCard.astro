@@ -2,7 +2,7 @@
 /** 퀴즈 묶음 하나: 머리말(앱 이름 또는 날짜 · 개수)과 정답 줄. 전체 · 앱별 · 지난 정답이 모두 이 모양이다 (폰은 카드, PC 는 styles/pc/quiz.css) */
 import QuizRow from './QuizRow.astro';
 import type { QuizRow as Row } from '../lib/apptech';
-import { answersOf, boardOrder, isBoard, markRuns, pagesOf, viewLines, viewTall, type Place } from '../scripts/quiz-split';
+import { answersOf, brandsOf, isBoard, markRuns, pagesOf, viewLines, viewTall, type Place } from '../scripts/quiz-split';
 import '../styles/quiz-board.css';
 interface Props {
   label: string;
@@ -19,23 +19,25 @@ interface Props {
   href?: string;
   /** 폰에서 제목만 남기고 접는 묶음 (지난 정답) */
   fold?: 'open' | 'closed';
+  /** 접어 둔 날짜 줄에 상품 이름을 적는다 */
+  names?: boolean;
   /** PC 전체 화면에서 놓일 자리 */
   place?: Place;
 }
-const { label, color, group, hidden = false, limit = Infinity, href, place, app, fold } = Astro.props;
-const board = !fold && isBoard(app, Astro.props.rows.length);
-const rows = board ? boardOrder(Astro.props.rows) : Astro.props.rows;
+const { label, color, group, hidden = false, rows, limit = Infinity, href, place, app, fold, names = false } = Astro.props;
+const board = !fold && isBoard(app, rows.length);
 const show = board ? undefined : place?.show;
 // 폰에서 세 문제씩 나눈 장. 앱별 화면이 따로 있는 묶음(href)은 첫 장만 보여 주고, 없는 묶음은 옆으로 넘긴다 (styles/phone/quiz.css)
-const turn = pagesOf(fold ? rows.map((r) => ({ ...r, old: false })) : rows, app);
+const turn = pagesOf(rows, app);
 const over = (i: number) => (show !== undefined && i >= show) || i >= limit;
 ---
 
-<section data-quiz-group={group} hidden={hidden} aria-label={label} data-wide={place?.wide ? '' : undefined} data-cap={show ? '' : undefined} data-board={board ? '' : undefined} data-slide={href ? undefined : ''} style={[place && `--col:${place.col};--row:${place.row}`, board && `--tall:${viewTall(rows, app)}`].filter(Boolean).join(';') || undefined} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
+<section data-quiz-group={group} hidden={hidden} aria-label={label} data-wide={place?.wide ? '' : undefined} data-cap={show ? '' : undefined} data-board={board ? '' : undefined} data-slide={href ? undefined : ''} data-day={fold ? label : undefined} style={[place && `--col:${place.col};--row:${place.row}`, board && `--tall:${viewTall(rows, app)}`].filter(Boolean).join(';') || undefined} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
   <h2 class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 max-sm:px-3.5" style={color && `--app:${color}`}>
     {color && <span data-dot class="size-2.5 rounded-full" style={`background:${color}`} aria-hidden="true" />}
     <span data-quiz-label class="text-lg font-extrabold text-slate-900">{label}</span>
-    <span data-count class="ml-auto text-xs font-bold tabular-nums text-sky-700"><span class="max-sm:hidden" data-quiz-n>{rows.length}</span><span class="sm:hidden" data-quiz-day>{turn.count}</span>개</span>
+    <span data-count class="ml-auto text-xs font-bold tabular-nums text-sky-700"><span data-quiz-n>{rows.length}</span>개</span>
+    {names && <span data-names>{brandsOf(rows)}</span>}
     {href && (
       <a href={href} class="hidden" aria-label="문제와 지난 정답 보기" data-label={`퀴즈 제목 ${label}`}>
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg>
@@ -61,8 +63,8 @@ const over = (i: number) => (show !== undefined && i >= show) || i >= limit;
   {/* 전체 화면에서 정답이 많은 앱: 폰은 세 개까지, PC 는 옆 단 높이만큼(걸쳐 놓일 때는 여섯 개) 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
   {href && (
     <a href={href} class="quiz-more hidden" style={color && `--app:${color}`} data-label={`퀴즈 모두 보기 ${label}`}>
-      <span><span class="max-sm:hidden">{app} 정답 <span data-quiz-n>{rows.length}</span></span><span class="sm:hidden" data-quiz-day>{turn.count}</span>개 모두 보기</span>
+      <span><span class="max-sm:hidden">{app} 정답 </span><span data-quiz-n>{rows.length}</span>개 모두 보기</span>
     </a>
   )}
-  {rows.length > limit && <button type="button" data-past-more class="max-sm:hidden" data-label="지난 정답 더 보기">{rows.length - limit}개 더 보기</button>}
+  {fold && <button type="button" data-past-more={limit} hidden={rows.length <= limit} class="max-sm:hidden" data-label="지난 정답 더 보기">{rows.length - limit}개 더 보기</button>}
 </section>

@@ -12,6 +12,7 @@ import '../../styles/phone/quiz.css';
 import ShareButton from '../../components/ShareButton.astro';
 import QuizLive from '../../components/QuizLive.astro';
 import QuizCard from '../../components/QuizCard.astro';
+import QuizFind from '../../components/QuizFind.astro';
 import QuizPast from '../../components/QuizPast.astro';
 import QuizHead from '../../components/QuizHead.astro';
 import { breadcrumb, faqPage, webPage } from '../../lib/seo';
@@ -30,6 +31,8 @@ const path = `/quiz/${app.key}/`;
 const days = apptechDays(await dailyPosts(), app.key);
 const today = days.find((d) => d.date === BUILD_DATE);
 const past = days.filter((d) => d !== today);
+// 캐시워크는 문제가 많고 언제 끝났는지 알 수 없어, 지난 날짜를 차례로 두고 찾는 칸을 둔다. PC 는 가장 최근 날짜만 펼쳐 둔다
+const byDay = app.key === 'cashwalk';
 // 그날 정답이 있는 이름만 제목에 쓴다 — 없는 날 「행운퀴즈 정답」이라고 적으면 들어온 사람이 헛걸음한다
 // 묶음 제목은 전체 화면과 같게 적는다
 const group = groupRows(app.label, (today?.slots ?? []).map((q) => fullRow(q, BUILD_DATE, app.label)));
@@ -67,6 +70,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
 <BaseLayout title={title} description={description} path={path} tab="quiz" ogImage={pageOg(`quiz-${app.key}`)} ogTitle={`${app.label} 퀴즈 정답`} ogDescription={`${app.label} 앱테크 퀴즈 정답을 날짜별로 볼 수 있어요.`} noindex={stale} jsonLd={jsonLd}>
   <div class="page-content quiz-page quiz-one mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
+    {byDay && <QuizFind />}
 
     <section class="quiz-body mt-3" aria-label="오늘 정답">
       <ShareButton />
@@ -82,9 +86,10 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
     </section>
 
     {past.length > 0 && (
-      <section class="quiz-past mt-8" aria-labelledby="past-heading" data-track-section="quiz-past">
-        <h2 id="past-heading" class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답<small class="max-sm:hidden">(최근 {past.length}일)</small><button type="button" data-past-toggle aria-expanded={today ? 'false' : 'true'} aria-label="지난 정답 펼치기" data-label="지난 정답"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></h2>
-        <div class="quiz-full grid gap-3"><QuizPast days={past} label={app.label} open={!today} /></div>
+      <section class={byDay ? 'quiz-past quiz-days' : 'quiz-past mt-8'} aria-label="지난 정답" data-track-section="quiz-past">
+        {!byDay && <h2 class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답<small class="max-sm:hidden">(최근 {past.length}일)</small><button type="button" data-past-toggle aria-expanded={today ? 'false' : 'true'} aria-label="지난 정답 펼치기" data-label="지난 정답"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></h2>}
+        <div class="quiz-full grid gap-3"><QuizPast days={past} label={app.label} open={!today} byDay={byDay} /></div>
+        {byDay && <script is:inline>if (innerWidth >= 640) document.querySelector('.quiz-days [data-quiz-fold]').setAttribute('aria-expanded', 'true');</script>}
       </section>
     )}
 

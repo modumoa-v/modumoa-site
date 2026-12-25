@@ -112,6 +112,19 @@
   .quiz-past .quiz-app:has(> h2 > [aria-expanded='false']) > :is(dl, [data-quiz-dots]) { display: none; }
   .quiz-past .quiz-app:has(> h2 > [aria-expanded='true']) { padding-bottom: 12px; }
 
+  /* 날짜별로 이어 보여 주는 화면(캐시워크): 지난 날짜는 모두 한 줄로 접어 둔다 */
+  .quiz-days { margin-top: 18px; }
+  .quiz-days [data-names] { flex: 1; min-width: 0; overflow: hidden; margin-left: 4px; color: var(--color-slate-500); font-size: 13.5px; letter-spacing: -0.03em; text-overflow: ellipsis; white-space: nowrap; }
+  .quiz-days h2:has(> [aria-expanded='true']) > [data-names] { visibility: hidden; }
+  .quiz-days [data-count] { order: 1; }
+  .quiz-app[data-slide] dl[data-pages] [data-lead-in] { font-size: 0; line-height: 0; }
+  .quiz-app[data-slide] dl[data-pages] [data-lead-in]::before { content: '… '; font-size: 13px; }
+  .quiz-days .quiz-app:last-child { border-bottom: 1px solid var(--color-slate-200); }
+  .quiz-find { margin: 6px 4px 12px; }
+  .quiz-find > input { font-size: 16px; }
+  .quiz-found { min-height: 60dvh; }
+  .quiz-found .quiz-app { border: 0; }
+
   /* 추천: 이름과 남은 날만 */
   .quiz-page .quiz-picks { margin-top: 24px; padding: 0; border: 0; border-radius: 0; background: none; }
   .quiz-page .quiz-picks > h2 { padding: 0 4px; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }

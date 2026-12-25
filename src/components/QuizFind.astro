@@ -1,0 +1,15 @@
+---
+import '../styles/quiz-board.css';
+/** 앱별 퀴즈 화면의 찾기: 문제 글 · 이름 · 정답으로 오늘과 지난 날짜를 한꺼번에 찾는다 (scripts/quiz-find.ts). 찾는 말은 어디에도 보내지 않는다 */
+---
+
+<form class="quiz-find" role="search" data-quiz-find>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+  <input type="search" name="q" placeholder="문제·상품·정답 검색" aria-label="문제·상품·정답 검색" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" maxlength="200" />
+</form>
+<section class="quiz-past quiz-found" data-quiz-found hidden aria-live="polite" aria-label="찾은 정답">
+  <div class="quiz-full"><div class="quiz-app"><p data-none hidden>검색 결과가 없습니다.</p><dl></dl></div></div>
+</section>
+<script>
+  import '../scripts/quiz-find';
+</script>

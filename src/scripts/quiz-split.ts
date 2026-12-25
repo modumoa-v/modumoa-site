@@ -8,8 +8,6 @@ import type { QuizRow } from '../lib/apptech';
  * 여섯 개가 안 되는 날은 보통 목록이 더 빠르다.
  */
 export const isBoard = (app: string | undefined, n: number) => app === '캐시워크' && n > 5;
-/** 이름을 찾기 쉽게 가나다순 */
-export const boardOrder = (rows: QuizRow[]) => [...rows].sort((a, b) => a.title.localeCompare(b.title, 'ko'));
 /** 고른 답을 놓을 줄. 폰은 이 줄대로, PC 는 이어서 한 줄로 놓는다 */
 export const viewLines = (answers: string[]): string[][] => {
   let at = 0;
@@ -123,6 +121,21 @@ export function titleParts(title: string, app = ''): [string, string, string, st
  */
 export const answersOf = (answer: string, app = ''): string[] => (app === '캐시워크' && answer.includes(', ') ? answer.split(', ').map((v) => v.trim()).filter(Boolean) : [answer]);
 
+/**
+ * 문제 글을 [앞부분, 빈칸이 있는 부분] 으로 나눈다. 두 줄만 보이는 폰에서는 앞의 상품 소개를 감춰 빈칸이 보이게 한다 (styles/phone/quiz.css).
+ * 빈칸이 앞쪽에 있거나 없으면 나누지 않는다.
+ */
+export function askParts(question: string): [string, string] {
+  const m = /(?:^|[^A-Za-z])([O○◯〇ㅇ□_]{2,})(?![A-Za-z])/.exec(question);
+  const at = m ? m.index : 0;
+  if (at < 30) return ['', question];
+  // 빈칸 앞의 말을 조금 남기고 낱말 사이에서 자른다
+  const cut = question.indexOf(' ', at - 18) + 1;
+  return cut > 0 && cut <= at + 1 ? [question.slice(0, cut), question.slice(cut)] : ['', question];
+}
+/** 접어 둔 날짜 줄에 적을 이름: 상품 이름의 첫 낱말을 겹치지 않게 */
+export const brandsOf = (rows: QuizRow[]) => [...new Set(rows.map((r) => r.title.split(' ')[0]))].slice(0, 8).join(' · ');
+
 /** 글자 폭의 어림: 한글 1, 숫자·영문 0.6, 띄어쓰기 0.3 */
 const widthOf = (v: string) => [...v].reduce((n, c) => n + (c === ' ' ? 0.3 : c < '\u0250' ? 0.6 : 1), 0);
 /** PC: 한 줄에 다 놓으면 넘칠 만큼 긴 답 묶음 — 글자를 조금 줄인다 */
@@ -163,24 +176,21 @@ export interface Spot {
   last: boolean;
 }
 /**
- * 문제마다 놓일 장과 자리. 지난 며칠에서 이어 온 문제(old)는 폰에서 감추므로 자리가 없다. 오늘 것이 하나도 없으면 있는 것을 보여 준다.
+ * 문제마다 놓일 장과 자리.
  * 칸은 44px: 이름 한 칸, 답 한 줄에 한 칸, 문제 글(두 줄까지)에 한 칸.
  */
-export function pagesOf(rows: QuizRow[], app = ''): { spots: (Spot | undefined)[]; pages: number; count: number } {
-  const fresh = rows.some((r) => !r.old);
-  const spots: (Spot | undefined)[] = rows.map(() => undefined);
+export function pagesOf(rows: QuizRow[], app = ''): { spots: Spot[]; pages: number } {
   const put: Spot[] = [];
-  rows.forEach((r, i) => {
-    if (fresh && r.old) return;
+  for (const r of rows) {
     const before = put.length % PAGE ? put[put.length - 1] : undefined;
     const span = 1 + linesOf(answersOf(r.answer, app)).length + (r.question ? 1 : 0);
-    put.push((spots[i] = { page: Math.floor(put.length / PAGE) + 1, top: before ? before.top + before.span : 1, span, last: false }));
-  });
+    put.push({ page: Math.floor(put.length / PAGE) + 1, top: before ? before.top + before.span : 1, span, last: false });
+  }
   put.forEach((s, i) => (s.last = i % PAGE === PAGE - 1 || i === put.length - 1));
   // 장마다 가장 긴 장의 높이에 맞춘다
   const tall = Math.max(0, ...put.map((s) => s.top + s.span - 1));
   for (const s of put) if (s.last) s.span = tall - s.top + 1;
-  return { spots, pages: Math.ceil(put.length / PAGE), count: put.length };
+  return { spots: put, pages: Math.ceil(put.length / PAGE) };
 }
 export const spotStyle = (s: Spot) => `--pg:${s.page};--top:${s.top};--span:${s.span}`;
 export const PART_NAMES = ['lead', 'kind', 'sep', 'rest'] as const;
