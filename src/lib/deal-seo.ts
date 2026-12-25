@@ -26,6 +26,17 @@ function orgForms(org: string): string[] {
   return (m ? [org, m[1], m[2]] : [org]).map((x) => x.trim()).filter((x) => x.length >= 2);
 }
 
+/** 괄호로 묶였거나 연도·달 바로 뒤에 다시 나온 주최사 이름도 뗀다 — 「[오프닝&엔딩] 연말 구독」「2026 당진시 SNS 만족도조사」. 문장 가운데의 이름은 떼면 말이 어색해지므로 둔다 */
+function dropOrg(title: string, forms: string[]): string {
+  let t = title;
+  for (const f of forms) {
+    const name = f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    t = t.replace(new RegExp(`[\\[【(（]\\s*${name}\\s*[\\])】）]`, 'g'), ' ').replace(new RegExp(`^([\\s「『]*(?:20\\d\\d(?:년도?)?\\s+)?(?:\\d{1,2}월\\s+)?)${name}(?=\\s)`), '$1');
+  }
+  t = t.replace(/\s+/g, ' ').trim();
+  return t.replace(/[\s「」『』]/g, '').length >= 4 ? t : title;
+}
+
 /** 제목에 넣을 이벤트명 — 주최사 이름과 겹치는 앞부분과 낫표를 뗀다 */
 function shortName(it: EventItem): string {
   let t = it.title.trim();
@@ -41,6 +52,7 @@ function shortName(it: EventItem): string {
         }
       }
     }
+    t = dropOrg(t, forms);
   }
   return t.replace(/[「」『』]/g, ' ').replace(/…/g, ' ').replace(/\s+/g, ' ').replace(lead, '').trim();
 }
@@ -93,6 +105,6 @@ export function dealDescription(it: EventItem, o: { answer?: string; method?: st
   ]
     .filter(Boolean)
     .join(' · ');
-  const tail = `${it.org ? `${it.org} ` : ''}${o.categoryLabel}${o.method ? ` — ${o.method}` : ''}. 참여 조건과 주의사항을 확인하고 원문에서 응모하세요.`;
+  const tail = `${it.org ? `${it.org} ` : ''}${o.categoryLabel}${o.method ? ` — ${o.method}` : ''}. 참여 조건을 확인하고 원문에서 응모하세요.`;
   return clip(`${head}. ${tail}`, 158);
 }

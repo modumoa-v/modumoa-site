@@ -145,7 +145,7 @@ const LEVEL_HELP: Record<string, string> = {
       </h1>
       <!-- 오른쪽 끝: 새 이벤트 알림 · 갱신 시각 · 오늘의 정리. 휴대폰은 오늘의 정리만 -->
       <p id="stamp" class="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1 text-[13px] text-slate-500 max-sm:hidden">
-        <span id="new-note" hidden class="whitespace-nowrap font-semibold text-blue-700">지난 방문 이후 새 이벤트 <span id="new-count">0</span>건</span>
+        <span id="new-note" hidden class="whitespace-nowrap font-semibold text-blue-700"></span>
         <time datetime={UPDATED_AT} class="whitespace-nowrap">{formatUpdatedAt()} 갱신</time>
       </p>
       {daily.length > 0 && (
@@ -1131,9 +1131,8 @@ const LEVEL_HELP: Record<string, string> = {
       if (seen != null) {
         const n = cards.filter((c) => info(c).id > seen).length;
         const note = document.getElementById('new-note');
-        const cnt = document.getElementById('new-count');
-        if (n > 0 && note && cnt) {
-          cnt.textContent = String(n);
+        if (n > 0 && note) {
+          note.textContent = `지난 방문 이후 새 이벤트 ${n}건`;
           note.hidden = false;
         }
       }
