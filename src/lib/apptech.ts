@@ -75,6 +75,8 @@ export interface QuizRow {
   sub: string;
   question: string;
   answer: string;
+  /** 지난 며칠에서 이어 온 문제 — 폰은 오늘 것만 위에 두고 이것은 「지난 정답」에서만 보여 준다 */
+  old?: boolean;
 }
 /** 지난 며칠에서 이어 온 문제의 메모 「12월 22일에 나온 문제」 (scripts/sync_quiz_kv.py 의 CARRY_NOTE) */
 const CARRIED = /^(\d+월 \d+일)에 나온 문제$/;
@@ -82,10 +84,10 @@ const CARRIED = /^(\d+월 \d+일)에 나온 문제$/;
 export function briefRow(q: QuizSlot, label = ''): QuizRow {
   const title = label && label !== 'KB' && q.name.startsWith(`${label} `) ? q.name.slice(label.length + 1) : q.name;
   const day = CARRIED.exec((q.note ?? '').trim())?.[1];
-  return { title, sub: day ? `${day} 문제` : '', question: '', answer: q.answer };
+  return { title, sub: day ? `${day} 문제` : '', question: '', answer: q.answer, old: Boolean(day) };
 }
 /** 앱별 화면의 줄: 이름은 전체 화면과 똑같이 적고 회차와 문제를 덧붙인다 (「그 밖의 퀴즈」는 따로 들어갈 화면이 없어 전체 화면에서도 이 줄을 쓴다) */
-export const fullRow = (q: QuizSlot, date: string, label = ''): QuizRow => ({ title: briefRow(q, label).title, sub: noteOf(q, date), question: q.question ?? '', answer: q.answer });
+export const fullRow = (q: QuizSlot, date: string, label = ''): QuizRow => ({ ...briefRow(q, label), sub: noteOf(q, date), question: q.question ?? '' });
 
 /**
  * 한 묶음의 줄이 모두 같은 말(「돈버는퀴즈 — 」)로 시작하면 줄에서는 떼고 묶음 제목에 한 번만 적는다.

@@ -39,8 +39,8 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
     rows = boardOrder(rows);
     group.style.setProperty('--tall', String(viewTall(rows, app)));
   }
-  const turn = !board && $('[data-quiz-dots]', group) ? pagesOf(rows, app) : undefined;
-  if (turn && turn.pages > 1) list.dataset.pages = String(turn.pages);
+  const turn = pagesOf(rows, app);
+  if (turn.pages > 1) list.dataset.pages = String(turn.pages);
   else delete list.dataset.pages;
   list.replaceChildren(
     ...markRuns(rows, app).map((r, at) => {
@@ -50,9 +50,10 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
       }
-      const spot = turn?.spots[at];
+      const spot = turn.spots[at];
       if (spot) {
         el.style.cssText = spotStyle(spot);
+        el.dataset.page = String(spot.page);
         el.toggleAttribute('data-first', spot.top === 1);
         el.toggleAttribute('data-last', spot.last);
       }
@@ -109,6 +110,7 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
     choose(names.find((el) => $('[data-t]', el)!.textContent === old) ?? names[0]);
   }
   for (const n of group.querySelectorAll('[data-quiz-n]')) n.textContent = String(rows.length);
+  for (const n of group.querySelectorAll('[data-quiz-day]')) n.textContent = String(turn.count);
   dots(group);
   const l = $('[data-quiz-label]', group);
   if (l && label) l.textContent = label;
@@ -144,7 +146,7 @@ function choose(row: HTMLElement) {
 }
 const nameOf = (e: Event) => (e.target as Element | null)?.closest<HTMLElement>('.quiz-app[data-board] dt')?.parentElement;
 document.addEventListener('click', (e) => {
-  const row = nameOf(e);
+  const row = phone.matches ? null : nameOf(e);
   if (row) choose(row);
 });
 document.addEventListener('keydown', (e) => {
@@ -153,20 +155,21 @@ document.addEventListener('keydown', (e) => {
   e.preventDefault();
   choose(row);
 });
-/** 폰 전체 화면: 옆으로 넘기는 묶음의 점 (장은 scripts/quiz-split.ts 의 pagesOf). 지금 보이는 장이 길다 */
+/** 폰: 옆으로 넘기는 묶음의 점 (장은 scripts/quiz-split.ts 의 pagesOf). 지금 보이는 장이 길다 */
 function dots(group: HTMLElement) {
   const list = $('[data-quiz-rows]', group);
   const box = $('[data-quiz-dots]', group);
   if (!list || !box) return;
   const pages = Number(list.dataset.pages) || 1;
-  if (box.children.length !== pages) box.replaceChildren(...Array.from({ length: pages }, () => document.createElement('i')));
+  const need = pages > 1 ? pages : 0;
+  if (box.children.length !== need) box.replaceChildren(...Array.from({ length: need }, () => document.createElement('i')));
   const wide = (list.querySelectorAll<HTMLElement>('[data-first]')[1])?.offsetLeft ?? 0;
   const step = wide - ((list.children[0] as HTMLElement | undefined)?.offsetLeft ?? 0);
   const end = list.scrollLeft + list.clientWidth >= list.scrollWidth - 4;
   const at = step > 0 ? (end && list.scrollLeft > 4 ? pages - 1 : Math.round(list.scrollLeft / step)) : 0;
   [...box.children].forEach((el, i) => el.toggleAttribute('data-on', i === at));
 }
-for (const group of document.querySelectorAll<HTMLElement>('.quiz-all [data-quiz-group]')) {
+for (const group of document.querySelectorAll<HTMLElement>('.quiz-app[data-slide]')) {
   dots(group);
   $('[data-quiz-rows]', group)?.addEventListener('scroll', () => dots(group), { passive: true });
 }

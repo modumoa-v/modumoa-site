@@ -153,8 +153,8 @@ export function linesOf(answers: string[]): Per[] {
 /** 답마다 차지할 칸 (여섯 칸 가운데 2 · 3 · 6) */
 export const cellsOf = (lines: Per[]) => lines.flatMap((n) => Array.from({ length: n }, (_, i) => ({ span: 6 / n, lead: i === 0 })));
 
-/** 폰 전체 화면: 한 장의 높이. 문제 하나는 이름 한 칸 + 답 한 줄에 한 칸(44px)이고, 한 장은 화면의 절반을 넘지 않는다 */
-const PAGE = 9;
+/** 폰: 한 장에 세 문제. 전체 화면은 첫 장만 보여 주고 「모두 보기」로 잇고, 앱별 화면은 장마다 옆으로 넘긴다 (styles/phone/quiz.css) */
+const PAGE = 3;
 export interface Spot {
   page: number;
   top: number;
@@ -162,29 +162,25 @@ export interface Spot {
   /** 그 장의 마지막 문제 — 남은 칸까지 늘어난다 */
   last: boolean;
 }
-/** 앞에서부터 채우되, 남은 자리에 들어가지 않는 문제는 다음 장으로 넘기고 뒤에서 맞는 것을 당겨 온다 (장 아래가 비지 않게) */
-export function pagesOf(rows: QuizRow[], app = ''): { spots: Spot[]; pages: number } {
-  const spans = rows.map((r) => 1 + linesOf(answersOf(r.answer, app)).length);
-  const spots: Spot[] = [];
-  let left = rows.map((_, i) => i);
-  let page = 0;
-  while (left.length) {
-    page++;
-    let top = 1;
-    let end = -1;
-    left = left.filter((i) => {
-      if (top > 1 && top - 1 + spans[i] > PAGE) return true;
-      spots[i] = { page, top, span: spans[i], last: false };
-      top += spans[i];
-      end = i;
-      return false;
-    });
-    spots[end].last = true;
-  }
+/**
+ * 문제마다 놓일 장과 자리. 지난 며칠에서 이어 온 문제(old)는 폰에서 감추므로 자리가 없다. 오늘 것이 하나도 없으면 있는 것을 보여 준다.
+ * 칸은 44px: 이름 한 칸, 답 한 줄에 한 칸, 문제 글(두 줄까지)에 한 칸.
+ */
+export function pagesOf(rows: QuizRow[], app = ''): { spots: (Spot | undefined)[]; pages: number; count: number } {
+  const fresh = rows.some((r) => !r.old);
+  const spots: (Spot | undefined)[] = rows.map(() => undefined);
+  const put: Spot[] = [];
+  rows.forEach((r, i) => {
+    if (fresh && r.old) return;
+    const before = put.length % PAGE ? put[put.length - 1] : undefined;
+    const span = 1 + linesOf(answersOf(r.answer, app)).length + (r.question ? 1 : 0);
+    put.push((spots[i] = { page: Math.floor(put.length / PAGE) + 1, top: before ? before.top + before.span : 1, span, last: false }));
+  });
+  put.forEach((s, i) => (s.last = i % PAGE === PAGE - 1 || i === put.length - 1));
   // 장마다 가장 긴 장의 높이에 맞춘다
-  const tall = Math.max(0, ...spots.map((s) => s.top + s.span - 1));
-  for (const s of spots) if (s.last) s.span = tall - s.top + 1;
-  return { spots, pages: page };
+  const tall = Math.max(0, ...put.map((s) => s.top + s.span - 1));
+  for (const s of put) if (s.last) s.span = tall - s.top + 1;
+  return { spots, pages: Math.ceil(put.length / PAGE), count: put.length };
 }
 export const spotStyle = (s: Spot) => `--pg:${s.page};--top:${s.top};--span:${s.span}`;
 export const PART_NAMES = ['lead', 'kind', 'sep', 'rest'] as const;

@@ -60,9 +60,8 @@
   .quiz-one .quiz-past .quiz-app [data-a] { margin-top: 2px; font-size: 17px; font-weight: 740; }
   .quiz-one .quiz-past [data-many] { --gap: 7px; margin-top: 3px; }
   .quiz-one .quiz-past [data-one] { padding-block: 2px; font-size: 15px; }
-  .quiz-one .quiz-past details { border: 0; }
-  .quiz-one .quiz-past summary { min-height: 44px; color: var(--brand); font-size: 14px; font-weight: 700; }
-  .quiz-one .quiz-past details[open] > summary { display: none; }
+  .quiz-one .quiz-past .quiz-app:not([data-all]) [data-over], .quiz-one .quiz-past [data-all] > [data-past-more] { display: none; }
+  .quiz-one .quiz-past [data-past-more] { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px; color: var(--brand); font-size: 14px; font-weight: 700; }
 
   /* 질문 */
   .quiz-one .faq > div { margin-top: 16px; border: 1px solid var(--color-slate-200); border-radius: 16px; background: var(--card); }

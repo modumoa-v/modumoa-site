@@ -94,7 +94,6 @@
   .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) [data-quiz-row]:nth-child(n + 7) { display: none; }
   .quiz-all :is([data-cap], [data-wide]:has([data-quiz-row]:nth-child(9))) > .quiz-more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 47px; margin-top: 12px; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); color: var(--color-slate-900); font-size: 16px; font-weight: 720; letter-spacing: -0.04em; }
   .quiz-all .quiz-app > .quiz-more:hover { color: var(--brand); }
-  .quiz-more > [data-quiz-dots] { display: none; }
   .quiz-more::after { content: ''; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
 
   /* 추천: 홈과 같은 티켓 세 장 */

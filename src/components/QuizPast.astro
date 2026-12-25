@@ -18,6 +18,8 @@ const { days, label, open = false } = Astro.props;
   document.addEventListener('click', (e) => {
     const fold = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-fold], [data-past-toggle]');
     if (fold) fold.setAttribute('aria-expanded', String(fold.getAttribute('aria-expanded') !== 'true'));
+    const more = (e.target as Element | null)?.closest<HTMLElement>('[data-past-more]');
+    if (more) more.parentElement!.dataset.all = '';
     const ask = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-ask]');
     if (ask) ask.setAttribute('aria-expanded', String(ask.getAttribute('aria-expanded') !== 'true'));
   });

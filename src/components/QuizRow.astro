@@ -10,9 +10,9 @@ interface Props {
   app?: string;
   /** PC 에서 문제를 접어 두는 줄 (지난 정답) */
   ask?: boolean;
-  /** 폰 전체 화면에서 놓일 장과 자리 */
+  /** 폰에서 놓일 장과 자리. 없으면 폰에서 감춘다 */
   spot?: Spot;
-  /** PC 전체 화면에서 감추는 줄 (「모두 보기」로 잇는다) */
+  /** PC 에서 감추는 줄 (「모두 보기」 · 「더 보기」로 잇는다) */
   over?: boolean;
   /** 이름판의 이름 */
   name?: boolean;
@@ -24,7 +24,7 @@ const cells = cellsOf(linesOf(many));
 const style = [row && row.run > 1 && `--run:${row.run}`, spot && spotStyle(spot)].filter(Boolean).join(';');
 ---
 
-<div data-quiz-row data-pick={pick ? '' : undefined} data-over={over ? '' : undefined} data-run={row?.run ?? 1} style={style || undefined} data-first={spot?.top === 1 ? '' : undefined} data-last={spot?.last ? '' : undefined} class="px-4 py-3 max-sm:px-3.5">
+<div data-quiz-row data-pick={pick ? '' : undefined} data-over={over ? '' : undefined} data-run={row?.run ?? 1} style={style || undefined} data-page={spot?.page} data-first={spot?.top === 1 ? '' : undefined} data-last={spot?.last ? '' : undefined} class="px-4 py-3 max-sm:px-3.5">
   <dt role={name ? 'button' : undefined} tabindex={name ? 0 : undefined} aria-pressed={name ? String(pick) as 'true' | 'false' : undefined} data-label={name ? '퀴즈 이름 고르기' : undefined}>
     <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row && titleParts(row.title, app).map((v, i) => <span data-part={PART_NAMES[i]}>{v}</span>)}</span><span data-p class="hidden">{row?.short}</span>
     <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span></span>
