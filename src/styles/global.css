@@ -770,13 +770,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 
   /* 이벤트 한 줄: 그림 | 경품·인원 / 제목·주최사 | 할 일 | 마감 | 찜·완료 */
   div:has(> .event-card) { grid-template-columns: minmax(0, 1fr); gap: 0; }
-  .cv-auto { contain-intrinsic-size: auto 56px; }
+  .cv-auto { contain-intrinsic-size: auto 49px; }
   .event-card:not([hidden]) {
     display: grid;
     grid-template: 'tile reward how when foot' auto 'tile title how when foot' auto / 54px minmax(0, 1fr) 116px 92px auto;
     column-gap: 18px;
     align-content: center;
-    min-height: 83px;
+    min-height: 76px;
     padding: 13px 4px;
     border: 0;
     border-bottom: 1px solid var(--color-slate-200);
@@ -866,6 +866,14 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #home-board:has(#home-picks[hidden]) #stamp { display: none; }
 
   /* 목록 아래: 더 보기, 결과 없음, 생활 혜택 */
+  /* PC 의 쪽 넘기기: 단추 사이의 너비를 정해 두어 숫자 자릿수가 달라도 단추가 움직이지 않는다 */
+  #pager:not([hidden]) { display: grid; grid-template-columns: 48px 104px 48px; justify-content: center; align-items: center; height: 48px; margin-top: 14px; }
+  #pager button { display: grid; place-items: center; height: 48px; color: var(--color-slate-900); }
+  #pager button:disabled { color: var(--color-slate-300); }
+  #pager button:not(:disabled):hover { color: var(--brand); }
+  #pager svg { width: 24px; height: 24px; }
+  #pager p { display: grid; grid-template-columns: 1fr auto 1fr; gap: 7px; color: var(--color-slate-500); font-size: 16px; font-variant-numeric: tabular-nums; }
+  #pager b { color: var(--color-slate-900); font-weight: 720; text-align: right; }
   #more-btn { height: 46px; padding-inline: 26px; border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; font-size: 15px; }
   #empty-state { margin-top: 0; border: 0; border-radius: 0; background: none; padding-block: 64px; }
   #empty-title { font-size: 20px; }
@@ -982,6 +990,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #top-panel > div:first-child, #top-intro { display: none; }
   #title-line a { padding-inline: 14px; border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; }
   #detail-filters { padding-bottom: 14px; }
+  #pager:not([hidden]) { display: none; }
   :is(#sort-select, #page-size) { border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; }
   #result-bar { margin-top: 26px; padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
   .coupon:not([hidden]) { --stub: 27%; }
@@ -1014,21 +1023,32 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #result-bar > p { order: 0; margin: 0; }
   #result-bar > div { display: flex; gap: 16px; }
   #result-bar :is(label, button) { order: 0; }
-  #sort-select { height: 34px; border: 0; background: none; box-shadow: none; padding-left: 4px; font-size: 14.5px; }
-  #filters-toggle-m { position: relative; height: 34px; border-color: var(--color-slate-300); border-radius: 7px; background: none; box-shadow: none; font-size: 14.5px; }
-  #hide-done-pc { display: inline-flex; align-items: center; gap: 8px; color: var(--color-slate-600); font-size: 14.5px; font-weight: 580; white-space: nowrap; }
-  #hide-done-pc::before { content: ''; width: 30px; height: 17px; border-radius: 10px; background: radial-gradient(circle at 8.5px center, #fff 5.6px, transparent 6.4px) #c4c2ba; }
-  #hide-done-pc[aria-pressed='true']::before { background: radial-gradient(circle at 21.5px center, #fff 5.6px, transparent 6.4px) var(--brand); }
-  /* 켠 개수는 단추 모서리에 얹는다 — 옆의 단추들이 밀리지 않게 */
-  #filters-toggle-count-m { position: absolute; top: -8px; right: -7px; }
-  #filters-toggle-count-m:not([hidden]) + svg { display: block !important; }
+  /* 정렬·숨기기·상세필터: 글자와 아래 화살표로 똑같이. 켠 개수는 화살표 자리에 적어 옆 단추가 밀리지 않는다 */
+  #result-bar > div { gap: 22px; }
+  #result-bar :is(#sort-select, #hide-toggle, #filters-toggle-m) { display: flex; align-items: center; gap: 4px; height: 38px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--color-slate-800); font-size: 15px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
+  #result-bar #sort-select { field-sizing: content; padding-right: 20px; }
+  #result-bar :is(label, #hide-toggle, #filters-toggle-m) > svg { width: 16px; height: 16px; color: var(--color-slate-500); }
+  #result-bar label > svg { right: 0; }
+  #result-bar :is(#sort-select, #hide-toggle, #filters-toggle-m):hover { color: var(--brand-ink); }
+  #result-bar :is(#hide-toggle, #filters-toggle-m)[data-active='true'] { color: var(--brand); }
+  #hide-toggle[aria-expanded='true'] > svg { rotate: 180deg; }
+  #result-bar :is(#hide-count, #filters-toggle-count-m):not([hidden]) { width: 16px; padding: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 730; line-height: 1; text-align: center; }
+  #result-bar :is(#hide-count, #filters-toggle-count-m):not([hidden]) + svg { display: none; }
+  #hide-box { position: relative; }
+  #hide-menu { position: absolute; z-index: 5; top: 52px; right: -14px; width: 148px; padding: 6px 0; border: 1px solid var(--color-slate-300); border-top: 0; background: var(--paper); }
+  #hide-menu label { display: flex; align-items: center; gap: 10px; height: 42px; padding: 0 16px; color: var(--color-slate-800); font-size: 15px; font-weight: 550; cursor: pointer; }
+  #hide-menu label:hover { background: var(--color-slate-100); }
+  #hide-menu input { width: 17px; height: 17px; margin: 0; accent-color: var(--brand); }
   #detail-filters { grid-area: filt; margin: 0; padding-block: 14px; border-bottom: 1px solid var(--color-slate-200); }
   #active-filters { grid-area: act; margin: 0; padding: 10px 0; border: 0; border-bottom: 1px solid var(--color-slate-200); }
   #home-list { grid-area: list; min-width: 0; }
   #event-grid { margin: 0; }
   #home-side { grid-area: side; position: sticky; top: 85px; align-self: start; }
-  /* 휠을 내리면 목록의 마지막 줄에서 멈춘다 (「더 보기」 단추 높이만큼 덜 내려간다) */
-  #home-board:has(#more-wrap:not([hidden])) > #top-panel #home-side { margin-bottom: 74px; }
+  #more-wrap { display: none; }
+  /* 쪽이 여럿이면 줄이 모자란 마지막 쪽도 같은 높이 */
+  #home-list:has(#pager:not([hidden])) > #event-grid { align-content: start; min-height: calc(10 * var(--row, 76px)); }
+  /* 휠을 내리면 목록의 마지막 줄에서 멈춘다 (쪽 넘기기 높이만큼 덜 내려간다) */
+  #home-board:has(#pager:not([hidden])) > #top-panel #home-side { margin-bottom: 62px; }
   #home-side h2 { height: 52px; border-bottom: 2px solid var(--color-slate-900); font-size: 19px; font-weight: 800; line-height: 38px; }
   #home-side h3 { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--color-slate-200); font-size: 17px; font-weight: 765; }
   :is(#quick-chips, #prize-chips) { display: grid; padding: 9px 0 0; }

@@ -10,9 +10,11 @@
 
 /** 이벤트 목록(현황판) */
 export const LIST = {
-  /** 첫 화면 HTML 에 담는 카드 수 (휴대폰이 쓰는 개수. PC 는 앞의 pageSize 개만 보인다). 나머지는 /partials/deals-rest/ 에서 불러온다 */
+  /** 첫 화면 HTML 에 담는 카드 수 (휴대폰이 쓰는 개수. PC 는 앞의 widePageSize 개, 태블릿은 pageSize 개만 보인다). 나머지는 /partials/deals-rest/ 에서 불러온다 */
   firstPaint: 24,
-  /** PC 에서 한 번에 보이는 개수. 「더 보기」도 이만큼씩 잇는다 */
+  /** PC(1024px 부터)에서 한 쪽에 보이는 개수. 화살표로 쪽을 넘긴다 */
+  widePageSize: 10,
+  /** 태블릿에서 한 번에 보이는 개수. 「더 보기」도 이만큼씩 잇는다 */
   pageSize: 20,
   /** 휴대폰에서 한 번에 보이는 개수 (고르는 단추가 없다) */
   phonePageSize: 24,

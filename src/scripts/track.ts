@@ -362,7 +362,8 @@ function positionOf(el: Element): number | undefined {
   if (!item || !item.parentElement) return undefined;
   const siblings = Array.from(item.parentElement.children).filter((c) => c.tagName === item.tagName && !(c as HTMLElement).hidden);
   const i = siblings.indexOf(item);
-  return i >= 0 ? i + 1 : undefined;
+  // 쪽을 넘기는 목록은 앞쪽까지 합친 순번
+  return i >= 0 ? i + 1 + (Number(item.parentElement.dataset.from) || 0) : undefined;
 }
 
 // 떠날 때 함께 남기는 것: 누른 횟수, 처음 누르기까지 걸린 시간, 마지막으로 누른 곳

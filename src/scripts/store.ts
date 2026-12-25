@@ -2,6 +2,8 @@
 export const DONE_KEY = 'modumoa:done:v1';
 export const SAVED_KEY = 'modumoa:saved:v1';
 export const HIDE_DONE_KEY = 'modumoa:hideDone:v1';
+/** PC 목록에서 찜한 것을 숨길지 */
+export const HIDE_SAVED_KEY = 'modumoa:hideSaved:v1';
 export const SEEN_KEY = 'modumoa:seenMaxId:v1';
 /** 이벤트 목록을 「목록」으로 볼지 (기본은 격자) */
 export const LIST_VIEW_KEY = 'modumoa:listView:v1';
