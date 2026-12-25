@@ -8,6 +8,7 @@
  *
  * 제목이 겹치는 이벤트끼리만 뒤에 마감일을, 그래도 겹치면 경품을 붙여 구분한다.
  */
+import { dropOrg, orgForms } from './display';
 import { PAGE_ITEMS, PLATFORMS, hasAnswer, isClosed, isQuiz, platformKeys, type EventItem } from './events';
 
 /** 제목 본문(뒤에 붙는 사이트 이름 제외)의 최대 길이 */
@@ -19,23 +20,6 @@ const monthDay = (iso: string): string => {
   return `${m}월 ${d}일`;
 };
 export { isQuiz };
-
-/** 주최사 이름의 여러 표기 — 「KT&G(케인싸)」 → KT&G(케인싸) · KT&G · 케인싸 */
-function orgForms(org: string): string[] {
-  const m = org.match(/^(.+?)\s*[(（](.+?)[)）]\s*$/);
-  return (m ? [org, m[1], m[2]] : [org]).map((x) => x.trim()).filter((x) => x.length >= 2);
-}
-
-/** 괄호로 묶였거나 연도·달 바로 뒤에 다시 나온 주최사 이름도 뗀다 — 「[오프닝&엔딩] 연말 구독」「2026 당진시 SNS 만족도조사」. 문장 가운데의 이름은 떼면 말이 어색해지므로 둔다 */
-function dropOrg(title: string, forms: string[]): string {
-  let t = title;
-  for (const f of forms) {
-    const name = f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    t = t.replace(new RegExp(`[\\[【(（]\\s*${name}\\s*[\\])】）]`, 'g'), ' ').replace(new RegExp(`^([\\s「『]*(?:20\\d\\d(?:년도?)?\\s+)?(?:\\d{1,2}월\\s+)?)${name}(?=\\s)`), '$1');
-  }
-  t = t.replace(/\s+/g, ' ').trim();
-  return t.replace(/[\s「」『』]/g, '').length >= 4 ? t : title;
-}
 
 /** 제목에 넣을 이벤트명 — 주최사 이름과 겹치는 앞부분과 낫표를 뗀다 */
 function shortName(it: EventItem): string {

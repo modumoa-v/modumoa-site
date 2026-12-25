@@ -25,6 +25,37 @@ export function displayTitle(title: string, org?: string | null): string {
   return [...rest].length >= 4 ? rest : t;
 }
 
+/** 주최사 이름의 여러 표기 — 「KT&G(케인싸)」 → KT&G(케인싸) · KT&G · 케인싸 */
+export function orgForms(org: string): string[] {
+  const m = org.match(/^(.+?)\s*[(（](.+?)[)）]\s*$/);
+  return (m ? [org, m[1], m[2]] : [org]).map((x) => x.trim()).filter((x) => x.length >= 2);
+}
+
+/** 괄호로 묶였거나 연도·달 바로 뒤에 다시 나온 주최사 이름도 뗀다 — 「[오프닝&엔딩] 연말 구독」「2026 당진시 SNS 만족도조사」. 문장 가운데의 이름과 「온뉴 x 에틀리에」처럼 짝을 이룬 이름은 떼면 말이 어색해지므로 둔다 */
+export function dropOrg(title: string, forms: string[]): string {
+  let t = title;
+  for (const f of forms) {
+    const name = f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    t = t.replace(new RegExp(`[\\[【(（]\\s*${name}\\s*[\\])】）]`, 'g'), ' ').replace(new RegExp(`^([\\s「『]*(?:20\\d\\d(?:년도?)?\\s+)?(?:\\d{1,2}월\\s+)?)${name}(?=\\s)(?!\\s+[xX×&]\\s)`), '$1');
+  }
+  t = t.replace(/\s+/g, ' ').trim();
+  return t.replace(/[\s「」『』]/g, '').length >= 4 ? t : title;
+}
+
+/**
+ * 상세 화면의 제목 — 맨 앞의 주최사 이름은 두고, 뒤에 또 나온 같은 이름만 뗀다.
+ *   "오프닝&엔딩 「[오프닝&엔딩] 연말 구독 이벤트」" → "오프닝&엔딩 「연말 구독 이벤트」"
+ */
+export function onceTitle(title: string, org?: string | null): string {
+  const at = title.indexOf('「');
+  if (at < 1) return title;
+  const head = title.slice(0, at);
+  const body = title.slice(at);
+  // 앞에 이미 적힌 이름만 뗀다 (서천군 「서천여행 …」의 서천여행은 처음 나온 이름이므로 둔다)
+  const cut = dropOrg(body, orgForms((org || '').trim()).filter((f) => head.includes(f)));
+  return cut === body ? title : head + cut.replace(/「\s+/g, '「').replace(/\s+」/g, '」');
+}
+
 /**
  * 카드사 + 상품명 한 줄 — 상품명이 이미 카드사 이름으로 시작하면 카드사를 덧붙이지 않는다.
  *   ("신한카드", "신한카드 KaPick") → "신한카드 KaPick"

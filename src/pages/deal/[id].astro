@@ -25,7 +25,7 @@ import {
   LEVELS,
   type EventItem,
 } from '../../lib/events';
-import { displayTitle } from '../../lib/display';
+import { displayTitle, onceTitle } from '../../lib/display';
 import { splitReward } from '../../lib/prize';
 import { phoneName, picOf } from '../../lib/prizePic';
 import { TAG_TO_HUB, hubHref, primaryHub } from '../../lib/hubs';
@@ -44,6 +44,7 @@ interface Props {
 }
 
 const { item } = Astro.props;
+const fullTitle = onceTitle(item.title, item.org);
 const path = `/deal/${item.id}/`;
 const closed = isClosed(item);
 const diff = daysBetween(BUILD_DATE, item.deadline);
@@ -77,7 +78,7 @@ const metaDescription = dealDescription(item, { answer, method, categoryLabel })
 /** 카카오톡 등에 뜨는 카드의 짧은 제목·설명 */
 const share = dealShare(item);
 
-const trail = [{ name: '홈', path: '/' }, ...(hub ? [{ name: hubLabel, path: hubHref(hub.slug) }] : [{ name: '전체 이벤트', path: '/events/all/' }]), { name: item.title, path }];
+const trail = [{ name: '홈', path: '/' }, ...(hub ? [{ name: hubLabel, path: hubHref(hub.slug) }] : [{ name: '전체 이벤트', path: '/events/all/' }]), { name: fullTitle, path }];
 const jsonLd = [
   breadcrumb(Astro.site, trail),
   webPage(Astro.site, { name: pageTitle, description: metaDescription, path, dateModified: UPDATED_AT }),
@@ -107,7 +108,7 @@ function prizeLines(text: string): string[] {
   return rest.length ? [...rest.slice(0, -1), `${rest.at(-1)} 외`] : lines;
 }
 // 폰의 제목은 바로 위에 적힌 주최사 이름을 화면에서만 뗀다 (h1 의 글자는 그대로 있다)
-const bareTitle = displayTitle(item.title, item.org);
+const bareTitle = displayTitle(fullTitle, item.org);
 const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? bareTitle;
 ---
 
@@ -140,7 +141,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
           <ShareTicket />
         </div>
 
-        <h1 data-short={shownTitle === item.title ? undefined : shownTitle} class="mt-3 font-extrabold tracking-tight text-slate-900 sm:mt-0 sm:text-3xl">{item.title}</h1>
+        <h1 data-short={shownTitle === fullTitle ? undefined : shownTitle} class="mt-3 font-extrabold tracking-tight text-slate-900 sm:mt-0 sm:text-3xl">{fullTitle}</h1>
 
         <!-- PC: 왼쪽 쿠폰(마감되면 회색 쿠폰에 안내) | 오른쪽 마감·참여 방법·단추 -->
         <div class="deal-main">
