@@ -571,22 +571,17 @@ html[data-sort-wait] #event-grid {
 }
 
 /* 머리글 「찜·완료」. 찜한 것이 있으면 하트가 채워지고 옆에 건수가 나온다. 숫자 자리는 늘 비워 두어 옆의 것이 밀리지 않는다 */
-.my-link { position: relative; display: inline-flex; align-items: center; gap: 6px; padding-right: 32px; color: var(--color-slate-900); font-size: 17px; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap; }
+.my-link { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding-right: 44px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
 .my-link:hover, .my-link[aria-current] { color: var(--brand); }
-.my-link > svg { width: 19px; height: 19px; fill: none; }
+.my-link > svg { width: 20px; height: 20px; fill: none; }
 .my-link:has(.my-count:not([hidden])) > svg { fill: currentColor; color: var(--brand); }
-.my-count { position: absolute; left: calc(100% - 27px); color: var(--brand); font-size: 15px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.my-count { position: absolute; left: calc(100% - 39px); color: var(--brand); font-size: 14px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .my-count[hidden] { display: none; }
-@media (width < 1024px) { .my-link { margin-left: 14px; } }
-@media (width >= 1024px) {
-  .my-link:not(nav > *) { display: none; }
-  nav > .my-link { padding-left: 20px; border-block: 3px solid transparent; }
-  @media (width >= 1200px) { nav > .my-link { padding-left: 32px; } }
-  nav > .my-link::before { content: ''; position: absolute; left: 0; top: 50%; height: 18px; margin-top: -9px; border-left: 1px solid var(--color-slate-300); }
-  .my-link[aria-current] { font-weight: 800; }
-  .my-link[aria-current]::after { content: ''; position: absolute; inset: auto 32px -3px 20px; height: 3px; background: var(--brand); }
-  @media (width >= 1200px) { .my-link[aria-current]::after { left: 32px; } }
-}
+#head-search { color: var(--color-slate-700); }
+#head-search input { letter-spacing: -0.03em; }
+#head-search input::placeholder { color: var(--color-slate-500); }
+/* 쓰는 동안에만 밑줄 */
+#head-search:focus-within { color: var(--color-slate-900); box-shadow: 0 1.5px 0 var(--color-slate-900); }
 
 /* 상세 화면의 공유 (PC·태블릿): 「지금 어디인지」 줄의 오른쪽 끝 */
 @media (width >= 640px) {
