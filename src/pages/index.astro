@@ -371,7 +371,7 @@ const LEVEL_HELP: Record<string, string> = {
       </p>
       <div class="flex shrink-0 items-center gap-2 max-sm:gap-1 sm:contents">
         <!-- 정렬 (이 브라우저에 기억). 선택지·기본값은 src/lib/ui.ts 의 LIST.sorts · LIST.defaultSort -->
-        <label class="relative inline-flex items-center sm:order-1 max-sm:hidden">
+        <label class="relative inline-flex items-center sm:order-1 max-sm:hidden lg:hidden">
           <span class="sr-only">정렬</span>
           <select id="sort-select" class="h-9 cursor-pointer appearance-none rounded-xl border border-slate-200 bg-white py-0 pl-3 pr-8 text-[13px] font-semibold text-slate-700 shadow-sm hover:border-slate-400 focus:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-200 max-sm:pl-2.5 max-sm:pr-6">
             {LIST.sorts.map((o) => <option value={o.key} selected={o.key === LIST.defaultSort}>{o.label}</option>)}
@@ -380,10 +380,17 @@ const LEVEL_HELP: Record<string, string> = {
         </label>
         <!-- 휴대폰: 고를 것이 둘뿐이라 누르면 바로 바뀐다 (선택 칸을 쓰면 휴대폰의 고르는 창이 화면을 덮는다) -->
         <button type="button" id="sort-flip" class="sm:hidden" data-label="정렬 바꾸기"><span class="sr-only">정렬: </span><span>{(LIST.defaultSort as string) === 'deadline' ? '마감순' : '추천순'}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16m0 0-4-4m4 4 4-4M16 20V4m0 0-4 4m4-4 4 4" /></svg></button>
+        <!-- PC: 정렬 (위의 선택 칸을 대신 고른다. 브라우저의 고르는 창은 모양을 맞출 수 없다) -->
+        <div id="sort-box" class="drop max-lg:hidden">
+          <button type="button" id="sort-toggle" data-label="정렬" aria-label="정렬" aria-describedby="sort-now" aria-expanded="false" aria-controls="sort-menu"><span id="sort-now">{defaultSortLabel}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <div id="sort-menu" class="drop-menu" hidden>
+            {LIST.sorts.map((o) => <button type="button" data-sort-to={o.key} data-label={o.label} aria-pressed={o.key === LIST.defaultSort ? 'true' : 'false'}>{o.label}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg></button>)}
+          </div>
+        </div>
         <!-- PC: 완료한 것·찜한 것 숨기기 (태블릿은 상세필터의 「완료 숨김」) -->
-        <div id="hide-box" class="max-lg:hidden">
+        <div id="hide-box" class="drop max-lg:hidden">
           <button type="button" id="hide-toggle" data-label="숨기기" aria-expanded="false" aria-controls="hide-menu">숨기기<span id="hide-count" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
-          <div id="hide-menu" hidden>
+          <div id="hide-menu" class="drop-menu" hidden>
             <label><input type="checkbox" id="hide-done" autocomplete="off" />완료한 것</label>
             <label><input type="checkbox" id="hide-saved" autocomplete="off" />찜한 것</label>
           </div>
@@ -419,6 +426,7 @@ const LEVEL_HELP: Record<string, string> = {
         if (s && s !== defaultSort && sortKeys.indexOf(s) !== -1) {
           document.documentElement.dataset.sortWait = '1';
           document.getElementById('sort-flip').children[1].textContent = s === 'deadline' ? '마감순' : '추천순';
+          document.getElementById('sort-now').textContent = document.querySelector('[data-sort-to="' + s + '"]').dataset.label;
           setTimeout(function () {
             delete document.documentElement.dataset.sortWait;
           }, 4000);
@@ -685,7 +693,6 @@ const LEVEL_HELP: Record<string, string> = {
     const hideDoneBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-hide-done]')];
     /** PC 의 「숨기기」 메뉴 */
     const hideToggle = document.getElementById('hide-toggle');
-    const hideMenu = document.getElementById('hide-menu');
     const hideCount = document.getElementById('hide-count');
     const hideDoneBox = document.getElementById('hide-done') as HTMLInputElement | null;
     const hideSavedBox = document.getElementById('hide-saved') as HTMLInputElement | null;
@@ -767,7 +774,15 @@ const LEVEL_HELP: Record<string, string> = {
     let sortKey = pickSort(params.get('sort')) || pickSort(readText(SORT_KEY)) || SERVER_SORT;
     if (sortSelect) sortSelect.value = sortKey;
     const sortFlip = document.getElementById('sort-flip');
-    const nameSort = () => { if (sortFlip) sortFlip.children[1].textContent = sortKey === 'deadline' ? '마감순' : '추천순'; };
+    const sortBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-sort-to]')];
+    const nameSort = () => {
+      if (sortFlip) sortFlip.children[1].textContent = sortKey === 'deadline' ? '마감순' : '추천순';
+      for (const b of sortBtns) {
+        const on = b.dataset.sortTo === sortKey;
+        b.setAttribute('aria-pressed', String(on));
+        if (on) document.getElementById('sort-now')!.textContent = b.dataset.label || '';
+      }
+    };
     nameSort();
     /** 나머지 카드를 끝내 못 불러왔는지 — 그때는 가진 카드만으로 정렬한다 */
     let restFailed = false;
@@ -1294,20 +1309,35 @@ const LEVEL_HELP: Record<string, string> = {
         update();
       });
     }
-    const hideOpen = (on: boolean) => {
-      if (!hideMenu || !hideToggle) return;
-      hideMenu.hidden = !on;
-      hideToggle.setAttribute('aria-expanded', String(on));
+    // PC 의 정렬·숨기기 메뉴: 하나를 열면 다른 것은 닫히고, 바깥을 누르거나 Esc 를 누르면 닫힌다
+    const drops = [...document.querySelectorAll<HTMLElement>('.drop')];
+    const dropOpen = (box: HTMLElement | null, on = true) => {
+      for (const d of drops) {
+        const open = on && d === box;
+        d.querySelector<HTMLElement>('.drop-menu')!.hidden = !open;
+        d.firstElementChild!.setAttribute('aria-expanded', String(open));
+      }
     };
-    hideToggle?.addEventListener('click', () => hideOpen(Boolean(hideMenu?.hidden)));
+    for (const d of drops) {
+      const btn = d.firstElementChild as HTMLElement;
+      btn.addEventListener('click', () => dropOpen(d, btn.getAttribute('aria-expanded') !== 'true'));
+      d.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape' || btn.getAttribute('aria-expanded') !== 'true') return;
+        dropOpen(null);
+        btn.focus();
+      });
+    }
     document.addEventListener('click', (e) => {
-      if (!hideMenu?.hidden && !(e.target as HTMLElement).closest('#hide-box')) hideOpen(false);
+      if (!(e.target as HTMLElement).closest('.drop')) dropOpen(null);
     });
-    document.getElementById('hide-box')?.addEventListener('keydown', (e) => {
-      if (e.key !== 'Escape' || hideMenu?.hidden) return;
-      hideOpen(false);
-      hideToggle?.focus();
-    });
+    for (const b of sortBtns) {
+      b.addEventListener('click', () => {
+        dropOpen(null);
+        if (!sortSelect || b.dataset.sortTo === sortKey) return;
+        sortSelect.value = b.dataset.sortTo!;
+        sortSelect.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+    }
     for (const b of [hideDoneBox, hideSavedBox]) {
       b?.addEventListener('change', () => {
         writeFlag(HIDE_DONE_KEY, (hideDone = hideDoneBox!.checked));

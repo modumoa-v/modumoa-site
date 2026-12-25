@@ -212,13 +212,11 @@
   html[data-office] #stamp { display: flex; flex-wrap: nowrap; align-self: center; min-height: 0; margin: 0; color: var(--color-slate-500); }
   html[data-office] #result-bar { height: 44px; padding-bottom: 8px; }
   html[data-office] #result-bar > div { gap: 8px; }
-  html[data-office] #result-bar :is(#sort-select, #hide-toggle, #filters-toggle-m) { height: 32px; padding: 0 8px 0 11px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
-  html[data-office] #result-bar #sort-select { padding-right: 28px; }
-  html[data-office] #result-bar label > svg { right: 8px; }
+  html[data-office] #result-bar :is(#sort-toggle, #hide-toggle, #filters-toggle-m) { height: 32px; padding: 0 8px 0 11px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
   html[data-office] #result-bar :is(#hide-toggle, #filters-toggle-m)[data-active='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
   html[data-office] #result-bar :is(#hide-count, #filters-toggle-count-m) { color: inherit; font-size: 14px; }
-  html[data-office] #hide-menu { top: 36px; right: 0; border-top: 1px solid var(--color-slate-300); }
-  html[data-office] #hide-menu label { color: var(--ink); font-size: 14px; }
+  html[data-office] .drop-menu { top: 36px; right: 0; border-top: 1px solid var(--color-slate-300); }
+  html[data-office] .drop-menu > * { color: var(--ink); font-size: 14px; }
   html[data-office] #home-list { --row: 48px; }
   html[data-office] #detail-filters { border-top: 1px solid var(--color-slate-300); }
   html[data-office] .office-th { display: grid; grid-template-columns: 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; align-items: center; height: 36px; background: var(--solid); color: var(--on); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
