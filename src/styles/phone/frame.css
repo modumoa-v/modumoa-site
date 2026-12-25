@@ -43,8 +43,15 @@
   main nav[data-bar] + h1 { margin-bottom: 7px; }
   main [data-bar-time]:not(.article-by) { display: none; }
   main .article-by[data-bar-time] { margin: 0; padding: 8px 4px 0; }
-  /* 화면 맨 위의 고르는 단추 줄: 상자 없이 글자만 두고, 고른 것은 글자 폭만큼 밑줄을 긋는다. 줄의 자리와 높이(61~105px)는 모든 화면이 같다 */
-  :is(main .nav-on, .calc-tabs > [aria-pressed='true'], .quiz-tabs > [aria-current], #hub-narrow > [aria-current], .index-seg > [aria-selected='true'], #phone-quick > [data-active='true']) { text-decoration: underline 3px var(--u, var(--brand)); text-decoration-skip-ink: none; text-underline-offset: 9px; }
+  /* 화면 맨 위의 고르는 단추 줄: 로고 줄과 같은 바탕으로 이어 한 덩어리로 만들고 맨 아래에 선 하나. 고른 것은 그 선 위에 굵은 밑줄.
+     자리와 높이(53~101px)는 모든 화면이 같다. 바탕은 화면 끝까지 칠하기만 하고 자리는 차지하지 않는다 */
+  :is(main nav[data-subnav='top'], .calc-tabs, .quiz-tabs, #hub-narrow, .index-seg, .dp-tabs, #phone-quick) { translate: 0 -4px; z-index: 6; border-image: linear-gradient(to top, var(--color-slate-200) 1px, var(--paper) 1px) fill 0 / 0 / 4px 100vw 0; }
+  :is(.quiz-tabs, #hub-narrow, .index-seg, .dp-tabs, #phone-quick) { position: relative; }
+  :is(main .nav-on, .calc-tabs > [aria-pressed='true'], .quiz-tabs > [aria-current], #hub-narrow > [aria-current], .index-seg > [aria-selected='true'], #phone-quick > [data-active='true']) { background: linear-gradient(var(--u, var(--brand)) 0 0) bottom / min(68px, 74%) 3px no-repeat !important; }
+  :is(main .nav-on, .calc-tabs > [aria-pressed='true'], #hub-narrow > [aria-current]) { color: var(--brand) !important; }
+  /* 단추 줄이 있는 화면은 로고 줄 아래 선을 빼고, 줄이 올라가 사라지면 그때 선이 보인다 */
+  body:has(:is(main nav[data-subnav='top'], .calc-tabs, .quiz-tabs, #hub-narrow, .index-seg, .dp-tabs, #phone-quick)) > header { border-color: transparent; }
+  body:has(:is(main nav[data-subnav='top'], .calc-tabs, .quiz-tabs, #hub-narrow, .index-seg, .dp-tabs, #phone-quick)) #page-scroll::before { content: ''; position: sticky; top: 0; z-index: 5; display: block; height: 1px; margin-bottom: -1px; background: var(--color-slate-200); }
   main [data-subnav='top'] { top: 8px; }
   main [data-subnav='top'] ~ * nav[data-bar] + :is(h1, header) { margin-bottom: 60px; }
 }

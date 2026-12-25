@@ -4,10 +4,11 @@
  */
 .office-pick, .office-th { display: none; }
 @media (width >= 640px) {
-  .office-pick { position: relative; display: flex; }
-  .office-pick button { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 44px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
+  .office-pick { position: relative; display: flex; margin-left: 4px; padding-left: 16px; }
+  .office-pick::before { content: ''; position: absolute; top: 14px; left: 0; width: 1px; height: 16px; background: var(--color-slate-300); }
+  .office-pick button { display: inline-flex; flex: none; align-items: center; gap: 6px; height: 44px; color: var(--color-slate-600); font-size: 14px; font-weight: 570; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
   .office-pick button:hover { color: var(--color-slate-900); }
-  .office-switch > svg { width: 20px; height: 20px; }
+  .office-switch > svg { width: 18px; height: 18px; }
   html:not([data-office]) .office-tone { display: none; }
 
   /* ── 색 ── */
@@ -68,12 +69,12 @@
   html[data-office] body > header a[aria-label='모두모아 홈'] svg { display: none; }
   html[data-office] body > header a[aria-label='모두모아 홈'] span { color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.05em; }
   html[data-office] #head-search input { font-size: 14px; }
-  html[data-office] :is(.my-link, .office-pick button) { font-size: 14px; }
+  html[data-office] .my-link { font-size: 14px; }
   html[data-office] .my-link[aria-current] { color: var(--brand); }
-  html[data-office] .office-switch { padding-left: 27px; color: var(--accent); }
+  html[data-office] .office-switch { padding-left: 24px; color: var(--accent); }
   html[data-office] .office-switch > svg { display: none; }
-  /* 가방 그림이 있던 자리에 놓아 켜고 꺼도 밀리지 않는다 */
-  html[data-office] .office-tone { position: absolute; z-index: 1; left: 0; justify-content: center; width: 20px; }
+  /* 표 그림이 있던 자리에 놓아 켜고 꺼도 밀리지 않는다 */
+  html[data-office] .office-tone { position: absolute; z-index: 1; left: 16px; justify-content: center; width: 18px; }
   .office-tone svg { width: 19px; height: 19px; }
   html[data-office='white'] .office-tone [data-to='white'], html[data-office='black'] .office-tone [data-to='black'] { display: none; }
 

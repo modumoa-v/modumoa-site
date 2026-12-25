@@ -8,7 +8,7 @@ export const PRIZES = [
   { key: 'coffee', label: '커피·음료' },
   { key: 'pay', label: '네이버페이·현금' },
   { key: 'voucher', label: '상품권·기프티콘' },
-  { key: 'food', label: '치킨·간식' },
+  { key: 'food', label: '패스트푸드·간식' },
   { key: 'tech', label: '가전·디지털' },
   { key: 'other', label: '기타 경품' },
 ] as const;

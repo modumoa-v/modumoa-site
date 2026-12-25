@@ -577,11 +577,13 @@ html[data-sort-wait] #event-grid {
 .my-link:has(.my-count:not([hidden])) > svg { fill: currentColor; color: var(--brand); }
 .my-count { position: absolute; left: calc(100% - 39px); color: var(--brand); font-size: 14px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .my-count[hidden] { display: none; }
-#head-search { color: var(--color-slate-700); }
-#head-search input { letter-spacing: -0.03em; }
+#head-search { color: var(--color-slate-600); }
+/* 머리글에서 칸은 이것 하나. 누르면 선만 진해지고 크기는 그대로 */
+#head-search input { border: 1px solid var(--color-slate-300); border-radius: 8px; background: var(--paper); color: var(--ink); letter-spacing: -0.03em; }
 #head-search input::placeholder { color: var(--color-slate-500); }
-/* 쓰는 동안에만 밑줄 */
-#head-search:focus-within { color: var(--color-slate-900); box-shadow: 0 1.5px 0 var(--color-slate-900); }
+#head-search input:hover { border-color: var(--color-slate-400); }
+#head-search:focus-within { color: var(--ink); }
+#head-search input:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
 
 /* 상세 화면의 공유 (PC·태블릿): 「지금 어디인지」 줄의 오른쪽 끝 */
 @media (width >= 640px) {
@@ -903,6 +905,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .faq summary:hover { background: none; color: var(--brand); }
   .faq summary > span > span { margin-right: 12px; color: var(--brand); font-weight: 760; }
   .faq details > p { max-width: 46em; padding: 0 2px 18px 31px; font-size: 15px; }
+
+  /* 메인 아래쪽 세 덩어리: 사이를 40px 로 맞추고, 질문은 두 줄로 나란히 (펼쳐도 옆 칸과 선이 맞는다) */
+  :is(.home-guides, .home-faq) { margin-top: 40px; }
+  .home-money .deal-money > a:nth-child(n) { min-height: 128px; padding-block: 14px; }
+  .home-guides > div + div > a { padding-block: 18px; }
+  .home-faq .faq > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; }
+  .home-faq .faq summary { min-height: 56px; }
 
   /* 켠 조건 표시는 한 가지 색으로 */
   #active-chips button { border-color: color-mix(in srgb, var(--brand) 35%, transparent); background: color-mix(in srgb, var(--brand) 9%, transparent); color: var(--brand); }
