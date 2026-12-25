@@ -11,6 +11,7 @@
 
   /* 제목과 머리 정보 */
   .article-main h1 { text-wrap: balance; }
+  .article-main h1 :is(.article-tail, .article-cut) { display: inline-block; text-wrap: balance; } /* 부제는 갈라지지 않고 통째로 다음 줄로 */
   :is(.article-meta, .article-by, .article-kind) { margin-top: 10px; color: var(--color-slate-500); font-size: 14px; font-weight: 520; line-height: 1.5; }
   .article-meta { gap: 12px; }
   :is(.article-meta > span:first-child, .article-kind) { padding: 0; background: none; color: var(--brand); font-weight: 730; }
