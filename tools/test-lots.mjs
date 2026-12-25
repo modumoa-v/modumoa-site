@@ -10,7 +10,7 @@ const { Miniflare, convertV4MiniflareOptions = (o) => o } = createRequire(import
 const KEY = 'local-test-key-000000000000', base = 'https://modumoai.com';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
 const dir = mkdtempSync(join(tmpdir(), 'mm-lots-'));
-const open = (file) => new Miniflare(convertV4MiniflareOptions({ resourcePersistencePath: dir, workers: [{ name: 'local', modules: true, script: readFileSync(file, 'utf8'), compatibilityDate: '2025-12-01', bindings: { ADMIN_PASSWORD: KEY },
+const open = (file, now) => new Miniflare(convertV4MiniflareOptions({ resourcePersistencePath: dir, workers: [{ name: 'local', modules: true, script: readFileSync(file, 'utf8').replace(/POPULAR_COUNT_MS = [^;]+/, (s) => (now ? 'POPULAR_COUNT_MS = 0' : s)), compatibilityDate: '2025-12-01', bindings: { ADMIN_PASSWORD: KEY },
   durableObjects: { LOG_STORE: { className: 'LogStore', useSQLite: true } }, serviceBindings: { ASSETS: () => new Response('missing', { status: 404 }) } }] }));
 const api = (mf) => ({
   send: (b, ip = '203.0.113.5') => mf.dispatchFetch(`${base}/api/log`, { method: 'POST', headers: { Origin: base, 'User-Agent': UA, 'Content-Type': 'text/plain', 'CF-Connecting-IP': ip }, body: JSON.stringify({ b }), cf: { country: 'KR', region: 'Seoul' } }),
@@ -42,11 +42,15 @@ try {
   const got = []; let at = 0;
   for (let i = 0; i < 100; i += 1) { const o = await a.pull(at, 4); got.push(...o.rows.map((r) => r.id)); at = o.next; if (!o.more) break; }
   assert.deepEqual(got, rows.map((r) => r.id)); console.log('4 조금씩 나눠 받아도 겹치거나 빠지지 않음');
-  assert.deepEqual(await a.popular(), before ? [9, 7] : [9]); console.log('5 많이 본 이벤트: 옛 기록과 묶음을 합쳐 셈');
+  assert.deepEqual(await a.popular(), before ? [7, 9] : [9]); console.log('5 많이 본 이벤트: 옛 기록과 묶음을 합쳐 셈');
   await mf.dispose(); mf = open('worker/index.js'); a = api(mf); // 잠들었다 깬 것처럼
   await a.send([e('wake000')]);
   const last = await a.pull(at); assert.deepEqual(last.rows.map((r) => r.id), [at + 1]); console.log('6 다시 깨도 번호가 이어짐');
   await Promise.all(Array.from({ length: 30 }, (_, i) => a.send([e('many' + (10 + i)), e('many' + (10 + i), 'page_leave')], '203.0.113.99')));
   const all = (await a.pull()).rows.map((r) => r.id); assert.equal(new Set(all).size, all.length); assert.equal(all.length, had + 18 + 1 + 60); console.log('7 한꺼번에 와도 다 남음');
+  // 12번: 넷이 보고 넷 다 원문까지 감 · 9번: 여섯이 보고 아무도 안 감 · 13번: 보지 않고 누르기만 함
+  for (let i = 0; i < 4; i += 1) await a.send([e('went00' + i, 'page_view', '/deal/12/'), e('went00' + i, 'outbound_click', '/deal/12/', { item_id: 12 }), e('went00' + i, 'outbound_click', '/deal/13/', { item_id: '13' })], `203.0.113.${i + 1}`);
+  await mf.dispose(); mf = open('worker/index.js', true); a = api(mf);
+  assert.deepEqual(await a.popular(), before ? [12, 7, 9] : [12, 9]); console.log('8 원문까지 간 비율이 높은 것이 앞에 옴');
 } finally { await mf.dispose(); }
 console.log('ALL OK');

@@ -83,7 +83,7 @@ export function pickThree(items: EventItem[]): Pick[] {
  * 홈의 추천 — 다섯 항목에서 두 건씩, 마감이 가까운 것은 오늘·내일·모레 한 건씩. 첫 바퀴(항목마다 한 건) 다음에 둘째 바퀴가 온다.
  * 순서를 섞어 세 건씩 보여 준다 (components/PicksShuffle.astro).
  * 그 지역에서만 쓰는 상품권은 넣지 않는다. 당첨 인원이 적힌 것만, 많이 뽑는 것부터 쓴다. 주최사끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다.
- * @param popular 많이 본 이벤트 번호, 많은 순 (src/lib/popular.ts)
+ * @param popular 여러 사람이 본 이벤트 번호, 원문까지 간 비율이 높은 순 (src/lib/popular.ts)
  */
 export function pickHome(items: EventItem[], skip: EventItem[], popular: number[]): Pick[] {
   const hidden = new Set(skip.map((it) => it.id));

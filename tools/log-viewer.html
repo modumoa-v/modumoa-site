@@ -13,13 +13,13 @@
   :root {
     color-scheme: light;
     --page: #f6f7f9; --surface: #ffffff; --line: #e4e6ea;
-    --text: #191919; --text-2: #666666; --series: #257de0; --track: #eef0f3; --warn: #b45309;
+    --text: #191919; --text-2: #666666; --series: #257de0; --track: #eef0f3; --warn: #b45309; --good: #15803d;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       color-scheme: dark;
       --page: #111111; --surface: #191919; --line: #2c2c2c;
-      --text: #efefef; --text-2: #9c9c9c; --series: #338ced; --track: #262626; --warn: #f2a600;
+      --text: #efefef; --text-2: #9c9c9c; --series: #338ced; --track: #262626; --warn: #f2a600; --good: #4ade80;
     }
   }
   * { box-sizing: border-box; }
@@ -77,6 +77,16 @@
   td.key .meter { display: block; height: 4px; margin-top: 4px; background: var(--track); border-radius: 2px; overflow: hidden; }
   td.key .meter i { display: block; height: 100%; background: var(--series); border-radius: 2px; }
   td.nowrap { white-space: nowrap; }
+  /* 맨 위 핵심 다섯 숫자 */
+  .core { margin-bottom: 16px; }
+  #core { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 18px 0; }
+  #core > div { padding: 2px 18px; border-left: 1px solid var(--line); }
+  #core > div:first-child { padding-left: 0; border-left: 0; }
+  #core .name { font-size: 14px; font-weight: 700; }
+  #core .now { margin: 2px 0; font-size: 34px; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  #core .now small { margin-left: 2px; font-size: 16px; font-weight: 700; }
+  #core p { margin: 0; color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; }
+  #core .good { color: var(--good); font-weight: 700; } #core .bad { color: var(--warn); font-weight: 700; }
   /* 순위 표: 숫자 칸은 좁게 고정하고 이름 칸이 남는 폭을 모두 쓴다 (이름은 줄바꿈해 끝까지 보인다) */
   table.rank { table-layout: fixed; }
   table.rank th.num, table.rank td.num { width: 64px; }
@@ -133,6 +143,7 @@
   <p class="note" id="status">불러오는 중입니다…</p>
   <p class="note warn" id="sync-note" hidden></p>
   <div id="root" hidden>
+    <section class="card wide core" aria-label="핵심"><h2>핵심 <small id="core-sub"></small></h2><div id="core"></div></section>
     <section class="card wide" style="margin-bottom:16px"><h2>날짜별 방문자 <small id="people-sub"></small></h2><div id="people"></div><div id="people-table" class="scroll" style="margin-top:12px"></div></section>
     <div class="tiles" id="tiles"></div>
 
@@ -535,8 +546,33 @@
     $('pull').disabled = Boolean(y.running);
   }
 
+  /** 어제 하루의 다섯 숫자를 그 앞 이레의 평균과 견준다. 오늘은 아직 끝나지 않아 작게만 적는다 */
+  function renderCore(core) {
+    var host = $('core'); clear(host);
+    host.parentNode.hidden = !core || core.length < 2;
+    if (!core || core.length < 2) return;
+    var today = core[core.length - 1], last = core[core.length - 2], before = core.slice(0, -2).filter(function (d) { return d.n >= 10; });
+    $('core-sub').textContent = '어제(' + last.day.slice(5).replace('-', '.') + ') 하루 · 그 앞 ' + before.length + '일 평균과 견줌' + (last.n < 30 ? ' · 방문이 적어 크게 흔들립니다' : '');
+    // [이름, 값, 단위, 낮을수록 좋은가, 뜻]
+    [['방문', 'n', '', false, '하루에 찾아온 횟수'], ['다시 온 비율', 'back', '%', false, '전에 와 본 사람'], ['한 화면만 보고 나감', 'bounce', '%', true, '낮을수록 좋음'], ['원문까지 감', 'join', '%', false, '이벤트를 실제로 써먹은 방문'], ['찜·완료 씀', 'mark', '%', false, '다시 올 이유를 남긴 방문']].forEach(function (c) {
+      var box = el('div'), v = last[c[1]], known = before.map(function (d) { return d[c[1]]; }).filter(function (x) { return x !== null && x !== undefined; });
+      box.appendChild(el('div', 'name', c[0]));
+      var now = el('div', 'now', v === null || v === undefined ? '없음' : fmt(v)); if (c[2] && v !== null && v !== undefined) now.appendChild(el('small', '', c[2])); box.appendChild(now);
+      var line = el('p');
+      if (known.length && v !== null && v !== undefined) {
+        var mean = Math.round(known.reduce(function (a, x) { return a + x; }, 0) / known.length), gap = v - mean;
+        line.appendChild(document.createTextNode('평균 ' + fmt(mean) + c[2] + ' '));
+        if (gap) line.appendChild(el('span', (gap > 0) !== c[3] ? 'good' : 'bad', (gap > 0 ? '▲ ' : '▼ ') + fmt(Math.abs(gap))));
+      } else line.textContent = '견줄 날이 아직 없음';
+      box.appendChild(line);
+      box.appendChild(el('p', '', c[4] + ' · 오늘 ' + (today.n ? fmt(today[c[1]]) + c[2] : '0')));
+      host.appendChild(box);
+    });
+  }
+
   function render(s) {
     myIps = s.myIps || [];
+    renderCore(s.core);
     var t = s.totals;
     var tiles = $('tiles'); clear(tiles);
     var label = s.range.days === 1 ? '오늘' : '최근 ' + s.range.days + '일';

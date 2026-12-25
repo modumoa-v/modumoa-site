@@ -45,6 +45,7 @@ const MIN_PASSWORD = 12;
 const POPULAR_DAYS = 7; // 많이 본 이벤트를 고르는 기간
 const POPULAR_MIN = 3; // 서로 다른 접속이 이만큼은 있어야 「많이 본 것」으로 친다
 const POPULAR_LIMIT = 60;
+const POPULAR_FORM = 2; // seen 표에 적는 모양. 바뀌면 며칠 치를 한 번만 다시 센다
 const POPULAR_CACHE_S = 60 * 60; // 같은 답을 돌려주는 시간 — 누가 자주 불러도 기록을 다시 세지 않게
 const POPULAR_COUNT_MS = 60 * 60 * 1000; // 새로 쌓인 기록을 세는 간격. 한 번 센 기록은 다시 읽지 않는다 (seen 표)
 const POPULAR_KEY = 'POPULAR_IDS'; // 많이 본 이벤트를 담는 KV 이름 (QUIZ_KV 를 같이 쓴다)
@@ -595,7 +596,9 @@ export class LogStore extends DurableObject {
   }
 
   /**
-   * 최근 며칠 동안 많이 본 이벤트 번호 (많은 순). 조회 수가 아니라 서로 다른 접속 수로 세어, 한 사람이 여러 번 열어도 한 번이다.
+   * 최근 며칠 동안 여러 사람이 본 이벤트 번호. 열어 본 사람 가운데 원문까지 간 사람의 비율이 높은 순이다.
+   * 적게 본 것이 우연히 앞서지 않게 「여섯 명 가운데 두 명이 갔다」를 모두에게 더해 셈한다.
+   * 조회 수가 아니라 서로 다른 접속 수로 세어, 한 사람이 여러 번 열어도 한 번이다.
    * 자동 접속은 대부분 해외·영어 설정이라 한국에서 한국어로 연 것만 센다.
    */
   popular() {
@@ -605,6 +608,11 @@ export class LogStore extends DurableObject {
       if (Array.isArray(kept?.ids) && kept.at > now - POPULAR_COUNT_MS) return kept;
     } catch {}
     const old = addDays(kstDay(now), -POPULAR_DAYS);
+    if (this.kvGet('seen_form') !== POPULAR_FORM) {
+      this.sql.exec('DELETE FROM seen');
+      this.kvSet('seen_to', 0);
+      this.kvSet('seen_form', POPULAR_FORM);
+    }
     // 지난번에 센 다음 번호부터 지금까지만 읽는다. 지나간 기록은 바뀌지 않으므로 다시 셀 까닭이 없다
     const done = this.kvGet('seen_to') ?? 0;
     const end = this.next();
@@ -621,16 +629,18 @@ export class LogStore extends DurableObject {
     // 쪼개 세어 둔 것을 더한다 — 여러 날 본 사람도 한 번으로 센다
     const total = new Map();
     for (const row of this.sql.exec('SELECT v FROM seen')) {
-      for (const [id, [n, marks]] of Object.entries(JSON.parse(row.v))) {
-        const t = total.get(id) ?? { n: 0, who: new Set() };
+      for (const [id, [n, marks, went]] of Object.entries(JSON.parse(row.v))) {
+        const t = total.get(id) ?? { n: 0, who: new Set(), went: new Set() };
         t.n += n;
         for (const m of marks) t.who.add(m);
+        for (const m of went) t.went.add(m);
         total.set(id, t);
       }
     }
+    const rate = (t) => ([...t.went].filter((m) => t.who.has(m)).length + 2) / (t.who.size + 6);
     const ids = [...total]
       .filter(([, t]) => t.who.size >= POPULAR_MIN)
-      .sort(([a, x], [b, y]) => y.who.size - x.who.size || y.n - x.n || (a < b ? -1 : 1))
+      .sort(([a, x], [b, y]) => rate(y) - rate(x) || y.who.size - x.who.size || y.n - x.n || (a < b ? -1 : 1))
       .slice(0, POPULAR_LIMIT)
       .map(([id]) => Number(id));
     const out = { at: now, ids };
@@ -642,11 +652,12 @@ export class LogStore extends DurableObject {
   countSeen(a, z) {
     const found = new Map();
     const add = (n, p, ip, d) => {
-      const id = n === 'page_view' && ip ? /^\/deal\/([1-9]\d*)\/$/.exec(p)?.[1] : '';
-      if (!id || !Number.isSafeInteger(Number(id)) || !/^KR/i.test(d?._area ?? '') || !/^ko/i.test(d?.lang ?? '')) return;
-      const t = found.get(id) ?? { n: 0, who: new Set() };
-      t.n += 1;
-      t.who.add(shortMark(ip));
+      const go = n === 'outbound_click';
+      const id = !ip ? '' : go ? String(d?.item_id ?? '') : n === 'page_view' ? /^\/deal\/([1-9]\d*)\/$/.exec(p)?.[1] : '';
+      if (!/^[1-9]\d*$/.test(id ?? '') || !Number.isSafeInteger(Number(id)) || !/^KR/i.test(d?._area ?? '') || !/^ko/i.test(d?.lang ?? '')) return;
+      const t = found.get(id) ?? { n: 0, who: new Set(), went: new Set() };
+      if (!go) t.n += 1;
+      (go ? t.went : t.who).add(shortMark(ip));
       found.set(id, t);
     };
     for (const row of this.sql.exec('SELECT n, p, ip, d FROM ev WHERE id >= ? AND id < ?', a, z)) {
@@ -659,7 +670,7 @@ export class LogStore extends DurableObject {
         for (const [, n, p, , , d] of JSON.parse(lot.b)) add(n, p, lot.ip, d);
       } catch {}
     }
-    return Object.fromEntries([...found].map(([id, t]) => [id, [t.n, [...t.who]]]));
+    return Object.fromEntries([...found].map(([id, t]) => [id, [t.n, [...t.who], [...t.went]]]));
   }
 
   /** after 번 다음 로그부터 limit 건 (번호 오름차순) */

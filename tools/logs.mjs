@@ -844,6 +844,13 @@ export function computeStats(rows, opts = {}) {
       mark: pct((v) => v.marked),
     };
   };
+  /** 하루씩의 핵심 숫자 (조회 화면 맨 위). 방문이 없는 날은 n 이 0 */
+  const core = [...daily.keys()].map((day) => {
+    const a = joined.filter((v) => kstDay(v.start) === day);
+    const back = a.filter((v) => v.visitor === '재방문' || v.visitor === 'returning').length;
+    const known = a.filter((v) => v.visitor).length;
+    return { day, ...measure(a), back: known ? Math.round((back / known) * 100) : null };
+  });
   /** 방문을 한 기준으로 묶어 얼마나 제대로 봤는지 견준다 */
   const compare = (keyOf) => {
     const groups = new Map();
@@ -879,6 +886,7 @@ export function computeStats(rows, opts = {}) {
     totals,
     summary,
     quality,
+    core,
     visits: joined.length,
     channels: CHANNELS.map((key) => ({ key, n: channels.get(key) || 0 })),
     visitList: list
@@ -1036,8 +1044,12 @@ function startServer({ auto }) {
       if (req.method === 'GET' && url.pathname === '/stats') {
         const settings = loadSettings();
         const rows = loadRows();
-        const stats = computeStats(rows, { days: Number(url.searchParams.get('days')) || 7, myIps: settings.myIps, exclude: url.searchParams.get('exclude') === '1', noBots: url.searchParams.get('nobots') === '1' });
-        return json(res, { ...stats, local: { rows: rows.length, oldest: rows.length ? rows[0].ts : 0, keepDays }, sync: syncView(), myIps: settings.myIps });
+        const pick = { myIps: settings.myIps, exclude: url.searchParams.get('exclude') === '1', noBots: url.searchParams.get('nobots') === '1' };
+        const days = Number(url.searchParams.get('days')) || 7;
+        const stats = computeStats(rows, { ...pick, days });
+        // 맨 위의 핵심은 고른 기간과 상관없이 어제와 그 앞 이레를 견준다
+        const core = days >= 9 ? stats.core : computeStats(rows, { ...pick, days: 9 }).core;
+        return json(res, { ...stats, core: core.slice(-9), local: { rows: rows.length, oldest: rows.length ? rows[0].ts : 0, keepDays }, sync: syncView(), myIps: settings.myIps });
       }
       if (req.method === 'GET' && url.pathname === '/titles') {
         const out = {};
