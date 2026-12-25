@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import PickCards from '../../components/PickCards.astro';
+import DayTrio from '../../components/DayTrio.astro';
+import FillThree from '../../components/FillThree.astro';
 import GuideThree from '../../components/GuideThree.astro';
 import ShortList from '../../components/ShortList.astro';
 import PrizePics from '../../components/PrizePics.astro';
@@ -12,7 +13,7 @@ import { dailyPosts, dailyLabel, dailyListTitle, isRoundup, latestApptech, round
 import { pickThree, realAnswer, shortReward } from '../../lib/picks';
 import { splitReward } from '../../lib/prize';
 import { APPTECH_APPS, appOf, briefRow } from '../../lib/apptech';
-import { keepDot } from '../../lib/prizePic';
+import { keepDot, phoneName } from '../../lib/prizePic';
 import { dailyArt } from '../../lib/dailyArt';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 import { pageOg } from '../../lib/ogCard';
@@ -23,7 +24,7 @@ import '../../styles/phone/daily.css';
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
  * 맨 위에 그날의 대표 글(「○월 ○일 이벤트 정리」)을 큰 티켓으로 두고,
  * 그 아래에 추천 셋, 퀴즈 정답 셋, 날짜별 글을 둔다(PC). 이벤트 목록은 현황판(메인)이 맡는다.
- * 휴대폰(640px 미만)은 따로 그린다: 알약 줄(마감·신규·정답) → 추천 → 마감·새 이벤트·정답 세 건씩 → 가이드 셋.
+ * 휴대폰(640px 미만)은 따로 그린다: 고르는 줄(추천·마감·신규) → 티켓 한 장에 추천·마감·새 이벤트를 가로로 셋씩 → 정답 셋 → 가이드 셋.
  */
 const path = '/daily/';
 const dateLabel = formatMonthDay(BUILD_DATE);
@@ -56,13 +57,6 @@ const PICK_ICON = [
   '<circle cx="14" cy="9" r="4"/><path d="M7 23v-2.5a7 7 0 0 1 14 0V23H7ZM7.5 5.5a3.5 3.5 0 0 0 0 7M5 15a5 5 0 0 0-3 4.5V22h2m16.5-16.5a3.5 3.5 0 0 1 0 7M23 15a5 5 0 0 1 3 4.5V22h-2"/>',
   '<rect x="3" y="9" width="22" height="5" rx="1"/><path d="M5 14v10h18V14M14 9v15M14 9C9 9 6 8 6 5.5 6 4 7 3 8.5 3 11.5 3 13 6 14 9Zm0 0c5 0 8-1 8-3.5C22 4 21 3 19.5 3 16.5 3 15 6 14 9Z"/>',
 ];
-// 휴대폰 맨 위 알약: 오늘 숫자(현황판의 해당 조건으로 이동)
-const HEAD_STATS = [
-  { label: '신규', n: STATS.newToday, href: '/?f=new#filters' },
-  { label: '마감', n: STATS.today, href: '/?f=today#filters' },
-  { label: '정답', n: STATS.answers, href: '/?f=answer#filters' },
-];
-
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
 // 맨 위 「퀴즈 정답」: 앱마다 하나씩, 모자라면 이어서 세 개
 const app = latestApptech(posts);
@@ -79,7 +73,9 @@ const topQuiz = [...new Set([...firsts, ...answered])].slice(0, 3).map((q) => {
 const picks = pickThree(ACTIVE_ITEMS);
 const used = new Set(picks.map((p) => p.item.id));
 const three = (test: (it: EventItem) => boolean) => {
-  const list = ACTIVE_ITEMS.filter((it) => test(it) && !used.has(it.id)).sort(SORTERS.best).slice(0, 3);
+  // 이름이 두 줄 안에 들어가는 것을 앞에 둔다
+  const long = (it: EventItem) => Number(phoneName(splitReward(shortReward(it.reward)).name).length > 15);
+  const list = ACTIVE_ITEMS.filter((it) => test(it) && !used.has(it.id)).sort(SORTERS.best).sort((a, b) => long(a) - long(b)).slice(0, 3);
   for (const it of list) used.add(it.id);
   return list;
 };
@@ -126,14 +122,42 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
     <div class="daily-phone sm:hidden">
       <svg class="hidden" aria-hidden="true"><symbol id="dp-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></symbol></svg>
       <PrizePics items={[...picksMore.map((p) => p.item), ...closingMore, ...freshMore]} />
-      <nav class="dp-tabs" aria-label="오늘 한눈에">
-        {[1, 0, 2].map((i) => HEAD_STATS[i]).map((x) => <a href={x.href}>{x.label} {x.n}</a>)}
-      </nav>
-      <PickCards picks={picksMore} heading="오늘의 추천" />
-      <ShortList id="phone-closing" heading="오늘 끝나는 것" items={closingMore} moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
-      <ShortList id="phone-fresh" heading="새로 올라온 것" items={freshMore} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />
+      <div class="dp-tabs" role="group" aria-label="오늘 한눈에">
+        <button type="button" class="nav-on" aria-pressed="true">오늘의 추천</button>
+        <button type="button" aria-pressed="false" data-only="phone-closing" disabled={!closingMore.length}>마감 {STATS.today}</button>
+        <button type="button" aria-pressed="false" data-only="phone-fresh" disabled={!freshMore.length}>신규 {STATS.newToday}</button>
+      </div>
+      <div class="dp-sheet">
+        <DayTrio id="picks" heading="오늘의 추천" items={picksMore} />
+        <DayTrio id="phone-closing" heading="오늘 끝나는 것" items={closingMore.map((item) => ({ item }))} moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
+        <DayTrio id="phone-fresh" heading="새로 올라온 것" items={freshMore.map((item) => ({ item }))} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />
+      </div>
+      <script is:inline>
+        // 「마감」「신규」: 같은 티켓 자리에서 그 묶음만 아홉 개까지 보인다. 높이를 그대로 두어 아래가 움직이지 않는다
+        (function () {
+          var sheet = document.currentScript.previousElementSibling, tabs = sheet.previousElementSibling;
+          tabs.addEventListener('click', function (e) {
+            var tab = e.target.closest('button');
+            if (!tab || tab.classList.contains('nav-on')) return;
+            var only = tab.dataset.only;
+            if (!sheet.hasAttribute('data-one')) sheet.style.minHeight = sheet.offsetHeight + 'px';
+            tabs.querySelectorAll('button').forEach(function (b) {
+              b.classList.toggle('nav-on', b === tab);
+              b.setAttribute('aria-pressed', String(b === tab));
+            });
+            sheet.toggleAttribute('data-one', !!only);
+            sheet.querySelectorAll('.dp-trio').forEach(function (box) {
+              var sec = box.closest('section'), on = sec.dataset.trackSection === 'daily-' + only;
+              sec.toggleAttribute('data-on', on);
+              if (on) box.dataset.show = '9'; else delete box.dataset.show;
+              fillThree(box);
+            });
+            if (!only) sheet.style.minHeight = '';
+          });
+        })();
+      </script>
       <div>
-        <ShortList id="phone-quiz" heading="퀴즈 정답" items={quizMore} moreHref="/events/quiz/" moreLabel={`${STATS.answers}건 전체`} answers />
+        <ShortList id="phone-quiz" heading="퀴즈 정답" items={quizMore} moreHref="/events/quiz/" moreLabel={`${STATS.answers}건 전체`} />
         <a href="/quiz/" class="dp-row" data-track-section="daily-quiz-entry" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기">토스·캐시워크 앱테크 퀴즈 정답<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dp-go" /></svg></a>
       </div>
     </div>
@@ -213,18 +237,19 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
           <h2 id="picks-heading">오늘의 추천</h2>
           <a href="/" class="daily-more"><strong>{STATS.total.toLocaleString('ko-KR')}건</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
         </div>
-        <ol class="daily-picks">
-          {picks.map(({ item, label }, i) => {
+        <ol class="daily-picks" data-wide>
+          {picksMore.map(({ item, label }, i) => {
             const part = splitReward(shortReward(item.reward));
             return (
-              <li data-deadline={item.deadline} data-today={item.deadline === BUILD_DATE ? '' : undefined}>
-                <p><i class="ec-tile" aria-hidden="true"><svg viewBox="0 0 28 28" set:html={PICK_ICON[i]} /></i>{label}<span data-dday="long">{item.deadline === BUILD_DATE ? '오늘 마감' : ddayLabel(item.deadline, BUILD_DATE)}</span></p>
+              <li data-id={item.id} data-deadline={item.deadline} hidden={i >= 3} data-today={item.deadline === BUILD_DATE ? '' : undefined}>
+                <p><i class="ec-tile" aria-hidden="true"><svg viewBox="0 0 28 28" set:html={PICK_ICON[i % 3]} /></i>{label}<span data-dday="long">{item.deadline === BUILD_DATE ? '오늘 마감' : ddayLabel(item.deadline, BUILD_DATE)}</span></p>
                 <h3><a href={`/deal/${item.id}/`}>{part.name}</a></h3>
                 <p class="daily-by"><span>{item.org || item.title}</span>{part.people && <b>{part.people}</b>}<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></p>
               </li>
             );
           })}
         </ol>
+        <FillThree />
       </section>
 
       {

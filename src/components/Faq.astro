@@ -4,8 +4,12 @@ interface Props {
   items: { q: string; a: string }[];
   heading?: string;
   id?: string;
+  /** 넓은 화면에서 반씩 나눠 두 줄로 놓는다. 줄마다 따로 움직여, 하나를 펼쳐도 옆 줄이 비지 않는다 */
+  split?: boolean;
 }
-const { items, heading = '자주 묻는 질문', id = 'faq-heading' } = Astro.props;
+const { items, heading = '자주 묻는 질문', id = 'faq-heading', split = false } = Astro.props;
+const half = Math.ceil(items.length / 2);
+const cols = split ? [items.slice(0, half), items.slice(half)] : [items];
 ---
 
 {
@@ -13,7 +17,8 @@ const { items, heading = '자주 묻는 질문', id = 'faq-heading' } = Astro.pr
     <section class="faq" aria-labelledby={id}>
       <h2 id={id} class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">{heading}</h2>
       <div class="mt-3 divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white">
-        {items.map((f) => (
+        {cols.map((col) => {
+          const list = col.map((f) => (
           <details class="group">
             <summary class="flex min-h-[52px] items-center justify-between gap-3 px-4 py-4 text-left text-[15px] font-semibold text-slate-800 transition-colors hover:bg-slate-50 group-open:bg-slate-50/70 sm:px-5">
               <span><span class="mr-2 text-emerald-600">Q.</span>{f.q}</span>
@@ -21,7 +26,9 @@ const { items, heading = '자주 묻는 질문', id = 'faq-heading' } = Astro.pr
             </summary>
             <p class="px-4 pb-4 pl-9 pt-1 text-sm leading-relaxed text-slate-600 sm:px-5 sm:pl-10">{f.a}</p>
           </details>
-        ))}
+          ));
+          return split ? <div class="divide-y divide-slate-200">{list}</div> : list;
+        })}
       </div>
     </section>
   )

@@ -101,8 +101,8 @@
   .deal-acts > .deal-join { border-color: var(--brand); background: var(--brand); color: var(--paper); }
   .deal-acts > .deal-join:hover { border-color: var(--ink); background: var(--ink); }
   .deal-acts button svg { width: 19px; height: 19px; }
-  .deal-acts [data-save-for] { flex: none; width: 88px; }
-  .deal-acts [data-done-for] { flex: none; width: 102px; }
+  .deal-acts [data-save-for] { flex: none; width: 96px; }
+  .deal-acts [data-done-for] { flex: none; width: 96px; }
   .deal-acts [data-save-for][aria-pressed='true'] { color: var(--brand); }
   .deal-acts [data-save-for][aria-pressed='true'] svg { fill: currentColor; }
   .deal-acts [data-done-for][aria-pressed='true'] { border-color: var(--done); background: none; color: var(--done); }
@@ -157,8 +157,8 @@
   .deal-acts .deal-btn { gap: 4px; height: 46px; padding: 0 6px; font-size: 13px; }
   .deal-acts > .deal-btn { font-size: 14px; }
   .deal-acts .deal-btn svg { width: 16px; height: 16px; }
-  .deal-acts [data-save-for] { width: 64px; }
-  .deal-acts [data-done-for] { width: 76px; }
+  .deal-acts [data-save-for] { width: 70px; }
+  .deal-acts [data-done-for] { width: 70px; }
 }
 /* 태블릿보다 좁으면 쿠폰 아래에 줄과 단추를 놓는다 */
 @media (640px <= width < 740px) {

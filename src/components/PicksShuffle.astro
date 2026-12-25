@@ -10,13 +10,14 @@
     var me = document.currentScript;
     var list = me.previousElementSibling;
     me.remove();
-    var phone = matchMedia('(width < 640px)').matches, gone = [];
-    // 폰: 완료한 추천 대신 남은 것을 앞에 둔다
-    try { if (phone) gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
+    var gone = [];
+    // 완료한 추천 대신 남은 것을 앞에 둔다
+    try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
     var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
     var groups = {};
     [].forEach.call(list.children, function (li) {
-      if (li.dataset.deadline < today || gone.indexOf(Number(li.dataset.pick)) >= 0) li.hidden = true;
+      if (gone.indexOf(Number(li.dataset.pick)) >= 0) li.dataset.gone = '';
+      if (li.dataset.deadline < today || 'gone' in li.dataset) li.hidden = true;
       var kind = li.dataset.kind;
       if (/ 끝나요$/.test(kind)) {
         kind = '끝';

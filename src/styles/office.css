@@ -200,7 +200,7 @@
 
 /* ── PC 메인: 추천 한 줄 / 왼쪽 메뉴 | 표 ── */
 @media (width >= 1024px) {
-  html[data-office] body > header > div > div:first-child { height: 58px; gap: 24px; }
+  html[data-office] body > header > div > div:first-child { gap: 24px; }
   html[data-office] body > header nav { gap: 26px; }
   html[data-office] body > header nav a { font-size: 15px; font-weight: 600; }
   html[data-office] #home-board { grid-template: 'picks picks' auto 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 16px; }

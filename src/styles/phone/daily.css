@@ -1,4 +1,4 @@
-/* 폰의 「오늘의 정리」 — 알약 줄 · 추천 · 마감 · 새 이벤트 · 퀴즈 정답 · 가이드 */
+/* 폰의 「오늘의 정리」 — 고르는 줄 · 추천·마감·새 이벤트를 담은 티켓 한 장 · 퀴즈 정답 · 가이드 */
 @media (width < 640px) {
   .daily-phone { margin-top: 8px; }
   .daily-phone section { margin-top: 18px; }
@@ -6,19 +6,31 @@
   .dp-head { display: flex; align-items: center; min-height: 44px; padding: 0 4px; color: var(--color-slate-900); font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
   .dp-more { display: inline-flex; align-items: center; gap: 2px; min-height: 44px; padding-left: 12px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; }
   :is(.dp-more, .dp-row) svg { flex: none; width: 17px; height: 17px; }
-  .dp-cards { display: grid; gap: 10px; }
 
-  /* 맨 위 줄 — 다른 화면과 같은 자리, 같은 높이(61~105px). 상자 없이 글자 아래에 굵은 색 줄: 마감 살구 · 신규 노랑 · 정답 민트 */
+  /* 맨 위 줄 — 다른 화면과 같은 자리, 같은 높이, 같은 밑줄 (styles/phone/frame.css) */
   .dp-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
-  .dp-tabs a { display: flex; align-items: center; justify-content: center; min-height: 44px; text-decoration: underline 9px #ffbc9d; text-decoration-skip-ink: none; text-underline-offset: -4px; color: var(--color-slate-900); font-size: 15.5px; font-weight: 680; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .dp-tabs a:nth-child(2) { text-decoration-color: #ffdb70; }
-  .dp-tabs a:nth-child(3) { text-decoration-color: #99e5c3; }
-  .dp-tabs + section { margin-top: 0; }
+  .dp-tabs button { display: flex; align-items: center; justify-content: center; min-height: 44px; color: var(--color-slate-900); font-size: 15.5px; font-weight: 680; letter-spacing: -0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .dp-tabs button:disabled { opacity: 0.4; }
 
-  /* 「오늘 끝나는 것」은 모두 오늘 마감이라 날을 다시 적지 않는다 */
-  [data-track-section='daily-phone-closing'] .ec-when,
-  [data-track-section='daily-phone-closing'] .ec-how b::before { display: none; }
-  [data-track-section='daily-phone-closing'] .ec-how { grid-column: 2 / 4; }
+  /* 티켓 한 장 — 묶음 셋을 절취선과 양옆 홈으로 나눈다. 제목 아래의 굵은 색 줄: 추천 노랑 · 마감 살구 · 신규 민트 */
+  .dp-sheet { display: flex; flex-direction: column; margin-top: 8px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .dp-sheet > section { --mark: #ffdb70; position: relative; margin: 0; padding: 7px 8px 12px; }
+  .dp-sheet > section:nth-of-type(2) { --mark: #ffbc9d; }
+  .dp-sheet > section:nth-of-type(3) { --mark: #99e5c3; }
+  .dp-sheet .dp-top { height: 34px; padding: 0 6px 0 8px; }
+  .dp-sheet .dp-head { min-height: 0; padding: 0; font-size: 17px; }
+  .dp-sheet .dp-head span { background: linear-gradient(var(--mark) 0 0) 0 90% / 100% 9px no-repeat; }
+  .dp-sheet > section:not([hidden]) ~ section { background: radial-gradient(circle at 0 0, var(--color-slate-100) 6.5px, transparent 7px), radial-gradient(circle at 100% 0, var(--color-slate-100) 6.5px, transparent 7px), repeating-linear-gradient(90deg, var(--color-slate-300) 0 4px, transparent 4px 8px) 14px 0 / calc(100% - 28px) 1px no-repeat; }
+  .dp-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dp-trio a { display: flex; flex-direction: column; align-items: center; height: 100%; padding: 5px 4px 0; color: var(--color-slate-900); text-align: center; }
+  .dp-trio svg { flex: none; width: 52px; height: 52px; margin-bottom: 4px; }
+  .dp-trio small { color: var(--brand-ink); font-size: 13px; font-weight: 600; line-height: 18px; letter-spacing: -0.04em; white-space: nowrap; }
+  /* 이름이 한 줄이어도 두 줄 자리를 둬 아래 자리가 늘 같다 */
+  .dp-trio b { display: -webkit-box; min-height: 38px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(13.5px, 3.8vw, 15px); font-weight: 720; line-height: 19px; letter-spacing: -0.05em; text-wrap: balance; word-break: keep-all; }
+  /* 한 묶음만 볼 때 */
+  .dp-sheet[data-one] > section:not([data-on]) { display: none; }
+  .dp-sheet[data-one] > section[data-on] { display: flex; flex: 1; flex-direction: column; background: none; }
+  .dp-sheet[data-one] .dp-trio { flex: 1; grid-template-rows: repeat(3, 1fr); }
 
   .dp-paper { padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .dp-answer { position: relative; padding: 13px 0; }

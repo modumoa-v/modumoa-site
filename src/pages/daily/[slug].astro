@@ -85,8 +85,10 @@ const freshClosed = fresh.filter(isClosed).length;
 const rows = kind === 'quiz-answers' ? events : fresh;
 const rowsClosed = rows.filter(isClosed).length;
 const listLabel = kind === 'quiz-answers' ? '정답 목록' : fresh.length < events.length ? '다른 이벤트' : '이벤트 목록';
-// 옆 칸에 보여 줄 다른 글 (최신순)
-const others = (await dailyPosts()).filter((p) => p.id !== post.id).slice(0, 5);
+// 옆 칸에 보여 줄 다른 글: 최근 이틀치만 (「오늘의 정리」의 날짜별 글과 같다)
+const recent = await dailyPosts();
+const lastTwo = [...new Set(recent.map((p) => p.data.date))].slice(0, 2);
+const others = recent.filter((p) => p.id !== post.id && lastTwo.includes(p.data.date));
 
 const trail = [
   { name: '홈', path: '/' },

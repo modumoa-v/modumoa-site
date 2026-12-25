@@ -449,7 +449,7 @@ const LEVEL_HELP: Record<string, string> = {
           // 폰과, PC 에서 「숨기기」를 켜 둔 방문자: 숨길 줄이 잠깐 보였다 빠지지 않게 여기서 미리 뺀다
           var ids = function (k) { return JSON.parse(localStorage.getItem('modumoa:' + k + ':v1') || '[]').map(Number); };
           try {
-            if (!pc || localStorage.getItem('modumoa:hideDone:v1') === '1') gone = ids('done');
+            if (!pc || localStorage.getItem('modumoa:hideDone:v1') !== '0') gone = ids('done');
             if (wide && localStorage.getItem('modumoa:hideSaved:v1') === '1') gone = gone.concat(ids('saved'));
           } catch (e) {}
           live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
@@ -525,7 +525,7 @@ const LEVEL_HELP: Record<string, string> = {
 
   <div class="home-faq mx-auto mt-12 max-w-site px-4 sm:px-6">
     <AdSlot placement="bottom" class="mb-10" />
-    <Faq items={FAQ} />
+    <Faq items={FAQ} split />
   </div>
 </BaseLayout>
 
@@ -735,15 +735,20 @@ const LEVEL_HELP: Record<string, string> = {
     if (['복잡', '무로그인'].includes(params.get('lv') || '')) sel.lv = params.get('lv')!;
     // 검색어는 주소에 남기지 않고 방문 기록 항목(history.state)에만 둔다 — 상세를 보고 돌아오면 되살아난다
     let query = params.get('q') ?? (history.state?.q as string | undefined) ?? searchInput?.value ?? '';
-    let hideDone = readFlag(HIDE_DONE_KEY);
+    // 「완료 숨기기」는 처음부터 켜져 있다. 끈 사람만 끈 채로 둔다
+    const readHideDone = () => readText(HIDE_DONE_KEY) !== '0';
+    let hideDone = readHideDone();
     let hideSaved = readFlag(HIDE_SAVED_KEY);
+    // 숨길 것: 이 화면을 열 때(또는 돌아왔을 때) 이미 완료·찜해 둔 것. 보는 동안 누른 줄은 제자리에 남아 있다가 다음에 열 때 빠진다
+    let oldDone = readSet(DONE_KEY);
+    let oldSaved = readSet(SAVED_KEY);
     /** 「완료 숨기기」는 PC·태블릿에만 있다. 폰에서는 완료하면 언제나 목록에서 빠진다. 「찜 숨기기」는 PC 에만 있다 */
-    const noDone = () => hideDone && !narrow.matches;
+    const noDone = () => hideDone && oldDone.size > 0 && !narrow.matches;
     const noSaved = () => hideSaved && wide.matches;
     const hiding = () => noDone() || noSaved();
     const showAll = () => {
       if (!hiding()) return;
-      writeFlag(HIDE_DONE_KEY, (hideDone = false));
+      hideDone = false; // 이번에만 다 보인다
       writeFlag(HIDE_SAVED_KEY, (hideSaved = false));
     };
     // 기준값(선택지·기본값)은 서버가 data-* 로 내려 준다 (src/lib/ui.ts)
@@ -905,7 +910,7 @@ const LEVEL_HELP: Record<string, string> = {
         // 이름은 상세필터 칩의 것을 먼저 쓴다 (휴대폰 빠른 칩은 「신규」처럼 줄여 적는다)
         const chipsOf = (f: Facet) => chipEls.filter((b) => b.dataset.facet === f && b.dataset.value === sel[f]);
         const labelOf = (f: Facet) => (chipsOf(f).find((b) => detailBox?.contains(b)) || chipsOf(f)[0])?.dataset.label || sel[f] || '';
-        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : []), ...(noDone() && !wide.matches ? [{ key: 'done', text: '완료 숨김' }] : [])];
+        const items = [...picked.map((f) => ({ key: f as string, text: labelOf(f) })), ...(query.trim() ? [{ key: 'q', text: `검색: ${query.trim()}` }] : [])];
         // 빠른 단추만 켰을 때는 칸 자체가 켜져 보이므로 이 줄을 띄우지 않는다 (목록이 밀려 내려가지 않게)
         // 휴대폰에서 상세필터(검색창)를 열어 둔 동안에는 검색어를 되풀이하지 않는다 (입력 중인 검색창이 밀려 내려가지 않게)
         const typing = narrow.matches && detailBox?.dataset.open === 'true';
@@ -929,8 +934,7 @@ const LEVEL_HELP: Record<string, string> = {
       }
       // 상세 필터 안에서만 보이는 조건(빠른 줄에 칩이 없는 것)을 고른 수
       if (detailCount) {
-        // 태블릿은 「완료 숨김」도 상세필터 안에 있으므로 함께 센다
-        const n = picked.filter((f) => !chipEls.some((b) => isQuick(b) && b.dataset.facet === f && b.dataset.value === sel[f])).length + (noDone() && !wide.matches ? 1 : 0);
+        const n = picked.filter((f) => !chipEls.some((b) => isQuick(b) && b.dataset.facet === f && b.dataset.value === sel[f])).length;
         for (const el of [detailCount, detailCountM]) {
           if (!el) continue;
           el.hidden = n === 0;
@@ -944,7 +948,7 @@ const LEVEL_HELP: Record<string, string> = {
         b.setAttribute('aria-pressed', String(hideDone));
       }
       if (hideToggle && hideCount) {
-        const n = Number(hideDone) + Number(hideSaved);
+        const n = Number(hideDone && oldDone.size > 0) + Number(hideSaved);
         hideCount.hidden = n === 0;
         hideCount.textContent = n ? String(n) : '';
         hideToggle.dataset.active = String(n > 0);
@@ -1004,7 +1008,7 @@ const LEVEL_HELP: Record<string, string> = {
       for (const card of cards) {
         const i = info(card);
         if (i.deadline < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
-        if ((noDone() && done.has(i.id)) || (noSaved() && saved.has(i.id))) continue;
+        if ((noDone() && oldDone.has(i.id)) || (noSaved() && oldSaved.has(i.id))) continue;
         if (terms.length && !terms.every((t) => i.hay.includes(t))) continue;
         // 고른 조건 중 이 카드가 못 맞춘 줄
         let missed: Facet | '' = '';
@@ -1035,7 +1039,7 @@ const LEVEL_HELP: Record<string, string> = {
       // 마감이 지난 추천은 뺀다. 좁은 화면에서는 조건 없이 볼 때만 두고, 완료해서 목록에서 뺀 이벤트의 줄도 뺀다
       if (picksEl) {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];
-        for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || ((narrow.matches || (!wide.matches && hideDone)) && done.has(Number(li.dataset.pick)));
+        for (const li of lines) li.hidden = (li.dataset.deadline || '') < today || (narrow.matches ? done.has(Number(li.dataset.pick)) : 'gone' in li.dataset);
         if (narrow.matches) fillPicks();
         // 넓은 화면에서는 늘 둔다 — 사라지면 누른 단추와 목록이 위로 튄다
         picksEl.hidden = !wide.matches && (picked.length > 0 || terms.length > 0 || (narrow.matches ? lines.slice(0, 3) : lines).every((li) => li.hidden));
@@ -1295,6 +1299,7 @@ const LEVEL_HELP: Record<string, string> = {
       b.addEventListener('click', () => {
         hideDone = !hideDone;
         writeFlag(HIDE_DONE_KEY, hideDone);
+        oldDone = readSet(DONE_KEY);
         update();
       });
     }
@@ -1331,6 +1336,8 @@ const LEVEL_HELP: Record<string, string> = {
       b?.addEventListener('change', () => {
         writeFlag(HIDE_DONE_KEY, (hideDone = hideDoneBox!.checked));
         writeFlag(HIDE_SAVED_KEY, (hideSaved = hideSavedBox!.checked));
+        oldDone = readSet(DONE_KEY);
+        oldSaved = readSet(SAVED_KEY);
         update();
       });
     }
@@ -1369,9 +1376,6 @@ const LEVEL_HELP: Record<string, string> = {
       if (key === 'q') {
         query = '';
         if (searchInput) searchInput.value = '';
-      } else if (key === 'done') {
-        hideDone = false;
-        writeFlag(HIDE_DONE_KEY, false);
       } else delete sel[key as Facet];
       update();
     });
@@ -1427,23 +1431,32 @@ const LEVEL_HELP: Record<string, string> = {
       done = readSet(DONE_KEY);
       saved = readSet(SAVED_KEY);
       if (narrow.matches && done.size !== had) glide(grid!, apply);
-      else if (hiding()) apply();
+    });
+    // 떠날 때 미리 정리해 둔다 — 뒤로 가기로 돌아왔을 때 누른 줄이 눈앞에서 빠지지 않게
+    window.addEventListener('pagehide', (e) => {
+      if (!e.persisted || narrow.matches || (oldDone.size === done.size && oldSaved.size === saved.size)) return;
+      oldDone = done;
+      oldSaved = saved;
+      syncChips();
+      apply();
     });
     // 브라우저가 통째로 보관해 둔 화면으로 돌아왔을 때: 그 사이 완료한 것과 바뀐 날짜를 반영한다
     window.addEventListener('pageshow', (e) => {
       if (!e.persisted) return;
-      done = readSet(DONE_KEY);
-      saved = readSet(SAVED_KEY);
+      done = oldDone = readSet(DONE_KEY);
+      saved = oldSaved = readSet(SAVED_KEY);
+      syncChips();
       apply();
       syncAll(grid!); // 자정을 넘겼으면 남은 날도 다시 적는다
     });
     window.addEventListener('storage', (e) => {
       if (e.key === DONE_KEY || e.key === SAVED_KEY) {
-        done = readSet(DONE_KEY);
-        saved = readSet(SAVED_KEY);
+        done = oldDone = readSet(DONE_KEY);
+        saved = oldSaved = readSet(SAVED_KEY);
+        syncChips();
         apply();
       } else if (e.key === HIDE_DONE_KEY || e.key === HIDE_SAVED_KEY) {
-        hideDone = readFlag(HIDE_DONE_KEY);
+        hideDone = readHideDone();
         hideSaved = readFlag(HIDE_SAVED_KEY);
         syncChips();
         apply();

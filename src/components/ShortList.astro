@@ -1,11 +1,10 @@
 ---
-import EventCard from './EventCard.astro';
 import type { EventItem } from '../lib/events';
 import { phoneOrg } from '../lib/prizePic';
 import { realAnswer } from '../lib/picks';
 import FillThree from './FillThree.astro';
 
-/** 폰 「오늘의 정리」의 짧은 목록. 이벤트는 티켓으로, 퀴즈는 주최와 정답만 적는다 (모양은 styles/phone/daily.css) */
+/** 폰 「오늘의 정리」의 퀴즈 정답. 주최와 정답만 적는다 (모양은 styles/phone/daily.css) */
 interface Props {
   id: string;
   heading: string;
@@ -13,9 +12,8 @@ interface Props {
   moreHref: string;
   /** 「더 보기」를 읽어 줄 때의 말 */
   moreLabel: string;
-  answers?: boolean;
 }
-const { id, heading, items, moreHref, moreLabel, answers = false } = Astro.props;
+const { id, heading, items, moreHref, moreLabel } = Astro.props;
 ---
 
 {
@@ -25,20 +23,14 @@ const { id, heading, items, moreHref, moreLabel, answers = false } = Astro.props
         <h2 id={`${id}-heading`} class="dp-head">{heading}</h2>
         <a href={moreHref} aria-label={`${heading} ${moreLabel}`} class="dp-more">더 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dp-go" /></svg></a>
       </div>
-      {answers ? (
-        <ol class="dp-paper">
-          {items.map((it, i) => (
-            <li class="dp-answer" data-id={it.id} data-deadline={it.deadline} hidden={i >= 3}>
-              <h3><a href={`/deal/${it.id}/`} aria-label={it.title}>{phoneOrg(it.org) || it.title}</a></h3>
-              <p><span class="sr-only">정답 </span>{realAnswer(it)}</p>
-            </li>
-          ))}
-        </ol>
-      ) : (
-        <div class="dp-cards">
-          {items.map((it, i) => <EventCard item={it} hidden={i >= 3} />)}
-        </div>
-      )}
+      <ol class="dp-paper">
+        {items.map((it, i) => (
+          <li class="dp-answer" data-id={it.id} data-deadline={it.deadline} hidden={i >= 3}>
+            <h3><a href={`/deal/${it.id}/`} aria-label={it.title}>{phoneOrg(it.org) || it.title}</a></h3>
+            <p><span class="sr-only">정답 </span>{realAnswer(it)}</p>
+          </li>
+        ))}
+      </ol>
       <FillThree />
     </section>
   )

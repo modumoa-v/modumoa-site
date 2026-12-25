@@ -1,7 +1,7 @@
 ---
 /**
- * 폰: 바로 앞 목록에서 완료했거나 마감이 지난 것을 빼고 다음 후보로 세 자리를 채운다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다.
- * 목록에는 세 건보다 넉넉히 담아 두고 넷째부터는 hidden 으로 내보낸다. 이 화면에서 완료를 눌렀을 때도 같은 일을 한다.
+ * 폰(목록에 data-wide 가 있으면 모든 폭): 바로 앞 목록에서 완료했거나 마감이 지난 것을 빼고 다음 후보로 세 자리를 채운다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다.
+ * 목록에는 세 건보다 넉넉히 담아 두고 넷째부터는 hidden 으로 내보낸다. 더 보일 때는 목록의 data-show 에 몇 건인지 적는다. 이 화면에서 완료를 눌렀을 때도 같은 일을 한다.
  */
 ---
 
@@ -10,7 +10,7 @@
     var me = document.currentScript, box = me.previousElementSibling;
     me.remove();
     window.fillThree = window.fillThree || function (box) {
-      if (!matchMedia('(width < 640px)').matches) return;
+      if (!('wide' in box.dataset) && !matchMedia('(width < 640px)').matches) return;
       var gone = [], today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
       try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
       var all = (box.fillAll = box.fillAll || [].slice.call(box.children)), out = [];
@@ -20,7 +20,7 @@
         return fine;
       });
       ok.concat(out).forEach(function (el, i) {
-        el.hidden = i >= 3 || i >= ok.length;
+        el.hidden = i >= (Number(box.dataset.show) || 3) || i >= ok.length;
         if (box.children[i] !== el) box.insertBefore(el, box.children[i] || null);
       });
       box.closest('section').hidden = !ok.length;
@@ -33,7 +33,7 @@
   import { glide, isPhone } from '../scripts/glide';
   import { CHANGE_EVENT, DONE_KEY, readSet } from '../scripts/store';
   const fill = (window as unknown as { fillThree: (box: HTMLElement) => void }).fillThree;
-  const boxes = document.querySelectorAll<HTMLElement>('[data-fill]');
+  const boxes = document.querySelectorAll<HTMLElement>('[data-fill]:not([data-wide])'); // data-wide 는 열 때만 채운다
   let had = [...readSet(DONE_KEY)].join();
   const again = (soft: boolean) => {
     const now = [...readSet(DONE_KEY)].join();

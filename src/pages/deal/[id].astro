@@ -4,6 +4,7 @@ import '../../styles/phone/deal.css';
 import { dealDescription, dealTitle } from '../../lib/deal-seo';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import EventCard from '../../components/EventCard.astro';
+import FillThree from '../../components/FillThree.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -54,7 +55,7 @@ const hub = primaryHub(item);
 // 정답이 없는 퀴즈의 경로·안내에 「퀴즈 정답」이라고 적지 않는다
 const hubLabel = hub?.slug === 'quiz' && !answer ? '퀴즈' : (hub?.label ?? '');
 // 4칸이면 4장, 3칸(또는 폰의 한 줄)이면 3장만 보여 빈칸이 남지 않게 한다
-const related = similarItems(item, 4);
+const related = similarItems(item, 7); // 네 건을 보이고, 나머지는 완료한 것 대신 채운다
 
 // 이 이벤트에 맞는 가이드 한 줄. 응모하고 돌아오면 같은 자리가 당첨 확인 안내로 바뀐다
 const has = (...tags: string[]) => tags.some((t) => item.tags.includes(t));
@@ -225,9 +226,10 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
               <h2 id="related-heading" class="text-lg font-extrabold tracking-tight text-slate-900">{closed ? <><span class="max-sm:hidden">지금 참여할 수 있는 비슷한 이벤트</span><span class="sm:hidden">비슷한 이벤트</span></> : '비슷한 이벤트'}</h2>
               <a href={hub ? hubHref(hub.slug) : '/events/all/'} class="shrink-0 inline-flex min-h-8 items-center whitespace-nowrap text-[13px] font-semibold text-emerald-700 hover:underline"><span>{hub ? `${hubLabel} 전체` : '전체'} 보기</span><svg class="deal-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
             </div>
-            <div class="deal-list grid gap-4 max-sm:[&>:nth-child(4)]:hidden!">
-              {related.map((it) => <EventCard item={it} />)}
+            <div class="deal-list grid gap-4 max-sm:[&>:nth-child(4)]:hidden!" data-wide data-show="4">
+              {related.map((it, i) => <EventCard item={it} hidden={i >= 4} />)}
             </div>
+            <FillThree />
           </section>
         )
       }
