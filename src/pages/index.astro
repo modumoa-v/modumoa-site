@@ -788,22 +788,30 @@ const LEVEL_HELP: Record<string, string> = {
     }
     prepare(cards);
 
-    /** 첫 화면에 없는 나머지 카드를 한 번만 불러온다 */
+    /** 첫 화면에 없는 나머지 카드를 한 번만 불러온다. 천 장을 한꺼번에 읽으면 그동안 화면이 멈추므로 스무 장씩 나눠 읽고, 기다리는 사람이 있으면(rush) 쉬지 않고 읽는다 */
     let restPromise: Promise<void> | null = null;
-    function ensureAll(): Promise<void> {
+    let rush = false;
+    const breath = () => new Promise<void>((r) => (typeof window.requestIdleCallback === 'function' ? window.requestIdleCallback(() => r(), { timeout: 100 }) : setTimeout(r, 16)));
+    function ensureAll(now = true): Promise<void> {
+      if (now) rush = true;
       const url = grid!.dataset.restUrl;
       if (!url) return Promise.resolve();
       if (!restPromise) {
         restPromise = fetch(url)
           .then((r) => (r.ok ? r.text() : Promise.reject(new Error(String(r.status)))))
-          .then((html) => {
-            const tpl = document.createElement('template');
-            tpl.innerHTML = html;
-            const fresh = Array.from(tpl.content.querySelectorAll<HTMLElement>('.event-card'));
+          .then(async (html) => {
             // 문서에는 붙이지 않는다 — 보여 줄 차례가 된 카드만 apply() 가 붙인다
             const had = new Set(cards.map((c) => c.dataset.id));
-            const added = fresh.filter((c) => !had.has(c.dataset.id));
-            prepare(added);
+            const added: HTMLElement[] = [];
+            const parts = html.split(/(?=<article )/);
+            for (let i = 0; i < parts.length; i += 20) {
+              if (i && !rush) await breath();
+              const tpl = document.createElement('template');
+              tpl.innerHTML = parts.slice(i, i + 20).join('');
+              const fresh = Array.from(tpl.content.querySelectorAll<HTMLElement>('.event-card')).filter((c) => !had.has(c.dataset.id));
+              prepare(fresh);
+              added.push(...fresh);
+            }
             cards = cards.concat(added);
             // 배포가 바뀌는 사이에 받아 수가 다르면 받은 것을 전부로 본다 (「불러오는 중」으로 멈추지 않게)
             delete grid!.dataset.restUrl;
@@ -1063,7 +1071,9 @@ const LEVEL_HELP: Record<string, string> = {
       if (titleCount && !loading) titleCount.textContent = knownTotal.toLocaleString('ko-KR');
       if (doneCount) doneCount.textContent = loading ? '…' : knownTotal.toLocaleString('ko-KR');
       if (totalEl) totalEl.hidden = !filtering;
-      if (!loading && canSort && (loaded || restFailed || limit <= cards.length)) delete document.documentElement.dataset.filterWait;
+      // 「오늘 마감」은 건수를 미리 알아도 보여 줄 만큼 카드가 모일 때까지 기다린다 — 몇 장만 보였다가 「더 보기」가 밀려나지 않게
+      const enough = filtering ? matched.length >= Math.min(limit, knownTotal - skipped) : limit <= cards.length;
+      if (!loading && canSort && (loaded || restFailed || enough)) delete document.documentElement.dataset.filterWait;
       if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading || few;
       // 다 받지 못했으면 「없다」고 하지 않는다
       const partial = restFailed && !loaded;
@@ -1361,13 +1371,13 @@ const LEVEL_HELP: Record<string, string> = {
     apply();
     document.getElementById('done-out')?.remove();
     restoreSpot();
-    const warm = () => ensureAll().then(() => {
+    const warm = (now = true) => ensureAll(now).then(() => {
       apply();
       restoreSpot();
       markNew();
     });
     if (FACETS.some((f) => sel[f]) || query || hiding() || grid.hasAttribute('data-loading') || limit > cards.length || sortKey !== SERVER_SORT || kstToday().iso !== newDate) warm();
-    else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warm, { timeout: 2500 });
-    else setTimeout(warm, 1200);
+    else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => warm(false), { timeout: 2500 });
+    else setTimeout(() => warm(false), 1200);
   }
 </script>

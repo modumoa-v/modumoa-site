@@ -354,6 +354,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
               };
               go();
               window.addEventListener('load', go, { once: true });
+              // 그 사이 손을 댔으면 다시 옮기지 않는다
+              ['touchstart', 'wheel', 'pointerdown', 'keydown'].forEach(function (t) { window.addEventListener(t, function () { window.removeEventListener('load', go); }, { once: true, passive: true }); });
             }
           }
         } catch (e) {}
