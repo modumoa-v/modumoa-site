@@ -1,5 +1,9 @@
 /* 계산기 화면(연봉 · 이자 · 육아휴직 · 출산) — PC 전용. 왼쪽 넣는 칸, 오른쪽 결과 티켓, 그 아래 표 하나, 나머지는 접힌 줄 */
 @media (width >= 640px) {
+  /* 「공유」는 제목 줄의 오른쪽 끝 */
+  .calc-page > nav:has(.page-share) { position: relative; }
+  .calc-page > nav .page-share { position: absolute; top: 52px; right: 0; margin: 0; }
+  .calc-page > h1 { padding-right: 96px; }
   .calc-board {
     display: grid;
     grid-template: 'in' auto 'res' auto 'tbl' auto 'side' auto 'how' auto 'faq' auto 'link' auto 'off' auto 'sup' auto 'ad' auto / minmax(0, 1fr);
