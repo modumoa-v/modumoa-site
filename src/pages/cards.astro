@@ -63,7 +63,7 @@ const jsonLd = [
       <p class="mt-2 max-w-3xl text-[15px] leading-relaxed text-slate-600 max-sm:contents">
         <time data-bar-time datetime={CARDS.updated_at} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt(CARDS.updated_at)} 갱신</time>
       </p>
-      {oneDeadline && <p class="cards-closing max-sm:hidden" data-deadline={oneDeadline}><span>마감</span> <strong>{formatDateShort(oneDeadline)}</strong> <b data-dday>{ddayLabel(oneDeadline, BUILD_DATE)}</b></p>}
+      {oneDeadline && <p class="cards-closing max-sm:hidden" data-deadline={oneDeadline}>{formatDateShort(oneDeadline)} 마감 <b data-dday>{ddayLabel(oneDeadline, BUILD_DATE)}</b></p>}
     </header>
 
     {oneDeadline && <p class="cards-due sm:hidden" data-deadline={oneDeadline}>{formatDateShort(oneDeadline)} 마감 <b data-dday>{ddayLabel(oneDeadline, BUILD_DATE)}</b></p>}

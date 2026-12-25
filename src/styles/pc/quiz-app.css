@@ -1,9 +1,9 @@
 /* 앱별 퀴즈 화면(/quiz/toss/ …)의 PC·태블릿 모양: 앱 색을 넓게 쓴 제목 띠 아래에 두 단으로 읽는 정답 목록. 이름 → 정답 → 문제 순서로 읽는다. 지난 정답은 한 줄로 접어 둔다 */
 @media (width >= 640px) {
   .quiz-one { --card: #fff; --tint: #aaccfa; --soft: #e9f2ff; }
-  .quiz-one:has([data-quiz-group='cashwalk']) { --tint: #ffdb70; --soft: #fff4cf; }
-  .quiz-one:has([data-quiz-group='shinhan']) { --tint: #cdbfff; --soft: #f0ecff; }
-  .quiz-one:has([data-quiz-group='kb']) { --tint: #ffbc9d; --soft: #ffede4; }
+  .quiz-one:has([data-quiz-group='cashwalk']) { --tint: #ffe866; --soft: #fff8cc; }
+  .quiz-one:has([data-quiz-group='shinhan']) { --tint: #b3bff0; --soft: #e9ecfb; }
+  .quiz-one:has([data-quiz-group='kb']) { --tint: #ffc95c; --soft: #fff0d3; }
 
   .quiz-one .quiz-body { margin-top: 36px; }
   .quiz-one .quiz-body > .share-copy { bottom: calc(100% + 36px); }
@@ -21,7 +21,7 @@
 
   /* 정답 */
   .quiz-one .quiz-body dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; }
-  .quiz-one .quiz-app [data-quiz-row] { position: relative; display: grid; grid-template: 'name copy' auto 'answer copy' auto 'ask copy' auto / minmax(0, 1fr) 30px; align-content: center; align-items: center; column-gap: 12px; min-height: 100px; padding: 19px 0 20px 8px; border: 0; border-bottom: 1px solid var(--color-slate-200); }
+  .quiz-one .quiz-app [data-quiz-row] { position: relative; display: grid; grid-template: 'name name' auto 'answer copy' auto 'ask ask' auto / fit-content(calc(100% - 34px)) minmax(24px, 1fr); align-content: center; align-items: center; column-gap: 10px; min-height: 100px; padding: 19px 0 20px 8px; border: 0; border-bottom: 1px solid var(--color-slate-200); }
   .quiz-one .quiz-app [data-quiz-row] :is(dt, dd) { display: contents; }
   .quiz-one .quiz-body [data-quiz-row]:nth-child(even)::before { content: ''; position: absolute; top: 19px; bottom: 19px; left: -24px; width: 1px; background: var(--color-slate-200); }
   .quiz-one .quiz-body [data-quiz-row]:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -31,8 +31,8 @@
   .quiz-one [data-part='kind'] { padding: 3px 8px; border-radius: 5px; background: var(--soft); font-size: 12px; font-weight: 750; line-height: 17px; white-space: nowrap; }
   .quiz-one .quiz-app dt [data-s]:not([hidden]) { display: block; margin: 0; color: var(--color-slate-500); font-size: 13px; font-weight: 450; line-height: 1.45; }
   .quiz-one .quiz-app [data-a] { grid-area: answer; margin-top: 5px; color: var(--ink); font-size: 25px; font-weight: 800; line-height: 1.34; letter-spacing: -0.047em; overflow-wrap: anywhere; text-wrap: pretty; }
-  .quiz-one .quiz-app dt [data-q]:not([hidden]) { grid-area: ask; margin-top: 9px; color: var(--color-slate-600); font-size: 14px; line-height: 1.55; letter-spacing: -0.025em; overflow-wrap: anywhere; text-wrap: pretty; }
-  .quiz-one .quiz-app [data-quiz-copy] { grid-area: copy; justify-self: end; width: 19px; height: 19px; }
+  .quiz-one .quiz-app dt [data-q]:not([hidden]) { grid-area: ask; margin: 9px 42px 0 0; color: var(--color-slate-600); font-size: 14px; line-height: 1.55; letter-spacing: -0.025em; overflow-wrap: anywhere; text-wrap: pretty; }
+  .quiz-one .quiz-app [data-quiz-copy] { grid-area: copy; margin-top: 5px; width: 24px; height: 24px; }
   .quiz-one .quiz-app [data-quiz-row]:has([data-many]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'answer' 'ask'; }
   .quiz-one .quiz-body [data-many] { --gap: 11px; margin-top: 8px; }
   .quiz-one .quiz-body [data-one] { font-size: 21px; line-height: 28px; }
@@ -58,6 +58,7 @@
   .quiz-one .quiz-past [data-part='kind'] { padding: 0; background: none; font-size: 14px; font-weight: 550; line-height: 1.45; }
   .quiz-one .quiz-past .quiz-app :is([data-s], [data-q]:not([hidden]), [data-quiz-ask]) { display: none; }
   .quiz-one .quiz-past .quiz-app [data-a] { margin-top: 2px; font-size: 17px; font-weight: 740; }
+  .quiz-one .quiz-past .quiz-app [data-quiz-copy] { width: 18px; height: 18px; margin-top: 2px; }
   .quiz-one .quiz-past [data-many] { --gap: 7px; margin-top: 3px; }
   .quiz-one .quiz-past [data-one] { padding-block: 2px; font-size: 15px; }
   .quiz-one .quiz-past .quiz-app:not([data-all]) [data-over], .quiz-one .quiz-past [data-all] > [data-past-more] { display: none; }

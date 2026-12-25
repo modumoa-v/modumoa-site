@@ -1,4 +1,4 @@
-/** 퀴즈 정답 복사 — 정답이나 복사 단추를 누르면 복사하고 잠깐 체크로 바꾼다 */
+/** 퀴즈 정답 복사 — 정답이나 복사 단추를 누르면 복사하고 잠깐 체크로 바꾼다. PC 에서는 복사 단추만 듣고, 글자는 마음대로 끌어서 고르게 둔다 */
 async function write(cell: HTMLElement): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(cell.textContent ?? '');
@@ -25,7 +25,9 @@ document.addEventListener('click', async (e) => {
     timers.set(one, window.setTimeout(() => delete one.dataset.copied, 1400));
     return;
   }
-  const dd = (e.target as Element | null)?.closest<HTMLElement>('[data-quiz-row] dd');
+  const at = e.target as Element | null;
+  if (innerWidth >= 640 && !at?.closest('[data-quiz-copy]')) return;
+  const dd = at?.closest<HTMLElement>('[data-quiz-row] dd');
   const btn = dd?.querySelector<HTMLButtonElement>('[data-quiz-copy]');
   const answer = dd?.querySelector<HTMLElement>('[data-a]');
   if (!dd || !btn || !answer || !btn.offsetParent) return;
