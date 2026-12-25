@@ -93,6 +93,7 @@
   /* 접힌 줄 */
   .calc-foldable, .calc-faq { position: relative; margin: 0; padding: 0 var(--pad); background: var(--paper); }
   .calc-page .calc-fold { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 54px; color: var(--color-slate-900); font-size: 16px; font-weight: 680; line-height: 1.4; letter-spacing: -0.04em; text-align: left; }
+  .calc-page :is(.calc-fold.calc-fold-pc, .calc-foldable .calc-head.calc-head-pc) { display: none; }
   .calc-fold svg { flex: none; width: 19px; height: 19px; margin-right: -2px; margin-left: auto; color: var(--color-slate-500); }
   .calc-fold[aria-expanded='true'] svg { rotate: 180deg; }
   .calc-page .calc-fold-on { position: absolute; z-index: 1; inset: 0 0 auto; padding-inline: var(--pad); }

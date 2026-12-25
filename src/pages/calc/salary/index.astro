@@ -68,7 +68,8 @@ const jsonLd = [breadcrumb(Astro.site, trail), webApplication(Astro.site, { name
 
     <SupportCards class="calc-sup mt-5 side:hidden" />
 
-    <section class="calc-side mt-8" aria-labelledby="table-heading">
+    <section class="calc-side calc-foldable-pc mt-8" aria-labelledby="table-heading">
+      <CalcFold by="table-heading" class="calc-fold-pc" />
       <h2 id="table-heading" class="calc-head text-lg font-extrabold tracking-tight text-slate-900">연봉별 월 실수령액 ({SALARY_YEAR}년)</h2>
       <p class="calc-note text-sm text-slate-600 sm:hidden">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다.</p>
       <p class="calc-note mt-1 text-sm text-slate-600 max-sm:hidden">식대 {wonShort(MEAL_NONTAX)} 비과세, 부양가족 1명(본인) 기준입니다. 연봉을 누르면 그 금액의 공제 내역을 볼 수 있습니다.</p>

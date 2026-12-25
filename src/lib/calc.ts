@@ -96,6 +96,15 @@ export function savingInterest(monthly: number, ratePct: number, months: number,
   return withTax(big(monthly) * rateUnits(ratePct) * m * (m + 1n), ANNUAL_DIV * 24n, kind);
 }
 
+/** 예금·적금과 같은 조건으로 파킹통장에 넣었을 때의 세후 이자(일반과세). 적금이면 매달 쌓이는 잔액마다 구간 금리를 적용한다 */
+export function parkingLike(amount: number, tiers: Tier[], months: number, monthly: boolean): number {
+  let gross = 0;
+  if (monthly) for (let k = 1; k <= months; k += 1) gross += annualInterest(amount * k, tiers) / 12;
+  else gross = (annualInterest(amount, tiers) * months) / 12;
+  gross = Math.floor(gross + 1e-6);
+  return gross - Math.floor(gross * TAX_RATES.normal + 1e-6);
+}
+
 export const won = (n: number | bigint): string => (typeof n === 'bigint' ? n : Math.round(n)).toLocaleString('ko-KR');
 
 /* ---------- 입력 칸 (브라우저에서만 쓴다) ---------- */

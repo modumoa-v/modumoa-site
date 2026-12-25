@@ -16,11 +16,11 @@ const sources = P.sources;
     <ul>
       <li>세전 월급은 연봉을 12로 나눈 금액입니다. 퇴직금이 연봉에 들어 있는 계약(13분의 1)이면 실제 월급은 더 적습니다.</li>
       <li>보험료와 세금은 월급에서 비과세액(기본값: 식대 월 {wonShort(P.meal_nontax)})을 뺀 금액을 기준으로 계산합니다.</li>
-      <li>국민연금: 기준소득월액의 {P.pension.employee_rate}%. 기준소득월액은 {wonShort(P.pension.min_base)}부터 {wonShort(P.pension.max_base)}까지만 반영합니다({P.pension.base_period} 적용, 그 전에는 상한 {wonShort(P.pension.prev_max_base)}).</li>
-      <li>건강보험: 보수월액의 {P.health.employee_rate}%. 장기요양보험: 건강보험료의 {P.care.ratio_to_health}%. 건강보험료는 근로자 부담 기준 월 {won(P.health.premium_cap_total / 2)}원까지입니다.</li>
-      <li>고용보험: {P.employment.employee_rate}% (실업급여 근로자 부담분).</li>
-      <li>소득세: 근로소득 간이세액표({ty}. {tm}. {td}. 개정)에서 월급여와 공제대상가족 수에 해당하는 금액을 그대로 씁니다. 8세 이상 20세 이하 자녀가 있으면 표의 금액에서 자녀 수에 따른 공제액을 뺍니다.</li>
-      <li>지방소득세: 소득세의 {P.local_tax_ratio}%. 보험료와 세금의 10원 미만은 버립니다.</li>
+      <li><strong>국민연금</strong>: 기준소득월액의 {P.pension.employee_rate}%. 기준소득월액은 {wonShort(P.pension.min_base)}부터 {wonShort(P.pension.max_base)}까지만 반영합니다({P.pension.base_period} 적용, 그 전에는 상한 {wonShort(P.pension.prev_max_base)}).</li>
+      <li><strong>건강보험</strong>: 보수월액의 {P.health.employee_rate}%. <strong>장기요양보험</strong>: 건강보험료의 {P.care.ratio_to_health}%. 건강보험료는 근로자 부담 기준 월 {won(P.health.premium_cap_total / 2)}원까지입니다.</li>
+      <li><strong>고용보험</strong>: {P.employment.employee_rate}% (실업급여 근로자 부담분).</li>
+      <li><strong>소득세</strong>: 근로소득 간이세액표({ty}. {tm}. {td}. 개정)에서 월급여와 공제대상가족 수에 해당하는 금액을 그대로 씁니다. 8세 이상 20세 이하 자녀가 있으면 표의 금액에서 자녀 수에 따른 공제액을 뺍니다.</li>
+      <li><strong>지방소득세</strong>: 소득세의 {P.local_tax_ratio}%. 보험료와 세금의 10원 미만은 버립니다.</li>
       <li>매달 떼는 소득세는 미리 내는 금액이라, 다음 해 연말정산에서 실제 세금과의 차이를 돌려받거나 더 냅니다.</li>
     </ul>
   </div>

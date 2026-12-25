@@ -75,7 +75,7 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { name, descr
       <span class="text-slate-500">(식대 {wonShort(MEAL_NONTAX)} 비과세 · 부양가족 1명 기준)</span>
     </p>
 
-    <div class="calc-board" data-side="long">
+    <div class="calc-board">
     <SalaryCalc man={man} />
 
     <nav class="calc-near mt-4 flex gap-3 sm:hidden" aria-label="가까운 연봉">
@@ -157,9 +157,9 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { name, descr
     <AdSlot placement="article" class="calc-ad mt-8" />
 
     <SalaryMethod />
-    </div>
 
     <div class="calc-faq mt-10"><CalcFold by="faq-heading" /><Faq items={FAQ} /></div>
+    </div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>

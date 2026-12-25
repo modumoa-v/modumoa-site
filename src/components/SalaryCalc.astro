@@ -32,13 +32,14 @@ const DEDUCTIONS = [
   { id: 'health', name: '건강보험', tint: 'pay', how: `${P.health.employee_rate}%`, value: r.health },
   { id: 'care', name: '장기요양보험', tint: 'coffee', how: `건강보험료의 ${P.care.ratio_to_health}%`, value: r.care },
   { id: 'employment', name: '고용보험', tint: 'voucher', how: `${P.employment.employee_rate}%`, value: r.employment },
-  { id: 'tax', name: '소득세', tint: 'food', how: '간이세액표', value: r.incomeTax },
+  { id: 'tax', name: '소득세', tint: 'food', how: '월급·가족 수별 간이세액표', value: r.incomeTax },
   { id: 'local', name: '지방소득세', tint: 'other', how: `소득세의 ${P.local_tax_ratio}%`, value: r.localTax },
 ];
 ---
 
 <section id="salary-calc" class="calc-box mt-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-track-section="salary-calc">
   <div class="calc-in">
+  <p class="calc-in-head max-sm:hidden">급여 조건</p>
   <div class="calc-fields grid gap-4 sm:grid-cols-2">
     <label class="block">
       <span class="text-xs font-semibold text-slate-500">연봉 (세전)</span>
@@ -76,15 +77,15 @@ const DEDUCTIONS = [
 
   <div class="calc-fields mt-4 grid gap-4 sm:grid-cols-2">
     <label class="block">
-      <span class="text-xs font-semibold text-slate-500">부양가족 수 (본인 포함)</span>
+      <span class="text-xs font-semibold text-slate-500">부양가족 수 (본인·자녀 포함)</span>
       <select id="s-family" class={SELECT}>
         {Array.from({ length: 11 }, (_, i) => i + 1).map((n) => <option value={n}>{n}명{n === 1 ? ' (본인만)' : ''}</option>)}
       </select>
     </label>
     <label class="block">
-      <span class="text-xs font-semibold text-slate-500">그중 8~20세 자녀 수</span>
+      <span class="text-xs font-semibold text-slate-500">그중 만 8~20세 자녀 수</span>
       <select id="s-kids" class={SELECT}>
-        {Array.from({ length: 8 }, (_, i) => i).map((n) => <option value={n} disabled={n > 0}>{n === 0 ? '없음' : `${n}명`}</option>)}
+        {Array.from({ length: 8 }, (_, i) => i).map((n) => <option value={n}>{n === 0 ? '없음' : `${n}명`}</option>)}
       </select>
     </label>
   </div>
@@ -182,9 +183,8 @@ const DEDUCTIONS = [
       // 연봉은 만 원 단위로 받는다
       const man = Math.min(num(annualEl.value), MAX_MAN);
       const family = Number(familyEl.value) || 1;
-      // 8~20세 자녀는 부양가족 안에 들어가므로 (가족 수 − 1)명을 넘을 수 없다 — 넘는 선택지는 고를 수 없게 하고, 가족 수를 줄이면 자녀 수도 따라 줄인다
-      for (const o of Array.from(kidsEl.options)) o.disabled = Number(o.value) > family - 1;
-      if (Number(kidsEl.value) > family - 1) kidsEl.value = String(Math.max(0, Math.min(family - 1, kidsEl.options.length - 1)));
+      // 8~20세 자녀는 부양가족 안에 들어가므로 (가족 수 − 1)명을 넘을 수 없다 — 가족 수를 줄이면 자녀 수도 따라 줄인다
+      if (Number(kidsEl.value) > family - 1) kidsEl.value = String(family - 1);
       const nontaxAsked = Math.min(num(nontaxEl.value), MAX_NONTAX);
       const r = monthlyNet({ annual: man * 10000, nontax: nontaxAsked, family, kids: Number(kidsEl.value) || 0 });
 
@@ -237,7 +237,11 @@ const DEDUCTIONS = [
       },
     });
     familyEl.addEventListener('change', compute);
-    kidsEl.addEventListener('change', compute);
+    kidsEl.addEventListener('change', () => {
+      // 자녀를 고르면 부양가족 수가 모자라지 않게 같이 늘린다
+      if (Number(kidsEl.value) >= Number(familyEl.value)) familyEl.value = String(Number(kidsEl.value) + 1);
+      compute();
+    });
     for (const b of quick) {
       b.addEventListener('click', () => {
         annualEl.value = won(Number(b.dataset.amount));

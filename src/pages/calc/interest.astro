@@ -8,7 +8,7 @@ import CalcFold from '../../components/CalcFold.astro';
 import SupportCards from '../../components/SupportCards.astro';
 import OfferCards from '../../components/OfferCards.astro';
 import { PARKING, PARKING_IS_SAMPLE } from '../../lib/finance';
-import { depositInterest, parkingInterest, won, wonExact } from '../../lib/calc';
+import { depositInterest, parkingLike, won, wonExact } from '../../lib/calc';
 import { breadcrumb, faqPage, webApplication } from '../../lib/seo';
 import { fitStyle } from '../../scripts/calc-fit';
 import { pageOg } from '../../lib/ogCard';
@@ -34,7 +34,7 @@ const INIT = { amount: 10_000_000, rate: 3, period: 12 };
 const initRes = depositInterest(INIT.amount, INIT.rate, INIT.period, 'normal');
 const initNote = `${wonExact(INIT.amount)}을 ${INIT.period}개월 동안 연 ${INIT.rate}%로 맡긴 경우 (단리)`;
 const initTop = parkingData
-  .map((p) => ({ name: p.name, net: parkingInterest(INIT.amount, p.tiers, 30).net, max: p.max }))
+  .map((p) => ({ name: p.name, net: parkingLike(INIT.amount, p.tiers, INIT.period, false), max: p.max }))
   .sort((a, b) => b.net - a.net || b.max - a.max)
   .slice(0, 3);
 
@@ -111,7 +111,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       </div>
 
       <!-- 결과 -->
-      <div id="r-box" class="calc-res group mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite" data-empty="false" data-tint="pay" style={fitStyle(won(initRes.net), [won(initRes.gross), won(initRes.tax), won(INIT.amount + initRes.net)])}>
+      <div id="r-box" class="calc-res group mt-6 rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 to-teal-50/60 p-5" aria-live="polite" data-empty="false" data-tint="coffee" style={fitStyle(won(initRes.net), [won(initRes.gross), won(initRes.tax), won(INIT.amount + initRes.net)])}>
         <p class="text-xs font-bold tracking-wider text-emerald-700">세후 이자</p>
         <p class="mt-1 text-3xl font-extrabold tabular-nums text-emerald-950"><span id="r-net">{won(initRes.net)}</span><span class:list={['ml-1 text-lg', UNIT]}>원</span></p>
         <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
@@ -137,7 +137,7 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       <div class="mt-4 max-sm:data-off:hidden sm:data-off:invisible" id="parking-top" hidden={parkingData.length === 0} data-off={initTop.length === 0 ? 'true' : undefined}>
         <p id="top-heading" class="calc-head text-sm font-bold text-slate-800">파킹통장 <span>TOP 3</span></p>
         <p class="calc-note mt-0.5 text-xs leading-relaxed text-slate-500">
-          <span id="pt-amount" class="font-semibold text-slate-700">{wonExact(INIT.amount)}</span>을 30일 동안 둘 때 · <span class="whitespace-nowrap">일반과세 15.4%를 뗀 세후 이자</span>
+          <span id="pt-amount" class="font-semibold text-slate-700">{wonExact(INIT.amount)}을 {INIT.period}개월 동안 둘 때</span> · <span class="whitespace-nowrap">지금 금리로 계산한 세후 이자</span>
         </p>
         <ol id="pt-list" data-tint="pay" class="mt-2 divide-y divide-slate-100 rounded-xl border border-slate-200 text-sm">
           {
@@ -174,15 +174,15 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
         </ul>
       </div>
     </section>
-    </div>
 
     <div class="calc-faq mt-10"><CalcFold by="faq-heading" /><Faq items={FAQ} /></div>
+    </div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
 
 <script>
-  import { bindAmountInput, bindIntInput, bindRateInput, depositInterest, parkingInterest, savingInterest, won, wonExact, type InterestResult, type TaxKind, type Tier } from '../../lib/calc';
+  import { bindAmountInput, bindIntInput, bindRateInput, depositInterest, parkingInterest, parkingLike, savingInterest, won, wonExact, type InterestResult, type TaxKind, type Tier } from '../../lib/calc';
   import { fitResult } from '../../scripts/calc-fit';
 
   type Mode = 'deposit' | 'saving' | 'parking';
@@ -236,10 +236,10 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
           note = `${wonExact(amount)}을 ${period}개월 동안 연 ${rate}%로 맡긴 경우 (단리)`;
         } else if (mode === 'saving') {
           res = savingInterest(amount, rate, period, kind);
-          note = `매달 ${wonExact(amount)}씩 ${period}개월 동안 연 ${rate}%로 넣은 경우 (단리) · 원금 합계 ${won(principal)}원`;
+          note = `매달 ${wonExact(amount)}씩 ${period}개월 동안 연 ${rate}%로 넣은 경우 (단리)\n원금 합계 ${won(principal)}원`;
         } else {
           res = parkingInterest(amount, [{ up_to: null, rate }], period, kind);
-          note = `${wonExact(amount)}을 ${period}일 동안 연 ${rate}%로 둔 경우 · 하루 세후 약 ${won(res.net / period)}원`;
+          note = `${wonExact(amount)}을 ${period}일 동안 연 ${rate}%로 둔 경우\n하루 세후 약 ${won(res.net / period)}원`;
         }
         $('r-box').dataset.empty = 'false';
         // 큰 금액도 1원 단위까지 맞게 찍으려고 정수 원본(exact)을 쓴다
@@ -254,12 +254,13 @@ const SEG = 'flex-1 rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 tr
       const base = principal;
       ($('parking-link') as HTMLAnchorElement).href = base > 0 ? `/parking/?amount=${Math.min(Math.round(base), PARKING_PAGE_MAX)}` : '/parking/';
       const box = $('parking-top');
-      if (parking.length && base > 0) {
+      if (parking.length && base > 0 && period > 0) {
         const top = parking
-          .map((p) => ({ name: p.name, net: parkingInterest(base, p.tiers, 30).net, max: p.max }))
+          .map((p) => ({ name: p.name, net: mode === 'parking' ? parkingInterest(amount, p.tiers, period).net : parkingLike(amount, p.tiers, period, mode === 'saving'), max: p.max }))
           .sort((a, b) => b.net - a.net || b.max - a.max)
           .slice(0, 3);
-        $('pt-amount').textContent = wonExact(base);
+        // 위의 결과와 견줄 수 있게 같은 조건, 같은 기간으로 계산한다
+        $('pt-amount').textContent = mode === 'saving' ? `매달 ${wonExact(amount)}씩 ${period}개월 동안 넣을 때` : `${wonExact(amount)}을 ${period}${mode === 'parking' ? '일' : '개월'} 동안 둘 때`;
         const list = $('pt-list');
         list.textContent = '';
         top.forEach((p, i) => {

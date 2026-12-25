@@ -169,9 +169,11 @@ document.addEventListener('focusin', (e) => {
   const el = e.target;
   if (!isNumericField(el)) return;
   justFocused = el;
+  const was = el.value;
   // 백그라운드 탭에서도 동작하도록 rAF 대신 타이머를 쓴다
   window.setTimeout(() => {
-    if (document.activeElement !== el) return;
+    // 그사이 벌써 치기 시작했으면 친 글자를 덮지 않게 그대로 둔다
+    if (document.activeElement !== el || el.value !== was) return;
     try {
       el.select();
     } catch {

@@ -84,7 +84,7 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
       통상임금과 휴직 개월 수를 넣으면 달마다 받는 육아휴직 급여와 총액을 계산합니다.
     </p>
 
-    <div class="calc-board" data-side="link">
+    <div class="calc-board">
     <section id="leave-calc" class="calc-box mt-3 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7" aria-label="계산기" data-track-section="leave-calc">
       <div class="calc-in">
       <div class="calc-tabs flex gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="휴직 유형">
@@ -106,7 +106,7 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
         <label class="block">
           <span class="text-xs font-semibold text-slate-500">휴직 개월 수</span>
           <select id="l-months" class={SELECT}>
-            {Array.from({ length: LEAVE_MAX_MONTHS }, (_, i) => i + 1).map((n) => <option value={n} selected={n === DEFAULT_MONTHS}>{n}개월</option>)}
+            {Array.from({ length: LEAVE_MAX_MONTHS }, (_, i) => i + 1).map((n) => <option value={n} selected={n === DEFAULT_MONTHS}>{n}개월{n > 12 ? ' (요건 확인)' : ''}</option>)}
           </select>
         </label>
       </div>
@@ -125,8 +125,8 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
 
       </div>
 
-      <div id="l-box" class="calc-res group mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite" data-empty="false" data-tint="pay" style={fitStyle(won(base.total), [won(base.total / DEFAULT_MONTHS), won(base.max), String(DEFAULT_MONTHS)])}>
-        <p class="text-xs font-bold tracking-wider text-violet-700">받는 급여 합계</p>
+      <div id="l-box" class="calc-res group mt-6 rounded-2xl border border-violet-200 bg-gradient-to-br from-violet-50 to-white p-5" aria-live="polite" data-empty="false" data-tint="tech" style={fitStyle(won(base.total), [won(base.total / DEFAULT_MONTHS), won(base.max), String(DEFAULT_MONTHS)])}>
+        <p id="l-label" class="text-xs font-bold tracking-wider text-violet-700">받는 급여 합계</p>
         <p class="mt-1 text-3xl font-extrabold tabular-nums text-violet-950"><span id="l-total">{won(base.total)}</span><span class="ml-1 text-lg group-data-[empty=true]:hidden">원</span></p>
         <p id="l-empty" class="mt-1 text-sm font-semibold text-violet-900" hidden>월 통상임금을 입력해 주세요.</p>
         <dl class="mt-4 grid gap-1.5 text-sm sm:grid-cols-3 sm:gap-3">
@@ -147,8 +147,9 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
 
       <div class="calc-tbl calc-foldable">
       <CalcFold>월별 급여</CalcFold>
+      <h2 class="calc-head calc-head-pc">월별 급여</h2>
       <div id="l-table" class="calc-scroll relative mt-4 max-sm:data-off:hidden sm:data-off:invisible overflow-x-auto rounded-2xl border border-slate-200">
-        <table class="calc-lead-table calc-months w-full border-collapse text-left text-[13px] sm:text-sm">
+        <table class="calc-months w-full border-collapse text-left text-[13px] sm:text-sm">
           <thead>
             <tr class="border-b border-slate-200 bg-slate-50 text-xs text-slate-500">
               <th scope="col" class="whitespace-nowrap py-2.5 pl-3 pr-2 font-semibold sm:pl-4 sm:pr-3">개월</th>
@@ -266,9 +267,9 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
         </div>
       </details>
     </section>
-    </div>
 
     <div class="calc-faq mt-10"><CalcFold by="faq-heading" /><Faq items={FAQ} /></div>
+    </div>
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
@@ -362,6 +363,8 @@ const checked = D.checked.replace(/-/g, '. ') + '.';
           o.setAttribute('aria-pressed', String(o === b));
         }
         $('l-mode-note').textContent = NOTES[mode];
+        // 부모 함께는 두 사람 몫으로 읽히기 쉬워 한 사람 기준임을 이름에 적는다
+        $('l-label').textContent = mode === 'together' ? '1인 급여 합계' : '받는 급여 합계';
         compute();
       });
     }
