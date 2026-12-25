@@ -1,12 +1,11 @@
 /*
- * 사무용 화면 — 오른쪽 아래의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
+ * 사무용 화면 — 머리줄 「찜·완료」 왼쪽의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
  * 640px 이상에서만 쓴다. 폰과 보통 화면은 이 파일의 영향을 받지 않는다. 기능과 자리는 그대로 두고 색과 모양만 바꾼다.
  */
 .office-pick, .office-th { display: none; }
 @media (width >= 640px) {
-  /* 화면 오른쪽 아래에 떠 있다 */
-  .office-pick { position: fixed; right: 16px; bottom: 16px; z-index: 30; display: flex; align-items: center; padding: 0 12px; border: 1px solid var(--color-slate-300); border-radius: 19px; background: var(--paper); box-shadow: 0 2px 8px #23232014; }
-  html[data-office] .office-pick { border-radius: 0; box-shadow: none; }
+  .office-pick { position: relative; display: flex; margin-right: 12px; }
+  html[data-office] .office-pick { margin-left: 18px; }
   .office-pick button { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 36px; color: var(--color-slate-500); font-size: 13px; font-weight: 560; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
   .office-pick button:hover { color: var(--color-slate-900); }
   .office-switch i { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--color-slate-300); }
@@ -77,7 +76,8 @@
   html[data-office] .office-switch { color: var(--ink); }
   html[data-office] .office-switch i { background: var(--accent); }
   html[data-office] .office-switch i::after { left: 14px; background: var(--paper); }
-  html[data-office] .office-tone { justify-content: center; width: 32px; margin-right: 4px; }
+  /* 켜고 꺼도 머리줄이 밀리지 않게 왼쪽 빈틈에 띄운다 */
+  html[data-office] .office-tone { position: absolute; right: 100%; justify-content: center; width: 34px; }
   .office-tone svg { width: 19px; height: 19px; }
   html[data-office='white'] .office-tone [data-to='white'], html[data-office='black'] .office-tone [data-to='black'] { display: none; }
 
