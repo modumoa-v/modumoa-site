@@ -84,7 +84,7 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
       <a
         href="/my/"
         aria-current={isMy ? 'page' : undefined}
-        class:list={[PILL, 'relative', isMy ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
+        class:list={[PILL, 'relative', isMy ? 'border-(--brand) bg-white text-(--brand) [&>svg]:fill-current' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
       >
         <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] max-sm:size-[22px]" fill="none" aria-hidden="true"><use href="#i-bookmark" /></svg>
         <span class="max-sm:sr-only">찜·완료</span>

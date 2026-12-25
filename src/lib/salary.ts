@@ -114,7 +114,8 @@ export function monthlyNet(input: SalaryInput): SalaryResult {
   const localTax = Math.floor((tax * PAYROLL.local_tax_ratio) / 100 / 10) * 10;
 
   const deductions = pension + health + care + employment + tax + localTax;
-  const net = monthly - deductions;
+  // 국민연금·건강보험은 하한이 있어, 월급이 아주 적으면 떼는 돈이 더 크다
+  const net = Math.max(0, monthly - deductions);
   return { monthly, nontax, taxable, pension, health, care, employment, incomeTax: tax, localTax, deductions, net, annualNet: net * 12 };
 }
 
