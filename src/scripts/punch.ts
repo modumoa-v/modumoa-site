@@ -23,7 +23,7 @@ function layer(html: string): HTMLElement {
 }
 
 function punch(btn: HTMLElement, first: boolean): void {
-  const box = document.querySelector<HTMLElement>('header a[href="/my/"]');
+  const box = [...document.querySelectorAll<HTMLElement>('header a[href="/my/"]')].find((a) => a.offsetWidth);
   const icon = btn.querySelector<SVGElement>('svg');
   const card = btn.closest<HTMLElement>('.coupon');
   if (!box || !icon || !card || !card.animate) return;
@@ -65,7 +65,10 @@ function punch(btn: HTMLElement, first: boolean): void {
   run(flying, path, 560, HIT + 130);
   run(box, [{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'scale(.98)' }, { transform: 'none' }], 260, HIT + 680, 'ease-out');
   // 첫 찜이면 숫자는 하트가 들어갈 때 나타난다
-  if (first) run(box.querySelector('[data-my-count]'), [{ opacity: 0 }, { opacity: 0 }], HIT + 690);
+  if (first) {
+    run(box.querySelector('[data-my-count]'), [{ opacity: 0 }, { opacity: 0 }], HIT + 690);
+    run(box.querySelector('svg'), [empty, empty], HIT + 690);
+  }
 
   const stop = () => {
     if (running.get(btn) === stop) running.delete(btn);

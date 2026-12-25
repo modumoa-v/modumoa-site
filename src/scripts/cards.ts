@@ -57,8 +57,7 @@ export function syncMarks(root: ParentNode = document): void {
     tab.hidden = !saved.size;
     if (tab.lastElementChild) tab.lastElementChild.textContent = saved.size > 99 ? '99+' : String(saved.size);
   }
-  const count = document.querySelector<HTMLElement>('[data-my-count]');
-  if (count) {
+  for (const count of document.querySelectorAll<HTMLElement>('[data-my-count]')) {
     const n = saved.size;
     count.hidden = !n;
     count.textContent = n > 99 ? '99+' : String(n);

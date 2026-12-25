@@ -5,12 +5,11 @@ import { PARKING_IS_SAMPLE, CARDS_IS_SAMPLE } from '../lib/finance';
 interface Props {
   tab?: TabKey;
 }
-// 「찜·완료」는 탭이 아니라 오른쪽 단추다 — 그 화면에서는 탭 줄 강조를 끄고 단추를 켠다
+// 「찜·완료」는 모은 것을 보는 곳이라 메뉴 끝에 줄 하나로 나눠 둔다 (태블릿은 오른쪽 위) — 그 화면에서는 다른 탭의 강조를 끈다
 const isMy = Astro.url.pathname.replace(/\/+$/, '') === '/my';
 const tab: TabKey | null = isMy ? null : (Astro.props.tab ?? 'deals');
 const ON = 'bg-emerald-600 font-semibold text-white shadow-sm';
 const OFF = 'bg-slate-100 font-medium text-slate-600';
-const PILL = 'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-4 py-2 text-[15px] font-bold transition max-sm:size-10 max-sm:justify-center max-sm:border-0 max-sm:p-0';
 const isOn = (tabs: TabKey[]) => tab !== null && tabs.includes(tab);
 const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAMPLE) || (tabs.includes('cards') && CARDS_IS_SAMPLE);
 ---
@@ -35,7 +34,7 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
       </a>
 
       <!-- 데스크톱 탭 -->
-      <nav class="hidden h-full items-stretch gap-8 lg:flex" aria-label="주요 메뉴">
+      <nav class="hidden h-full items-stretch gap-5 min-[1100px]:gap-6 min-[1200px]:gap-8 lg:flex" aria-label="주요 메뉴">
         {
           MENU.map((t) => (
             <a
@@ -51,6 +50,7 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
             </a>
           ))
         }
+        <a href="/my/" class="my-link" aria-current={isMy ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg><span>찜·완료</span><span class="my-count" data-my-count hidden></span></a>
       </nav>
 
       <!-- 폰: 화면 이름(되돌아갈 곳이 있으면 화살표와 함께). 글자는 Breadcrumb.astro 가 그리기 전에 넣는다. 메인은 이 자리에 건수·정렬·필터가 들어온다 (pages/index.astro) -->
@@ -63,7 +63,7 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
         <input type="search" name="q" enterkeyhint="search" aria-label="이벤트 검색" placeholder="경품, 이벤트, 주최사 검색" class="h-11 w-full rounded-full border border-slate-300 bg-white pl-11 pr-4 text-[15px] placeholder:text-slate-500 focus:border-slate-900 focus:outline-none" />
       </form>
       <div class="flex shrink-0 items-center gap-1.5 max-sm:hidden">
-      <!-- 사무용(흑백) 화면 켜고 끄기. 「찜·완료」 왼쪽에 둔다 — 떠 있으면 목록의 「완료」를 덮는다. 켜면 그 왼쪽에 달(어둡게)·해(밝게) 단추가 나온다 (styles/office.css) -->
+      <!-- 사무용(흑백) 화면 켜고 끄기. 다른 화면으로 가는 메뉴와 떼어 오른쪽 끝에 둔다. 켜면 그 왼쪽에 달(어둡게)·해(밝게) 단추가 나온다 (styles/office.css) -->
       <div class="office-pick">
         <button type="button" class="office-tone" aria-label="밝은 화면·어두운 화면 바꾸기" title="밝은 화면·어두운 화면 바꾸기"><svg data-to="black" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5a8.5 8.5 0 1 0 10.7 10.7Z" /></svg><svg data-to="white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg></button>
         <button type="button" class="office-switch" role="switch" aria-checked="false" title="업무 화면처럼 흑백으로 보기">사무용<i></i></button>
@@ -81,21 +81,12 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
         });
         officeOn();
       </script>
-      <a
-        href="/my/"
-        aria-current={isMy ? 'page' : undefined}
-        class:list={[PILL, 'relative', isMy ? 'border-(--brand) bg-white text-(--brand) [&>svg]:fill-current' : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-300 hover:text-emerald-700']}
-      >
-        <svg viewBox="0 0 24 24" class="h-[18px] w-[18px] max-sm:size-[22px]" fill="none" aria-hidden="true"><use href="#i-bookmark" /></svg>
-        <span class="max-sm:sr-only">찜·완료</span>
-        <span class="my-count" data-my-count hidden></span>
-      </a>
+      <a href="/my/" class="my-link" aria-current={isMy ? 'page' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg><span>찜·완료</span><span class="my-count" data-my-count hidden></span></a>
       <script is:inline>
         // 화면이 그려지기 전에 찜 건수를 넣는다. 탭을 옮길 때마다 숫자가 사라졌다 나타나지 않게 (그 뒤는 src/scripts/cards.ts)
         try {
           const n = new Set(JSON.parse(localStorage.getItem('modumoa:saved:v1') || '[]')).size;
-          const c = document.currentScript.previousElementSibling.querySelector('[data-my-count]');
-          if (n) (c.hidden = false), (c.textContent = n > 99 ? '99+' : n), c.setAttribute('aria-label', `찜 ${n}건`);
+          if (n) for (const c of document.querySelectorAll('[data-my-count]')) (c.hidden = false), (c.textContent = n > 99 ? '99+' : n), c.setAttribute('aria-label', `찜 ${n}건`);
         } catch {}
       </script>
       </div>

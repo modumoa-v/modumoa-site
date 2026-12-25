@@ -1,15 +1,15 @@
 /*
- * 사무용 화면 — 머리줄 「찜·완료」 왼쪽의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
+ * 사무용 화면 — 머리줄 오른쪽 끝의 「사무용」을 누르면 html 에 data-office="white|black" 이 붙는다 (BaseLayout · Header).
  * 640px 이상에서만 쓴다. 폰과 보통 화면은 이 파일의 영향을 받지 않는다. 기능과 자리는 그대로 두고 색과 모양만 바꾼다.
  */
 .office-pick, .office-th { display: none; }
 @media (width >= 640px) {
-  .office-pick { position: relative; display: flex; margin-right: 12px; }
-  html[data-office] .office-pick { margin-left: 18px; }
-  .office-pick button { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 36px; color: var(--color-slate-500); font-size: 13px; font-weight: 560; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
+  .office-pick { position: relative; display: flex; margin-left: 18px; }
+  .office-pick button { display: inline-flex; flex: none; align-items: center; gap: 10px; height: 36px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; cursor: pointer; }
   .office-pick button:hover { color: var(--color-slate-900); }
-  .office-switch i { position: relative; width: 30px; height: 18px; border-radius: 9px; background: var(--color-slate-300); }
-  .office-switch i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 7px; background: #fff; }
+  /* 줄 위에서 동그라미가 옮겨 다니는 스위치 */
+  .office-switch i { position: relative; width: 34px; height: 14px; background: linear-gradient(var(--color-slate-300), var(--color-slate-300)) center / 100% 3px no-repeat; }
+  .office-switch i::after { content: ''; position: absolute; top: 0; left: 0; width: 14px; height: 14px; border: 2px solid #aaa99f; border-radius: 7px; background: var(--paper); }
   html:not([data-office]) .office-tone { display: none; }
 
   /* ── 색 ── */
@@ -69,13 +69,13 @@
   html[data-office] body > header { background: var(--paper); border-color: var(--color-slate-300); backdrop-filter: none; }
   html[data-office] body > header a[aria-label='모두모아 홈'] svg { display: none; }
   html[data-office] body > header a[aria-label='모두모아 홈'] span { color: var(--ink); font-size: 17px; font-weight: 700; letter-spacing: -0.05em; }
-  html[data-office] #head-search svg, html[data-office] body > header a[href='/my/'] > svg { display: none; }
+  html[data-office] #head-search svg, html[data-office] .my-link > svg { display: none; }
   html[data-office] #head-search input { height: 34px; padding-inline: 10px; border-color: var(--color-slate-400); background: var(--paper); font-size: 14px; }
-  html[data-office] body > header a[href='/my/'] { justify-content: center; width: 101.1px; height: 34px; padding: 0; border-color: var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
-  html[data-office] body > header a[href='/my/'][aria-current] { background: var(--solid); color: var(--on); }
+  html[data-office] .my-link { color: var(--ink); font-size: 15px; }
+  html[data-office] .my-link[aria-current] { color: var(--brand); }
   html[data-office] .office-switch { color: var(--ink); }
-  html[data-office] .office-switch i { background: var(--accent); }
-  html[data-office] .office-switch i::after { left: 14px; background: var(--paper); }
+  html[data-office] .office-switch i { background-image: linear-gradient(var(--accent), var(--accent)); }
+  html[data-office] .office-switch i::after { left: 20px; border-color: var(--accent); background: var(--accent); }
   /* 켜고 꺼도 머리줄이 밀리지 않게 왼쪽 빈틈에 띄운다 */
   html[data-office] .office-tone { position: absolute; right: 100%; justify-content: center; width: 34px; }
   .office-tone svg { width: 19px; height: 19px; }
@@ -184,7 +184,6 @@
   html[data-office] .cards-item:not(.is-top):has(summary:hover) { background: linear-gradient(var(--color-slate-100), var(--color-slate-100)) top / 100% var(--height) no-repeat; }
   html[data-office='black'] .calc-fields select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); }
   html[data-office] .index-meta > .index-ann { color: var(--ink); }
-  html[data-office] .my-count { background: var(--solid); color: var(--on); }
   html[data-office] .mark-toast { border: 1px solid var(--paper); background: var(--solid); color: var(--on); }
   html[data-office] .mark-toast :is(a, button) { color: var(--on); text-decoration: underline; text-underline-offset: 3px; }
   html[data-office] .event-card.is-done > :not(.ec-foot) { opacity: 0.85; }
