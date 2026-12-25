@@ -216,6 +216,15 @@
   .article-guide .prose-mm .article-wide tr:last-child { border: 0; }
   .article-guide .prose-mm .article-wide td { padding: 3px 0; border: 0; }
 
+  /* 본문의 접는 줄: 해당되는 사람만 볼 표와 조건 — 글 끝의 「자주 묻는 질문」과 같은 모양 */
+  .article-guide .article-fold { margin-top: 20px; border-block: 1px solid var(--color-slate-300); }
+  .article-guide .prose-mm > .article-fold + .article-fold { margin-top: 0; border-top: 0; }
+  .article-guide .article-fold > summary { display: flex; align-items: center; min-height: 52px; padding: 8px 28px 8px 0; background: var(--down) right center / 20px no-repeat; color: var(--color-slate-900); font-size: 16px; font-weight: 680; line-height: 1.45; }
+  .article-guide .article-fold[open] > summary { background-image: var(--up); }
+  .article-guide .article-fold[open] { padding-bottom: 20px; }
+  .article-guide .article-fold > summary ~ * + * { margin-top: 13px; }
+  .article-guide .article-fold > summary + * { margin-top: 4px; }
+
   /* 글 끝: 질문(접은 줄) · 출처(각주) · 이어 볼 가이드 하나 · 이벤트로 가는 한 줄 */
   .article-guide .article-main { display: flex; flex-direction: column; }
   .article-guide .article-faq { order: 1; margin: 34px 6px 0; }

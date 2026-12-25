@@ -50,6 +50,18 @@
   .article-top { color: var(--brand); }
   .article-main .prose-mm > h3 { margin-top: 24px; color: var(--color-slate-900); font-size: 18px; font-weight: 755; letter-spacing: -0.035em; }
   .article-main .prose-mm > h3 + * { margin-top: 4px; }
+  /* 본문의 접는 줄 — 글 끝의 「자주 묻는 질문」과 같은 모양 */
+  .article-main .prose-mm > .article-fold { margin-top: 16px; border-block: var(--line); }
+  .article-main .prose-mm > .article-fold + .article-fold { margin-top: 0; border-top: 0; }
+  .article-main .prose-mm > h2 + .article-fold { margin-top: -16px; border-top: 0; }
+  .article-fold > summary { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 10px 2px; color: var(--color-slate-900); font-size: 17px; font-weight: 635; }
+  .article-fold > summary:hover { color: var(--brand); }
+  .article-fold > summary::after { content: ''; flex: none; width: 8px; height: 8px; margin: -4px 5px 0 12px; border: solid var(--color-slate-400); border-width: 0 2px 2px 0; rotate: 45deg; }
+  .article-fold[open] > summary::after { margin-top: 5px; rotate: 225deg; }
+  .article-fold[open] { padding-bottom: 20px; }
+  .article-fold > summary ~ * + * { margin-top: 12px; }
+  .article-fold > summary + * { margin-top: 2px; }
+  .article-fold > :is(p, ul, ol) { max-width: 46em; text-wrap: pretty; }
   .article-main .prose-mm strong { color: inherit; font-weight: 735; }
   .article-num { color: var(--brand); font-weight: 735; }
   .article-main .prose-mm a:not(.article-link, .article-ranks a, .article-services a) { color: var(--brand); font-weight: 680; text-decoration-thickness: 1px; text-underline-offset: 4px; }
