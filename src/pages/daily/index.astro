@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import DayFold from '../../components/DayFold.astro';
+import DayTickets from '../../components/DayTickets.astro';
 import DayBoard from '../../components/DayBoard.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
@@ -21,7 +21,7 @@ import '../../styles/phone/daily.css';
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
  * 맨 위에 그날의 대표 글(「○월 ○일 이벤트 정리」)을 큰 티켓으로 두고,
  * 그 아래에 추천·오늘 끝나는 것·새로 올라온 것을 세 칸에 셋씩, 퀴즈 정답과 날짜별 글을 나란히 둔다(PC). 이벤트 목록은 현황판(메인)이 맡는다.
- * 휴대폰(640px 미만)은 따로 그린다: 추천 셋을 펴 두고, 오늘 끝나는 것·새로 온 것은 접어 둔 세 칸. 정리 글은 맨 아래 한 줄로만.
+ * 휴대폰(640px 미만)은 따로 그린다: 추천·오늘 끝나는 것·새로 온 것을 티켓 셋씩, 옆으로 넘기거나 아래 그림을 눌러 바꾼다.
  */
 const path = '/daily/';
 const dateLabel = formatMonthDay(BUILD_DATE);
@@ -102,32 +102,11 @@ const jsonLd = [
     <!-- 휴대폰 화면 -->
     <div class="daily-phone sm:hidden">
       <PrizePics items={[...picksMore, ...closingMore, ...freshMore]} />
-      <DayFold id="fold-picks" heading="오늘의 추천" art="gift" items={picksMore} href="/" count={STATS.total} note="TOP 3" open />
-      <DayFold id="fold-closing" heading="오늘 끝나요" art="clock" items={closingMore} href="/events/today/" count={STATS.today} next={tomorrow} />
-      <DayFold id="fold-fresh" heading="새로 왔어요" art="mail" items={freshMore} href="/?f=new#filters" count={STATS.newToday} />
-      <script is:inline>
-        // 제목을 누르면 그 칸이 펴지고 펴져 있던 칸은 접힌다. 칸마다 셋씩이라 전체 길이가 그대로다
-        (function () {
-          var box = document.currentScript.parentElement, folds = [].slice.call(box.querySelectorAll('.df'));
-          var turn = function (mine) {
-            folds.forEach(function (f) {
-              f.toggleAttribute('data-open', f === mine);
-              f.querySelector('.df-head').setAttribute('aria-expanded', String(f === mine));
-            });
-          };
-          // 다 완료해서 추천 칸이 비었으면 다음 칸을 펴 둔다
-          var first = folds.filter(function (f) { return !f.hidden; })[0];
-          if (first && !folds.some(function (f) { return !f.hidden && f.hasAttribute('data-open'); })) turn(first);
-          box.addEventListener('click', function (e) {
-            var head = e.target.closest('.df-head');
-            if (!head) return;
-            var mine = head.closest('.df');
-            turn(mine.hasAttribute('data-open') ? null : mine);
-          });
-          window.fixDays && fixDays();
-        })();
-      </script>
-      {stories[0] && <a href={stories[0].href} class="df-story" data-track-section="daily-roundup">오늘의 정리 글 보기</a>}
+      <DayTickets groups={[
+        { id: 'picks', heading: '오늘의 추천', art: 'gift', items: picksMore },
+        { id: 'closing', heading: '오늘 끝나요', art: 'clock', items: closingMore, today: true },
+        { id: 'fresh', heading: '새로 왔어요', art: 'mail', items: freshMore },
+      ]} />
     </div>
 
     <!-- 넓은 화면: 오늘 글(큰 티켓) → 추천 셋 → 퀴즈 정답 셋. 목록은 현황판이 맡는다 -->

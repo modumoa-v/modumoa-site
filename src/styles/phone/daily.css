@@ -1,32 +1,39 @@
-/* 폰의 「오늘의 정리」 — 접고 펴는 세 칸. PC 의 세 칸과 같은 그림·제목·색 */
+/* 폰의 「오늘의 정리」 — 티켓 셋을 옆으로 넘기고, 고르는 그림 셋은 아래 메뉴 바로 위에 있다. PC 의 세 칸과 같은 그림·이름·색 */
 @media (width < 640px) {
-  .daily-phone { margin-inline: -16px; color: var(--color-slate-900); letter-spacing: -0.035em; word-break: keep-all; }
-  .df { --mark: #ffdb70; padding: 0 20px; border-bottom: 8px solid var(--color-slate-100); background: var(--paper); }
-  .df[data-track-section='daily-fold-closing'] { --mark: #ffbc9d; }
-  .df[data-track-section='daily-fold-fresh'] { --mark: #99e5c3; }
-  .df[hidden] { display: none; }
-  .df-head { display: flex; align-items: center; gap: 12px; width: 100%; height: 78px; color: inherit; text-align: left; }
-  .df-head > svg:first-child { flex: none; width: 56px; height: 56px; }
-  .df-name { font-size: 22px; font-weight: 820; line-height: 30px; letter-spacing: -0.055em; background: linear-gradient(var(--mark) 0 0) 0 88% / 100% 9px no-repeat; }
-  .df-note { margin-left: auto; color: var(--color-slate-500); font-size: 15.5px; font-weight: 650; font-variant-numeric: tabular-nums; }
-  .df-turn { flex: none; width: 20px; height: 20px; margin-left: -4px; fill: none; stroke: var(--color-slate-500); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: rotate 0.28s; }
-  .df[data-open] .df-turn { rotate: 180deg; }
+  .page-content:has(> .daily-phone) { padding-inline: 0; }
+  /* 로고 줄(53)과 아래 메뉴(60)를 뺀 첫 화면을 꽉 채운다 */
+  .daily-phone { --picks: clamp(104px, 20.5svh, 174px); display: grid; grid-template-rows: minmax(322px, 1fr) var(--picks); min-height: calc(100svh - 113px - env(safe-area-inset-bottom)); background: var(--paper); color: var(--color-slate-900); letter-spacing: -0.035em; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
+  [data-kind='picks'] { --mark: #ffdb70; }
+  [data-kind='closing'] { --mark: #ffbc9d; }
+  [data-kind='fresh'] { --mark: #99e5c3; }
 
-  /* 여닫는 움직임은 PC 의 정리 글 티켓과 같다 (styles/pc/daily.css) */
-  .df-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s cubic-bezier(0.3, 0.7, 0.3, 1), visibility 0.28s; }
-  .df-panel > div { min-height: 0; overflow: hidden; }
-  .df[data-open] > .df-panel { grid-template-rows: 1fr; visibility: visible; }
-  .df-panel ul { border-top: 2px solid var(--color-slate-900); }
-  .df-panel li { border-bottom: 1px solid var(--color-slate-200); }
-  .df-panel li a { display: grid; grid-template: 28px 26px / minmax(0, 1fr) 72px; align-content: center; column-gap: 12px; height: 92px; }
-  .df-panel li b { overflow: hidden; font-size: clamp(18px, 5.4vw, 21px); font-weight: 780; line-height: 28px; letter-spacing: -0.055em; text-overflow: ellipsis; white-space: nowrap; }
-  .df-panel li a > span { grid-row: 2; display: flex; align-items: baseline; gap: 11px; overflow: hidden; color: var(--color-slate-500); font-size: 15px; line-height: 26px; white-space: nowrap; }
-  .df-panel li strong { color: var(--color-slate-900); font-size: 17.5px; font-weight: 750; }
-  .df-panel li i { padding: 0; background: none; color: inherit; font: inherit; font-variant-numeric: tabular-nums; }
-  .df-panel li .df-soon { color: var(--brand); font-weight: 650; }
-  .df-panel li svg { grid-area: 1 / 2 / 3; align-self: center; width: 68px; height: 68px; rotate: 5deg; }
-  .df-panel li:nth-child(even) svg { rotate: -5deg; }
-  .df-more { display: flex; align-items: center; justify-content: center; height: 46px; color: var(--color-slate-500); font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
-  .df-story { display: flex; align-items: center; justify-content: center; height: 52px; color: var(--color-slate-500); font-size: 14px; }
-  @media (prefers-reduced-motion: reduce) { .df-panel, .df-turn { transition: none; } }
+  .dt-pages { display: flex; min-width: 0; min-height: 0; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .dt-pages::-webkit-scrollbar { display: none; }
+  .dt-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+  :is(.dt-page, .dt-picks > button)[hidden] { display: none; }
+  .dt-page > ul { display: flex; flex-direction: column; gap: clamp(9px, 1.65svh, 14px); height: 100%; padding: clamp(11px, 2svh, 17px) clamp(11px, 3.85vw, 15px) clamp(12px, 2.35svh, 20px); }
+  .dt-page li { flex: 1 1 0; min-height: 0; filter: drop-shadow(0 2px 1px rgb(45 39 24 / 0.065)); }
+
+  /* 티켓: 위에서 아래로 색의 진하기가 조금씩 다르고, 뜯는 쪽은 한 단계 진하다 */
+  .dt-page a { --face: 78%; --tail: 100%; --tilt: 7deg; --stub: clamp(80px, 28.7vw, 112px); --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); align-items: center; height: 100%; border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; transition: scale 0.17s; }
+  .dt-page li:nth-child(2) > a { --face: 48%; --tail: 75%; --tilt: -7deg; }
+  .dt-page li:nth-child(3) > a { --face: 62%; --tail: 88%; --tilt: 5deg; }
+  .dt-page a::after { content: ''; position: absolute; top: calc(var(--notch) + 3px); bottom: calc(var(--notch) + 3px); left: var(--cut); width: 1px; background: repeating-linear-gradient(#22231f5e 0 4px, transparent 4px 8px); }
+  .dt-page a:active { scale: 0.982; }
+  .dt-copy { display: grid; gap: clamp(5px, 1.75svh, 16px); min-width: 0; padding: 4px 8px 4px clamp(13px, 5.1vw, 20px); }
+  .dt-copy > b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(19px, min(6.1vw, 3.3svh), 24px); font-weight: 830; line-height: 1.23; letter-spacing: -0.06em; overflow-wrap: anywhere; text-wrap: balance; }
+  .dt-copy > span { display: flex; align-items: baseline; gap: clamp(8px, 2.8vw, 11px); overflow: hidden; color: #514f45; font-size: clamp(14px, 4.1vw, 16px); font-weight: 550; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .dt-copy strong { color: var(--color-slate-900); font-size: clamp(17.5px, 5.3vw, 21px); font-weight: 790; letter-spacing: -0.045em; }
+  .dt-copy i { padding: 0; background: none; color: inherit; font: inherit; }
+  .dt-copy [data-dday] { font-weight: 650; }
+  .dt-copy .dt-soon { color: #a92a16; font-weight: 750; }
+  .dt-page a > svg { justify-self: center; width: min(26vw, 12.8svh); height: min(26vw, 12.8svh); max-width: 94%; rotate: var(--tilt); }
+
+  /* 고르는 그림: 진하기와 밑줄은 넘긴 만큼(--on 0~1) 따라간다 */
+  .dt-picks { position: sticky; bottom: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 clamp(3px, 2.6vw, 10px); background: var(--color-slate-100); }
+  .dt-picks::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 2px; background: var(--color-slate-900); }
+  .dt-picks > button { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, 1.1svh, 10px); min-width: 0; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); touch-action: manipulation; }
+  .dt-picks svg { width: min(25vw, 11.7svh); height: min(25vw, 11.7svh); opacity: calc(0.56 + 0.44 * var(--on)); }
+  .dt-picks span { padding: 0 2px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 9px no-repeat; font-size: clamp(15px, 4.5vw, 17.5px); font-weight: 760; line-height: 25px; letter-spacing: -0.055em; white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .dt-page a { transition: none; } }
 }

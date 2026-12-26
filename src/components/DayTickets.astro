@@ -1,0 +1,93 @@
+---
+import { BUILD_DATE, ddayLabel, stepText, type EventItem } from '../lib/events';
+import { BOARD_ART } from '../lib/boardArt';
+import { shortReward } from '../lib/picks';
+import { splitReward } from '../lib/prize';
+import { keepDot, phoneName, picOf } from '../lib/prizePic';
+import FillThree from './FillThree.astro';
+
+/**
+ * 폰 「오늘의 정리」 — 첫 화면을 꽉 채우는 티켓 셋과, 그 아래 엄지가 닿는 자리의 고르는 그림 셋.
+ * 그림을 누르거나 티켓을 옆으로 밀면 그 묶음의 셋으로 바뀌고, 그림의 진하기와 밑줄이 손가락을 따라간다. 티켓을 누르면 그 이벤트로 간다.
+ * 완료한 것은 다음에 왔을 때 다음 후보로 바뀐다 (FillThree). 모양은 styles/phone/daily.css
+ */
+interface Props {
+  /** today: 보는 날에 끝나는 것만 보인다 (자정이 지나면 담아 둔 내일 것) */
+  groups: { id: string; heading: string; art: keyof typeof BOARD_ART; items: EventItem[]; today?: boolean }[];
+}
+const groups = Astro.props.groups
+  .filter((g) => g.items.length > 0)
+  .map((g) => ({
+    ...g,
+    rows: g.items.map((it) => {
+      const part = splitReward(shortReward(it.reward));
+      const name = phoneName(part.name);
+      return { it, name: keepDot(name) || it.title, people: name.endsWith(' 외') ? '' : part.people, todo: stepText(it) };
+    }),
+  }));
+const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE)) / 864e5 <= 1;
+---
+
+<div class="dt-pages">
+  {groups.map(({ id, heading, rows, today }) => (
+    <section class="dt-page" data-kind={id} aria-label={heading} data-track-section={`daily-fold-${id}`}>
+      <ul data-today={today ? '' : undefined}>
+        {rows.map(({ it, name, people, todo }, i) => (
+          <li data-id={it.id} data-deadline={it.deadline} hidden={i >= 3}>
+            <a href={`/deal/${it.id}/`} aria-label={`${name}, ${it.title}`}>
+              <span class="dt-copy">
+                <b>{name}</b>
+                <span>{people && <strong>{people}</strong>}{todo && <i>{todo}</i>}<i data-dday class={soon(it) ? 'dt-soon' : undefined}>{ddayLabel(it.deadline, BUILD_DATE)}</i></span>
+              </span>
+              <svg viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <FillThree />
+    </section>
+  ))}
+</div>
+<div class="dt-picks" role="group" aria-label="보고 싶은 묶음 고르기">
+  {groups.map(({ id, heading, art }, i) => (
+    <button type="button" data-kind={id} aria-pressed={i === 0 ? 'true' : 'false'} data-label={heading} style={i === 0 ? '--on:1' : undefined}>
+      <svg viewBox="0 0 120 120" aria-hidden="true" set:html={BOARD_ART[art]} />
+      <span>{heading}</span>
+    </button>
+  ))}
+</div>
+<script is:inline>
+  // 티켓을 넘기는 대로 아래 그림이 따라 켜진다. 다 완료해서 빈 묶음은 그림도 함께 뺀다
+  (function () {
+    var picks = document.currentScript.previousElementSibling, pages = picks.previousElementSibling;
+    var cards = [].slice.call(pages.children), btns = [].slice.call(picks.children), at = -1;
+    var shown = function () { return cards.filter(function (c) { return !c.hidden; }); };
+    var btnOf = function (card) { return btns[cards.indexOf(card)]; };
+    var follow = function () {
+      var list = shown(), x = pages.clientWidth ? pages.scrollLeft / pages.clientWidth : 0;
+      cards.forEach(function (c, i) { btns[i].hidden = c.hidden; });
+      list.forEach(function (c, i) { btnOf(c).style.setProperty('--on', Math.max(0, 1 - Math.abs(x - i)).toFixed(3)); });
+      var now = Math.min(Math.round(x), list.length - 1);
+      if (now < 0) return;
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btnOf(list[now]))); });
+      if (now === at) return;
+      // 이벤트에 다녀오면 보던 묶음이 그대로 있게 적어 둔다
+      if (at >= 0) history.replaceState(Object.assign({}, history.state, { dayKind: list[now].dataset.kind }), '');
+      at = now;
+    };
+    var back = shown().map(function (c) { return c.dataset.kind; }).indexOf(history.state && history.state.dayKind);
+    if (back > 0) pages.scrollLeft = back * pages.clientWidth;
+    follow();
+    var wait = 0;
+    pages.addEventListener('scroll', function () {
+      cancelAnimationFrame(wait);
+      wait = requestAnimationFrame(follow);
+    }, { passive: true });
+    picks.addEventListener('click', function (e) {
+      var i = shown().map(btnOf).indexOf(e.target.closest('button'));
+      if (i >= 0) pages.scrollTo({ left: i * pages.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    new MutationObserver(follow).observe(pages, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+    window.fixDays && fixDays();
+  })();
+</script>
