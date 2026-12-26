@@ -13,6 +13,7 @@ import { pickBest, realAnswer, shortReward } from '../../lib/picks';
 import { splitReward } from '../../lib/prize';
 import { entryRows } from '../../lib/apptech';
 import { keepDot, phoneName } from '../../lib/prizePic';
+import { breakLines } from '../../lib/lines';
 import { dailyArt } from '../../lib/dailyArt';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 import { pageOg } from '../../lib/ogCard';
@@ -163,8 +164,8 @@ const jsonLd = [
                   <article class="daily-story">
                     <div class="daily-copy">
                       <p class="daily-edition"><b>{t.tag}</b>{t.kicker}</p>
-                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{t.headline.split(/(?<=·)/).map((part) => <span>{part}</span>)}</h2>
-                      <p class="daily-summary">{t.summary}</p>
+                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{breakLines(t.headline.split(/(?<=·)/), 14.4).map((l) => <span>{l}</span>)}</h2>
+                      <p class="daily-summary">{breakLines(t.summary.split(/(?<= )/), 20).map((l) => <span>{l} </span>)}</p>
                       <a href={t.href} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
                     </div>
                     <div class="daily-art" aria-hidden="true"><Fragment set:html={t.art} /></div>

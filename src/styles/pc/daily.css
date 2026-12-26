@@ -26,10 +26,11 @@
   .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 750; }
   .daily-edition b, .daily-same b { flex: none; min-width: 42px; padding: 2px 8px; text-align: center; border-radius: 6px; font-size: 15px; font-weight: 800; line-height: 23px; }
   .daily-edition b { background: var(--ink); color: var(--face); }
-  .daily-story h2 { font-size: clamp(30px, 3.05vw, 44px); font-weight: 850; line-height: 1.24; letter-spacing: -0.065em; text-wrap: balance; }
+  .daily-story h2 { font-size: clamp(30px, 3.05vw, 44px); font-weight: 850; line-height: 1.24; letter-spacing: -0.065em; }
   /* 줄은 「·」 뒤에서만 바꾼다 */
-  .daily-story h2 > span { display: inline-block; max-width: 100%; }
-  .daily-summary { max-width: 440px; margin: 17px 0 22px; color: var(--soft); font-size: 17px; line-height: 1.65; text-wrap: balance; }
+  /* 줄은 빌드할 때 나눠 둔다 (lib/lines.ts) — 글꼴이 늦게 와도 줄바꿈이 바뀌지 않는다 */
+  :is(.daily-story h2, .daily-summary) > span { display: block; }
+  .daily-summary { margin: 17px 0 22px; color: var(--soft); font-size: 17px; line-height: 1.65; }
   .daily-read { display: inline-flex; align-items: center; gap: 24px; height: 52px; margin-top: auto; padding: 0 23px 0 25px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 750; }
   .daily-story:hover .daily-read { background: #383832; }
   .daily-read::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
@@ -115,7 +116,7 @@
   .daily-copy { width: 68%; padding: 30px 0 32px 28px; }
   .daily-same { padding-left: 28px; }
   .daily-story h2 { font-size: 27px; }
-  .daily-summary { max-width: 320px; font-size: 15.5px; }
+  .daily-summary { font-size: 15.5px; }
   .daily-art { width: 27%; right: calc(var(--stub) - 10px); }
 }
 @media (width >= 640px) and (prefers-reduced-motion: reduce) {
