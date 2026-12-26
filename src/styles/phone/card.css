@@ -36,6 +36,32 @@
   .ec-org { height: 20px; overflow-wrap: anywhere; white-space: normal; word-break: keep-all; }
   .ec-on { white-space: nowrap; }
 
+  /* BEST 티켓의 바탕. 테두리는 안쪽에 그려 크기가 그대로다. 회사 모드는 색 없이 도장만 */
+  html:not([data-office]) #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden])):has(.ec-best) { background: #fff3d3; box-shadow: inset 0 0 0 1.5px #ffd66b, 0 1px 3px #23232012; }
+  /* BEST 도장 — 추천순 맨 위 한 장에만. 빈자리에 겹쳐 찍어 줄 높이와 글자 자리는 그대로다 */
+  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden])) .ec-best {
+    position: absolute;
+    top: 7px;
+    right: calc(var(--stub) + 11px);
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 26px;
+    border: 2px solid;
+    border-radius: 4px;
+    outline: 1px solid;
+    outline-offset: -5px;
+    color: var(--brand);
+    font-size: 14.5px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    rotate: -9deg;
+    pointer-events: none;
+    /* 잉크가 덜 묻은 자리 */
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='26'%3E%3Cpath fill-rule='evenodd' d='M0 0h56v26H0zM5 3h3v1H5zM19 1h4v1h-4zM44 5h2v1h-2zM12 17h2v1h-2zM31 22h5v1h-5zM49 14h1v3h-1zM25 9h1v2h-1zM38 14h2v1h-2zM8 23h2v2H8zM52 1h2v1h-2z'/%3E%3C/svg%3E");
+  }
+
   /* 오른쪽 조각: 절취선과 위아래 반달 */
   .event-card .ec-foot { grid-area: foot; position: static; align-self: stretch; }
   .event-card .mark-set { position: absolute; inset: 3px 0 3px auto; flex-direction: column; gap: 0; width: var(--stub); }

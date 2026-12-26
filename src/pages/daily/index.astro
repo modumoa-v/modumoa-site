@@ -65,7 +65,9 @@ const topQuiz = [...new Set([...firsts, ...answered])].slice(0, 3).map((q) => {
   const label = APPTECH_APPS.find((a) => a.key === appOf(q))?.label ?? '';
   const row = briefRow(q, label);
   // 이름에 앱 이름이 이미 들어 있으면(「신한 쏠퀴즈」) 앞에 또 적지 않는다
-  return { app: row.title.includes(label.split(' ')[0]) ? '' : label, ...row };
+  const key = APPTECH_APPS.find((a) => a.key === appOf(q))?.key;
+  // 누르면 그 앱의 퀴즈 화면으로 (지난 정답까지 있다). 앱별 화면이 없는 퀴즈는 「오늘의 퀴즈」로
+  return { app: row.title.includes(label.split(' ')[0]) ? '' : label, href: key ? `/quiz/${key}/` : '/quiz/', ...row };
 });
 
 // 휴대폰 화면: 추천 세 건과 짧은 목록 셋. 한 이벤트는 한 번만 나온다. 완료한 것 대신 채울 후보까지 담는다 (components/FillThree.astro)
@@ -258,7 +260,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
               <a href="/quiz/" class="daily-more" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기"><strong>{answered.length}개</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
             </div>
             <dl class="daily-answers">
-              {topQuiz.map((q) => <div><dt>{q.app && <b>{q.app}</b>} {q.title}</dt><dd>{q.answer}</dd></div>)}
+              {topQuiz.map((q) => <div><dt>{q.app && <b>{q.app}</b>} {q.title}</dt><dd><a href={q.href} data-label={`퀴즈 정답: ${q.app || q.title}`}>{q.answer}</a></dd></div>)}
             </dl>
           </section>
         )

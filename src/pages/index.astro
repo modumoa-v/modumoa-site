@@ -492,7 +492,7 @@ const LEVEL_HELP: Record<string, string> = {
     <div id="home-list">
     <div class="office-th" aria-hidden="true"><span>경품·보상</span><span>이벤트명 · 주최</span><span>참여 방법</span><span>마감</span><span>찜·완료</span></div>
     <DoneOut />
-    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-wide-size={LIST.widePageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-ranked={LIST.defaultSort === 'best' ? '' : undefined} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-wide-size={LIST.widePageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       <script is:inline define:vars={{ mid: LIST.pageSize, big: LIST.widePageSize }}>
         // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 보이는 네 번째 카드 뒤로 (옮기기 전에는 global.css 가 감춰 둔다).
         // PC: 앞의 10개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
@@ -1095,6 +1095,8 @@ const LEVEL_HELP: Record<string, string> = {
       // 나머지 카드를 다 불러온 뒤에만 숫자를 바꾼다 (그 전에는 서버가 센 전체 기준 숫자)
       // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
       document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
+      // BEST 도장은 조건 없는 추천순의 맨 위 한 장에만 (styles/phone/card.css)
+      grid!.toggleAttribute('data-ranked', sortKey === 'best' && !picked.length && !terms.length);
       // 마감이 지난 추천은 뺀다. 좁은 화면에서는 조건 없이 볼 때만 두고, 완료해서 목록에서 뺀 이벤트의 줄도 뺀다
       if (picksEl) {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];

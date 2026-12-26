@@ -1108,3 +1108,5 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 @media (width >= 640px) {
   .article-page.article-daily .prose-mm .article-twice { display: none; }
 }
+/* BEST 도장은 폰의 추천순 맨 위 티켓에서만 보인다 (styles/phone/card.css) */
+.ec-best { display: none; }

@@ -470,13 +470,31 @@ export const isLocalVoucher = (it: EventItem): boolean => /((?<!서울)사랑|�
 export const winnersOf = (it: EventItem): number =>
   /전원/.test(it.reward) ? 9999 : Math.max(0, ...[...it.reward.matchAll(/(\d[\d,]*)\s*명/g)].map((m) => Number(m[1].replace(/,/g, ''))));
 /**
- * 「추천순」의 순서 — 작을수록 앞. 백의 자리가 묶음이고, 묶음 안에서는 점수가 높을수록 앞이다.
+ * BEST 도장 점수 — 0 이면 후보가 아니다. 클수록 앞.
+ * 「간단」만 후보다: 로그인이 없거나 네이버·구글 폼이라 새로 가입할 것이 없고, 서술형·8문항 이상이 아닌 것 (participation.mjs 의 levelOf).
+ * 여기에 누구나 쓰는 경품 하나를 100명 이상에게 주고 열흘 안에 마감되는 것. 경품이 여럿이면 1등과 나머지를 헷갈리게 되어 뺀다.
+ * 점수는 당첨 인원이다 (응모자 수는 어디에도 없어 확률은 알 수 없다). 투표와 정답을 아는 퀴즈, 5문항까지로 적힌 설문은 그대로,
+ * 몇 문항인지 모르거나 더 긴 설문은 절반으로 친다.
+ */
+export function topScore(it: EventItem): number {
+  const ok =
+    it.tags.includes('간단') && !missingInfo(it) && !bansAutomation(it) && daysBetween(BUILD_DATE, it.deadline) <= 10 &&
+    KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) && (it.reward.match(/\d\s*명/g) ?? []).length === 1 && winnersOf(it) >= 100;
+  if (!ok) return 0;
+  const asked = Number(it.hint.match(/(\d+)\s*(?:개\s*)?문항/)?.[1] ?? 0);
+  const quick = steps(it).includes('설문') ? asked > 0 && asked <= 5 : true;
+  return quick ? winnersOf(it) : Math.round(winnersOf(it) / 2);
+}
+/**
+ * 「추천순」의 순서 — 작을수록 앞. BEST 도장 후보가 맨 앞에, 점수가 높은 것부터 온다(음수). 그다음은 백의 자리가 묶음이고, 묶음 안에서는 점수가 높을수록 앞이다.
  *   0 간단 D-5 이내 → 1 간단 D-10 이내 → 2 쉬움 D-5 이내 → 3 쉬움 D-10 이내 → 4 그 밖 → 5 복잡하거나 AI·자동화를 금지한 것
  * 간단 D-5 가 첫 화면(12~16개)을 못 채우는 날에는 다음 묶음이 저절로 이어서 채운다. 경품·방법이 빠진 것은 0~3 에 넣지 않는다.
  * 점수: 마감 D-2 이내 2 / 당첨 300명 이상 3 · 100명 이상 2 · 30명 이상 1 / 이름을 아는 경품 2 / 빠진 정보마다 -3
  * (2026-12-23 방문 기록에서 많이 눌린 것의 공통점). 날짜는 빌드한 날 기준이다.
  */
 export function bestRank(it: EventItem): number {
+  const top = topScore(it);
+  if (top) return -top;
   const has = (t: string) => it.tags.includes(t);
   const left = daysBetween(BUILD_DATE, it.deadline);
   const n = winnersOf(it);

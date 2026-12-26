@@ -143,7 +143,12 @@ document.addEventListener('click', (e) => {
   if (inCard) {
     e.preventDefault();
     const card = inCard.closest<HTMLElement>('.event-card');
-    if (card) mark(DONE_KEY, Number(card.dataset.id), inCard);
+    if (!card) return;
+    mark(DONE_KEY, Number(card.dataset.id), inCard);
+    // PC 목록: 누른 그 순간에만 도장을 찍는다. 크기만 바뀌어 옆의 것은 움직이지 않는다 (회사 모드와 움직임을 끈 컴퓨터에서는 하지 않는다)
+    if (inCard.getAttribute('aria-pressed') === 'true' && !document.documentElement.dataset.office && matchMedia('(width >= 640px) and (prefers-reduced-motion: no-preference)').matches) {
+      inCard.animate([{ scale: 1.55, opacity: 0.2 }, { scale: 0.93, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 260, easing: 'cubic-bezier(.3, 0, .2, 1)' });
+    }
     return;
   }
   const doneBtn = t.closest<HTMLElement>('[data-done-for]');

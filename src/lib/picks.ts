@@ -1,7 +1,7 @@
 import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, addDaysISO, SORTERS, channelOf, formatMonthDay, isClosed, isLocalVoucher, parseHint, type EventItem } from './events';
 import { POPULAR_IDS } from './popular';
 import { prizeOf, splitReward } from './prize';
-import { phoneName } from './prizePic';
+import { phoneName, picOf } from './prizePic';
 import { bansAutomation, isEasy, missingInfo, steps } from './participation.mjs';
 
 /**
@@ -103,8 +103,16 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
 /** 「오늘의 정리」의 추천 — 홈의 추천 가운데 세 이름만 한 건씩, 다음 바퀴의 것은 완료한 것 대신 채운다. 오늘 마감과 새 이벤트는 그 화면에 따로 있어 뺀다 */
 export function dailyPicks(): Pick[] {
   const all = homePicks();
-  const round = (n: number) => ['가입 없어요', '많이 뽑아요', '자주 봤어요'].flatMap((label) => all.filter((p) => p.label === label)[n] ?? []);
-  return [...round(0), ...round(1)];
+  const first: Pick[] = [];
+  const spare: Pick[] = [];
+  for (const label of ['가입 없어요', '많이 뽑아요', '자주 봤어요']) {
+    const two = all.filter((p) => p.label === label);
+    // 앞의 것과 그림이 다른 것을 먼저 (커피잔만 셋이 나란하지 않게)
+    const pick = two.find((p) => !first.some((q) => picOf(q.item.reward) === picOf(p.item.reward))) ?? two[0];
+    if (pick) first.push(pick);
+    spare.push(...two.filter((p) => p !== pick));
+  }
+  return [...first, ...spare];
 }
 
 /** 홈에 나오는 것과 똑같은 추천 — 퀴즈 화면처럼 다른 곳에서도 같은 것을 보여 준다 */
