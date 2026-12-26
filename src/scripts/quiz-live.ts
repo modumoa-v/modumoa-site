@@ -2,8 +2,9 @@
  * 퀴즈 화면의 새 정답 반영 — 화면을 열 때와 앱에 다녀와 다시 볼 때 /api/quiz 를 확인한다.
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
-import { APPTECH_APPS, REST, appOf, basisText, briefRow, dayOfOld, fullRow, groupApptech, groupRows, monthDay, quizName, todayOnly, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
-import { PART_NAMES, answersOf, askParts, brandsOf, cellsOf, isBoard, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, titleParts, unitsOf, viewLines, viewTall } from './quiz-split';
+import { APPTECH_APPS, REST, appOf, basisText, briefRows, dayOfOld, fullRow, groupApptech, groupRows, monthDay, quizName, todayOnly, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
+import { quizPic } from '../lib/quizPic';
+import { PART_NAMES, answersOf, askParts, brandsOf, cellsOf, isBoard, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, tailOf, titleParts, unitsOf, viewLines, viewTall } from './quiz-split';
 import { kstToday } from './store';
 
 const box = document.getElementById('quiz-static');
@@ -50,6 +51,10 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
         cell.textContent = v; // 받은 글자는 글자로만 넣는다
         if (k === 's' || k === 'q') cell.hidden = !v;
       }
+      $('[data-q]', el)!.toggleAttribute('data-solo', Boolean(r.solo));
+      // 빌드할 때 없던 그림은 모아 둔 파일에서 부른다
+      const pic = `#g-${quizPic(r.title, r.answer, at)}`;
+      el.querySelector('[data-pic] > use')!.setAttribute('href', document.getElementById(pic.slice(1)) ? pic : `/quiz-pics.svg${pic}`);
       const [lead, ask] = askParts(r.question);
       if (lead) {
         const head = document.createElement('span');
@@ -63,6 +68,13 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
       el.toggleAttribute('data-first', spot.top === 1);
       el.toggleAttribute('data-last', spot.last);
       const cell = $('[data-a]', el)!;
+      const [head, tail] = tailOf(r.answer);
+      if (tail) {
+        const end = document.createElement('span');
+        end.dataset.tail = '';
+        end.textContent = tail;
+        cell.replaceChildren(head, end);
+      }
       cell.toggleAttribute('data-long', r.answer.length > 20);
       const many = answersOf(r.answer, app);
       if (many.length > 1) {
@@ -115,6 +127,8 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
     choose(names.find((el) => $('[data-t]', el)!.textContent === old) ?? names[0]);
   }
   for (const n of group.querySelectorAll('[data-quiz-n]')) n.textContent = String(rows.length);
+  const left = $('[data-quiz-left]', group);
+  if (left) left.textContent = String(Math.max(0, rows.length - 3));
   const names = $('[data-names]', group);
   if (names) names.textContent = brandsOf(rows);
   const more = $('[data-past-more]', group);
@@ -248,7 +262,7 @@ if (box?.textContent && tpl) {
       for (const a of [...apps, { ...REST, slots: rest }]) {
         const el = $(`[data-quiz-group="${a.key}"]`);
         if (!el) continue;
-        const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, todayOnly(a.slots).map((q) => briefRow(q, a.label)));
+        const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, briefRows(todayOnly(a.slots), a.label));
         fill(el, g.rows, a.key === REST.key ? '' : a.label, g.label);
         units.push({ key: a.key, units: unitsOf(g.rows, a.key === REST.key ? undefined : a.label) });
         now[a.key] = el.hidden || el.hasAttribute('data-empty') ? '' : el.style.getPropertyValue('--col').trim();

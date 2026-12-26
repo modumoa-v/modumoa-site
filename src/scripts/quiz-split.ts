@@ -17,7 +17,7 @@ export const viewLines = (answers: string[]): string[][] => {
 export const viewTall = (rows: QuizRow[], app = '') => Math.max(1, ...rows.map((r) => viewLines(answersOf(r.answer, app)).length));
 
 /** 묶음의 대략 높이: 제목 3 · 한 줄 2 · 두 줄로 접힐 줄 3. 이름판은 답 자리 2 와 세 이름에 2 */
-export const unitsOf = (rows: QuizRow[], app?: string) => isBoard(app, rows.length) ? 5 + 2 * Math.ceil(rows.length / 3) : (rows.length ? 3 + rows.reduce((n, r) => n + (r.answer.length > 18 || r.title.length > 20 || r.question ? 3 : 2), 0) : 0);
+export const unitsOf = (rows: QuizRow[], app?: string) => isBoard(app, rows.length) ? 5 + 2 * Math.ceil(rows.length / 3) : (rows.length ? 3 + rows.reduce((n, r) => n + (r.answer.length > 18 || r.title.length > 20 || (r.question && !r.solo) ? 3 : 2), 0) : 0);
 
 export interface Place {
   col: string;
@@ -136,6 +136,11 @@ export function askParts(question: string): [string, string] {
 /** 접어 둔 날짜 줄에 적을 이름: 상품 이름의 첫 낱말을 겹치지 않게 */
 export const brandsOf = (rows: QuizRow[]) => [...new Set(rows.map((r) => r.title.split(' ')[0]))].slice(0, 8).join(' · ');
 
+/** 정답을 [앞부분, 마지막 낱말] 로 나눈다. 폰에서 줄이 바뀔 때 뒤에 붙은 복사 단추가 마지막 낱말과 함께 넘어간다. 마지막 낱말이 길면 나누지 않는다 */
+export function tailOf(answer: string): [string, string] {
+  const at = answer.trimEnd().lastIndexOf(' ') + 1;
+  return answer.length - at <= 8 ? [answer.slice(0, at), answer.slice(at)] : [answer, ''];
+}
 /** 글자 폭의 어림: 한글 1, 숫자·영문 0.6, 띄어쓰기 0.3 */
 const widthOf = (v: string) => [...v].reduce((n, c) => n + (c === ' ' ? 0.3 : c < '\u0250' ? 0.6 : 1), 0);
 /** PC: 한 줄에 다 놓으면 넘칠 만큼 긴 답 묶음 — 글자를 조금 줄인다 */

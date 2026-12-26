@@ -15,6 +15,7 @@ import QuizCard from '../../components/QuizCard.astro';
 import QuizFind from '../../components/QuizFind.astro';
 import QuizPast from '../../components/QuizPast.astro';
 import QuizHead from '../../components/QuizHead.astro';
+import QuizApps from '../../components/QuizApps.astro';
 import { breadcrumb, faqPage, webPage } from '../../lib/seo';
 import { pageOg } from '../../lib/ogCard';
 
@@ -70,6 +71,8 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
 <BaseLayout title={title} description={description} path={path} tab="quiz" ogImage={pageOg(`quiz-${app.key}`)} ogTitle={`${app.label} 퀴즈 정답`} ogDescription={`${app.label} 앱테크 퀴즈 정답을 날짜별로 볼 수 있어요.`} noindex={stale} jsonLd={jsonLd}>
   <div class="page-content quiz-page quiz-one mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6" data-list-name={`${app.label} 퀴즈`}>
     <QuizHead trail={trail} date={fullDate} name={name} current={app.key} />
+    <!-- 폰: 앱 고르는 그림이 지난 정답까지 아래에 붙어 있게 묶는다 (PC 에서는 없는 것과 같은 틀) -->
+    <div class="quiz-first sm:contents">
     {byDay && <QuizFind />}
 
     <section class="quiz-body mt-3" aria-label="오늘 정답">
@@ -92,6 +95,8 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
         {byDay && <script is:inline>if (innerWidth >= 640) document.querySelector('.quiz-days [data-quiz-fold]').setAttribute('aria-expanded', 'true');</script>}
       </section>
     )}
+    <QuizApps current={app.key} />
+    </div>
 
     <NextPicks />
 

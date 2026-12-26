@@ -8,6 +8,7 @@
   .quiz-app > .quiz-view { display: none; }
 }
 @media (width >= 640px) {
+  .quiz-app [data-q][data-solo] { display: none !important; }
   .quiz-app[data-empty] { display: none !important; }
   .quiz-app[data-board] { --strip: #ffdb70; }
   html[data-office] .quiz-app[data-board] { --strip: var(--solid); }

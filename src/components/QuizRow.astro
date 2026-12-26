@@ -4,7 +4,8 @@
  * 상자 없이 글자만 둔다. PC 의 전체 화면에서는 이름 | 정답 | 복사가 한 줄이고(styles/pc/quiz.css), 앱별 화면에서는 한 줄이 티켓이나 카드 한 장이다(styles/pc/quiz-app.css).
  * 폰에서는 한 줄이 티켓 한 장이고 오른쪽 조각이 복사 단추다 (styles/phone/quiz.css).
  */
-import { PART_NAMES, answersOf, askParts, cellsOf, isFull, linesOf, spotStyle, titleParts, type RunRow, type Spot } from '../scripts/quiz-split';
+import { quizPic } from '../lib/quizPic';
+import { PART_NAMES, answersOf, askParts, cellsOf, isFull, linesOf, spotStyle, tailOf, titleParts, type RunRow, type Spot } from '../scripts/quiz-split';
 interface Props {
   row?: RunRow;
   app?: string;
@@ -17,10 +18,13 @@ interface Props {
   /** 이름판의 이름 */
   name?: boolean;
   pick?: boolean;
+  /** 몇째 줄인지 (맞는 그림이 없을 때 고르는 순서) */
+  at?: number;
 }
-const { row, app, ask = false, spot, over = false, name = false, pick = false } = Astro.props;
+const { row, app, ask = false, spot, over = false, name = false, pick = false, at = 0 } = Astro.props;
 const many = row ? answersOf(row.answer, app) : [];
 const [lead, ask1] = askParts(row?.question ?? '');
+const [head, tail] = tailOf(row?.answer ?? '');
 const cells = cellsOf(linesOf(many));
 const style = [row && row.run > 1 && `--run:${row.run}`, spot && spotStyle(spot)].filter(Boolean).join(';');
 ---
@@ -29,13 +33,13 @@ const style = [row && row.run > 1 && `--run:${row.run}`, spot && spotStyle(spot)
   <dt role={name ? 'button' : undefined} tabindex={name ? 0 : undefined} aria-pressed={name ? String(pick) as 'true' | 'false' : undefined} data-label={name ? '퀴즈 이름 고르기' : undefined}>
     <span><span data-t class="block break-keep text-base font-bold leading-snug text-slate-900 text-pretty max-sm:text-[15px]">{row && titleParts(row.title, app).map((v, i) => <span data-part={PART_NAMES[i]}>{v}</span>)}</span><span data-p class="hidden">{row?.short}</span>
     <span data-s hidden={!row?.sub} class="mt-0.5 block text-[13px] text-slate-500">{row?.sub}</span></span>
-    <span data-q hidden={!row?.question} class="mt-1 block break-keep text-sm font-normal leading-relaxed text-slate-600 text-pretty max-sm:mt-0.5">{lead && <span data-lead-in>{lead}</span>}{ask1}</span>
+    <span data-q data-solo={row?.solo ? '' : undefined} hidden={!row?.question} class="mt-1 block break-keep text-sm font-normal leading-relaxed text-slate-600 text-pretty max-sm:mt-0.5">{lead && <span data-lead-in>{lead}</span>}{ask1}</span>
     {ask && row?.question && <button type="button" data-quiz-ask class="hidden" aria-expanded="false" data-label="지난 문제 보기">문제<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>}
+    <svg data-pic class="hidden" viewBox="0 0 64 64" aria-hidden="true"><use href={row && `#g-${quizPic(row.title, row.answer, at)}`} /></svg>
   </dt>
   <dd class="mt-1 flex items-baseline gap-2">
     <span data-r class="hidden">{row && row.run !== 1 && <>{row.round}<small>{row.sub}</small></>}</span>
     <span data-k class="shrink-0 whitespace-nowrap text-[13px] font-bold text-sky-700">정답</span>
-    <strong data-a data-long={row && row.answer.length > 20 ? '' : undefined} data-many={many.length > 1 ? '' : undefined} data-full={isFull(many) ? '' : undefined} class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{many.length > 1 ? many.map((v, i) => <>{i > 0 && <i>, </i>}<button type="button" data-one data-lead={cells[i].lead ? '' : undefined} style={`--w:${cells[i].span}`} data-len={v.length > 4 ? Math.min(v.length, 6) : undefined} data-label="정답 복사">{v}</button></>) : row?.answer}</strong>
-    <button type="button" data-quiz-copy aria-label="정답 복사" data-label="정답 복사" class="hidden"></button>
+    <strong data-a data-long={row && row.answer.length > 20 ? '' : undefined} data-many={many.length > 1 ? '' : undefined} data-full={isFull(many) ? '' : undefined} class="min-w-0 break-keep text-lg font-extrabold leading-snug text-sky-900 text-pretty">{many.length > 1 ? many.map((v, i) => <>{i > 0 && <i>, </i>}<button type="button" data-one data-lead={cells[i].lead ? '' : undefined} style={`--w:${cells[i].span}`} data-len={v.length > 4 ? Math.min(v.length, 6) : undefined} data-label="정답 복사">{v}</button></>) : <>{head}{tail && <span data-tail>{tail}</span>}</>}</strong><button type="button" data-quiz-copy aria-label="정답 복사" data-label="정답 복사" class="hidden"></button>
   </dd>
 </div>

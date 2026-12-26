@@ -75,6 +75,8 @@ export interface QuizRow {
   sub: string;
   question: string;
   answer: string;
+  /** 문제를 폰에서만 보여 주는 줄 (전체 화면에 정답이 하나뿐일 때) */
+  solo?: boolean;
 }
 /** 지난 며칠에서 이어 온 문제의 메모 「12월 22일에 나온 문제」 (scripts/sync_quiz_kv.py 의 CARRY_NOTE) */
 const CARRIED = /^(\d+월 \d+일)에 나온 문제$/;
@@ -87,6 +89,9 @@ export function briefRow(q: QuizSlot, label = ''): QuizRow {
   const day = dayOfOld(q);
   return { title, sub: day ? `${day} 문제` : '', question: '', answer: q.answer };
 }
+/** 전체 화면에서 한 앱의 줄. 정답이 하나뿐이면 폰의 큰 티켓에 문제도 적는다 */
+export const briefRows = (slots: QuizSlot[], label: string): QuizRow[] =>
+  slots.map((q) => (slots.length === 1 && q.question ? { ...briefRow(q, label), question: q.question, solo: true } : briefRow(q, label)));
 /** 앱별 화면의 줄: 이름은 전체 화면과 똑같이 적고 회차와 문제를 덧붙인다 (「그 밖의 퀴즈」는 따로 들어갈 화면이 없어 전체 화면에서도 이 줄을 쓴다) */
 export const fullRow = (q: QuizSlot, date: string, label = ''): QuizRow => ({ ...briefRow(q, label), sub: noteOf(q, date), question: q.question ?? '' });
 

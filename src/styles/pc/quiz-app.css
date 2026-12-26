@@ -8,7 +8,7 @@
   .quiz-one .quiz-body { margin-top: 36px; }
   .quiz-one .quiz-body > .share-copy { bottom: calc(100% + 36px); }
   .quiz-one > .quiz-picks, .quiz-one > div:has(> .faq) { margin-top: 48px; }
-  .quiz-one > .quiz-past { margin-top: 40px; }
+  .quiz-one .quiz-past { margin-top: 40px; }
   .quiz-one :is(.quiz-picks > h2, .faq > h2) { margin: 0; padding: 0; border: 0; color: var(--color-slate-900); font-size: 24px; font-weight: 780; line-height: 32px; letter-spacing: -0.05em; }
   .quiz-one .quiz-picks > .coupons { margin-top: 14px; }
   .quiz-one .quiz-picks > a { font-weight: 700; }
@@ -69,7 +69,7 @@
   .quiz-one .quiz-days .quiz-app:last-child { border-bottom: 1px solid var(--color-slate-200); }
   .quiz-one .quiz-days .quiz-app > h2 { position: relative; gap: 8px; height: 64px; margin: 0; font-size: 18px; font-weight: 700; }
   .quiz-one .quiz-days [data-count] { color: var(--color-slate-600); font-size: 15px; font-weight: 500; }
-  .quiz-one > .quiz-days { margin-top: 28px; }
+  .quiz-one .quiz-days { margin-top: 28px; }
   .quiz-days [data-names] { flex: 1; min-width: 0; overflow: hidden; margin: 0 36px 0 14px; color: var(--color-slate-500); font-size: 14px; font-weight: 450; letter-spacing: -0.03em; text-overflow: ellipsis; white-space: nowrap; }
   .quiz-days h2:has(> [aria-expanded='true']) > [data-names] { visibility: hidden; }
   .quiz-days [data-quiz-fold] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; width: 100%; padding-right: 8px; color: var(--color-slate-500); }
@@ -82,7 +82,7 @@
   /* 찾기: 앱 단추 줄의 오른쪽, 공유 단추 앞 */
   .quiz-find { width: clamp(180px, 100% - 560px, 320px); margin: -44px 92px 0 auto; }
   .quiz-find > input { font-size: 15px; }
-  .quiz-one > .quiz-found { min-height: 60vh; margin-top: 36px; }
+  .quiz-one .quiz-found { min-height: 60vh; margin-top: 36px; }
   .quiz-one .quiz-found .quiz-app dt [data-s]:not([hidden]) { display: block; }
   .quiz-one .quiz-found .quiz-app dt [data-q]:not([hidden]) { display: block; margin-top: 4px; }
 

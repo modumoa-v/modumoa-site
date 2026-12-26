@@ -1,0 +1,30 @@
+---
+/**
+ * 폰 퀴즈 화면의 앱 고르는 그림 넷 — 아래 메뉴 바로 위, 「오늘의 정리」의 고르는 그림과 같은 자리.
+ * 전체 화면에서는 위의 티켓을 옆으로 넘기는 대로 진하기와 밑줄이 따라가고, 누르면 그 앱으로 넘어간다 (scripts/quiz-swipe.ts).
+ * 앱별 화면에서는 그 앱이 켜져 있고, 켜진 그림을 다시 누르면 전체로 돌아간다. 모양은 styles/phone/quiz.css
+ */
+import { APPTECH_APPS } from '../lib/apptech';
+import { QUIZ_ART } from '../lib/quizArt';
+interface Props {
+  current?: string;
+}
+const { current } = Astro.props;
+---
+
+<nav class="quiz-apps sm:hidden" data-follow={current ? undefined : ''} aria-label="퀴즈 앱 고르기">
+  {APPTECH_APPS.map((a, i) => {
+    const on = current ? a.key === current : i === 0;
+    return (
+      <a href={`/quiz/${a.key}/`} data-app={a.key} aria-current={on ? (current ? 'page' : 'true') : undefined} style={on ? '--on:1' : undefined} data-label={`퀴즈 ${a.label}`}>
+        <svg id={`qa-${a.key}`} viewBox="0 0 120 120" aria-hidden="true" set:html={QUIZ_ART[a.key]} />
+        <span>{a.label}</span>
+      </a>
+    );
+  })}
+</nav>
+{current && (
+  <script is:inline>
+    (function (a) { a.href = '/quiz/#' + a.dataset.app; a.setAttribute('aria-label', a.textContent.trim() + ' 선택됨, 누르면 전체 보기'); })(document.querySelector('.quiz-apps > [aria-current]'));
+  </script>
+)}

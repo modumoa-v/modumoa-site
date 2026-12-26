@@ -14,7 +14,7 @@ interface Props {
   phone?: 'read' | 'root' | 'sub';
   /** 폰의 로고 줄에 적을 이름. 비우면 지금 화면 이름 */
   phoneName?: string;
-  /** 폰의 로고 줄에 공유 단추를 둘지. 이벤트 상세는 폰 티켓에 있으므로 끈다 (PC 는 이 줄 오른쪽 끝에 그대로) */
+  /** 폰의 로고 줄에 공유 단추를 둘지. 비우면 상세 화면(글 · 계산기)에만 둔다. 이벤트 상세는 폰 티켓에 있으므로 끄고, 퀴즈는 켠다 */
   phoneShare?: boolean;
 }
 const { trail, back } = Astro.props;
@@ -31,7 +31,7 @@ const tab = TABS.find((t) => t.href !== '/' && at.startsWith(t.href));
 const group = tab && MENU.find((m) => m.sub && m.tabs.includes(tab.key));
 /** 묶음의 네 화면에서는 지금 화면의 메뉴 이름도 적는다 */
 const leaf = group && tab?.href === at ? tab.label : '';
-const phoneShare = share && Astro.props.phoneShare !== false;
+const phoneShare = Astro.props.phoneShare ?? share;
 ---
 
 <nav aria-label="현재 위치" data-bar={phone === 'read' ? undefined : phone} data-read={phone === 'read' ? '' : undefined} class="flex min-h-11 items-center text-[13px] text-slate-500">

@@ -67,13 +67,13 @@ const over = (i: number) => (show !== undefined && i >= show) || i >= limit;
     </div>
   )}
   {board && <noscript><style is:inline>.quiz-body .quiz-app[data-board] [data-quiz-row] > dd { display: block !important; }</style></noscript>}
-  <dl class="divide-y divide-slate-100" data-quiz-rows data-pages={turn.pages > 1 ? turn.pages : undefined}>{markRuns(rows, app).map((r, i) => <QuizRow row={r} app={app} ask={Boolean(fold)} spot={turn.spots[i]} over={over(i)} name={board} pick={board && i === 0} />)}</dl>
-  {href && <p class="quiz-empty hidden">아직 올라오지 않았습니다</p>}
+  <dl class="divide-y divide-slate-100" data-quiz-rows data-pages={turn.pages > 1 ? turn.pages : undefined}>{markRuns(rows, app).map((r, i) => <QuizRow row={r} app={app} ask={Boolean(fold)} spot={turn.spots[i]} over={over(i)} name={board} pick={board && i === 0} at={i} />)}</dl>
+  {href && <p class="quiz-empty hidden"><svg viewBox="0 0 120 120" aria-hidden="true"><use href={`#qa-${group}`} /></svg>아직 올라오지 않았습니다</p>}
   {!href && <p data-quiz-dots class="sm:hidden" aria-hidden="true">{turn.pages > 1 && Array.from({ length: turn.pages }, (_, i) => <i data-on={i === 0 ? '' : undefined} />)}</p>}
-  {/* 전체 화면에서 정답이 많은 앱: 폰은 세 개까지 보이고 늘 앱 화면으로 잇는다. PC 는 옆 단 높이만큼(걸쳐 놓일 때는 여섯 개) 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
+  {/* 전체 화면에서 정답이 많은 앱: 폰은 세 개까지 보이고 남은 개수를 적는다(세 개 이하면 감춘다). PC 는 옆 단 높이만큼(걸쳐 놓일 때는 여섯 개) 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
   {href && (
     <a href={href} class="quiz-more hidden" style={color && `--app:${color}`} data-label={`퀴즈 모두 보기 ${label}`}>
-      <span class="sm:hidden">{app} 퀴즈 모두 보기</span>
+      <span class="sm:hidden"><span data-quiz-left>{Math.max(0, rows.length - 3)}</span>개 더 보기</span>
       <span class="max-sm:hidden">{app} 정답 <span data-quiz-n>{rows.length}</span>개 모두 보기</span>
     </a>
   )}

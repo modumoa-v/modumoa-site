@@ -5,7 +5,7 @@ import Faq from '../components/Faq.astro';
 import NextPicks from '../components/NextPicks.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, UPDATED_AT, formatMonthDay, hasAnswer } from '../lib/events';
 import { dailyPosts, latestApptech } from '../lib/content';
-import { APPTECH_APPS, REST, basisText, briefRow, fullRow, groupApptech, groupRows, todayOnly } from '../lib/apptech';
+import { APPTECH_APPS, REST, basisText, briefRows, fullRow, groupApptech, groupRows, todayOnly } from '../lib/apptech';
 import '../styles/pc/quiz.css';
 import '../styles/phone/quiz.css';
 import { placeGroups, unitsOf } from '../scripts/quiz-split';
@@ -13,6 +13,9 @@ import ShareButton from '../components/ShareButton.astro';
 import QuizLive from '../components/QuizLive.astro';
 import QuizCard from '../components/QuizCard.astro';
 import QuizHead from '../components/QuizHead.astro';
+import QuizApps from '../components/QuizApps.astro';
+import { quizPic } from '../lib/quizPic';
+import { picSprite } from '../lib/prizePic';
 import { breadcrumb, faqPage, webPage } from '../lib/seo';
 import { pageOg } from '../lib/ogCard';
 
@@ -31,11 +34,13 @@ const appDateLabel = app ? formatMonthDay(app.date) : '';
 
 // 네 앱의 칸은 늘 만들어 둔다. 정답이 없으면 PC 는 숨기고 폰은 그렇다고 적는다 — 새 정답이 오면 scripts/quiz-live.ts 가 채워서 연다
 const groups = [
-  ...apps.map((a) => ({ key: a.key, app: a.label, color: APPTECH_APPS.find((x) => x.key === a.key)?.color, ...groupRows(a.label, todayOnly(a.slots).map((s) => briefRow(s, a.label))) })),
+  ...apps.map((a) => ({ key: a.key, app: a.label, color: APPTECH_APPS.find((x) => x.key === a.key)?.color, ...groupRows(a.label, briefRows(todayOnly(a.slots), a.label)) })),
   { key: REST.key, app: undefined, label: REST.label, color: undefined, rows: rest.map((s) => fullRow(s, app?.date ?? '')) },
 ];
 // PC 는 두 단. 한쪽이 비지 않게 정답 개수로 자리를 정한다
 const places = placeGroups(groups.map((g) => ({ key: g.key, units: unitsOf(g.rows, g.app) })));
+// 폰 티켓에 쓰는 그림 (앱마다 세 장). 화면을 연 뒤에 올라온 정답의 그림은 quiz-pics.svg 에서 부른다
+const pics = groups.filter((g) => g.app).flatMap((g) => g.rows.slice(0, 3).map((r, i) => quizPic(r.title, r.answer, i)));
 const waiting = apps.filter((a) => a.slots.length === 0);
 const feed = { mode: 'all', date: app?.date ?? '', updatedAt: UPDATED_AT, items: answered.map(({ name, question, answer, note }) => ({ name, question, answer, note })) };
 
@@ -90,6 +95,9 @@ const jsonLd = [
   <div class="page-content quiz-page mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <QuizHead trail={trail} date={fullDate} name="오늘의 퀴즈" basis={app ? basisText(app.date, BUILD_DATE) : ''} />
 
+    <svg class="hidden" aria-hidden="true" set:html={picSprite(pics)} />
+    <!-- 폰은 이 틀이 첫 화면을 꽉 채운다: 티켓 · 그 밖의 퀴즈 · 앱 고르는 그림 (PC 에서는 없는 것과 같은 틀) -->
+    <div class="quiz-first sm:contents">
     <!-- 앱마다 한 묶음. 여기서는 퀴즈 이름과 정답만 보여 주고, 문제·회차·지난 정답은 앱별 화면에서 보여 준다 -->
     <section id="app-quiz" class="quiz-body mt-3" aria-label="앱별 정답" data-track-section="quiz-apptech">
       <ShareButton />
@@ -106,6 +114,8 @@ const jsonLd = [
         import '../scripts/quiz-swipe';
       </script>
     </section>
+    <QuizApps />
+    </div>
 
     <NextPicks />
 
