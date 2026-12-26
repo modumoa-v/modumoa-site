@@ -95,10 +95,12 @@
 
   /* 날짜별 글 */
   .daily-archive h2 { padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
-  .daily-archive:has(#days-fold[aria-expanded='false']) .daily-days > li:nth-child(n + 3) { display: none; }
-  .daily-days > li { display: grid; grid-template-columns: 124px minmax(0, 1fr); padding: 12px 4px; border-bottom: 1px solid var(--color-slate-200); }
-  .daily-days time { padding-block: 6px; color: var(--color-slate-500); font-size: 14px; line-height: 24px; letter-spacing: -0.01em; }
-  .daily-days a { display: flex; align-items: baseline; gap: 10px; padding-block: 6px; font-size: 16px; font-weight: 640; line-height: 24px; }
+  .daily-archive:has(#days-fold[aria-expanded='false']) .daily-days > li:nth-child(n + 5) { display: none; }
+  .daily-days > li { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; height: 54px; border-bottom: 1px solid var(--color-slate-200); }
+  .daily-days time { color: var(--color-slate-500); font-size: 14px; letter-spacing: -0.01em; }
+  .daily-days time.same { visibility: hidden; }
+  .daily-days a { display: flex; align-items: center; gap: 10px; height: 100%; font-size: 16px; font-weight: 640; }
+  .daily-days a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .daily-days b { flex: none; min-width: 84px; color: var(--brand-ink); font-size: 14px; font-weight: 730; }
 }
 @media (640px <= width < 1200px) {
