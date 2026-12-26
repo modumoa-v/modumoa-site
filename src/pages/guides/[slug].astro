@@ -27,7 +27,7 @@ export async function getStaticPaths() {
     // 같은 묶음을 먼저, 그다음은 읽는 순서대로 이어지는 글
     const next = [...guides.slice(i + 1), ...guides.slice(0, i)];
     const rest = [...next.filter((g) => g.data.category === post.data.category), ...next.filter((g) => g.data.category !== post.data.category)];
-    return { params: { slug: post.id }, props: { post, others: rest.slice(0, 2), more: rest.slice(0, 4) } };
+    return { params: { slug: post.id }, props: { post, others: rest.slice(0, 2), more: rest.slice(0, 3) } };
   });
 }
 

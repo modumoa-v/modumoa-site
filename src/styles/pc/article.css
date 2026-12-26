@@ -257,6 +257,7 @@
   .article-toc a::after { display: none; }
   .article-aside > :is(.article-others, .article-short) { order: 1; margin-top: 38px; }
   .article-others ul, .article-short { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
+  .article-others ul:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* 가이드의 「공유」는 제목 줄의 오른쪽 끝, 목차 바로 왼쪽에 둔다 (「홈」 줄의 오른쪽에는 금융·혜택 메뉴가 있다) */
