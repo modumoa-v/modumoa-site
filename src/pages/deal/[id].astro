@@ -223,7 +223,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
           <section class="deal-sec mt-5" aria-labelledby="related-heading" data-track-section="similar">
             <div class="deal-head flex items-center justify-between gap-2">
               <h2 id="related-heading" class="text-lg font-extrabold tracking-tight text-slate-900">{closed ? <><span class="max-sm:hidden">지금 참여할 수 있는 비슷한 이벤트</span><span class="sm:hidden">비슷한 이벤트</span></> : '비슷한 이벤트'}</h2>
-              <a href={hub ? hubHref(hub.slug) : '/events/all/'} class="shrink-0 inline-flex min-h-8 items-center whitespace-nowrap text-[13px] font-semibold text-emerald-700 hover:underline"><span>{hub ? `${hubLabel} 전체` : '전체'} 보기</span><svg class="deal-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
+              <a href={hubLabel === '퀴즈' ? '/?f=quiz#filters' : hub ? hubHref(hub.slug) : '/events/all/'} class="shrink-0 inline-flex min-h-8 items-center whitespace-nowrap text-[13px] font-semibold text-emerald-700 hover:underline"><span>{hub ? `${hubLabel} 전체` : '전체'} 보기</span><svg class="deal-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7" /></svg></a>
             </div>
             <div class="deal-list grid gap-4 max-sm:[&>:nth-child(4)]:hidden!" data-wide data-show="4">
               {related.map((it, i) => <EventCard item={it} hidden={i >= 4} />)}

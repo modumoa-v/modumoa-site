@@ -75,6 +75,9 @@ KINDS = [
     {"name": "하나원큐 축구Play 퀴즈", "match": re.compile(r"하나원큐[^‘'…]{0,8}축구", re.I), "query": "", "many": False},
     {"name": "하나원큐 OX퀴즈", "match": re.compile(r"하나원큐[^‘'…]{0,14}OX", re.I), "query": "", "many": False},
     {"name": "카카오페이 퀴즈타임", "match": re.compile(r"카카오페이[^‘'…]{0,4}퀴즈\s*타임"), "query": "카카오페이 퀴즈타임 정답", "many": True, "rounds": True},
+    {"name": "KB스타뱅킹 한국사 매일퀴즈", "match": re.compile(r"한국사"), "query": "", "many": False},
+    {"name": "H포인트 오늘의 퀴즈", "match": re.compile(r"H\s*[.·]?\s*(?:포인트|Point)", re.I), "query": "", "many": False},
+    {"name": "모니모 모니스쿨", "match": re.compile(r"모니스쿨"), "query": "", "many": False},
 ]
 MAX_PER_KIND = 40  # 한 종류에서 하루에 보태는 최대 문제 수
 CARRY_DAYS = 3  # 지난 캐시워크 정답을 이어 보여 주는 날수
@@ -334,6 +337,8 @@ KB_PAY = re.compile(rf"KB\s*Pay\s*(?:리브메이트\s*)?오늘의\s*퀴즈\s*�
 SECTION = re.compile(r"^(?:◆\s*(.{2,60})|(.{2,60}?)\s*정답)$")  # 비건뉴스 「◆ 퀴즈 이름」, 위키트리 「퀴즈 주제 정답」
 SECTION_ANSWER = re.compile(rf"정답은\s*(?:({QUOTED}(?:\s*,\s*{QUOTED})*)\s*(?:이다|다)\.|(\d[\d,.]*|[OX]|[^\s{Q}.,]{{2,20}}?)(?:이다|다)\.)")
 SENTENCE_ANSWER = re.compile(SECTION_ANSWER.pattern.replace("정답은", "(?:답은|퀴즈는|문항은|문제는|빈칸은)", 1))  # 「답은 ‘O’다」 「OX 퀴즈는 ‘X’다」
+NUMBERED = re.compile(rf"정답은\s*([①-⑤])\s*([^{Q}\n]{{2,50}}?)다\.")  # 보기 번호와 내용: 「정답은 ④ ○○ 회원이다.」
+ANSWER_BEFORE = re.compile(rf"{QUOTED}\s*[이가]\s*정답이다\.")  # 「○○을 묻는 문제에서는 ‘○○’이 정답이다.」
 QUIZ_WORD = re.compile(r"((?:축구\s*Play|상식|OX|AI(?:\s*이모지)?)\s*퀴즈)", re.I)
 ROUND = re.compile(r"(아침|오전|낮|점심|오후|저녁|밤)\s*(\d{1,2})\s*시")
 ROUND_ANSWER = re.compile(r"((?:아침|오전|낮|점심|오후|저녁|밤)\s*\d{1,2}\s*시)\s*정답은\s*\[\s*([^\]\n]{1,60}?)\s*\]")  # 게임톡: 오전 8시 정답은 [ 답 ]이다
@@ -419,6 +424,14 @@ def section_answers(head: str, body: str) -> list[tuple[dict, str, str]]:
     수가 맞지 않으면 문장에 퀴즈 이름이 적힌 것만 쓴다 — 다른 앱의 답이 붙지 않게."""
     answered = [(x, m) for x in re.split(r"(?<=다\.)\s+|\n", body) if (m := SENTENCE_ANSWER.search(x))]
     app = head.split()[0]
+    if "·" not in head and not answered and kind_of(head) and (m := ANSWER_BEFORE.search(body)):
+        return [(kind_of(head), m.string, m.group(1))]
+    if "·" not in head and kind_of(head) and (m := NUMBERED.search(body)):
+        # 「회원이다」의 「이」는 말끝이고 「어린이다」의 「이」는 답의 글자다. 글의 다른 곳에 「이」 없이 나온 것만 떼고, 모르면 번호만 적는다
+        text, rest = m.group(2).strip(), body[:m.start()] + body[m.end():]
+        if text.endswith("이"):
+            text = text[:-1].strip() if len(text) > 4 and text not in rest and text[:-1] in rest else ""
+        return [(kind_of(head), m.string, f"{'①②③④⑤'.index(m.group(1)) + 1}번 {text}".strip())]
     parts = [x.strip() for x in head.split("·")]
     kinds = [kind_of(x) or kind_of(f"{app} {x}") for x in parts]
     if len(answered) == len(parts):
