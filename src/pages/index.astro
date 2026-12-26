@@ -477,6 +477,12 @@ const LEVEL_HELP: Record<string, string> = {
         var asked = new URLSearchParams(location.search);
         if (['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) { return asked.get(k); }) || (phone && history.state && history.state.q) || (spot && (spot.n > firstPaint || (spot.page && matchMedia('(width >= 1024px)').matches))) || document.documentElement.dataset.sortWait) {
           document.documentElement.dataset.filterWait = '1';
+          if (spot) document.documentElement.dataset.spot = '1'; // 보던 자리로 돌아갈 때는 아래쪽도 미리 있어야 한다
+          // 「적용된 조건」 줄이 나올 조건이면 자리를 미리 편다 (목록이 뒤늦게 밀려 내려가지 않게). 빠른 단추로 고르는 조건은 이 줄이 없다
+          document.getElementById('active-filters').hidden = !['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) {
+            var v = asked.get(k);
+            return v && (k === 'q' || ![].some.call(document.querySelectorAll('#quick-chips [data-value], #prize-chips [data-value]'), function (b) { return b.dataset.value === v && b.offsetHeight; }));
+          });
           setTimeout(function () {
             delete document.documentElement.dataset.filterWait;
           }, phone ? 6000 : 1500); // 폰은 빈 티켓 자리를 깔아 두고(styles/phone/home.css) 한꺼번에 채운다
@@ -582,6 +588,8 @@ const LEVEL_HELP: Record<string, string> = {
 
 <style is:global>
   html[data-filter-wait] #event-grid { visibility: hidden; }
+  /* 목록이 정해질 때까지 그 아래도 감춘다 — 결과가 몇 건뿐이면 아래 것이 화면 안으로 올라와 들썩인다. 목록과 함께 나타난다 */
+  html[data-filter-wait]:not([data-spot]) :is(.home-money, .home-guides, .home-faq, footer) { display: none; }
   /* 나머지 카드를 받는 동안 목록 자리를 지킨다 — 맞는 카드만 남아 짧아지면 아래 영역이 올라왔다가 다시 내려간다 */
   html[data-filter-wait] #event-grid, #event-grid[data-loading] { min-height: 100vh; align-content: start; }
   /* 태블릿 폭 숫자 탭: 상자 없이 글자와 숫자만 한 줄로 놓고, 켜진 것에만 밑줄을 긋는다. 더 넓으면 왼쪽 칸으로 간다 (global.css 의 #home-board) */
