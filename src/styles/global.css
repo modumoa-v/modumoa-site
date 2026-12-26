@@ -1028,15 +1028,15 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #result-bar > p { order: 0; margin: 0; }
   #result-bar > div { display: flex; gap: 16px; }
   #result-bar :is(label, button) { order: 0; }
-  /* 정렬·숨기기·상세필터: 글자와 아래 화살표로 똑같이. 켠 개수는 화살표 자리에 적어 옆 단추가 밀리지 않는다 */
+  /* 정렬·숨기기·상세필터: 글자와 아래 화살표로 똑같이. 상세필터는 고른 개수를 화살표 자리에 적어 옆 단추가 밀리지 않는다 */
   #result-bar > div { gap: 22px; }
   #result-bar :is(#sort-toggle, #hide-toggle, #filters-toggle-m) { display: flex; align-items: center; gap: 4px; height: 38px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--color-slate-800); font-size: 15px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; }
   #result-bar :is(#sort-toggle, #hide-toggle, #filters-toggle-m) > svg { width: 16px; height: 16px; color: var(--color-slate-500); }
   #result-bar :is(#sort-toggle, #hide-toggle, #filters-toggle-m):hover { color: var(--brand-ink); }
-  #result-bar :is(#hide-toggle, #filters-toggle-m)[data-active='true'] { color: var(--brand); }
+  #result-bar #filters-toggle-m[data-active='true'] { color: var(--brand); }
   .drop > [aria-expanded='true'] > svg { rotate: 180deg; }
-  #result-bar :is(#hide-count, #filters-toggle-count-m):not([hidden]) { width: 16px; padding: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 730; line-height: 1; text-align: center; }
-  #result-bar :is(#hide-count, #filters-toggle-count-m):not([hidden]) + svg { display: none; }
+  #result-bar #filters-toggle-count-m:not([hidden]) { width: 16px; padding: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 730; line-height: 1; text-align: center; }
+  #result-bar #filters-toggle-count-m:not([hidden]) + svg { display: none; }
   /* 펼친 동안에는 목록의 찜·완료 단추보다 위에 */
   #result-bar:has(.drop-menu:not([hidden])) { z-index: 20; }
   .drop { position: relative; }

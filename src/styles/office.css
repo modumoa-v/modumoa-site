@@ -214,8 +214,8 @@
   html[data-office] #result-bar { height: 44px; padding-bottom: 8px; }
   html[data-office] #result-bar > div { gap: 8px; }
   html[data-office] #result-bar :is(#sort-toggle, #hide-toggle, #filters-toggle-m) { height: 32px; padding: 0 8px 0 11px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
-  html[data-office] #result-bar :is(#hide-toggle, #filters-toggle-m)[data-active='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
-  html[data-office] #result-bar :is(#hide-count, #filters-toggle-count-m) { color: inherit; font-size: 14px; }
+  html[data-office] #result-bar #filters-toggle-m[data-active='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
+  html[data-office] #result-bar #filters-toggle-count-m { color: inherit; font-size: 14px; }
   html[data-office] .drop-menu { top: 36px; right: 0; border-top: 1px solid var(--color-slate-300); }
   html[data-office] .drop-menu > * { color: var(--ink); font-size: 14px; }
   html[data-office] #home-list { --row: 48px; }

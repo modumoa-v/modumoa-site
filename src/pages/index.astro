@@ -376,7 +376,7 @@ const LEVEL_HELP: Record<string, string> = {
         </div>
         <!-- PC: 완료한 것·찜한 것 숨기기 (태블릿은 상세필터의 「완료 숨김」) -->
         <div id="hide-box" class="drop max-lg:hidden">
-          <button type="button" id="hide-toggle" data-label="숨기기" aria-expanded="false" aria-controls="hide-menu">숨기기<span id="hide-count" hidden></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+          <button type="button" id="hide-toggle" data-label="숨기기" aria-expanded="false" aria-controls="hide-menu">숨기기<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
           <div id="hide-menu" class="drop-menu" hidden>
             <label><input type="checkbox" id="hide-done" autocomplete="off" />완료한 것</label>
             <label><input type="checkbox" id="hide-saved" autocomplete="off" />찜한 것</label>
@@ -679,8 +679,6 @@ const LEVEL_HELP: Record<string, string> = {
     /** 「완료 숨김」 단추 — 넓은 화면은 빠른 줄, 휴대폰은 상세필터 상태 줄 */
     const hideDoneBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-hide-done]')];
     /** PC 의 「숨기기」 메뉴 */
-    const hideToggle = document.getElementById('hide-toggle');
-    const hideCount = document.getElementById('hide-count');
     const hideDoneBox = document.getElementById('hide-done') as HTMLInputElement | null;
     const hideSavedBox = document.getElementById('hide-saved') as HTMLInputElement | null;
     const pager = document.getElementById('pager');
@@ -946,14 +944,8 @@ const LEVEL_HELP: Record<string, string> = {
         b.dataset.active = String(hideDone);
         b.setAttribute('aria-pressed', String(hideDone));
       }
-      if (hideToggle && hideCount) {
-        const n = Number(hideDone && oldDone.size > 0) + Number(hideSaved);
-        hideCount.hidden = n === 0;
-        hideCount.textContent = n ? String(n) : '';
-        hideToggle.dataset.active = String(n > 0);
-        hideDoneBox!.checked = hideDone;
-        hideSavedBox!.checked = hideSaved;
-      }
+      if (hideDoneBox) hideDoneBox.checked = hideDone;
+      if (hideSavedBox) hideSavedBox.checked = hideSaved;
       if (searchClear && searchInput) searchClear.hidden = searchInput.value.length === 0;
       if (headInput && headInput.value.trim() !== query.trim()) headInput.value = query;
     }
