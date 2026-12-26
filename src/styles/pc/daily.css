@@ -1,4 +1,4 @@
-/* 「오늘의 정리」 화면의 PC·태블릿 모양 (폰은 styles/phone/daily.css): 오늘 글 한 장 → 퀴즈 정답 셋 → 추천 셋 → 날짜별 글 */
+/* 「오늘의 정리」 화면의 PC·태블릿 모양 (폰은 styles/phone/daily.css): 오늘 글 한 장 → 추천·마감·신규 세 칸 → 퀴즈 정답과 날짜별 글 */
 @media (width >= 640px) {
   .daily-top { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; }
   .daily-deck { margin: 0; }
@@ -6,8 +6,8 @@
 
   .daily-pc, .daily-archive { color: var(--color-slate-900); font-weight: 500; line-height: 1.45; letter-spacing: -0.035em; word-break: keep-all; }
   .daily-pc svg { flex: none; }
-  .daily-pc :is(.daily-read, .daily-more, .daily-same, .daily-by) > svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.18s; }
-  .daily-pc :is(.daily-story:hover .daily-read, .daily-more:hover, .daily-picks li:hover .daily-by) > svg { translate: 4px 0; }
+  .daily-pc :is(.daily-read, .daily-more, .daily-same) > svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: translate 0.18s; }
+  .daily-pc :is(.daily-story:hover .daily-read, .daily-more:hover) > svg { translate: 4px 0; }
   .daily-pc > section { margin-top: 45px; }
   .daily-pc > section:first-of-type { margin-top: 20px; }
 
@@ -59,42 +59,41 @@
   .daily-more strong { color: var(--brand); font-weight: 800; }
   :is(.daily-more, .daily-days a):hover { color: var(--brand); }
 
-  /* 추천 셋 */
-  .daily-picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
-  .daily-picks li { position: relative; display: flex; flex-direction: column; min-height: 207px; padding: 23px 25px 24px; border: 1px solid var(--color-slate-200); border-radius: 15px; transition: border-color 0.18s; }
-  .daily-picks li[hidden] { display: none; }
-  .daily-picks li:hover { border-color: var(--color-slate-900); }
-  .daily-picks p:first-child { display: flex; align-items: center; gap: 11px; font-size: 16px; font-weight: 750; }
-  .daily-picks .ec-tile { width: 43px; height: 36px; border-radius: 6px; }
-  .daily-picks .ec-tile svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .daily-picks li:nth-child(1) .ec-tile { --tint: #ffdb70; }
-  .daily-picks li:nth-child(2) .ec-tile { --tint: #99e5c3; }
-  .daily-picks li:nth-child(3) .ec-tile { --tint: #cdbfff; }
-  .daily-picks [data-dday] { margin-left: auto; padding: 0; background: none; color: var(--color-slate-900); font-size: 15px; font-weight: 750; }
-  .daily-picks li[data-today] [data-dday] { color: var(--brand); }
-  .daily-picks h3 { margin: 18px 0 16px; font-size: 23px; font-weight: 800; line-height: 1.35; letter-spacing: -0.055em; text-wrap: balance; }
-  .daily-picks h3 a::after { content: ''; position: absolute; inset: 0; border-radius: 15px; }
-  .daily-picks h3 a:focus-visible { outline: none; }
-  .daily-picks h3 a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: 2px; }
-  .daily-by { display: flex; align-items: center; gap: 11px; min-height: 24px; margin-top: auto; color: var(--color-slate-500); font-size: 15px; }
-  .daily-by span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .daily-by b { flex: none; padding-left: 11px; border-left: 1px solid var(--color-slate-300); font-weight: 500; line-height: 14px; }
-  .daily-by > svg { margin-left: auto; color: var(--color-slate-900); }
+  /* 세 칸: 추천 · 오늘 끝나는 것 · 새로 올라온 것. 너비는 똑같이 나누고 사이는 절취선 */
+  .board { --gap: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--gap) * 2); margin-top: 38px; }
+  .board-col { --mark: #ffdb70; position: relative; min-width: 0; }
+  .board-col:nth-child(2) { --mark: #ffbc9d; }
+  .board-col:nth-child(3) { --mark: #99e5c3; }
+  .board-col + .board-col::before { content: ''; position: absolute; inset: 14px auto 0 calc(var(--gap) * -1); border-left: 1.5px dashed var(--color-slate-300); }
+  .board-head { display: flex; align-items: center; justify-content: space-between; height: 118px; padding-bottom: 14px; border-bottom: 2px solid var(--color-slate-900); }
+  .board-head h2 { font-size: 26px; font-weight: 850; line-height: 34px; letter-spacing: -0.055em; white-space: nowrap; }
+  .board-head h2 span { background: linear-gradient(var(--mark) 0 0) 0 88% / 100% 11px no-repeat; }
+  .board-head .daily-more { justify-content: flex-start; margin-top: 7px; font-size: 15px; }
+  .board-art { width: 104px; height: 104px; margin-right: 2px; }
+  .board-col li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 15px; height: 80px; border-bottom: 1px solid var(--color-slate-200); }
+  .board-col li[hidden] { display: none; }
+  .board-pic { width: 46px; height: 46px; }
+  .board-col li a { display: block; overflow: hidden; font-size: 18px; font-weight: 750; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
+  .board-col li a::after { content: ''; position: absolute; inset: 0; }
+  .board-col li:hover a { color: var(--brand); }
+  .board-col li a:focus-visible { outline: none; }
+  .board-col li a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -3px; border-radius: 8px; }
+  .board-col li p { display: flex; gap: 9px; overflow: hidden; color: var(--color-slate-500); font-size: 14px; line-height: 21px; white-space: nowrap; }
+  .board-col li p b { color: var(--color-slate-900); font-weight: 690; }
+  .board-col li p [data-dday] { padding: 0; background: none; color: inherit; font: inherit; }
 
-  /* 퀴즈 정답 셋 */
-  .daily-answers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--color-slate-200); border-radius: 14px; }
-  .daily-answers > div { position: relative; min-width: 0; padding: 18px 24px 19px; }
-  .daily-answers > div + div { border-left: 1px dashed var(--color-slate-300); }
-  .daily-answers dt { overflow: hidden; color: var(--color-slate-500); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
-  .daily-answers dt b { margin-right: 2px; color: var(--color-slate-900); font-weight: 700; }
-  .daily-answers dd { margin: 3px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.045em; }
-  .daily-answers a::after { content: ''; position: absolute; inset: 0; }
-  .daily-answers a:hover { color: var(--brand); }
-  .daily-answers a:focus-visible { outline: none; }
-  .daily-answers a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -4px; border-radius: 12px; }
+  /* 퀴즈 정답과 날짜별 글: 위의 세 칸과 세로줄을 맞춘다 */
+  .board-low { --gap: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: calc(var(--gap) * 2); align-items: start; margin-top: 44px; }
+  .board-low > section:last-child { grid-column: span 2; }
+  .board-low .daily-head, .board-low .daily-archive h2 { height: 50px; margin: 0; padding: 0 0 12px; border-bottom: 2px solid var(--color-slate-900); }
+  .board-low .daily-more { font-size: 15px; }
+  .daily-answers a { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 54px; border-bottom: 1px solid var(--color-slate-200); }
+  .daily-answers span { overflow: hidden; color: var(--color-slate-500); font-size: 15px; text-overflow: ellipsis; white-space: nowrap; }
+  .daily-answers b { flex: none; max-width: 62%; overflow: hidden; font-size: 18px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+  .daily-answers a:hover :is(span, b) { color: var(--brand); }
+  [data-wait] :is(.daily-answers, [data-quiz-day], [data-quiz-count]) { visibility: hidden; }
 
   /* 날짜별 글 */
-  .daily-archive { margin-top: 44px; }
   .daily-archive h2 { padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
   .daily-archive:has(#days-fold[aria-expanded='false']) .daily-days > li:nth-child(n + 3) { display: none; }
   .daily-days > li { display: grid; grid-template-columns: 124px minmax(0, 1fr); padding: 12px 4px; border-bottom: 1px solid var(--color-slate-200); }
@@ -107,10 +106,6 @@
   .daily-stub::before { width: 50px; height: 160px; }
   .daily-copy, .daily-same { padding-left: 36px; }
   .daily-art { width: 30%; height: auto; right: calc(var(--stub) + 2px); }
-  .daily-picks li { padding-inline: 20px; }
-  .daily-picks h3 { font-size: 21px; }
-  .daily-answers > div { padding-inline: 18px; }
-  .daily-answers dd { font-size: 19px; }
 }
 @media (640px <= width <= 860px) {
   .daily-story { --stub: 72px; min-height: max(322px, var(--tall, 0px)); }
@@ -120,13 +115,23 @@
   .daily-story h2 { font-size: 27px; }
   .daily-summary { max-width: 320px; font-size: 15.5px; }
   .daily-art { width: 27%; right: calc(var(--stub) - 10px); }
-  .daily-picks { gap: 12px; }
-  .daily-picks li { padding: 17px 16px; }
-  .daily-picks .ec-tile { display: none; }
-  .daily-picks h3 { font-size: 19px; }
-  .daily-answers dt { min-height: 44px; }
-  .daily-answers dt b { display: block; }
 }
 @media (width >= 640px) and (prefers-reduced-motion: reduce) {
   .daily-line, .daily-panel { transition: none; }
+}
+@media (640px <= width < 1200px) {
+  .board, .board-low { --gap: 18px; }
+  .board-art { width: 76px; height: 76px; }
+  .board-head { height: 96px; }
+  .board-head h2 { font-size: 22px; }
+}
+@media (640px <= width < 1024px) {
+  .board-art { display: none; }
+  .board-head { height: 82px; }
+  .board-pic { width: 38px; height: 38px; }
+  .board-col li { grid-template-columns: 38px minmax(0, 1fr); gap: 10px; }
+  .board-col li a { font-size: 16.5px; }
+  .board-col li p { gap: 7px; font-size: 13.5px; }
+  .board-low { grid-template-columns: none; gap: 40px; }
+  .board-low > section:last-child { grid-column: auto; }
 }

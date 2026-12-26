@@ -1,7 +1,7 @@
 ---
 /**
  * 폰(목록에 data-wide 가 있으면 모든 폭): 바로 앞 목록에서 완료했거나 마감이 지난 것을 빼고 다음 후보로 세 자리를 채운다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다.
- * 목록에는 세 건보다 넉넉히 담아 두고 넷째부터는 hidden 으로 내보낸다. 더 보일 때는 목록의 data-show 에 몇 건인지 적는다. 이 화면에서 완료를 눌렀을 때도 같은 일을 한다.
+ * 목록에는 세 건보다 넉넉히 담아 두고 넷째부터는 hidden 으로 내보낸다. 목록에 data-today 가 있으면 보는 날에 끝나는 것만 (자정이 지나면 담아 둔 다음 날 것이 나온다). 더 보일 때는 목록의 data-show 에 몇 건인지 적는다. 이 화면에서 완료를 눌렀을 때도 같은 일을 한다.
  */
 ---
 
@@ -15,7 +15,7 @@
       try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
       var all = (box.fillAll = box.fillAll || [].slice.call(box.children)), out = [];
       var ok = all.filter(function (el) {
-        var fine = gone.indexOf(Number(el.dataset.id || el.dataset.pick)) < 0 && el.dataset.deadline >= today;
+        var fine = gone.indexOf(Number(el.dataset.id || el.dataset.pick)) < 0 && ('today' in box.dataset ? el.dataset.deadline === today : el.dataset.deadline >= today);
         if (!fine) out.push(el);
         return fine;
       });

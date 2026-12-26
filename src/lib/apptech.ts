@@ -109,3 +109,14 @@ export function quizName(app: { label: string; main: string }, slots: QuizSlot[]
 }
 export const basisText = (date: string, today: string) =>
   date === today ? '' : `${monthDay(date)} 정답입니다. 오늘 것은 아직 없습니다.`;
+
+/** 「오늘의 정리」의 퀴즈 줄: 앱마다 하나씩, 모자라면 이어서. 누르면 그 앱의 퀴즈 화면으로 간다 (앱별 화면이 없는 퀴즈는 전체 화면) */
+export function entryRows(slots: QuizSlot[], n: number): { name: string; href: string; answer: string }[] {
+  const now = todayOnly(slots.filter((q) => q.answer.trim()));
+  const firsts = APPTECH_APPS.map((a) => now.find((q) => appOf(q) === a.key)).filter((q) => q !== undefined);
+  return [...new Set([...firsts, ...now])].slice(0, n).map((q) => {
+    const key = appOf(q);
+    // 하루에 여러 문제인 것은 어느 문제인지까지 적는다: 「캐시워크 상품 이름」 「이모지 퀴즈 오전 8시」
+    return { name: q.name.replace('돈버는퀴즈 — ', '').replace(' — ', ' '), href: key ? `/quiz/${key}/` : '/quiz/', answer: q.answer };
+  });
+}

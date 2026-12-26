@@ -1,0 +1,54 @@
+---
+import { BUILD_DATE, ddayLabel, stepText, type EventItem } from '../lib/events';
+import { shortReward } from '../lib/picks';
+import { splitReward } from '../lib/prize';
+import { keepDot, phoneName, picOf } from '../lib/prizePic';
+import { BOARD_ART } from '../lib/boardArt';
+import FillThree from './FillThree.astro';
+
+/** PC·태블릿 「오늘의 정리」의 한 칸 — 제목과 그림, 이벤트 셋. 넷째부터는 완료한 것 대신 채운다 (모양은 styles/pc/daily.css). 경품 그림은 PrizePics 가 담는다 */
+interface Props {
+  id: string;
+  heading: string;
+  art: keyof typeof BOARD_ART;
+  items: EventItem[];
+  href: string;
+  count: number;
+  /** 오늘 끝나는 칸만: 자정이 지나면 보일 내일 건수 */
+  next?: number;
+  /** 남은 날을 적을지 (오늘 끝나는 칸은 제목이 말해 준다) */
+  left?: boolean;
+}
+const { id, heading, art, items, href, count, next, left = false } = Astro.props;
+const rows = items.map((it) => {
+  const part = splitReward(shortReward(it.reward));
+  const name = phoneName(part.name);
+  return { it, name: keepDot(name), people: name.endsWith(' 외') ? '' : part.people, todo: stepText(it) };
+});
+---
+
+{
+  items.length > 0 && (
+    <section class="board-col" aria-labelledby={`${id}-heading`} data-track-section={`daily-${id}`}>
+      <div class="board-head">
+        <div>
+          <h2 id={`${id}-heading`}><span>{heading}</span></h2>
+          <a href={href} class="daily-more" aria-label={`${heading} ${count.toLocaleString('ko-KR')}건 모두 보기`}><strong><span data-next={next}>{count.toLocaleString('ko-KR')}</span>건</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+        </div>
+        <svg class="board-art" viewBox="0 0 120 120" aria-hidden="true" set:html={BOARD_ART[art]} />
+      </div>
+      <ul data-wide data-today={next === undefined ? undefined : ''}>
+        {rows.map(({ it, name, people, todo }, i) => (
+          <li data-id={it.id} data-deadline={it.deadline} hidden={i >= 3}>
+            <svg class="board-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg>
+            <div>
+              <a href={`/deal/${it.id}/`} aria-label={`${name}, ${it.title}`}>{name}</a>
+              <p>{people && <b>{people}</b>}{todo && <span>{todo}</span>}{left && <span data-dday="long">{ddayLabel(it.deadline, BUILD_DATE)}</span>}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <FillThree />
+    </section>
+  )
+}

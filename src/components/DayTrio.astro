@@ -13,8 +13,10 @@ interface Props {
   moreHref?: string;
   /** 「더 보기」를 읽어 줄 때의 말 */
   moreLabel?: string;
+  /** 보는 날에 끝나는 것만 보인다 (FillThree) */
+  today?: boolean;
 }
-const { id, heading, items, moreHref, moreLabel } = Astro.props;
+const { id, heading, items, moreHref, moreLabel, today = false } = Astro.props;
 // 「3만 원」이 두 줄로 갈라지지 않게 붙여 둔다
 const nameOf = (it: EventItem) => keepDot(phoneName(splitReward(shortReward(it.reward)).name)).replace(/(\d[\d,]*[십백천만]*) 원/g, '$1\u00a0원') || it.title;
 ---
@@ -26,7 +28,7 @@ const nameOf = (it: EventItem) => keepDot(phoneName(splitReward(shortReward(it.r
         <h2 id={`${id}-heading`} class="dp-head"><span>{heading}</span></h2>
         {moreHref && <a href={moreHref} aria-label={`${heading} ${moreLabel}`} class="dp-more">더 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#dp-go" /></svg></a>}
       </div>
-      <ul class="dp-trio">
+      <ul class="dp-trio" data-today={today ? '' : undefined}>
         {items.map(({ item, label }, i) => (
           <li data-id={item.id} data-deadline={item.deadline} hidden={i >= 3}>
             <a href={`/deal/${item.id}/`} aria-label={`${nameOf(item)}, ${item.title}`}>

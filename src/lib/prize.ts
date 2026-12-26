@@ -39,7 +39,7 @@ export function prizesOf(it: EventItem): PrizeKey[] {
 
 /** 「커피쿠폰 5,000원 (100명)」 → 이름과 인원. 인원이 끝에 한 번만 적힌 것만 나눈다 */
 export function splitReward(reward: string): { name: string; people: string; open: string; close: string } {
-  const m = reward.match(/^(.*?)(\s*\(?)((?:총\s*)?\d[\d,]*(?:\s*~\s*\d[\d,]*)?\s*명)(\)?)$/);
+  const m = reward.match(/^(.*?)(\s*(?:[×x]\s*)?\(?)((?:총\s*)?\d[\d,]*(?:\s*~\s*\d[\d,]*)?\s*명)(\)?)$/);
   if (!m || !m[1].trim() || /\d\s*명|\d\s*등|참가상/.test(m[1]) || m[2].includes('(') !== Boolean(m[4])) return { name: reward, people: '', open: '', close: '' };
   return { name: m[1], people: m[3], open: m[2], close: m[4] };
 }

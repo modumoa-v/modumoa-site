@@ -1,24 +1,14 @@
-import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, addDaysISO, SORTERS, channelOf, formatMonthDay, isClosed, isLocalVoucher, parseHint, type EventItem } from './events';
-import { POPULAR_IDS } from './popular';
+import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, SORTERS, addDaysISO, addedDate, easyWinners, isClosed, isLocalVoucher, parseHint, type EventItem } from './events';
 import { prizeOf, splitReward } from './prize';
-import { phoneName, picOf } from './prizePic';
-import { bansAutomation, isEasy, missingInfo, steps } from './participation.mjs';
+import { phoneName } from './prizePic';
+import { bansAutomation, isEasy, missingInfo } from './participation.mjs';
 
-/**
- * 「오늘의 추천」 — 고른 이유가 서로 다른 것을 뽑고, 이유와 참여 팁을 붙인다.
- * 이유와 팁은 이벤트 데이터에 적힌 것(로그인 여부 · 할 일 · 당첨 인원 · 금액 · 마감)만으로 만든다. 당첨 확률 같은 짐작은 쓰지 않는다.
- */
+/** 추천 하나와, 고른 이유를 다섯 글자로 적은 말 */
 export interface Pick {
   item: EventItem;
   label: string;
-  why: string;
-  tip: string;
 }
 
-const winners = (it: EventItem) => Math.max(0, ...[...it.reward.matchAll(/(\d[\d,]*)\s*명/g)].map((m) => Number(m[1].replace(/,/g, ''))));
-/** 당첨 인원이 한 번만 적힌 것만 「○명을 뽑습니다」라고 쓴다 (경품이 여러 가지면 합계를 잘못 말하게 된다) */
-const onlyWinners = (it: EventItem) => ((it.reward.match(/\d[\d,]*\s*명/g) ?? []).length === 1 ? winners(it) : 0);
-const isInvite = (it: EventItem) => /시사회|초대권|공연|관람/.test(it.title + it.reward);
 export const realAnswer = (it: EventItem): string => parseHint(it).answer;
 /** 「주최사 · 제목」. 제목에 주최사 이름이 이미 있으면 제목만 */
 export function orgAndTitle(it: EventItem): string {
@@ -35,85 +25,53 @@ export function shortReward(reward: string, max = 24): string {
   const cut = ends.filter((n) => n <= max).at(-1) ?? ends[0];
   return cut ? `${reward.slice(0, cut)} 외` : reward;
 }
-const has = (it: EventItem, ...tags: string[]) => tags.some((t) => it.tags.includes(t));
-
-function whyOf(it: EventItem): string {
-  const list = steps(it);
-  const todo = list.join('·');
-  const login = has(it, '무로그인') ? '로그인 없이 ' : '';
-  const how = list.length === 1 ? `${login}${todo}만 하면 됩니다` : todo ? `${login}${todo}까지 하면 됩니다` : '';
-  const n = onlyWinners(it);
-  // 날이 바뀌어도 틀리지 않게 「오늘」 대신 날짜로 적는다 (남은 날은 배지가 보여 준다)
-  const when = `${formatMonthDay(it.deadline)}까지입니다`;
-  return [how, n >= 2 ? `${n.toLocaleString('ko-KR')}명을 뽑고 ${when}` : when].filter(Boolean).join('. ') + '.';
-}
-
-function tipOf(it: EventItem): string {
-  const answer = realAnswer(it);
-  if (answer && answer.length <= 40) return `정답은 「${answer}」입니다. 문제가 바뀌었을 수 있으니 원문과 한 번 맞춰 보세요.`;
-  if (isInvite(it)) return '당첨되면 정해진 날짜와 장소에 직접 가야 합니다. 일정부터 확인하세요.';
-  if (/체험단|서평단/.test(it.title + it.reward)) return '당첨된 뒤 후기를 올려야 합니다. 후기 기한과 조건을 먼저 보세요.';
-  if (has(it, '캡처')) return '구독·좋아요 화면을 캡처해 두세요. 응모할 때 함께 내야 합니다.';
-  if (has(it, '폼제출', '네이버폼', '구글폼', '설문')) return '경품을 받을 연락처를 맞게 적었는지 내기 전에 한 번 더 확인하세요.';
-  if (channelOf(it) === 'insta') return '비공개 계정이면 참여가 확인되지 않을 수 있습니다. 공개로 바꿔 두고 참여하세요.';
-  if (channelOf(it) === 'youtube') return '당첨 안내가 댓글로 올 수 있으니 발표일에 내 댓글을 확인하세요.';
-  return '참여만 하고 나오지 말고, 경품 응모란이나 연락처 칸이 따로 있는지 확인하세요.';
-}
 
 /**
- * 홈의 추천 — 다섯 항목에서 두 건씩, 마감이 가까운 것은 오늘·내일·모레 한 건씩. 첫 바퀴(항목마다 한 건) 다음에 둘째 바퀴가 온다.
- * 순서를 섞어 세 건씩 보여 준다 (components/PicksShuffle.astro).
- * 그 지역에서만 쓰는 상품권은 넣지 않는다. 당첨 인원이 적힌 것만, 많이 뽑는 것부터 쓴다. 주최사끼리, 그리고 목록 앞쪽(skip)과도 겹치지 않는다.
- * @param popular 여러 사람이 본 이벤트 번호, 원문까지 간 비율이 높은 순 (src/lib/popular.ts)
+ * 추천 세 갈래 — 쉬운 것(간단·쉬움)만, 갈래마다 좋은 것부터.
+ *   많이 뽑아요  쌓인 것 전체에서 많이 뽑는 것
+ *   오늘 끝나요  오늘 마감 가운데 간단한 것 먼저, 그다음 많이 뽑는 것. 자정이 지나면 내일 것이 이 자리에 온다 (말은 PicksShuffle.astro 가 고친다)
+ *   새로 왔어요  오늘 올라온 것 가운데 많이 뽑는 것. 모자라면 그 전날 것
+ * 한 번씩 돌아가며 고르고, 한 이벤트는 한 번만 나온다. 뒤의 것은 완료한 것 대신 채운다.
+ * 그 지역에서만 쓰는 상품권과 어떤 사람 전용인 것은 넣지 않는다. 누구나 바로 쓰는 경품(커피·네이버페이·상품권·간식)이 아니면 인원을 2할로, 좁은 칸에서 두 줄을 넘는 이름은 9할로 친다.
+ * 같은 주최사는 한 갈래에 한 번만.
+ * @param rounds 갈래마다 고르는 수
+ * @param skip 같은 화면에 이미 나오는 것
  */
-export function pickHome(items: EventItem[], skip: EventItem[], popular: number[]): Pick[] {
-  const hidden = new Set(skip.map((it) => it.id));
-  const pool = items.filter((it) => !hidden.has(it.id) && !isClosed(it) && !isLocalVoucher(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
-  const out: Pick[] = [];
-  const seen = new Map(popular.map((id, i) => [id, i]));
-  /** 티켓에 적히는 당첨 인원 */
-  const people = (it: EventItem) => Number(splitReward(shortReward(it.reward)).people.match(/\d[\d,]*/)?.[0].replace(/,/g, '') ?? 0);
-  const first = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-  const kinds: [string, (list: EventItem[], round: number) => EventItem[]][] = [
-    ['자주 봤어요', (l) => l.filter((it) => seen.has(it.id)).sort((a, b) => seen.get(a.id)! - seen.get(b.id)!)],
-    // 정말 그날 끝나는 것만. 자정이 지나면 PicksShuffle.astro 가 말을 고친다
-    ['끝나요', (l, round) => l.filter((it) => isEasy(it) && it.deadline === addDaysISO(BUILD_DATE, round))],
-    ['많이 뽑아요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => people(b) - people(a))],
-    ['새로 왔어요', (l) => l.filter((it) => isEasy(it)).sort((a, b) => first(b.added ?? '', a.added ?? ''))],
-    ['가입 없어요', (l) => l.filter((it) => has(it, '무로그인'))],
+export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
+  const used = new Set(skip.map((it) => it.id));
+  const pool = ACTIVE_ITEMS.filter((it) => !isClosed(it) && isEasy(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !missingInfo(it) && !bansAutomation(it));
+  const usable = (it: EventItem) => ['coffee', 'pay', 'voucher', 'food'].includes(prizeOf(it.reward));
+  const fits = (it: EventItem) => phoneName(splitReward(shortReward(it.reward)).name).length <= 15;
+  // 이름 옆에 적히는 인원이 있을 때만 센다 (상이 여럿이면 뒤의 인원이 앞에 적힌 경품의 것처럼 보인다)
+  const people = (it: EventItem) => (splitReward(shortReward(it.reward)).people ? easyWinners(it) : 0);
+  const score = (it: EventItem) => people(it) * (usable(it) ? 1 : 0.2) * (fits(it) ? 1 : 0.9);
+  const many = (a: EventItem, b: EventItem) => score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
+  const simple = (it: EventItem) => Number(it.tags.includes('간단'));
+  const day = (it: EventItem) => addedDate(it) ?? '';
+  const later = (a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0);
+  const ending = [0, 1, 2].flatMap((n) => pool.filter((it) => it.deadline === addDaysISO(BUILD_DATE, n)).sort((a, b) => simple(b) - simple(a) || many(a, b)));
+  const kinds: [string, EventItem[]][] = [
+    ['많이 뽑아요', [...pool].sort(many)],
+    ['끝나요', ending],
+    ['새로 왔어요', [...pool].sort((a, b) => later(day(a), day(b)) || many(a, b))],
   ];
-  for (let round = 0; round < 3; round++) {
-    for (const [kind, choose] of kinds) {
-      const ending = kind === '끝나요';
-      if (round === 2 && !ending) continue;
-      const label = ending ? `${['오늘', '내일', '모레'][round]} 끝나요` : kind;
-      const rest = pool.filter((it) => !out.some((p) => p.item.id === it.id || p.item.org === it.org));
-      // 기프티콘·네이버페이·모바일 상품권처럼 누구나 바로 쓰는 경품에서 먼저 고른다. 많이 뽑는 것이 없는 항목만 기준을 낮춘다
-      const usable = rest.filter((x) => ['coffee', 'pay', 'voucher', 'food'].includes(prizeOf(x.reward)));
-      // 폰의 좁은 칸에서 두 줄 안에 들어가는 이름부터 (이름이 길면 칸 높이가 달라진다)
-      const fits = (l: EventItem[]) => l.filter((x) => phoneName(splitReward(shortReward(x.reward)).name).length <= 15);
-      // 「끝나요」는 누구나 쓰는 경품이 없는 날이면 그 자리를 건너뛴다
-      const it = (ending ? [fits(usable), usable] : [fits(usable), fits(rest), usable, rest]).flatMap((list) => [50, 30, 10].map((min) => choose(list.filter((x) => people(x) >= min), round)[0])).find(Boolean);
-      if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
+  const out: Pick[] = [];
+  for (let i = 0; i < rounds; i++) {
+    for (const [kind, list] of kinds) {
+      // 끝나는 것의 마지막 자리는 내일 것으로 둔다 (자정이 지나고 새로 빌드하기 전까지 보일 것)
+      const last = kind === '끝나요' && i === rounds - 1;
+      const orgs = out.filter((p) => (kind === '끝나요' ? p.label.endsWith(kind) : p.label === kind)).map((p) => p.item.org);
+      const free = list.filter((x) => !used.has(x.id));
+      const other = free.filter((x) => !orgs.includes(x.org));
+      const it = other.find((x) => !last || x.deadline > BUILD_DATE) ?? other[0] ?? free[0];
+      if (!it) continue;
+      used.add(it.id);
+      const left = [0, 1, 2].find((n) => it.deadline === addDaysISO(BUILD_DATE, n)) ?? 0;
+      out.push({ item: it, label: kind === '끝나요' ? `${['오늘', '내일', '모레'][left]} 끝나요` : kind });
     }
   }
   return out;
 }
 
-/** 「오늘의 정리」의 추천 — 홈의 추천 가운데 세 이름만 한 건씩, 다음 바퀴의 것은 완료한 것 대신 채운다. 오늘 마감과 새 이벤트는 그 화면에 따로 있어 뺀다 */
-export function dailyPicks(): Pick[] {
-  const all = homePicks();
-  const first: Pick[] = [];
-  const spare: Pick[] = [];
-  for (const label of ['가입 없어요', '많이 뽑아요', '자주 봤어요']) {
-    const two = all.filter((p) => p.label === label);
-    // 앞의 것과 그림이 다른 것을 먼저 (커피잔만 셋이 나란하지 않게)
-    const pick = two.find((p) => !first.some((q) => picOf(q.item.reward) === picOf(p.item.reward))) ?? two[0];
-    if (pick) first.push(pick);
-    spare.push(...two.filter((p) => p !== pick));
-  }
-  return [...first, ...spare];
-}
-
-/** 홈에 나오는 것과 똑같은 추천 — 퀴즈 화면처럼 다른 곳에서도 같은 것을 보여 준다 */
-export const homePicks = (): Pick[] => pickHome(ACTIVE_ITEMS, HOME_ITEMS.slice(0, 8), POPULAR_IDS);
+/** 홈에 나오는 추천. 목록 맨 앞에 보이는 것과 겹치지 않는다 — 퀴즈 화면처럼 다른 곳에서도 같은 것을 보여 준다 */
+export const homePicks = (): Pick[] => pickBest(4, HOME_ITEMS.slice(0, 8));

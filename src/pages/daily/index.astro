@@ -2,16 +2,16 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import DayTrio from '../../components/DayTrio.astro';
-import FillThree from '../../components/FillThree.astro';
+import DayBoard from '../../components/DayBoard.astro';
 import GuideThree from '../../components/GuideThree.astro';
 import ShortList from '../../components/ShortList.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, ddayLabel, formatMonthDay, formatUpdatedAt, hasAnswer, isNewToday, type EventItem } from '../../lib/events';
+import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed, isLocalVoucher, type EventItem } from '../../lib/events';
 import { dailyPosts, dailyLabel, dailyListTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
-import { dailyPicks, realAnswer, shortReward } from '../../lib/picks';
+import { pickBest, realAnswer, shortReward } from '../../lib/picks';
 import { splitReward } from '../../lib/prize';
-import { APPTECH_APPS, appOf, briefRow } from '../../lib/apptech';
+import { entryRows } from '../../lib/apptech';
 import { keepDot, phoneName } from '../../lib/prizePic';
 import { dailyArt } from '../../lib/dailyArt';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
@@ -22,7 +22,7 @@ import '../../styles/phone/daily.css';
 /**
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
  * 맨 위에 그날의 대표 글(「○월 ○일 이벤트 정리」)을 큰 티켓으로 두고,
- * 그 아래에 추천 셋, 퀴즈 정답 셋, 날짜별 글을 둔다(PC). 이벤트 목록은 현황판(메인)이 맡는다.
+ * 그 아래에 추천·오늘 끝나는 것·새로 올라온 것을 세 칸에 셋씩, 퀴즈 정답과 날짜별 글을 나란히 둔다(PC). 이벤트 목록은 현황판(메인)이 맡는다.
  * 휴대폰(640px 미만)은 따로 그린다: 고르는 줄(추천·마감·신규) → 티켓 한 장에 추천·마감·새 이벤트를 가로로 셋씩 → 정답 셋 → 가이드 셋.
  */
 const path = '/daily/';
@@ -50,42 +50,32 @@ const stories = (roundup ? [roundup, ...sameDay] : []).map((p) => {
     art: dailyArt(headline),
   };
 });
-// 추천 셋(간단한 것 · 많이 뽑는 것 · 경품이 큰 것)의 그림
-const PICK_ICON = [
-  '<path d="M6 9h16l-2 15H8L6 9ZM4 9V6h20v3H4Zm3-3 1-3h12l1 3M7 13h14M8 20h12"/>',
-  '<circle cx="14" cy="9" r="4"/><path d="M7 23v-2.5a7 7 0 0 1 14 0V23H7ZM7.5 5.5a3.5 3.5 0 0 0 0 7M5 15a5 5 0 0 0-3 4.5V22h2m16.5-16.5a3.5 3.5 0 0 1 0 7M23 15a5 5 0 0 1 3 4.5V22h-2"/>',
-  '<rect x="3" y="9" width="22" height="5" rx="1"/><path d="M5 14v10h18V14M14 9v15M14 9C9 9 6 8 6 5.5 6 4 7 3 8.5 3 11.5 3 13 6 14 9Zm0 0c5 0 8-1 8-3.5C22 4 21 3 19.5 3 16.5 3 15 6 14 9Z"/>',
-];
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
-// 맨 위 「퀴즈 정답」: 앱마다 하나씩, 모자라면 이어서 세 개
+// 퀴즈 정답 네 줄. 화면을 연 뒤에 오늘 들어온 정답으로 바꾼다 (맨 아래 스크립트)
 const app = latestApptech(posts);
 const answered = (app?.slots ?? []).filter((q) => q.answer.trim());
-const firsts = APPTECH_APPS.map((a) => answered.find((q) => appOf(q) === a.key)).filter((q) => q !== undefined);
-const topQuiz = [...new Set([...firsts, ...answered])].slice(0, 3).map((q) => {
-  const label = APPTECH_APPS.find((a) => a.key === appOf(q))?.label ?? '';
-  const row = briefRow(q, label);
-  // 이름에 앱 이름이 이미 들어 있으면(「신한 쏠퀴즈」) 앞에 또 적지 않는다
-  const key = APPTECH_APPS.find((a) => a.key === appOf(q))?.key;
-  // 누르면 그 앱의 퀴즈 화면으로 (지난 정답까지 있다). 앱별 화면이 없는 퀴즈는 「오늘의 퀴즈」로
-  return { app: row.title.includes(label.split(' ')[0]) ? '' : label, href: key ? `/quiz/${key}/` : '/quiz/', ...row };
-});
+const topQuiz = entryRows(answered, 4);
 
-// 휴대폰 화면: 추천 세 건과 짧은 목록 셋. 한 이벤트는 한 번만 나온다. 완료한 것 대신 채울 후보까지 담는다 (components/FillThree.astro)
-const picksMore = dailyPicks();
-const used = new Set(picksMore.map((p) => p.item.id));
-const three = (test: (it: EventItem) => boolean) => {
-  // 이름이 두 줄 안에 들어가는 것을 앞에 둔다
-  const long = (it: EventItem) => Number(phoneName(splitReward(shortReward(it.reward)).name).length > 15);
-  const list = ACTIVE_ITEMS.filter((it) => test(it) && !used.has(it.id)).sort(SORTERS.best).sort((a, b) => long(a) - long(b)).slice(0, 3);
-  for (const it of list) used.add(it.id);
-  return list;
+// 추천 · 오늘 끝나는 것 · 새로 올라온 것. 갈래마다 좋은 것부터, 한 이벤트는 한 번만 (lib/picks.ts). 넷째부터는 완료한 것 대신 채우거나 폰에서 더 볼 때 쓴다
+const best = pickBest(10);
+const of = (test: (label: string) => boolean, max = 9) => best.filter((p) => test(p.label)).map((p) => p.item).slice(0, max);
+const picksMore = of((l) => l === '많이 뽑아요', 6);
+const freshMore = of((l) => l === '새로 왔어요');
+const used = new Set([...picksMore, ...freshMore].map((it) => it.id));
+// 끝나는 것은 쉬운 것 뒤에 나머지도 담아 다 완료해도 비지 않게 하고, 자정이 지난 뒤에 보일 내일 것도 담는다 (고르는 것은 FillThree 의 data-today)
+const endingOn = (word: string, days: number) => {
+  const easy = of((l) => l === `${word} 끝나요`);
+  const ids = new Set(easy.map((it) => it.id));
+  const rest = ACTIVE_ITEMS.filter((it) => it.deadline === addDaysISO(BUILD_DATE, days) && !isClosed(it) && !isLocalVoucher(it) && !used.has(it.id) && !ids.has(it.id));
+  return [...easy, ...rest.sort(SORTERS.best)].slice(0, 9);
 };
-const phoneQuiz = three((it) => realAnswer(it) !== '');
-const phoneClosing = three((it) => it.deadline === BUILD_DATE);
-const phoneFresh = three(isNewToday);
-const quizMore = [...phoneQuiz, ...three((it) => realAnswer(it) !== '')];
-const closingMore = [...phoneClosing, ...three((it) => it.deadline === BUILD_DATE), ...three((it) => it.deadline === BUILD_DATE)];
-const freshMore = [...phoneFresh, ...three(isNewToday), ...three(isNewToday)];
+const closingMore = [...endingOn('오늘', 0), ...endingOn('내일', 1)];
+for (const it of closingMore) used.add(it.id);
+const tomorrow = ACTIVE_ITEMS.filter((it) => it.deadline === addDaysISO(BUILD_DATE, 1)).length;
+// 이름이 두 줄 안에 들어가는 것을 앞에 둔다
+const long = (it: EventItem) => Number(phoneName(splitReward(shortReward(it.reward)).name).length > 15);
+const quizMore = ACTIVE_ITEMS.filter((it) => realAnswer(it) !== '' && !used.has(it.id)).sort(SORTERS.best).sort((a, b) => long(a) - long(b)).slice(0, 6);
+const peopleOf = (it: EventItem) => splitReward(shortReward(it.reward)).people;
 
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
 // 화면 제목의 날짜는 티켓에 담긴 글의 날짜다 (자정이 지나 새 글이 오르기 전에는 어제)
@@ -121,15 +111,15 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
     <!-- 휴대폰 화면 -->
     <div class="daily-phone sm:hidden">
       <svg class="hidden" aria-hidden="true"><symbol id="dp-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></symbol></svg>
-      <PrizePics items={[...picksMore.map((p) => p.item), ...closingMore, ...freshMore]} />
+      <PrizePics items={[...picksMore, ...closingMore, ...freshMore]} />
       <div class="dp-tabs" role="group" aria-label="오늘 한눈에">
         <button type="button" class="nav-on" aria-pressed="true">오늘의 추천</button>
-        <button type="button" aria-pressed="false" data-only="phone-closing" disabled={!closingMore.length}>오늘 마감 {STATS.today}</button>
+        <button type="button" aria-pressed="false" data-only="phone-closing" disabled={!closingMore.length}><span>오늘 마감 <span data-next={tomorrow}>{STATS.today}</span></span></button>
         <button type="button" aria-pressed="false" data-only="phone-fresh" disabled={!freshMore.length}>오늘 신규 {STATS.newToday}</button>
       </div>
       <div class="dp-sheet">
-        <DayTrio id="picks" heading="오늘의 추천" items={picksMore} />
-        <DayTrio id="phone-closing" heading="오늘 끝나는 것" items={closingMore.map((item) => ({ item }))} moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
+        <DayTrio id="picks" heading="오늘의 추천" items={picksMore.map((item) => ({ item, label: peopleOf(item) }))} />
+        <DayTrio id="phone-closing" heading="오늘 끝나는 것" items={closingMore.map((item) => ({ item }))} today moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
         <DayTrio id="phone-fresh" heading="새로 올라온 것" items={freshMore.map((item) => ({ item }))} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />
       </div>
       <script is:inline>
@@ -232,72 +222,97 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
         )
       }
 
-      <section aria-labelledby="picks-heading" data-track-section="daily-picks">
-        <div class="daily-head">
-          <h2 id="picks-heading">오늘의 추천</h2>
-          <a href="/" class="daily-more"><strong>{STATS.total.toLocaleString('ko-KR')}건</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
-        </div>
-        <ol class="daily-picks" data-wide>
-          {picksMore.map(({ item, label }, i) => {
-            const part = splitReward(shortReward(item.reward));
-            return (
-              <li data-id={item.id} data-deadline={item.deadline} hidden={i >= 3} data-today={item.deadline === BUILD_DATE ? '' : undefined}>
-                <p><i class="ec-tile" aria-hidden="true"><svg viewBox="0 0 28 28" set:html={PICK_ICON[i % 3]} /></i>{label}<span data-dday="long">{item.deadline === BUILD_DATE ? '오늘 마감' : ddayLabel(item.deadline, BUILD_DATE)}</span></p>
-                <h3><a href={`/deal/${item.id}/`}>{part.name}</a></h3>
-                <p class="daily-by"><span>{item.org || item.title}</span>{part.people && <b>{part.people}</b>}<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></p>
-              </li>
-            );
-          })}
-        </ol>
-        <FillThree />
-      </section>
+      <div class="board">
+        <DayBoard id="picks" heading="오늘의 추천" art="gift" items={picksMore} href="/" count={STATS.total} left />
+        <DayBoard id="closing" heading="오늘 끝나는 것" art="clock" items={closingMore} href="/?f=today#filters" count={STATS.today} next={tomorrow} />
+        <DayBoard id="fresh" heading="새로 올라온 것" art="mail" items={freshMore} href="/?f=new#filters" count={STATS.newToday} left />
+      </div>
 
-      {
-        topQuiz.length > 0 && app && (
-          <section aria-labelledby="answers-heading" data-track-section="daily-quiz-entry">
-            <div class="daily-head">
-              <h2 id="answers-heading">{app.date === BUILD_DATE ? '오늘의' : formatMonthDay(app.date)} 퀴즈 정답</h2>
-              <a href="/quiz/" class="daily-more" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기"><strong>{answered.length}개</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
-            </div>
-            <dl class="daily-answers">
-              {topQuiz.map((q) => <div><dt>{q.app && <b>{q.app}</b>} {q.title}</dt><dd><a href={q.href} data-label={`퀴즈 정답: ${q.app || q.title}`}>{q.answer}</a></dd></div>)}
-            </dl>
-          </section>
-        )
-      }
+      <script is:inline>window.fixDays && fixDays(); // 자정이 지나고 새로 올리기 전: 남은 날과 오늘 끝나는 건수를 보는 날에 맞춘다</script>
+
+      <div class="board-low">
+        {
+          topQuiz.length > 0 && app && (
+            <section aria-labelledby="answers-heading" data-track-section="daily-quiz-entry">
+              <div class="daily-head">
+                <h2 id="answers-heading"><span data-quiz-day>{app.date === BUILD_DATE ? '오늘의' : formatMonthDay(app.date)}</span> 퀴즈 정답</h2>
+                <a href="/quiz/" class="daily-more" data-label="오늘의 퀴즈 정답(앱테크) 바로 가기"><strong data-quiz-count>{answered.length}개</strong> 모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+              </div>
+              <ul id="daily-quiz" class="daily-answers" data-date={app.date} data-count={answered.length}>
+                {topQuiz.map((q) => <li><a href={q.href} data-label="퀴즈 정답"><span>{q.name}</span><b>{q.answer}</b></a></li>)}
+              </ul>
+              <script is:inline>
+                // 어제 정답이 실려 있으면 오늘 것을 받아 볼 때까지 글자만 감춘다 (떴다가 바뀌지 않게). 늦으면 있는 것을 보인다
+                (function () {
+                  var box = document.currentScript.previousElementSibling, sec = box.parentElement;
+                  if (box.dataset.date >= new Date(Date.now() + 324e5).toISOString().slice(0, 10) || !matchMedia('(width >= 640px)').matches) return;
+                  sec.dataset.wait = '';
+                  setTimeout(function () { delete sec.dataset.wait; }, 1500);
+                })();
+              </script>
+              <script>
+                import { entryRows, monthDay, todayOnly, uniqueQuiz, type QuizFeed } from '../../lib/apptech';
+                import { kstToday } from '../../scripts/store';
+                const box = document.getElementById('daily-quiz');
+                const sec = box?.parentElement;
+                const show = async () => {
+                  if (!box || !sec || !matchMedia('(width >= 640px)').matches) return;
+                  const res = await fetch('/api/quiz', { headers: { Accept: 'application/json' } });
+                  const live = res.ok ? ((await res.json()) as QuizFeed) : null;
+                  const at = Date.parse(live?.updated_at ?? '');
+                  if (!live || !at || !Array.isArray(live.items)) return;
+                  const day = new Date(at + 9 * 3600_000).toISOString().slice(0, 10);
+                  const items = todayOnly(uniqueQuiz(live.items.filter((q) => q.answer.trim())));
+                  // 네 줄을 못 채우는 이른 새벽에는 실려 있는 것을 그대로 둔다 (줄 수가 달라지지 않게)
+                  const old = Number(box.dataset.count);
+                  if (day < (box.dataset.date ?? '') || items.length < 4 || (day === box.dataset.date && items.length <= old)) return;
+                  const lines = [...box.querySelectorAll('a')];
+                  entryRows(items, lines.length).forEach((q, i) => {
+                    lines[i]!.href = q.href;
+                    lines[i]!.firstElementChild!.textContent = q.name;
+                    lines[i]!.lastElementChild!.textContent = q.answer;
+                  });
+                  sec.querySelector('[data-quiz-day]')!.textContent = day === kstToday().iso ? '오늘의' : monthDay(day);
+                  sec.querySelector('[data-quiz-count]')!.textContent = `${items.length}개`;
+                };
+                show().catch(() => {}).finally(() => delete sec?.dataset.wait);
+              </script>
+            </section>
+          )
+        }
+        <section class="daily-archive" aria-labelledby="archive-heading">
+          <h2 id="archive-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">날짜별 글{byDate.size > 2 && <button type="button" id="days-fold" class="fold-btn" aria-expanded="false" aria-controls="daily-days"><span>펼치기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>}</h2>
+          {posts.length === 0 && <p class="mt-3 text-sm text-slate-500">아직 발행된 글이 없습니다.</p>}
+          <ul id="daily-days" class="daily-days">
+            {
+              [...byDate.entries()].map(([date, list]) => (
+                <li>
+                  <time datetime={date}>{date.replace(/-/g, '.')}</time>
+                  <ul>
+                    {list.map((p) => (
+                      <li><a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> <span>{keepDot(dailyListTitle(p, { dropDate: true }))}</span></a></li>
+                    ))}
+                  </ul>
+                </li>
+              ))
+            }
+          </ul>
+          <script>
+            // 처음에는 최근 이틀만 보인다 (styles/pc/daily.css)
+            const btn = document.getElementById('days-fold');
+            btn?.addEventListener('click', () => {
+              const open = btn.getAttribute('aria-expanded') !== 'true';
+              btn.setAttribute('aria-expanded', String(open));
+              btn.firstElementChild!.textContent = open ? '접기' : '펼치기';
+            });
+          </script>
+        </section>
+      </div>
     </div>
 
     <AdSlot placement="article" class="mt-8" />
 
     <GuideThree />
-    <section class="daily-archive mt-10 max-sm:hidden" aria-labelledby="archive-heading">
-      <h2 id="archive-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">날짜별 글{byDate.size > 2 && <button type="button" id="days-fold" class="fold-btn" aria-expanded="false" aria-controls="daily-days"><span>펼치기</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>}</h2>
-      {posts.length === 0 && <p class="mt-3 text-sm text-slate-500">아직 발행된 글이 없습니다.</p>}
-      <ul id="daily-days" class="daily-days">
-        {
-          [...byDate.entries()].map(([date, list]) => (
-            <li>
-              <time datetime={date}>{date.replace(/-/g, '.')}</time>
-              <ul>
-                {list.map((p) => (
-                  <li><a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> <span>{keepDot(dailyListTitle(p, { dropDate: true }))}</span></a></li>
-                ))}
-              </ul>
-            </li>
-          ))
-        }
-      </ul>
-      <script>
-        // 처음에는 최근 이틀만 보인다 (styles/pc/daily.css)
-        const btn = document.getElementById('days-fold');
-        btn?.addEventListener('click', () => {
-          const open = btn.getAttribute('aria-expanded') !== 'true';
-          btn.setAttribute('aria-expanded', String(open));
-          btn.firstElementChild!.textContent = open ? '접기' : '펼치기';
-        });
-      </script>
-    </section>
-
     <AdSlot placement="bottom" class="mt-10" />
   </div>
 </BaseLayout>
