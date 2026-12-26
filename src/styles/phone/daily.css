@@ -12,7 +12,7 @@
   .dt-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
   :is(.dt-page, .dt-picks > button)[hidden] { display: none; }
   .dt-page > ul { display: flex; flex-direction: column; gap: clamp(9px, 1.65svh, 14px); height: 100%; padding: clamp(11px, 2svh, 17px) clamp(11px, 3.85vw, 15px) clamp(12px, 2.35svh, 20px); }
-  .dt-page li { flex: 1 1 0; min-height: 0; filter: drop-shadow(0 2px 1px rgb(45 39 24 / 0.065)); }
+  .dt-page li { position: relative; flex: 1 1 0; min-height: 0; filter: drop-shadow(0 2px 1px rgb(45 39 24 / 0.065)); }
 
   /* 티켓: 위에서 아래로 색의 진하기가 조금씩 다르고, 뜯는 쪽은 한 단계 진하다 */
   .dt-page li > a { --face: 78%; --tail: 100%; --tilt: 7deg; --stub: clamp(80px, 28.7vw, 112px); --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); height: 100%; border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; transition: scale 0.17s; }
@@ -28,7 +28,13 @@
   .dt-copy [data-dday] { font-weight: 650; }
   .dt-copy .dt-soon { color: #a92a16; font-weight: 750; }
   .dt-stub { display: grid; place-items: center; min-width: 0; min-height: 0; }
-  .dt-stub > svg { width: min(26vw, 12.8svh); height: min(26vw, 12.8svh); max-width: 94%; rotate: var(--tilt); }
+  .dt-stub > svg { width: min(26vw, 12.8svh); height: min(26vw, 12.8svh); max-width: 94%; rotate: var(--tilt); translate: -4px -8px; }
+  /* 찜: 경품 그림에 붙인 하트 스티커. 찜하면 붉게 찬다. 뜯은 티켓에서는 그림과 함께 사라진다 */
+  .dt-save { --heart: var(--paper); position: absolute; right: 1px; bottom: 1px; z-index: 1; display: grid; place-items: center; width: clamp(46px, 7svh, 58px); height: clamp(46px, 7svh, 58px); border-radius: 50%; touch-action: manipulation; }
+  .dt-save[aria-pressed='true'] { --heart: var(--brand); }
+  .dt-save > svg { width: clamp(32px, 4.8svh, 40px); height: clamp(32px, 4.8svh, 40px); filter: drop-shadow(1px 2px 0 #52371c24); transition: scale 0.1s; }
+  .dt-save:active > svg { scale: 0.87; }
+  [data-torn] > .dt-save { display: none; }
 
   /* 완료한 티켓: 뜯는 쪽이 떨어지고 그 자리에 도장(상세 화면의 완료 도장과 같은 모양). 자리와 글자는 그대로 */
   .dt-seal { --line: 2px; position: relative; display: none; align-items: center; justify-content: center; gap: 0.24em; width: 4.9em; height: 2.35em; border: var(--line) solid currentColor; border-radius: 0.36em; color: #17613c; font-size: clamp(16px, 4.6vw, 18px); font-style: normal; font-weight: 850; line-height: 1; letter-spacing: -0.065em; white-space: nowrap; rotate: -9deg; pointer-events: none; }

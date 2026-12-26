@@ -1,10 +1,22 @@
 /* 폰의 카드 캐시백 — 파킹통장과 같은 모양: 1~3위는 티켓(순위·카드사 / 카드 이름 / 이용 조건 | 캐시백), 4위부터는 한 장의 줄 목록. 누르면 나머지 조건과 안내 단추가 펼쳐진다 */
 @media (width < 640px) {
   .cards-table { --stub: 96px; --gap: 17px; display: block; margin: 0; font-variant-numeric: tabular-nums; }
-  /* 마감일이 모두 같으면 맨 위에 한 번만 적는다 */
-  .cards-due { margin: 4px 3px 10px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; line-height: 20px; letter-spacing: -0.03em; }
-  .cards-due b { color: var(--brand); font-weight: 760; }
-  .cards-table[data-one-deadline] .cards-item [data-dday] { display: none; }
+  /* 쓰고 있는 카드: 파킹통장의 금액 칸과 같은 자리 · 같은 높이 (phone/parking.css). 고르는 단추는 티켓 위에 떠서 아래가 밀리지 않는다 */
+  .cards-own { position: relative; margin: 0 2px 24px; }
+  [data-own-open] { display: flex; align-items: center; width: 100%; height: 49px; padding: 0 1px; border-bottom: 1px solid var(--color-slate-300); color: var(--color-slate-900); letter-spacing: -0.04em; text-align: left; }
+  [data-own-open][aria-expanded='true'] { border-color: var(--brand); }
+  [data-own-open] > span { flex: 1; font-size: 16px; font-weight: 720; }
+  [data-own-open] > b { font-size: 19px; font-weight: 770; }
+  [data-own-open] > svg { width: 20px; height: 20px; margin-left: 4px; fill: none; stroke: var(--color-slate-500); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  [data-own-open][aria-expanded='true'] > svg { rotate: 180deg; }
+  #cards-own-list { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 12px; border-radius: 0 0 14px 14px; background: var(--paper); box-shadow: 0 10px 22px #2323201f; visibility: hidden; clip-path: inset(0 -24px 100%); transition: clip-path 0.2s ease, visibility 0s 0.2s; }
+  [data-own-open][aria-expanded='true'] + #cards-own-list { visibility: visible; clip-path: inset(0 -24px -36px); transition: clip-path 0.2s ease; }
+  [data-own] { height: 42px; border: 1px solid var(--color-slate-300); border-radius: 10px; color: var(--color-slate-900); font-size: 15px; font-weight: 570; letter-spacing: -0.03em; }
+  [data-own][aria-pressed='true'] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 680; }
+  #cards-none { margin: 40px 0; color: var(--color-slate-500); font-size: 15px; text-align: center; }
+  /* 마감일이 모두 같으면 접힌 티켓에는 적지 않는다. 펼치면 마감 옆에 나온다 */
+  .cards-table[data-one-deadline] .cards-top [data-dday] { display: none; }
+  .cards-item dd > [data-dday] { margin-left: 6px; }
   .cards-table > li { margin: 0 0 10px; }
   .cards-table > .cards-item:not(.is-top) { --gap: 12px; margin: 0; }
   .cards-page .cards-table > .cards-item { position: relative; display: grid; grid-template: 'who cash' auto 'name cash' auto 'use cash' auto / minmax(0, 1fr) var(--stub); padding: 0 0 0 17px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
@@ -18,8 +30,8 @@
   .cards-top > div > p > span:first-child { display: block; width: auto; height: auto; background: none; color: var(--brand); font-size: 14px; font-weight: 760; line-height: 20px; }
   /* 1~3위: 왼쪽 색 띠에 순위, 가운데 카드, 오른쪽 조각에 캐시백 */
   .cards-page .cards-table > .is-top { --band: #ffdb70; grid-template: 'rank who cash' minmax(37.5px, auto) 'rank name cash' auto 'rank use cash' minmax(37.5px, auto) / 44px minmax(0, 1fr) var(--stub); min-height: 104px; padding: 0; }
-  .cards-page .cards-table > .is-top:nth-child(2) { --band: #aaccfa; }
-  .cards-page .cards-table > .is-top:nth-child(3) { --band: #ffbc9d; }
+  .cards-page .cards-table > .is-top:nth-child(2 of :not([hidden])) { --band: #aaccfa; }
+  .cards-page .cards-table > .is-top:nth-child(3 of :not([hidden])) { --band: #ffbc9d; }
   .is-top .cards-top > div > p { display: contents; }
   .is-top .cards-top > div > p > span:first-child { grid-area: rank; display: flex; align-items: center; justify-content: center; border-radius: 16px 0 0 16px; background: var(--band); color: var(--ink); font-size: 28px; font-weight: 850; letter-spacing: -1.5px; }
   .is-top .cards-top > div > p > span:first-child::after { content: '위'; margin: 9px 0 0 2px; font-size: 12px; font-weight: 750; letter-spacing: -0.5px; }
@@ -65,7 +77,7 @@
   .cards-page .cards-table > .cards-item:not(.is-top) { padding-left: 44px; border-radius: 0; box-shadow: none; }
   .cards-page .cards-table > .cards-item:not(.is-top) + .cards-item { border-top: 1px solid var(--color-slate-200); }
   .cards-page .cards-table > .cards-labels + .cards-item { border-radius: 16px 16px 0 0; }
-  .cards-page .cards-table > .cards-item:not(.is-top):last-child { border-radius: 0 0 16px 16px; }
+  .cards-page .cards-table > .cards-item:not(.is-top):nth-last-child(1 of :not([hidden])) { border-radius: 0 0 16px 16px; }
   .cards-item:not(.is-top)::before, .cards-item:not(.is-top)::after, .cards-item:not(.is-top) .cards-cash::before, .cards-item:not(.is-top) .cards-cash > span:first-child { display: none; }
   .cards-item:not(.is-top) .cards-top > div > p > span:first-child { position: absolute; left: 17px; top: 33px; color: var(--color-slate-500); font-size: 15px; font-weight: 690; }
   .cards-item:not(.is-top) h2:not([data-short]), .cards-item:not(.is-top) h2[data-short]::after { font-size: 17px; }

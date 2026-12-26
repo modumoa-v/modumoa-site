@@ -29,6 +29,13 @@ const groups = Astro.props.groups
 const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE)) / 864e5 <= 1;
 ---
 
+<svg class="hidden" aria-hidden="true">
+  <symbol id="dt-heart" viewBox="0 0 44 44">
+    <path d="M22 39C19 37 3 26 3 15C3 5 15 1 22 10C29 1 41 5 41 15C41 26 25 37 22 39Z" fill="#fffefa" stroke="#fffefa" stroke-width="4.5" stroke-linejoin="round" />
+    <path d="M22 38C18 35 4 25 4 15C4 5 16 2 22 11C28 2 40 5 40 15C40 25 26 35 22 38Z" style="fill:var(--heart)" stroke="#22231f" stroke-width="3" stroke-linejoin="round" />
+    <path d="M10 15Q10 10 15 10" fill="none" stroke="#fffefa" stroke-width="2.8" stroke-linecap="round" />
+  </symbol>
+</svg>
 <div class="dt-pages">
   <section class="dt-page" data-kind="all" aria-label="내일 또 봐요" data-track-section="daily-fold-all" hidden>
     <div class="dt-full">
@@ -58,6 +65,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
               <span class="dt-stub"><svg viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg></span>
               <em class="dt-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 12.5 5.2 5L20 6" /></svg>완료</em>
             </a>
+            <button type="button" class="dt-save" data-save-for={it.id} data-short aria-pressed="false" aria-label={`찜: ${name}`}><svg viewBox="0 0 44 44" aria-hidden="true"><use href="#dt-heart" /></svg></button>
           </li>
         ))}
       </ul>
@@ -99,7 +107,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
     };
     // 오늘의 셋씩을 정하고, 완료한 것에 도장을 찍는다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다
     var draw = function () {
-      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), done = (read('modumoa:done:v1') || []).map(Number);
+      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), done = (read('modumoa:done:v1') || []).map(Number), saved = (read('modumoa:saved:v1') || []).map(Number);
       var kept = read(KEY), old = kept && kept.day === today && kept.sets ? kept : { sets: {}, seen: [] };
       var isDone = function (row) { return done.indexOf(row[0]) >= 0; };
       var taken = [], sets = {}, fulls = 0, open = 0, torn = [], fresh = false;
@@ -109,6 +117,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
         var all = (c.all = c.all || [].slice.call(ul.children));
         var ok = all.filter(function (li) {
           rows[li.dataset.id] = li;
+          li.querySelector('.dt-save').setAttribute('aria-pressed', String(saved.indexOf(Number(li.dataset.id)) >= 0));
           return 'today' in ul.dataset ? li.dataset.deadline === today : li.dataset.deadline >= today;
         });
         var full = was.length > 0 && was.every(isDone), set = was;
@@ -183,6 +192,11 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
     start();
     addEventListener('pageshow', function (e) { if (e.persisted) start(); });
     addEventListener('storage', function (e) { if (e.key === 'modumoa:done:v1') start(); });
+    // 찜하면 하트가 눌렸다가 튀어 오른다 (저장은 scripts/cards.ts)
+    pages.addEventListener('click', function (e) {
+      var b = e.target.closest('.dt-save');
+      if (b && b.getAttribute('aria-pressed') !== 'true') b.firstElementChild.animate([{ scale: 1 }, { scale: 0.8, offset: 0.25 }, { scale: 1.18, offset: 0.6 }, { scale: 1 }], { duration: 340, easing: 'ease-out' });
+    });
     var wait = 0;
     pages.addEventListener('scroll', function () {
       cancelAnimationFrame(wait);
