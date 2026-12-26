@@ -8,7 +8,7 @@ import ShortList from '../../components/ShortList.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed, isLocalVoucher, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyLabel, dailyListTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
+import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
 import { pickBest, realAnswer, shortReward } from '../../lib/picks';
 import { splitReward } from '../../lib/prize';
 import { entryRows } from '../../lib/apptech';
@@ -53,8 +53,10 @@ const stories = (roundup ? [roundup, ...sameDay] : []).map((p) => {
 });
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
 // 퀴즈 정답 네 줄. 화면을 연 뒤에 오늘 들어온 정답으로 바꾼다 (맨 아래 스크립트)
-const app = latestApptech(posts);
-const answered = (app?.slots ?? []).filter((q) => q.answer.trim());
+// 정답이 네 개가 안 되는 날은 건너뛰고 그 전날 것을 쓴다 (옆의 날짜별 글 네 줄과 끝이 늘 맞게)
+const answeredOf = (day: ReturnType<typeof latestApptech>) => (day?.slots ?? []).filter((q) => q.answer.trim());
+const app = [...new Set(posts.map((p) => p.data.date))].slice(0, 14).map((date) => latestApptech(posts.filter((p) => p.data.date === date))).find((day) => entryRows(answeredOf(day), 4).length === 4) ?? latestApptech(posts);
+const answered = answeredOf(app);
 const topQuiz = entryRows(answered, 4);
 
 // 추천 · 오늘 끝나는 것 · 새로 올라온 것. 갈래마다 좋은 것부터, 한 이벤트는 한 번만 (lib/picks.ts). 넷째부터는 완료한 것 대신 채우거나 폰에서 더 볼 때 쓴다
@@ -284,7 +286,7 @@ const jsonLd = [
             {posts.map((p, i) => (
               <li>
                 <time datetime={p.data.date} class={posts[i - 1]?.data.date === p.data.date ? 'same' : undefined}>{p.data.date.replace(/-/g, '.')}</time>
-                <a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> <span>{keepDot(dailyListTitle(p, { dropDate: true }))}</span></a>
+                <a href={`/daily/${p.id}/`}><b>{dailyLabel(p)}</b> <span>{keepDot(dailyShortTitle(p))}</span></a>
               </li>
             ))}
           </ul>

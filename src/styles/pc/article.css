@@ -187,11 +187,12 @@
   .article-others small { display: block; margin-bottom: 3px; color: var(--color-slate-500); font-size: 13px; font-weight: 500; }
   .article-others small b { color: var(--brand); font-weight: 650; }
   .article-others > .article-link { margin-top: 14px; }
-  .article-sum { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; font-weight: 620; }
-  .article-count { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; }
-  .article-count strong { color: var(--brand); font-size: 26px; font-weight: 735; line-height: 1.3; letter-spacing: -0.04em; }
-  .article-sum small { display: block; color: var(--color-slate-500); font-size: 13px; font-weight: 500; }
-  .article-sum > .article-link { flex: none; font-size: 14px; }
+  /* 본문 맨 아래의 다른 정리 글: 한 줄씩 */
+  .article-past { margin-top: 56px; }
+  .article-past li a { display: flex; align-items: center; height: 52px; border-bottom: var(--line); font-size: 16px; font-weight: 620; }
+  .article-past li a:hover { color: var(--brand); }
+  .article-past small { flex: none; width: 124px; color: var(--color-slate-500); font-size: 14px; font-weight: 500; }
+  .article-past li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .article-calc { display: block; padding-block: 14px; border-top: 2px solid var(--color-slate-900); border-bottom: var(--line); }
   .article-calc small { display: block; margin-top: 3px; color: var(--color-slate-500); font-size: 14px; line-height: 1.5; }
   .article-short { border-top: 2px solid var(--color-slate-900); }
@@ -229,7 +230,6 @@
   .article-main .prose-mm .article-rank { column-gap: 12px; }
   .article-main .article-rank > a { font-size: 17px; }
   .article-due { font-size: 14px; }
-  .article-sum { display: block; }
   .article-main .article-deals > .row-grid { grid-template-columns: minmax(0, 1fr); }
   .article-short a { gap: 7px; font-size: 14px; }
 }
@@ -240,8 +240,7 @@
   .article-page .article-main > :is(nav[aria-label='현재 위치'], h1, header, .article-by, .article-old) { order: -5; }
   .article-page .prose-mm > :not(h2, h2 ~ *) { order: -4; margin-top: 12px; }
   .article-page .article-go { order: -3; }
-  .article-aside > :is(.article-sum, .article-calc) { order: -2; margin-top: 20px; }
-  .article-sum { display: flex; }
+  .article-aside > .article-calc { order: -2; margin-top: 20px; }
   .article-aside > .article-toc { order: -1; display: flex; align-items: baseline; gap: 24px; margin-top: 22px; padding: 12px 0; border-block: var(--line); }
   .article-toc > .article-side-head { flex: none; padding: 0; border: 0; font-size: 16px; }
   .article-toc ol { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 0; }

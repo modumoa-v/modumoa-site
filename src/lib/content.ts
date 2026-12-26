@@ -65,6 +65,8 @@ export function dailyListTitle(post: DailyPost, opts: { dropDate?: boolean } = {
   if (opts.dropDate) t = t.replace(/^\d+월 \d+일\s*/, '');
   return t.length >= 4 ? t : full;
 }
+/** 정리 글이 줄줄이 나오는 자리의 제목: 날짜와, 줄마다 되풀이되는 「무료 경품 이벤트」를 뺀 뒷내용만 */
+export const dailyShortTitle = (post: DailyPost) => dailyListTitle(post, { dropDate: true }).replace(/^무료 경품 이벤트\s*[—–-]\s*/, '');
 
 export interface ApptechSlot extends QuizSlot {
   /** 이 자리가 적힌 글 */

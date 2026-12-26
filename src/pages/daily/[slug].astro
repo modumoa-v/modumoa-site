@@ -11,7 +11,7 @@ import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import Faq from '../../components/Faq.astro';
 import { BUILD_DATE, byId, formatDateLong, formatMonthDay, isClosed, parseHint, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyLabel, dailyListTitle, type DailyPost } from '../../lib/content';
+import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, type DailyPost } from '../../lib/content';
 import { missingInfo } from '../../lib/participation.mjs';
 import { SITE } from '../../lib/site';
 import '../../styles/pc/article.css';
@@ -77,8 +77,6 @@ const events = event_ids
   .map((id) => byId(id))
   .filter((it): it is EventItem => Boolean(it))
   .sort((a, b) => missingInfo(a) - missingInfo(b));
-const closedCount = events.filter(isClosed).length;
-const openCount = events.length - closedCount;
 // 글에서 이미 소개한 이벤트는 아래 목록에 다시 적지 않는다. 정답 모음은 정답이 목록에 있으므로 PC 에서 전부 보여 준다
 const told = new Set([...(post.body ?? '').matchAll(/\/deal\/(\d+)\//g)].map((m) => Number(m[1])));
 const fresh = events.filter((it) => !told.has(it.id));
@@ -89,7 +87,7 @@ const listLabel = kind === 'quiz-answers' ? '정답 목록' : fresh.length < eve
 // 옆 칸에 보여 줄 다른 글: 최근 이틀치만 (「오늘의 정리」의 날짜별 글과 같다)
 const recent = await dailyPosts();
 const lastTwo = [...new Set(recent.map((p) => p.data.date))].slice(0, 2);
-const others = recent.filter((p) => p.id !== post.id && lastTwo.includes(p.data.date));
+const others = recent.filter((p) => p.id !== post.id && p.id !== newer?.id && lastTwo.includes(p.data.date));
 
 const trail = [
   { name: '홈', path: '/' },
@@ -139,7 +137,7 @@ const jsonLd = [
         </p>
       )}
 
-      {(kind === 'quiz-answers' || kind === 'app-quiz' || apptech.length > 0) && (
+      {(kind === 'quiz-answers' || kind === 'app-quiz') && (
         <p class="article-seg article-go mt-4 rounded-xl border border-sky-200 bg-sky-50/70 px-4 py-2.5 text-[13px] leading-relaxed text-slate-700">
           <a href="/quiz/" class="article-link whitespace-nowrap font-bold text-sky-800 underline" data-label="오늘의 퀴즈 정답(앱테크)으로">오늘의 퀴즈 정답 보기<span class="article-off"> →</span></a>
         </p>
@@ -230,34 +228,25 @@ const jsonLd = [
           </a>
         </nav>
       )}
+      {others.length > 0 && (
+        <nav class="article-past max-sm:hidden" aria-labelledby="past-heading" data-track-section="daily-others">
+          <p id="past-heading" class="article-side-head">다른 정리 글</p>
+          <ul>
+            {others.map((p) => <li><a href={`/daily/${p.id}/`}><small>{formatMonthDay(p.data.date)} {dailyLabel(p).replace('이벤트 정리 ', '')}</small><span>{dailyShortTitle(p)}</span></a></li>)}
+          </ul>
+        </nav>
+      )}
       <GuideThree />
     </article>
 
-    <!-- 안내 칸: 이 글의 이벤트 수, 목차, 다른 글 -->
+    <!-- 안내 칸: 목차만. 다른 글은 본문 맨 아래에 한 줄씩 -->
     <ArticleAside
-      toc={toc}
+      toc={toc.map((h) => ({ ...h, text: h.text.replace(/ TOP \d+$/, '') }))}
       tocExtra={[
-        ...(apptech.length > 0 ? [{ href: '#app-quiz', text: '앱테크·오늘의 퀴즈 정답' }] : []),
+        ...(apptech.length > 0 ? [{ href: '#app-quiz', text: '오늘의 퀴즈 정답' }] : []),
         ...(rows.length > 0 ? [{ href: '#list-heading', text: `${listLabel} ${rows.length}건` }] : []),
       ]}
-      linksHeading="다른 정리 글"
-      links={others.map((p) => ({ href: `/daily/${p.id}/`, label: dailyListTitle(p, { dropDate: true }), sub: dailyLabel(p), date: formatDateLong(p.data.date) }))}
-      moreHref="/daily/"
-      moreLabel="오늘의 정리 전체"
-    >
-      {
-        events.length > 0 && (
-          <a slot="top" href={rows.length > 0 ? '#list-heading' : '/'} class="article-sum">
-            <span>
-              이 글에 나온 이벤트
-              <span class="article-count"><strong>{openCount}</strong>건 진행 중</span>
-              {closedCount > 0 && <small>마감 {closedCount}건 포함 전체 {events.length}건</small>}
-            </span>
-            {rows.length > 0 ? <span class="article-link" data-to="down">목록으로 내려가기</span> : <span class="article-link">현황판에서 더 보기</span>}
-          </a>
-        )
-      }
-    </ArticleAside>
+    />
     </div>
 
 
