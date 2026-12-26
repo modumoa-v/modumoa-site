@@ -126,6 +126,15 @@
   .article-quiz dd > .inline-flex { grid-area: 1 / 2 / span 3; align-self: center; flex-wrap: nowrap; margin: 0; }
   .article-quiz dd > .inline-flex > span { padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 730; }
   .article-quiz dd strong { font-size: 17px; font-weight: 755; }
+  .article-main .article-quiz { position: relative; margin-top: 38px; }
+  .article-main .article-quiz > h2 { margin-top: 0; }
+  .article-all { position: absolute; top: 1px; right: 0; display: flex; align-items: center; min-height: 30px; color: var(--brand); font-size: 14px; font-weight: 680; }
+  .article-quiz .article-quiz-go { position: relative; align-items: center; height: 54px; padding: 0; }
+  .article-quiz .article-quiz-go dt { grid-area: 1 / 1; }
+  .article-quiz .article-quiz-go dd > .inline-flex { grid-area: 1 / 2; }
+  .article-quiz .article-quiz-go strong { color: var(--color-slate-900); }
+  .article-quiz-go a::after { content: ''; position: absolute; inset: 0; }
+  .article-quiz-go:hover a { color: var(--brand); }
   .article-quiz details > dl { margin-top: 0; }
   .article-quiz details { margin-top: 0; }
   .article-quiz summary { color: var(--brand); font-size: 15px; }

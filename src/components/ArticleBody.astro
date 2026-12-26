@@ -87,6 +87,7 @@ const first = (all: string, text: string) => {
   return mine.filter((w) => said.has(w)).length >= mine.length * 0.6 ? `<p class="article-twice">${text}</p>` : all;
 };
 
+const tops = Astro.props.html.match(/ TOP \d+<\/h2>/g)?.length ?? 0;
 const body = Astro.props.html
   .replace(/^\s*<p>([\s\S]*?)<\/p>/, first)
   .replace(/<ol>((?:(?!<[ou]l>)[\s\S])*?)<\/ol>/g, list('ol', 'article-ranks', RANK, rankItem))
@@ -95,7 +96,8 @@ const body = Astro.props.html
   .replace(/<table>[\s\S]*?<\/table>/g, wideTable)
   .replace(/<p><strong>팁<\/strong> ([\s\S]*?)<\/p>/g, tip)
   .replace(/(<h2[^>]*)>저라면[^<]*<\/h2>\s*(<ol class="article-ranks">[\s\S]*?<\/ol>)/g, again)
-  .replace(/ (TOP \d+)<\/h2>/g, ' <span class="article-top">$1</span></h2>');
+  // 「TOP 3」이 여러 제목에 되풀이되면 뜻이 없으므로 떼고, 하나뿐이면 색으로 강조한다
+  .replace(/ (TOP \d+)<\/h2>/g, tops > 1 ? '</h2>' : ' <span class="article-top">$1</span></h2>');
 ---
 
 <Fragment set:html={body} />
