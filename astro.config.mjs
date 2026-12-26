@@ -4,7 +4,6 @@ import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import tailwindcss from '@tailwindcss/vite';
-import { forGoogle } from './src/lib/participation.mjs';
 
 // 사이트 기준 주소 (canonical·sitemap·OG·RSS 의 기준). 도메인을 바꾸면 여기와 wrangler.jsonc 의 routes 를 함께 바꾼다.
 // 빌드 환경변수 SITE_URL 이 있으면 그 값이 우선한다. 예) SITE_URL=https://modumoa.example npm run build
@@ -30,9 +29,9 @@ const parking = readJson('./src/data/parking.json');
 const cards = readJson('./src/data/cards.json');
 const benefits = readJson('./src/data/benefits.json');
 const today = kstDate();
-// 마감한 이벤트는 다음 날부터, 구글에 등록하지 않는 종류(participation.mjs 의 forGoogle)는 처음부터 사이트맵에서 뺀다. src/lib/events.ts 의 CLOSED_INDEX_DAYS(0)와 맞춘다.
+// 마감한 이벤트는 다음 날부터 사이트맵에서 뺀다. src/lib/events.ts 의 CLOSED_INDEX_DAYS(0)와 맞춘다.
 const indexableFrom = today;
-const noindexDeals = new Set(events.items.filter((/** @type {any} */ it) => it.deadline < indexableFrom || !forGoogle(it)).map((/** @type {{id: number}} */ it) => `/deal/${it.id}/`));
+const noindexDeals = new Set(events.items.filter((/** @type {{deadline: string}} */ it) => it.deadline < indexableFrom).map((/** @type {{id: number}} */ it) => `/deal/${it.id}/`));
 
 /** 마크다운 frontmatter 에서 필요한 값만 가볍게 읽는다 (sitemap lastmod · 샘플 제외용) */
 /** @param {string} dir */
