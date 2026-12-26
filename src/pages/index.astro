@@ -1389,7 +1389,7 @@ const LEVEL_HELP: Record<string, string> = {
         update();
       });
     }
-    // 쪽 넘기기: 단추는 제자리에 있고 줄만 바뀐다. 첫 줄이 화면 위로 지나가 있었으면 첫 줄부터 보인다
+    // 쪽 넘기기: 줄만 바뀌고 화면은 움직이지 않는다 (단추가 커서 밑에 그대로 있어 이어서 누를 수 있게)
     let turning = false;
     const turn = async (by: number) => {
       if (turning) return;
@@ -1398,8 +1398,6 @@ const LEVEL_HELP: Record<string, string> = {
       turning = false;
       page += by;
       apply();
-      const top = document.getElementById('home-list')!.getBoundingClientRect().top - document.querySelector<HTMLElement>('body > header')!.offsetHeight;
-      if (top < 0) window.scrollBy({ top, behavior: 'instant' });
     };
     pagePrev?.addEventListener('click', () => turn(-1));
     pageNext?.addEventListener('click', () => turn(1));
