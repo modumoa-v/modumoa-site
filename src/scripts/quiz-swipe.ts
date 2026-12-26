@@ -43,9 +43,3 @@ if (swipe && nav) {
     if (row && !(e.target as Element).closest('dd > *')) row.closest('.quiz-app')!.querySelector<HTMLElement>('.quiz-more')!.click();
   });
 }
-
-// 「그 밖의 퀴즈」는 폰에서 한 줄로 접어 둔다
-document.querySelector('[data-rest-fold]')?.addEventListener('click', (e) => {
-  const btn = e.currentTarget as HTMLElement;
-  btn.setAttribute('aria-expanded', String(btn.getAttribute('aria-expanded') !== 'true'));
-});

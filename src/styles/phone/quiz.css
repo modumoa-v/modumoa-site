@@ -1,11 +1,9 @@
 /* 폰 퀴즈 화면(전체 · 앱별) — 앱 고르는 줄, 그 아래 앱마다 티켓 한 장: 줄마다 문제 이름 / 정답 / 문제 | 복사. 줄 사이는 절취선 */
 @media (width < 640px) {
   /* 첫 화면을 꽉 채우는 틀. 맨 아래에 앱 고르는 그림이 메뉴에 붙어 있다 — 「오늘의 정리」와 같은 자리, 같은 높이 */
-  .quiz-first { --picks: clamp(104px, 20.5svh, 174px); display: flex; flex-direction: column; min-height: calc(100svh - 113px - env(safe-area-inset-bottom)); margin-inline: -14px; }
+  .quiz-first { --picks: clamp(104px, 20.5svh, 174px); --fold: calc(100svh - 113px - env(safe-area-inset-bottom)); display: flex; flex-direction: column; min-height: var(--fold); margin-inline: -14px; }
   .quiz-first > :not(.quiz-apps) { margin-inline: 14px; }
-  .quiz-first:has(.quiz-swipe) { background: var(--paper); }
-  .quiz-first:has(.quiz-swipe) .quiz-app[data-slide] [data-quiz-row][data-quiz-row]::after { display: none; }
-  .quiz-head:has([data-quiz-basis]:not(:empty)) ~ .quiz-first { min-height: calc(100svh - 143px - env(safe-area-inset-bottom)); }
+  .quiz-head:has([data-quiz-basis]:not(:empty)) ~ .quiz-first { --fold: calc(100svh - 143px - env(safe-area-inset-bottom)); }
   .quiz-head { margin: 0; }
   /* 오늘 것이 아닐 때의 한마디 */
   .quiz-head [data-quiz-basis]:not(:empty) { height: 30px; margin-inline: -14px; padding: 9px 16px 0; background: var(--paper); color: var(--color-slate-600); font-size: 14px; line-height: 20px; white-space: nowrap; }
@@ -46,9 +44,8 @@
   .quiz-app[data-quiz-group] dl:has([data-quiz-row])::before { content: ''; display: block; height: 4px; background: var(--strip); }
 
   /* 전체 화면: 앱마다 색 티켓을 세 장까지. 옆으로 넘기고, 장수가 달라도 같은 자리를 꽉 채워 넘겨도 아래가 움직이지 않는다 */
-  .quiz-first > .quiz-body:has(.quiz-swipe) { flex: 1; display: flex; flex-direction: column; margin: 0; }
-  .quiz-body > .quiz-all:has(.quiz-swipe) { flex: 1; display: flex; flex-direction: column; }
-  .quiz-swipe { flex: 1; display: flex; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .quiz-first > .quiz-body:has(.quiz-swipe), .quiz-body > .quiz-all:has(.quiz-swipe) { display: contents; }
+  .quiz-swipe { flex: none; min-height: calc(var(--fold) - var(--picks)); display: flex; background: var(--paper); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .quiz-swipe::-webkit-scrollbar { display: none; }
   .quiz-swipe > .quiz-app { flex: 0 0 100%; display: flex; flex-direction: column; min-width: 0; padding: clamp(11px, 2svh, 17px) clamp(11px, 3.85vw, 15px) clamp(11px, 1.9svh, 16px); scroll-snap-align: start; scroll-snap-stop: always; }
   .quiz-swipe > .quiz-app:has(> dl[data-pages]) { padding-bottom: 0; }
@@ -65,8 +62,8 @@
   .quiz-first .quiz-swipe [data-quiz-row]:nth-child(n)::before { content: ''; position: absolute; top: calc(var(--notch) + 3px); right: auto; bottom: calc(var(--notch) + 3px); left: var(--cut); display: block; width: 1px; height: auto; background: repeating-linear-gradient(#22231f52 0 4px, transparent 4px 8px); }
   .quiz-first .quiz-swipe [data-quiz-row]:nth-child(n)::after { display: none; }
   .quiz-first .quiz-swipe [data-quiz-row]:active:not(:has(dd > :active)) { scale: 0.985; }
-  .quiz-first .quiz-swipe [data-quiz-row] > dd { grid-area: answer; display: block; margin: 0; padding: clamp(2px, 0.8svh, 6px) 6px 0 clamp(13px, 5.1vw, 20px); }
-  .quiz-first .quiz-swipe [data-quiz-row] > dd { --as: var(--fs); }
+  .quiz-first .quiz-swipe [data-quiz-row] > dd { grid-area: answer; display: block; margin: 0; padding: clamp(2px, 0.8svh, 6px) 2px 0 clamp(13px, 5.1vw, 20px); }
+  .quiz-first .quiz-swipe [data-quiz-row] > dd { --as: var(--fs); --ci: clamp(21px, calc(var(--as) * 0.94), 32px); --cw: calc(var(--ci) + 10px); }
   .quiz-first .quiz-swipe [data-quiz-row] > dd:has(> [data-long]) { --as: calc(var(--fs) * 0.78); }
   .quiz-first .quiz-swipe [data-quiz-row] > dd > [data-a]:not([data-many]) { font-size: var(--as); font-weight: 840; line-height: 1.3; letter-spacing: -0.064em; }
   .quiz-first .quiz-swipe [data-quiz-row] > dd > [data-a][data-long] { letter-spacing: -0.05em; }
@@ -103,17 +100,8 @@
   .quiz-swipe > [data-empty] > .quiz-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 16px; border-radius: 19px; background: color-mix(in srgb, var(--mark) 34%, var(--paper)); color: #42463f; font-size: 16px; font-weight: 640; letter-spacing: -0.045em; }
   .quiz-empty > svg { overflow: visible; width: min(34vw, 17svh); height: min(34vw, 17svh); }
 
-  /* 그 밖의 퀴즈: 한 줄로 접어 두고, 누르면 세 문제씩 옆으로 넘긴다 */
-  .quiz-all { gap: 0 !important; }
-  .quiz-app:has(> h2 > [data-rest-fold]) { flex: none; margin-inline: 15px; border-top: 1px solid var(--color-slate-200); }
-  .quiz-app:has(> h2 > [data-rest-fold]) > h2 { min-height: 52px; padding-right: 32px; }
-  .quiz-app:has(> h2 > [data-rest-fold]) [data-count] { margin-left: auto; color: var(--color-slate-500); font-size: 14.5px; font-weight: 600; }
-  [data-rest-fold] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; width: 100%; padding-right: 4px; color: var(--color-slate-500); }
-  [data-rest-fold] > svg { width: 20px; height: 20px; }
-  [data-rest-fold][aria-expanded='true'] > svg { rotate: 180deg; }
-  .quiz-app:has(> h2 > [data-rest-fold][aria-expanded='true']) { padding-bottom: 12px; }
-  @media (scripting: enabled) { .quiz-app:has(> h2 > [data-rest-fold][aria-expanded='false']) > :is(dl, [data-quiz-dots]) { display: none !important; } }
-  @media (scripting: none) { [data-rest-fold] { display: none; } }
+  /* 그 밖의 퀴즈: 첫 화면(티켓 · 앱 그림) 바로 아래에 이어 적는다 (옆으로 넘기면 문제가 적은 장이 비어 보인다) */
+  .quiz-swipe ~ .quiz-app { order: 1; margin: 16px 14px 0; }
   #quiz-none:not([hidden]) { min-height: 80px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .quiz-app [data-quiz-row] { position: relative; display: grid; grid-template: 'name' auto 'answer' auto 'ask' auto / minmax(0, 1fr); align-content: center; align-items: center; column-gap: 8px; min-height: 84px; padding: 15px 12px 15px 17px; border: 0; }
   .quiz-app [data-quiz-row] :is(dt, dd) { display: contents; }
@@ -147,9 +135,9 @@
   .quiz-app dd:has([data-many]) > [data-quiz-copy] { display: none; }
   .quiz-app [data-quiz-row]:has([data-many]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'answer' 'ask'; }
 
-  /* 세 문제가 넘으면: 전체 화면은 첫 장만 보이고 「모두 보기」로 앱 화면에 잇는다. 앱별 화면 · 지난 정답 · 그 밖의 퀴즈는 세 문제씩 옆으로 넘긴다 — 다음 장의 가장자리가 보이게 둔다 (scripts/quiz-split.ts 의 pagesOf) */
-  .quiz-app [data-quiz-row]:not([data-page]), .quiz-app:not([data-slide]) [data-quiz-row]:not([data-page='1']) { display: none; }
-  .quiz-app [data-quiz-row][data-first]::before, .quiz-app [data-quiz-row][data-first]::after { display: none; }
+  /* 세 문제가 넘으면: 전체 화면은 첫 장만 보이고 「모두 보기」로 앱 화면에 잇는다. 앱별 화면 · 지난 정답은 세 문제씩 옆으로 넘긴다 — 다음 장의 가장자리가 보이게 둔다 (scripts/quiz-split.ts 의 pagesOf) */
+  .quiz-app [data-quiz-row]:not([data-page]), .quiz-swipe [data-quiz-row]:not([data-page='1']) { display: none; }
+  .quiz-app[data-slide] [data-quiz-row][data-first]::before, .quiz-app[data-slide] [data-quiz-row][data-first]::after { display: none; }
   .quiz-app[data-slide] dl[data-pages] { display: grid; grid-auto-rows: minmax(44px, auto); grid-auto-columns: calc(100% - 24px); column-gap: 10px; margin: 0 -14px; padding: 0 14px 3px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; border-radius: 0; background: none; box-shadow: none; }
   .quiz-app[data-slide] dl[data-pages]::before { display: none !important; }
   .quiz-app[data-slide] dl[data-pages] > [data-page] { grid-area: var(--top) / var(--pg) / span var(--span); align-content: start; min-height: 0; padding-block: 10px 8px; background: var(--paper); }
@@ -165,11 +153,11 @@
   .quiz-app dd:has(> [data-a]:not([data-many])) { grid-area: answer; display: block; margin: 0; font-size: var(--as, 21px); line-height: 1.3; }
   .quiz-app dd:has(> [data-long]) { --as: 20px; }
   .quiz-app [data-a]:not([data-many]) { display: inline; }
-  .quiz-app dd > [data-a]:not([data-many]):not(:has([data-tail])), .quiz-app dd > [data-a] > [data-tail] { padding-right: 30px; }
+  .quiz-app dd > [data-a]:not([data-many]):not(:has([data-tail])), .quiz-app dd > [data-a] > [data-tail] { padding-right: var(--cw, 30px); }
   .quiz-app dd > [data-a] > [data-tail] { display: inline-block; max-width: 100%; }
-  .quiz-app [data-quiz-copy] { position: absolute; display: inline-grid; place-items: center; width: 30px; min-height: 0; height: calc(var(--as, 21px) * 1.3); margin: 0 0 0 -30px; color: #39433f; }
-  .quiz-app [data-quiz-copy]::after { content: ''; position: absolute; top: calc(50% - 22px); left: -7px; width: 44px; height: 44px; }
-  .quiz-app [data-quiz-copy]::before { content: ''; width: 19px; height: 19px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='2.5'/%3E%3Cpath d='M15.5 5V4.7A1.7 1.7 0 0 0 13.8 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2'/%3E%3C/svg%3E") center / contain no-repeat; }
+  .quiz-app [data-quiz-copy] { position: absolute; display: inline-grid; place-items: center; width: var(--cw, 30px); min-height: 0; height: calc(var(--as, 21px) * 1.3); margin: 0 0 0 calc(-1 * var(--cw, 30px)); color: #39433f; }
+  .quiz-app [data-quiz-copy]::after { content: ''; position: absolute; top: calc(50% - 22px); left: calc(50% - 22px); width: 44px; height: 44px; }
+  .quiz-app [data-quiz-copy]::before { content: ''; width: var(--ci, 19px); height: var(--ci, 19px); background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='8' y='8' width='13' height='13' rx='2.5'/%3E%3Cpath d='M15.5 5V4.7A1.7 1.7 0 0 0 13.8 3H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2'/%3E%3C/svg%3E") center / contain no-repeat; }
   .quiz-app [data-quiz-copy][data-copied] { color: var(--brand); }
   .quiz-app [data-quiz-copy][data-copied]::before { mask-image: var(--check); }
 
