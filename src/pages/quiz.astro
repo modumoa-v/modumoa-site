@@ -29,7 +29,7 @@ const { apps, rest } = groupApptech(app?.slots ?? []);
 const answered = [...apps.flatMap((a) => a.slots), ...rest];
 const appDateLabel = app ? formatMonthDay(app.date) : '';
 
-// 네 앱의 칸은 늘 만들어 두고, 정답이 없으면 숨긴다 — 새 정답이 오면 scripts/quiz-live.ts 가 채워서 연다
+// 네 앱의 칸은 늘 만들어 둔다. 정답이 없으면 PC 는 숨기고 폰은 그렇다고 적는다 — 새 정답이 오면 scripts/quiz-live.ts 가 채워서 연다
 const groups = [
   ...apps.map((a) => ({ key: a.key, app: a.label, color: APPTECH_APPS.find((x) => x.key === a.key)?.color, ...groupRows(a.label, todayOnly(a.slots).map((s) => briefRow(s, a.label))) })),
   { key: REST.key, app: undefined, label: REST.label, color: undefined, rows: rest.map((s) => fullRow(s, app?.date ?? '')) },
@@ -94,10 +94,17 @@ const jsonLd = [
     <section id="app-quiz" class="quiz-body mt-3" aria-label="앱별 정답" data-track-section="quiz-apptech">
       <ShareButton />
       <div class="quiz-all grid gap-3">
-        {groups.map((g) => <QuizCard group={g.key} app={g.app} label={g.label} color={g.color} rows={g.rows} hidden={g.rows.length === 0} place={places[g.key]} href={g.key === REST.key ? undefined : `/quiz/${g.key}/`} />)}
+        <!-- 폰은 네 앱을 옆으로 넘긴다 (scripts/quiz-swipe.ts). PC 에서는 없는 것과 같은 틀이다 -->
+        <div class="quiz-swipe sm:contents">
+          {groups.filter((g) => g.app).map((g) => <QuizCard group={g.key} app={g.app} label={g.label} color={g.color} rows={g.rows} empty={g.rows.length === 0} place={places[g.key]} href={`/quiz/${g.key}/`} />)}
+        </div>
+        {groups.filter((g) => !g.app).map((g) => <QuizCard group={g.key} label={g.label} rows={g.rows} hidden={g.rows.length === 0} place={places[g.key]} tuck />)}
       </div>
-      <p id="quiz-waiting" hidden={waiting.length === 0} class="mt-3 text-[13px] leading-relaxed text-slate-500"><span class="font-bold text-slate-600">아직 올라오지 않았습니다</span> — <span data-names>{waiting.map((a) => `${a.label}(${a.hint})`).join(' · ')}</span></p>
+      <p id="quiz-waiting" hidden={waiting.length === 0} class="mt-3 max-sm:hidden text-[13px] leading-relaxed text-slate-500"><span class="font-bold text-slate-600">아직 올라오지 않았습니다</span> — <span data-names>{waiting.map((a) => `${a.label}(${a.hint})`).join(' · ')}</span></p>
       <QuizLive feed={feed} />
+      <script>
+        import '../scripts/quiz-swipe';
+      </script>
     </section>
 
     <NextPicks />

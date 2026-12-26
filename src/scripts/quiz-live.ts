@@ -250,8 +250,9 @@ if (box?.textContent && tpl) {
         const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, todayOnly(a.slots).map((q) => briefRow(q, a.label)));
         fill(el, g.rows, a.key === REST.key ? '' : a.label, g.label);
         units.push({ key: a.key, units: unitsOf(g.rows, a.key === REST.key ? undefined : a.label) });
-        now[a.key] = el.hidden ? '' : el.style.getPropertyValue('--col').trim();
-        el.hidden = a.slots.length === 0;
+        now[a.key] = el.hidden || el.hasAttribute('data-empty') ? '' : el.style.getPropertyValue('--col').trim();
+        if (a.key === REST.key) el.hidden = !a.slots.length;
+        else el.toggleAttribute('data-empty', !a.slots.length);
       }
       // PC 두 단의 자리를 새 개수에 맞춘다
       for (const [key, p] of Object.entries(placeGroups(units, now))) {
