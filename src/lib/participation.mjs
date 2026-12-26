@@ -114,5 +114,12 @@ export function answerOf(hint) {
   return NOT_ANSWER.test(answer) ? '' : answer;
 }
 
+/**
+ * 구글에 등록하는 상세: 퀴즈·설문·투표와, 설명(detail)을 따로 채운 것. 댓글·공유 이벤트는 찾는 사람이 드물고 내용이 얇아 구글에서만 뺀다.
+ * 새로 올라오는 것에도 그대로 적용된다. 빼 둔 상세도 detail 을 채우면 다시 등록된다 (astro.config.mjs 의 사이트맵도 이것을 쓴다)
+ * @param {Item & { detail?: unknown }} it
+ */
+export const forGoogle = (it) => Boolean(it.detail) || ['퀴즈', '설문', '투표'].some((t) => it.tags.includes(t)) || answerOf(String(it.hint || '')) !== '';
+
 /** 주최사가 AI·자동화 참여를 금지한 것 — 참여 방법 문구에 적혀 있다 @param {Item} it */
 export const bansAutomation = (it) => /(AI|자동화|매크로|자동 ?프로그램)[^·]{0,12}금지/i.test(String(it.hint || ''));

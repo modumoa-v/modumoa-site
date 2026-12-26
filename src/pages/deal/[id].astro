@@ -33,6 +33,7 @@ import { breadcrumb, webPage } from '../../lib/seo';
 import { guidePosts, guideShort } from '../../lib/content';
 import { dealOg } from '../../lib/ogCard';
 import { dealShare } from '../../lib/ogText';
+import { forGoogle } from '../../lib/participation.mjs';
 
 export function getStaticPaths() {
   // 진행 중 + 마감 후 30일 이내 (그 뒤에는 페이지를 내린다)
@@ -122,6 +123,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
   ogDescription={share.description}
   ogImage={dealOg(item)}
   noindex={!isIndexable(item)}
+  noGoogle={!forGoogle(item)}
   jsonLd={jsonLd}
 >
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
