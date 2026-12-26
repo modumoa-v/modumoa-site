@@ -1,7 +1,7 @@
 /* 폰의 카드 캐시백 — 파킹통장과 같은 모양: 1~3위는 티켓(순위·카드사 / 카드 이름 / 이용 조건 | 캐시백), 4위부터는 한 장의 줄 목록. 누르면 나머지 조건과 안내 단추가 펼쳐진다 */
 @media (width < 640px) {
   .cards-table { --stub: 96px; --gap: 17px; display: block; margin: 0; font-variant-numeric: tabular-nums; }
-  /* 쓰고 있는 카드: 파킹통장의 금액 칸과 같은 자리 · 같은 높이 (phone/parking.css). 고르는 단추는 티켓 위에 떠서 아래가 밀리지 않는다 */
+  /* 쓰는 카드사 빼기: 파킹통장의 금액 칸과 같은 자리 · 같은 높이 (phone/parking.css). 고르는 단추는 티켓 위에 떠서 아래가 밀리지 않는다 */
   .cards-own { position: relative; margin: 0 2px 24px; }
   [data-own-open] { display: flex; align-items: center; width: 100%; height: 49px; padding: 0 1px; border-bottom: 1px solid var(--color-slate-300); color: var(--color-slate-900); letter-spacing: -0.04em; text-align: left; }
   [data-own-open][aria-expanded='true'] { border-color: var(--brand); }
@@ -11,8 +11,9 @@
   [data-own-open][aria-expanded='true'] > svg { rotate: 180deg; }
   #cards-own-list { position: absolute; z-index: 5; top: 100%; left: 0; right: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 12px; border-radius: 0 0 14px 14px; background: var(--paper); box-shadow: 0 10px 22px #2323201f; visibility: hidden; clip-path: inset(0 -24px 100%); transition: clip-path 0.2s ease, visibility 0s 0.2s; }
   [data-own-open][aria-expanded='true'] + #cards-own-list { visibility: visible; clip-path: inset(0 -24px -36px); transition: clip-path 0.2s ease; }
+  #cards-own-list > p { grid-column: 1 / -1; margin: 1px 2px 3px; color: var(--color-slate-600); font-size: 14px; font-weight: 550; line-height: 20px; letter-spacing: -0.04em; }
   [data-own] { height: 42px; border: 1px solid var(--color-slate-300); border-radius: 10px; color: var(--color-slate-900); font-size: 15px; font-weight: 570; letter-spacing: -0.03em; }
-  [data-own][aria-pressed='true'] { border-color: var(--brand); background: var(--brand-soft); color: var(--brand); font-weight: 680; }
+  [data-own][aria-pressed='true'] { border-color: var(--color-slate-200); background: var(--color-slate-100); color: var(--color-slate-500); text-decoration: line-through; text-decoration-color: var(--brand); text-decoration-thickness: 2px; }
   #cards-none { margin: 40px 0; color: var(--color-slate-500); font-size: 15px; text-align: center; }
   /* 마감일이 모두 같으면 접힌 티켓에는 적지 않는다. 펼치면 마감 옆에 나온다 */
   .cards-table[data-one-deadline] .cards-top [data-dday] { display: none; }

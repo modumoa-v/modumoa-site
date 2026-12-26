@@ -68,13 +68,14 @@ const jsonLd = [
 
     {/* 폰: 신규 캐시백은 그 카드사를 최근에 쓴 사람이 받지 못한다. 쓰는 카드사를 고르면 빼고 다시 순위를 매긴다. 자리와 높이는 파킹통장의 금액 칸과 같다 */}
     {issuers.length > 1 && (
-      <section class="cards-own sm:hidden" aria-label="쓰고 있는 카드">
-        <button type="button" data-own-open aria-expanded="false" aria-controls="cards-own-list" data-label="쓰고 있는 카드 고르기">
-          <span>쓰고 있는 카드</span>
-          <b data-own-now>없음</b>
+      <section class="cards-own sm:hidden" aria-label="쓰는 카드사 빼기">
+        <button type="button" data-own-open aria-expanded="false" aria-controls="cards-own-list" data-label="쓰는 카드사 빼기">
+          <span>쓰는 카드사 빼기</span>
+          <b data-own-now aria-live="polite">전체 {cards.length}장</b>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
-        <div id="cards-own-list" role="group" aria-label="쓰고 있는 카드사">
+        <div id="cards-own-list" role="group" aria-label="뺄 카드사">
+          <p>최근 6개월 안에 쓴 카드사는 캐시백을 못 받아요</p>
           {issuers.map((x) => <button type="button" data-own={x} aria-pressed="false" data-label="쓰고 있는 카드사">{x.replace(/카드$/, '')}</button>)}
         </div>
       </section>
@@ -176,7 +177,7 @@ const jsonLd = [
     </ol>
     <p id="cards-none" class="sm:hidden" hidden>새로 받을 수 있는 캐시백이 없습니다.</p>
     <script is:inline>
-      // 「쓰고 있는 카드」 — 그리기 전에 한 번 맞춰 두어 뜬 뒤에 순위가 바뀌지 않는다. 고른 카드사는 이 브라우저에만 적어 둔다
+      // 「쓰는 카드사 빼기」 — 그리기 전에 한 번 맞춰 두어 뜬 뒤에 순위가 바뀌지 않는다. 고른 카드사는 이 브라우저에만 적어 둔다
       (function () {
         var box = document.querySelector('.cards-own'), list = document.querySelector('.cards-table');
         if (!box || !list) return;
@@ -198,8 +199,7 @@ const jsonLd = [
           order.forEach(function (li, i) { if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null); });
           document.getElementById('cards-none').hidden = left.length > 0;
           picks.forEach(function (b) { b.setAttribute('aria-pressed', String(own.indexOf(b.dataset.own) >= 0)); });
-          var names = own.map(function (x) { return x.replace(/카드$/, ''); });
-          box.querySelector('[data-own-now]').textContent = names.length > 2 ? names[0] + ' 외 ' + (names.length - 1) : names.join('·') || '없음';
+          box.querySelector('[data-own-now]').textContent = (own.length > 1 ? own.length + '곳 빼고 ' : own.length ? own[0].replace(/카드$/, '') + ' 빼고 ' : '전체 ') + left.length + '장';
         };
         var fold = function (on) { open.setAttribute('aria-expanded', String(on)); };
         draw();
