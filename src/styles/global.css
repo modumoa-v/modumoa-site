@@ -915,6 +915,12 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .home-faq .faq > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; column-gap: 40px; }
   .home-faq .faq > div > div { border: 0; }
   .home-faq .faq summary { min-height: 56px; }
+  /* 답은 아래 질문 위에 덮어서 보인다 — 펼쳐도 줄이 밀리지 않고 옆이 비지 않는다 (하나만 열린다: Faq.astro) */
+  .home-faq .faq > div { overflow: visible; }
+  .home-faq .faq details { position: relative; }
+  .home-faq .faq details[open] { z-index: 5; }
+  .home-faq .faq details[open] summary { color: var(--brand); }
+  .home-faq .faq details > p { position: absolute; inset: 100% 0 auto; max-width: none; padding: 14px 20px 20px 31px; border-bottom: 2px solid var(--color-slate-900); background: var(--paper); box-shadow: 0 16px 20px -16px rgb(34 35 31 / 0.35); }
 
   /* 켠 조건 표시는 한 가지 색으로 */
   #active-chips button { border-color: color-mix(in srgb, var(--brand) 35%, transparent); background: color-mix(in srgb, var(--brand) 9%, transparent); color: var(--brand); }
@@ -938,7 +944,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .coupon::before { top: -9px; }
   .coupon::after { bottom: -9px; }
   .coupon > p:first-child { grid-area: 1 / 1; flex-direction: row-reverse; justify-content: flex-end; gap: 10px; padding: 25px 0 0 24px; }
-  .coupon > p:first-child span { color: var(--ink); font-size: 14px; }
+  .coupon > p:first-child span { color: var(--ink); font-size: 17px; letter-spacing: -0.04em; }
   .coupon > p:first-child [data-dday] { padding: 3px 8px; border-radius: 5px; background: var(--ink); color: var(--tint); font-size: 13px; }
   /* 세 줄이 어느 티켓에서나 같은 높이: 남은 날·찜 / 이름·명수 / 주최·바코드. 한 줄 이름은 두 줄 자리의 가운데에 둔다 */
   .coupon > h3 { grid-area: 2 / 1; padding: 10px 14px 25px 24px; }

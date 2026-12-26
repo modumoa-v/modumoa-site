@@ -4,7 +4,7 @@ interface Props {
   items: { q: string; a: string }[];
   heading?: string;
   id?: string;
-  /** 넓은 화면에서 반씩 나눠 두 줄로 놓는다. 줄마다 따로 움직여, 하나를 펼쳐도 옆 줄이 비지 않는다 */
+  /** 넓은 화면에서 반씩 나눠 두 줄로 놓는다. 답은 아래 질문을 덮어 보이고 하나만 열린다 (메인, global.css 의 .home-faq) */
   split?: boolean;
 }
 const { items, heading = '자주 묻는 질문', id = 'faq-heading', split = false } = Astro.props;
@@ -30,6 +30,19 @@ const cols = split ? [items.slice(0, half), items.slice(half)] : [items];
           return split ? <div class="divide-y divide-slate-200">{list}</div> : list;
         })}
       </div>
+      {split && (
+        <script is:inline>
+          // 넓은 화면: 하나를 열면 다른 것은 닫고, 바깥을 누르거나 Esc 를 누르면 닫는다 (답이 아래 질문을 덮고 있으므로)
+          (function () {
+            var box = document.currentScript.parentElement, wide = matchMedia('(width >= 640px)');
+            var close = function (but) {
+              if (wide.matches) box.querySelectorAll('details[open]').forEach(function (d) { if (d !== but) d.open = false; });
+            };
+            document.addEventListener('click', function (e) { close(e.target.closest && box.contains(e.target) ? e.target.closest('details') : null); });
+            document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(null); });
+          })();
+        </script>
+      )}
     </section>
   )
 }

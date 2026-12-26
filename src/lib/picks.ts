@@ -70,7 +70,16 @@ export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
       out.push({ item: it, label: kind === '끝나요' ? `${['오늘', '내일', '모레'][left]} 끝나요` : kind });
     }
   }
-  return out;
+  // 고른 것은 적힌 인원이 많은 순서로 보인다 (인원이 안 적힌 것은 뒤). 전날 올라온 것은 오늘 것 뒤에 그대로 둔다
+  const shown = (it: EventItem) => {
+    const part = splitReward(shortReward(it.reward));
+    return phoneName(part.name).endsWith(' 외') ? 0 : Number(part.people.replace(/\D/g, ''));
+  };
+  const group = (p: Pick) => p.label + (p.label === '새로 왔어요' ? day(p.item) : '');
+  const sorted = new Map<string, Pick[]>();
+  for (const p of out) sorted.set(group(p), [...(sorted.get(group(p)) ?? []), p]);
+  for (const list of sorted.values()) list.sort((a, b) => shown(b.item) - shown(a.item));
+  return out.map((p) => sorted.get(group(p))!.shift()!);
 }
 
 /** 홈에 나오는 추천. 목록 맨 앞에 보이는 것과 겹치지 않는다 — 퀴즈 화면처럼 다른 곳에서도 같은 것을 보여 준다 */
