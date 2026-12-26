@@ -15,25 +15,76 @@
   .dt-page li { flex: 1 1 0; min-height: 0; filter: drop-shadow(0 2px 1px rgb(45 39 24 / 0.065)); }
 
   /* 티켓: 위에서 아래로 색의 진하기가 조금씩 다르고, 뜯는 쪽은 한 단계 진하다 */
-  .dt-page a { --face: 78%; --tail: 100%; --tilt: 7deg; --stub: clamp(80px, 28.7vw, 112px); --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); align-items: center; height: 100%; border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; transition: scale 0.17s; }
+  .dt-page li > a { --face: 78%; --tail: 100%; --tilt: 7deg; --stub: clamp(80px, 28.7vw, 112px); --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); position: relative; display: grid; grid-template-columns: minmax(0, 1fr) var(--stub); height: 100%; border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; transition: scale 0.17s; }
   .dt-page li:nth-child(2) > a { --face: 48%; --tail: 75%; --tilt: -7deg; }
   .dt-page li:nth-child(3) > a { --face: 62%; --tail: 88%; --tilt: 5deg; }
-  .dt-page a::after { content: ''; position: absolute; top: calc(var(--notch) + 3px); bottom: calc(var(--notch) + 3px); left: var(--cut); width: 1px; background: repeating-linear-gradient(#22231f5e 0 4px, transparent 4px 8px); }
-  .dt-page a:active { scale: 0.982; }
-  .dt-copy { display: grid; gap: clamp(5px, 1.75svh, 16px); min-width: 0; padding: 4px 8px 4px clamp(13px, 5.1vw, 20px); }
+  .dt-page li > a::after { content: ''; position: absolute; top: calc(var(--notch) + 3px); bottom: calc(var(--notch) + 3px); left: var(--cut); width: 1px; background: repeating-linear-gradient(#22231f5e 0 4px, transparent 4px 8px); }
+  .dt-page li > a:active { scale: 0.982; }
+  .dt-copy { position: relative; display: grid; align-content: center; gap: clamp(5px, 1.75svh, 16px); min-width: 0; padding: 4px 8px 4px clamp(13px, 5.1vw, 20px); }
   .dt-copy > b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: clamp(19px, min(6.1vw, 3.3svh), 24px); font-weight: 830; line-height: 1.23; letter-spacing: -0.06em; overflow-wrap: anywhere; text-wrap: balance; }
   .dt-copy > span { display: flex; align-items: baseline; gap: clamp(8px, 2.8vw, 11px); overflow: hidden; color: #514f45; font-size: clamp(14px, 4.1vw, 16px); font-weight: 550; line-height: 1.3; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .dt-copy strong { color: var(--color-slate-900); font-size: clamp(17.5px, 5.3vw, 21px); font-weight: 790; letter-spacing: -0.045em; }
   .dt-copy i { padding: 0; background: none; color: inherit; font: inherit; }
   .dt-copy [data-dday] { font-weight: 650; }
   .dt-copy .dt-soon { color: #a92a16; font-weight: 750; }
-  .dt-page a > svg { justify-self: center; width: min(26vw, 12.8svh); height: min(26vw, 12.8svh); max-width: 94%; rotate: var(--tilt); }
+  .dt-stub { display: grid; place-items: center; min-width: 0; min-height: 0; }
+  .dt-stub > svg { width: min(26vw, 12.8svh); height: min(26vw, 12.8svh); max-width: 94%; rotate: var(--tilt); }
 
-  /* 고르는 그림: 진하기와 밑줄은 넘긴 만큼(--on 0~1) 따라간다 */
+  /* 완료한 티켓: 뜯는 쪽이 떨어지고 그 자리에 도장(상세 화면의 완료 도장과 같은 모양). 자리와 글자는 그대로 */
+  .dt-seal { --line: 2px; position: relative; display: none; align-items: center; justify-content: center; gap: 0.24em; width: 4.9em; height: 2.35em; border: var(--line) solid currentColor; border-radius: 0.36em; color: #17613c; font-size: clamp(16px, 4.6vw, 18px); font-style: normal; font-weight: 850; line-height: 1; letter-spacing: -0.065em; white-space: nowrap; rotate: -9deg; pointer-events: none; }
+  .dt-seal::before { content: ''; position: absolute; inset: calc(var(--line) * 1.7); border: calc(var(--line) / 2) solid currentColor; border-radius: 0.17em; }
+  .dt-seal > svg { width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .dt-page li[data-torn] > a { background: none; mask: none; }
+  .dt-page li[data-torn] > a::after { display: none; }
+  [data-torn] .dt-copy::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: clamp(14px, 4.65vw, 19px) 0 0 clamp(14px, 4.65vw, 19px); background: color-mix(in srgb, var(--mark) 44%, var(--paper)); mask: radial-gradient(circle at 100% 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; }
+  [data-torn] .dt-copy::after { content: ''; position: absolute; top: var(--notch); right: -1px; bottom: var(--notch); width: 6px; background: radial-gradient(circle at 100% 50%, var(--paper) 2.7px, transparent 3.3px) right top / 6px 10px repeat-y; }
+  [data-torn] .dt-stub { border-radius: 0 clamp(14px, 4.65vw, 19px) clamp(14px, 4.65vw, 19px) 0; background: color-mix(in srgb, var(--mark) var(--tail), var(--paper)); opacity: 0; }
+  [data-torn] .dt-seal { display: inline-flex; position: absolute; top: calc(50% - 1.175em); right: calc(var(--stub) / 2 - 2.45em); }
+  [data-torn][data-now] .dt-stub { animation: dt-tear 0.46s 0.18s cubic-bezier(0.4, 0, 0.8, 0.6) both; }
+  :is([data-torn], [data-full])[data-now] .dt-seal { animation: dt-stamp 0.2s 0.54s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+  @keyframes dt-tear { from { opacity: 1; } 60% { opacity: 1; } to { opacity: 0; translate: 26% 34%; rotate: 17deg; } }
+  @keyframes dt-stamp { from { opacity: 0; scale: 1.7; } }
+
+  /* 묶음 셋을 다 완료하면 그 색의 한 장에 뜯은 조각 셋, 모든 묶음을 다 하면 봉투 하나에 모두. 티켓 셋이 있던 자리를 그대로 쓴다 */
+  .dt-full { position: relative; display: none; height: 100%; overflow: hidden; background: var(--mark, var(--color-slate-100)); container-type: size; isolation: isolate; }
+  .dt-page[data-full] > ul { display: none; }
+  .dt-page[data-full] > .dt-full { display: block; }
+  .dt-full > h2 { position: absolute; inset: 0 0 auto; z-index: 5; display: flex; align-items: center; justify-content: center; height: 24%; padding-top: 3%; font-size: min(11.8cqw, 9.2cqh); font-weight: 900; line-height: 1.12; letter-spacing: -0.077em; white-space: nowrap; pointer-events: none; }
+  :is(.dt-scraps, .dt-album) { position: absolute; top: 55%; left: 50%; width: min(100cqw, 70cqh); aspect-ratio: 390 / 410; translate: -50% -50%; container-type: inline-size; }
+  :is(.dt-scraps, .dt-album) > .dt-seal { --line: 3px; display: inline-flex; position: absolute; top: 75.5%; left: 40%; z-index: 5; font-size: 7.9cqw; }
+  .dt-scrap { position: absolute; width: 37.9%; height: 52%; rotate: var(--turn); filter: drop-shadow(0 1px 0 rgb(82 56 4 / 0.16)) drop-shadow(0 5px 3px rgb(80 50 0 / 0.12)); }
+  .dt-scrap[hidden], .dt-leaf[hidden] { display: none; }
+  .dt-scrap:nth-child(1) { --stock: 30%; --turn: -16deg; top: 10%; left: 8.5%; }
+  .dt-scrap:nth-child(2) { --stock: 0%; --turn: 12deg; top: 4%; left: 52.3%; }
+  .dt-scrap:nth-child(3) { --stock: 62%; --turn: -5deg; top: 40%; left: 31%; }
+  .dt-scrap > span { position: relative; display: grid; place-items: center; height: 100%; padding: 0 0 12% 6%; border-radius: 0 9cqw 9cqw 0 / 0 5cqw 5cqw 0; background: color-mix(in srgb, var(--mark) var(--stock), var(--paper)); mask: radial-gradient(circle at 0 0, transparent 3.2cqw, #000 3.4cqw) top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 3.2cqw, #000 3.4cqw) bottom / 100% 51% no-repeat; }
+  .dt-scrap > span::before { content: ''; position: absolute; inset: 6% auto 6% 0; width: 5px; background: radial-gradient(circle at 0 50%, var(--mark) 2.5px, transparent 3px) left top / 5px 10px repeat-y; }
+  .dt-scrap > span::after { content: ''; position: absolute; top: 10%; bottom: 10%; left: 7%; width: 1px; background: repeating-linear-gradient(#22231f3d 0 4px, transparent 4px 9px); }
+  .dt-scrap svg { width: 82%; }
+  .dt-album { top: 57%; width: min(100cqw, 70cqh); aspect-ratio: 390 / 415; }
+  .dt-album > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .dt-album > .dt-front { z-index: 4; pointer-events: none; }
+  .dt-album > .dt-seal { top: 71%; left: 31.5%; font-size: 7.6cqw; }
+  .dt-bundle { position: absolute; top: 13%; left: 13.7%; z-index: 1; width: 28%; height: 55%; rotate: -13deg; transform-origin: 50% 90%; }
+  .dt-bundle:nth-child(3) { top: 3%; left: 36%; z-index: 2; rotate: 1deg; }
+  .dt-bundle:nth-child(4) { left: 58.5%; z-index: 3; rotate: 13deg; }
+  .dt-leaf { position: absolute; left: -5%; width: 100%; height: 69%; overflow: hidden; border-radius: 0 3.6cqw 3.6cqw 0; background: var(--mark); box-shadow: inset 0 0 0 1.7px #22231f; transform-origin: bottom; rotate: -4deg; }
+  .dt-leaf:nth-child(2) { top: 23%; left: 4%; background: color-mix(in srgb, var(--mark) 60%, var(--paper)); rotate: 3deg; }
+  .dt-leaf:nth-child(3) { top: 46%; left: -1%; rotate: -1deg; }
+  .dt-leaf::before { content: ''; position: absolute; top: 6%; bottom: 6%; left: 8%; width: 1px; background: repeating-linear-gradient(#22231f61 0 3px, transparent 3px 7px); }
+  .dt-leaf > svg { position: absolute; top: 1.5%; left: 30%; width: 50%; }
+  [data-full][data-now] :is(.dt-scrap, .dt-bundle) { animation: dt-drop 0.38s calc(0.08s * var(--i, 0)) cubic-bezier(0.2, 0.8, 0.3, 1.1) both; }
+  :is(.dt-scrap:nth-child(2), .dt-bundle:nth-child(3)) { --i: 1; }
+  :is(.dt-scrap:nth-child(3), .dt-bundle:nth-child(4)) { --i: 2; }
+  @keyframes dt-drop { from { opacity: 0; translate: 0 -26%; } }
+
+  /* 고르는 그림: 다 완료한 묶음은 쉬는 모습으로 바뀐다. 진하기와 밑줄은 넘긴 만큼(--on 0~1) 따라간다 */
   .dt-picks { position: sticky; bottom: 0; z-index: 5; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 0 clamp(3px, 2.6vw, 10px); background: var(--color-slate-100); }
   .dt-picks::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 2px; background: var(--color-slate-900); }
   .dt-picks > button { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, 1.1svh, 10px); min-width: 0; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); touch-action: manipulation; }
-  .dt-picks svg { width: min(25vw, 11.7svh); height: min(25vw, 11.7svh); opacity: calc(0.56 + 0.44 * var(--on)); }
+  .dt-picks svg { overflow: visible; width: min(25vw, 11.7svh); height: min(25vw, 11.7svh); opacity: calc(0.56 + 0.44 * var(--on)); }
+  .dt-picks > button:not([data-full]) > .dt-rest, .dt-picks > [data-full] > svg:first-child { display: none; }
+  .dt-picks > [data-full] > svg { opacity: calc(0.85 + 0.15 * var(--on)); }
   .dt-picks span { padding: 0 2px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 9px no-repeat; font-size: clamp(15px, 4.5vw, 17.5px); font-weight: 760; line-height: 25px; letter-spacing: -0.055em; white-space: nowrap; }
-  @media (prefers-reduced-motion: reduce) { .dt-page a { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .dt-page a { transition: none; } .dt-pages[class] [data-now] * { animation: none; } }
 }

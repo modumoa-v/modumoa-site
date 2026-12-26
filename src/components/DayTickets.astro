@@ -1,15 +1,16 @@
 ---
 import { BUILD_DATE, ddayLabel, stepText, type EventItem } from '../lib/events';
-import { BOARD_ART } from '../lib/boardArt';
+import { BOARD_ART, BOARD_DONE, ENVELOPE } from '../lib/boardArt';
 import { shortReward } from '../lib/picks';
 import { splitReward } from '../lib/prize';
 import { keepDot, phoneName, picOf } from '../lib/prizePic';
-import FillThree from './FillThree.astro';
 
 /**
  * 폰 「오늘의 정리」 — 첫 화면을 꽉 채우는 티켓 셋과, 그 아래 엄지가 닿는 자리의 고르는 그림 셋.
  * 그림을 누르거나 티켓을 옆으로 밀면 그 묶음의 셋으로 바뀌고, 그림의 진하기와 밑줄이 손가락을 따라간다. 티켓을 누르면 그 이벤트로 간다.
- * 완료한 것은 다음에 왔을 때 다음 후보로 바뀐다 (FillThree). 모양은 styles/phone/daily.css
+ * 묶음마다 셋은 그날 처음 볼 때 정해 하루 동안 그대로 둔다 (완료했던 것은 빼고 고른다).
+ * 완료하면 뜯는 쪽이 떨어지고 도장이 찍힌다. 셋을 다 하면 그 묶음이 「다 모았어요」로, 모든 묶음을 다 하면 맨 앞에 「내일 또 봐요」 봉투가 생긴다. 자정이 지나면 새로 고른다.
+ * 모양은 styles/phone/daily.css
  */
 interface Props {
   /** today: 보는 날에 끝나는 것만 보인다 (자정이 지나면 담아 둔 내일 것) */
@@ -29,6 +30,21 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
 ---
 
 <div class="dt-pages">
+  <section class="dt-page" data-kind="all" aria-label="내일 또 봐요" data-track-section="daily-fold-all" hidden>
+    <div class="dt-full">
+      <h2>내일 또 봐요</h2>
+      <div class="dt-album">
+        <svg viewBox="0 0 390 415" aria-hidden="true" set:html={ENVELOPE.back} />
+        {groups.map(({ id, heading }) => (
+          <div class="dt-bundle" data-kind={id} role="group" aria-label={heading}>
+            {[0, 1, 2].map(() => <a class="dt-leaf" hidden><svg viewBox="0 0 64 64" aria-hidden="true"><use /></svg></a>)}
+          </div>
+        ))}
+        <svg class="dt-front" viewBox="0 0 390 415" aria-hidden="true" set:html={ENVELOPE.front} />
+        <em class="dt-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 12.5 5.2 5L20 6" /></svg>완료</em>
+      </div>
+    </div>
+  </section>
   {groups.map(({ id, heading, rows, today }) => (
     <section class="dt-page" data-kind={id} aria-label={heading} data-track-section={`daily-fold-${id}`}>
       <ul data-today={today ? '' : undefined}>
@@ -39,12 +55,19 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
                 <b>{name}</b>
                 <span>{people && <strong>{people}</strong>}{todo && <i>{todo}</i>}<i data-dday class={soon(it) ? 'dt-soon' : undefined}>{ddayLabel(it.deadline, BUILD_DATE)}</i></span>
               </span>
-              <svg viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg>
+              <span class="dt-stub"><svg viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg></span>
+              <em class="dt-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 12.5 5.2 5L20 6" /></svg>완료</em>
             </a>
           </li>
         ))}
       </ul>
-      <FillThree />
+      <div class="dt-full">
+        <h2>다 모았어요</h2>
+        <div class="dt-scraps">
+          {[0, 1, 2].map(() => <a class="dt-scrap" hidden><span><svg viewBox="0 0 64 64" aria-hidden="true"><use /></svg></span></a>)}
+          <em class="dt-seal" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 12.5 5.2 5L20 6" /></svg>완료</em>
+        </div>
+      </div>
     </section>
   ))}
 </div>
@@ -52,32 +75,114 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
   {groups.map(({ id, heading, art }, i) => (
     <button type="button" data-kind={id} aria-pressed={i === 0 ? 'true' : 'false'} data-label={heading} style={i === 0 ? '--on:1' : undefined}>
       <svg viewBox="0 0 120 120" aria-hidden="true" set:html={BOARD_ART[art]} />
+      <svg class="dt-rest" viewBox="0 0 120 120" aria-hidden="true" set:html={BOARD_DONE[art]} />
       <span>{heading}</span>
     </button>
   ))}
 </div>
 <script is:inline>
-  // 티켓을 넘기는 대로 아래 그림이 따라 켜진다. 다 완료해서 빈 묶음은 그림도 함께 뺀다
   (function () {
     var picks = document.currentScript.previousElementSibling, pages = picks.previousElementSibling;
-    var cards = [].slice.call(pages.children), btns = [].slice.call(picks.children), at = -1;
-    var shown = function () { return cards.filter(function (c) { return !c.hidden; }); };
+    var album = pages.firstElementChild, cards = [].slice.call(pages.children, 1), btns = [].slice.call(picks.children), at = -1;
+    var shown = function () { return [].slice.call(pages.children).filter(function (c) { return !c.hidden; }); };
     var btnOf = function (card) { return btns[cards.indexOf(card)]; };
+    var read = function (key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+    var KEY = 'modumoa:nine:v1'; // { day, sets: { 묶음: [[이벤트 번호, 그림, 이름], …] }, seen: [도장을 보여 준 번호] }
+
+    // 뜯은 조각 하나를 그 이벤트로 잇는다
+    var piece = function (a, row) {
+      a.hidden = !row;
+      if (!row) return;
+      a.href = '/deal/' + row[0] + '/';
+      a.setAttribute('aria-label', row[2] + ', 완료');
+      a.querySelector('use').setAttribute('href', document.getElementById(row[1]) ? '#' + row[1] : cards[0].querySelector('use').getAttribute('href'));
+    };
+    // 오늘의 셋씩을 정하고, 완료한 것에 도장을 찍는다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다
+    var draw = function () {
+      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), done = (read('modumoa:done:v1') || []).map(Number);
+      var kept = read(KEY), old = kept && kept.day === today && kept.sets ? kept : { sets: {}, seen: [] };
+      var isDone = function (row) { return done.indexOf(row[0]) >= 0; };
+      var taken = [], sets = {}, fulls = 0, open = 0, torn = [], fresh = false;
+      Object.keys(old.sets).forEach(function (k) { old.sets[k].forEach(function (row) { taken.push(row[0]); }); });
+      cards.forEach(function (c) {
+        var kind = c.dataset.kind, ul = c.firstElementChild, was = old.sets[kind] || [], rows = {};
+        var all = (c.all = c.all || [].slice.call(ul.children));
+        var ok = all.filter(function (li) {
+          rows[li.dataset.id] = li;
+          return 'today' in ul.dataset ? li.dataset.deadline === today : li.dataset.deadline >= today;
+        });
+        var full = was.length > 0 && was.every(isDone), set = was;
+        if (!full) {
+          // 정해 둔 셋은 그대로. 목록에서 빠진 것만 아직 안 한 다음 것으로 채운다
+          var next = ok.filter(function (li) { return !isDone([Number(li.dataset.id)]) && taken.indexOf(Number(li.dataset.id)) < 0; });
+          set = [0, 1, 2].map(function (i) {
+            if (was[i] && ok.indexOf(rows[was[i][0]]) >= 0) return was[i];
+            var li = next.shift();
+            if (!li) return null;
+            taken.push(Number(li.dataset.id));
+            return [Number(li.dataset.id), li.querySelector('use').getAttribute('href').slice(1), li.querySelector('b').textContent];
+          }).filter(Boolean);
+          full = set.length > 0 && set.every(isDone);
+          var lis = set.map(function (row) { return rows[row[0]]; });
+          lis.concat(all.filter(function (li) { return lis.indexOf(li) < 0; })).forEach(function (li, i) {
+            li.hidden = i >= lis.length;
+            if (ul.children[i] !== li) ul.insertBefore(li, ul.children[i] || null);
+          });
+        }
+        var newly = false;
+        set.forEach(function (row) {
+          var li = rows[row[0]], on = isDone(row), now = on && old.seen.indexOf(row[0]) < 0;
+          if (on) torn.push(row[0]);
+          newly = newly || now;
+          if (!li) return;
+          li.toggleAttribute('data-torn', on);
+          li.toggleAttribute('data-now', now);
+          var a = li.firstElementChild;
+          a.dataset.name = a.dataset.name || a.getAttribute('aria-label');
+          a.setAttribute('aria-label', a.dataset.name + (on ? ', 완료' : ''));
+        });
+        sets[kind] = set;
+        c.hidden = btnOf(c).hidden = !set.length;
+        c.toggleAttribute('data-full', full);
+        c.toggleAttribute('data-now', full && newly);
+        btnOf(c).toggleAttribute('data-full', full);
+        fresh = fresh || newly;
+        if (set.length) { open++; fulls += full; }
+        [].forEach.call(c.querySelectorAll('.dt-scrap'), function (a, i) { piece(a, full && set[i]); });
+        [].forEach.call(album.querySelectorAll('[data-kind="' + kind + '"] > a'), function (a, i) { piece(a, full && set[i]); });
+      });
+      var end = open > 0 && fulls === open;
+      album.hidden = !end;
+      album.toggleAttribute('data-full', end);
+      album.toggleAttribute('data-now', end && fresh);
+      try { localStorage.setItem(KEY, JSON.stringify({ day: today, sets: sets, seen: torn })); } catch (e) {}
+      window.fixDays && fixDays();
+      return end && fresh;
+    };
+
+    // 넘기는 대로 아래 그림이 따라 켜진다. 봉투에서는 셋이 함께 켜진다
     var follow = function () {
       var list = shown(), x = pages.clientWidth ? pages.scrollLeft / pages.clientWidth : 0;
-      cards.forEach(function (c, i) { btns[i].hidden = c.hidden; });
-      list.forEach(function (c, i) { btnOf(c).style.setProperty('--on', Math.max(0, 1 - Math.abs(x - i)).toFixed(3)); });
+      list.forEach(function (c, i) {
+        if (c !== album) btnOf(c).style.setProperty('--on', Math.max(0, 1 - Math.abs(x - i), list[0] === album ? 1 - x : 0).toFixed(3));
+      });
       var now = Math.min(Math.round(x), list.length - 1);
       if (now < 0) return;
-      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(b === btnOf(list[now]))); });
+      btns.forEach(function (b) { b.setAttribute('aria-pressed', String(list[now] === album || b === btnOf(list[now]))); });
       if (now === at) return;
       // 이벤트에 다녀오면 보던 묶음이 그대로 있게 적어 둔다
       if (at >= 0) history.replaceState(Object.assign({}, history.state, { dayKind: list[now].dataset.kind }), '');
       at = now;
     };
-    var back = shown().map(function (c) { return c.dataset.kind; }).indexOf(history.state && history.state.dayKind);
-    if (back > 0) pages.scrollLeft = back * pages.clientWidth;
-    follow();
+    // 마지막 하나를 마치고 돌아오면 봉투부터, 아니면 보던 묶음
+    var start = function () {
+      var end = draw(), back = shown().map(function (c) { return c.dataset.kind; }).indexOf(end ? 'all' : history.state && history.state.dayKind);
+      if (back >= 0) pages.scrollLeft = back * pages.clientWidth;
+      follow();
+    };
+    start();
+    addEventListener('pageshow', function (e) { if (e.persisted) start(); });
+    addEventListener('storage', function (e) { if (e.key === 'modumoa:done:v1') start(); });
     var wait = 0;
     pages.addEventListener('scroll', function () {
       cancelAnimationFrame(wait);
@@ -87,7 +192,5 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
       var i = shown().map(btnOf).indexOf(e.target.closest('button'));
       if (i >= 0) pages.scrollTo({ left: i * pages.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
-    new MutationObserver(follow).observe(pages, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
-    window.fixDays && fixDays();
   })();
 </script>
