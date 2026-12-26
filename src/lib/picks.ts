@@ -1,11 +1,11 @@
-import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, addDaysISO, SORTERS, channelOf, formatMonthDay, hasAnswer, isClosed, isLocalVoucher, parseHint, rewardValue, type EventItem } from './events';
+import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, addDaysISO, SORTERS, channelOf, formatMonthDay, isClosed, isLocalVoucher, parseHint, type EventItem } from './events';
 import { POPULAR_IDS } from './popular';
 import { prizeOf, splitReward } from './prize';
 import { phoneName } from './prizePic';
 import { bansAutomation, isEasy, missingInfo, steps } from './participation.mjs';
 
 /**
- * 「오늘의 추천」 — 고른 이유가 서로 다른 세 가지를 뽑고, 이유와 참여 팁을 붙인다.
+ * 「오늘의 추천」 — 고른 이유가 서로 다른 것을 뽑고, 이유와 참여 팁을 붙인다.
  * 이유와 팁은 이벤트 데이터에 적힌 것(로그인 여부 · 할 일 · 당첨 인원 · 금액 · 마감)만으로 만든다. 당첨 확률 같은 짐작은 쓰지 않는다.
  */
 export interface Pick {
@@ -60,25 +60,6 @@ function tipOf(it: EventItem): string {
   return '참여만 하고 나오지 말고, 경품 응모란이나 연락처 칸이 따로 있는지 확인하세요.';
 }
 
-/** 진행 중이고 경품·방법이 분명한 것 가운데 세 가지를 고른다. 고를 것이 모자라면 있는 만큼만 */
-export function pickThree(items: EventItem[]): Pick[] {
-  const pool = items.filter((it) => !isClosed(it) && !isLocalVoucher(it) && !missingInfo(it) && !bansAutomation(it) && !has(it, '복잡')).sort(SORTERS.best);
-  const out: Pick[] = [];
-  const take = (label: string, it: EventItem | undefined) => {
-    if (it) out.push({ item: it, label, why: whyOf(it), tip: tipOf(it) });
-  };
-  const rest = () => pool.filter((it) => !out.some((p) => p.item.id === it.id || p.item.org === it.org || (isInvite(p.item) && isInvite(it))));
-  const top = (list: EventItem[], score: (it: EventItem) => number) => [...list].filter((it) => score(it) > 0).sort((a, b) => score(b) - score(a))[0];
-  take('가장 간단한 것', rest().find((it) => isEasy(it)) ?? rest()[0]);
-  take('많이 뽑는 것', top(rest().filter((it) => !hasAnswer(it) || isEasy(it)), (it) => (winners(it) >= 30 ? winners(it) : 0)));
-  take('경품이 큰 것', top(rest(), (it) => rewardValue(it.reward)));
-  for (const it of rest()) {
-    if (out.length >= 3) break;
-    take('함께 볼 만한 것', it);
-  }
-  return out;
-}
-
 /**
  * 홈의 추천 — 다섯 항목에서 두 건씩, 마감이 가까운 것은 오늘·내일·모레 한 건씩. 첫 바퀴(항목마다 한 건) 다음에 둘째 바퀴가 온다.
  * 순서를 섞어 세 건씩 보여 준다 (components/PicksShuffle.astro).
@@ -117,6 +98,13 @@ export function pickHome(items: EventItem[], skip: EventItem[], popular: number[
     }
   }
   return out;
+}
+
+/** 「오늘의 정리」의 추천 — 홈의 추천 가운데 세 이름만 한 건씩, 다음 바퀴의 것은 완료한 것 대신 채운다. 오늘 마감과 새 이벤트는 그 화면에 따로 있어 뺀다 */
+export function dailyPicks(): Pick[] {
+  const all = homePicks();
+  const round = (n: number) => ['가입 없어요', '많이 뽑아요', '자주 봤어요'].flatMap((label) => all.filter((p) => p.label === label)[n] ?? []);
+  return [...round(0), ...round(1)];
 }
 
 /** 홈에 나오는 것과 똑같은 추천 — 퀴즈 화면처럼 다른 곳에서도 같은 것을 보여 준다 */

@@ -96,8 +96,8 @@
   .article-rank .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
   .article-rank .done-toggle[aria-pressed='true'] { color: var(--done); }
 
-  /* 위의 티켓과 같은 말은 폰에서 되풀이하지 않는다 */
-  .article-page.article-daily .prose-mm :is(.article-tip, .article-again) { display: none; }
+  /* 팁은 폰에서 싣지 않는다 */
+  .article-page.article-daily .prose-mm .article-tip { display: none; }
 
   /* 본문 아래 칸의 제목 */
   .article-page :is(.article-quiz, .article-deals, .article-faq, .quiz-picks) { margin-top: 24px; }

@@ -9,7 +9,7 @@ import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, ddayLabel, formatMonthDay, formatUpdatedAt, hasAnswer, isNewToday, type EventItem } from '../../lib/events';
 import { dailyPosts, dailyLabel, dailyListTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
-import { pickThree, realAnswer, shortReward } from '../../lib/picks';
+import { dailyPicks, realAnswer, shortReward } from '../../lib/picks';
 import { splitReward } from '../../lib/prize';
 import { APPTECH_APPS, appOf, briefRow } from '../../lib/apptech';
 import { keepDot, phoneName } from '../../lib/prizePic';
@@ -69,8 +69,8 @@ const topQuiz = [...new Set([...firsts, ...answered])].slice(0, 3).map((q) => {
 });
 
 // 휴대폰 화면: 추천 세 건과 짧은 목록 셋. 한 이벤트는 한 번만 나온다. 완료한 것 대신 채울 후보까지 담는다 (components/FillThree.astro)
-const picks = pickThree(ACTIVE_ITEMS);
-const used = new Set(picks.map((p) => p.item.id));
+const picksMore = dailyPicks();
+const used = new Set(picksMore.map((p) => p.item.id));
 const three = (test: (it: EventItem) => boolean) => {
   // 이름이 두 줄 안에 들어가는 것을 앞에 둔다
   const long = (it: EventItem) => Number(phoneName(splitReward(shortReward(it.reward)).name).length > 15);
@@ -84,7 +84,6 @@ const phoneFresh = three(isNewToday);
 const quizMore = [...phoneQuiz, ...three((it) => realAnswer(it) !== '')];
 const closingMore = [...phoneClosing, ...three((it) => it.deadline === BUILD_DATE), ...three((it) => it.deadline === BUILD_DATE)];
 const freshMore = [...phoneFresh, ...three(isNewToday), ...three(isNewToday)];
-const picksMore = [...picks, ...pickThree(ACTIVE_ITEMS.filter((it) => !used.has(it.id)))];
 
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
 // 화면 제목의 날짜는 티켓에 담긴 글의 날짜다 (자정이 지나 새 글이 오르기 전에는 어제)
@@ -123,8 +122,8 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       <PrizePics items={[...picksMore.map((p) => p.item), ...closingMore, ...freshMore]} />
       <div class="dp-tabs" role="group" aria-label="오늘 한눈에">
         <button type="button" class="nav-on" aria-pressed="true">오늘의 추천</button>
-        <button type="button" aria-pressed="false" data-only="phone-closing" disabled={!closingMore.length}>마감 {STATS.today}</button>
-        <button type="button" aria-pressed="false" data-only="phone-fresh" disabled={!freshMore.length}>신규 {STATS.newToday}</button>
+        <button type="button" aria-pressed="false" data-only="phone-closing" disabled={!closingMore.length}>오늘 마감 {STATS.today}</button>
+        <button type="button" aria-pressed="false" data-only="phone-fresh" disabled={!freshMore.length}>오늘 신규 {STATS.newToday}</button>
       </div>
       <div class="dp-sheet">
         <DayTrio id="picks" heading="오늘의 추천" items={picksMore} />
@@ -132,7 +131,7 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
         <DayTrio id="phone-fresh" heading="새로 올라온 것" items={freshMore.map((item) => ({ item }))} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />
       </div>
       <script is:inline>
-        // 「마감」「신규」: 같은 티켓 자리에서 그 묶음만 아홉 개까지 보인다. 높이를 그대로 두어 아래가 움직이지 않는다
+        // 「오늘 마감」「오늘 신규」: 같은 티켓 자리에서 그 묶음만 아홉 개까지 보인다. 높이를 그대로 두어 아래가 움직이지 않는다
         (function () {
           var sheet = document.currentScript.previousElementSibling, tabs = sheet.previousElementSibling;
           tabs.addEventListener('click', function (e) {

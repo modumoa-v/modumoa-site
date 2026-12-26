@@ -7,8 +7,8 @@ import Breadcrumb from '../components/Breadcrumb.astro';
 import EventCard from '../components/EventCard.astro';
 import PrizePics from '../components/PrizePics.astro';
 import IndexPics from '../components/IndexPics.astro';
-import { ACTIVE_ITEMS, PAGE_ITEMS, SORTERS } from '../lib/events';
-import { pickThree } from '../lib/picks';
+import { ACTIVE_ITEMS, PAGE_ITEMS } from '../lib/events';
+import { dailyPicks } from '../lib/picks';
 
 const path = '/my/';
 const trail = [
@@ -16,7 +16,7 @@ const trail = [
   { name: '찜·완료', path },
 ];
 /** 기록이 없을 때 보여 줄 이벤트 */
-const picks = pickThree([...ACTIVE_ITEMS].sort(SORTERS.best)).map((p) => p.item);
+const picks = dailyPicks().slice(0, 3).map((p) => p.item);
 const TAB = 'index-tab min-h-10 flex-1 rounded-full px-6 text-[15px] font-bold text-slate-600 transition aria-selected:bg-white aria-selected:text-emerald-700 aria-selected:shadow-sm sm:min-w-32';
 const HEAD = 'index-head max-lg:hidden';
 const LIST = 'index-mine divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white';

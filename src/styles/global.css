@@ -1103,3 +1103,8 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .hit::after { content: ''; position: absolute; inset: -13px -10px; }
   .quiz-page p > a.font-bold { padding-block: 11px; }
 }
+/* 오늘의 정리 글: 위에 이미 적은 말을 되풀이하지 않는다 (표시는 ArticleBody 가 단다) */
+.article-page.article-daily .prose-mm .article-again { display: none; }
+@media (width >= 640px) {
+  .article-page.article-daily .prose-mm .article-twice { display: none; }
+}

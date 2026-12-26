@@ -15,13 +15,15 @@ import { phoneName, picOf, picSprite } from '../lib/prizePic';
 
 interface Props {
   html: string;
+  /** 제목 아래의 설명. 본문 첫 문단이 거의 같은 말이면 넓은 화면에서 첫 문단을 뺀다 (폰에는 설명이 없어 그대로 둔다) */
+  lead?: string;
 }
 
 const ITEM = /<li>([\s\S]*?)<\/li>/g;
 const RANK = /^<a href="(\/deal\/\d+\/)">([^<]+)<\/a> — ([\s\S]+)$/;
-const DUE = /^([\s\S]+)(, )(\d+월 \d+일 마감)$/;
+const DUE = /^([\s\S]+)(, )(\d+월 \d+일(?: (?:오전|오후|낮|밤) \d+시(?: \d+분)?)? 마감)$/;
 const PAIR = /^<strong>([^<]+?)(:)<\/strong>(:?) ([\s\S]+)$|^<strong>([^<:]+)<\/strong>(:) ([\s\S]+)$/;
-const today = `${formatMonthDay(BUILD_DATE)} 마감`;
+const today = `${formatMonthDay(BUILD_DATE)} `;
 const off = (s: string) => `<span class="article-off">${s}</span>`;
 const pics: string[] = [];
 const markButton = (attr: string, kind: string, icon: string, label: string) =>
@@ -39,7 +41,7 @@ function rankItem(li: string): string {
     `<li class="article-rank"><span class="article-ticket pz-${kind}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#p-${kind}"/></svg></span>` +
     `<svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-${pic}"/></svg>` +
     `<a href="${href}"><span class="article-name">${name}</span><span class="article-only-phone" aria-hidden="true">${phoneName(name)}</span>${people && `<span class="article-people">${open}${people}${close}</span>`}</a>${off(' — ')}<span class="article-how">${how}</span>` +
-    `${due && `${off(comma)}<span class="article-due"${due === today ? ' data-today' : ''}>${due}</span>`}` +
+    `${due && `${off(comma)}<span class="article-due"${due.startsWith(today) ? ' data-today' : ''}>${due}</span>`}` +
     `<button type="button" class="article-save" data-save-for="${id}" data-short aria-pressed="false" aria-label="찜: ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark"/></svg></button>` +
     `<span class="article-only-phone"><span class="mark-set">${markButton(`data-save-for="${id}"`, 'save-toggle', 'i-bookmark', '찜')}${markButton(`data-done-for="${id}"`, 'done-toggle', 'i-check', '완료')}</span></span></li>`
   );
@@ -66,18 +68,32 @@ function wideTable(all: string): string {
   });
 }
 
-/** 끝의 「저라면 이것부터」가 위에서 이미 소개한 이벤트뿐이면 표시해 둔다 (폰에서는 되풀이하지 않는다) */
+/** 끝의 「저라면 이것부터」가 위에서 이미 소개한 이벤트뿐이면 표시해 둔다 (되풀이하지 않는다 — global.css) */
 function again(all: string, h: string, list: string, at: number, html: string): string {
   const ids = [...list.matchAll(/\/deal\/\d+\//g)].map((m) => m[0]);
   return ids.every((id) => html.slice(0, at).includes(id)) ? all.replace(h, `${h} class="article-again"`).replace('<ol class="article-ranks">', '<ol class="article-ranks article-again">') : all;
 }
 
+/** 줄에 이미 적힌 인원·마감·경품만 다시 말하는 팁. 참여할 때 조심할 것을 적은 팁은 남긴다 */
+const SAID = /\d+명|마감|가장 많|여유가 있|걸려 있|정답이 \d+개/;
+const USEFUL = /나머지|나눠|전체 당첨|원문|캡처|제출|자정/;
+const tip = (_: string, text: string) => `<p class="article-tip${SAID.test(text) && !USEFUL.test(text) ? ' article-again' : ''}"><strong>팁</strong> ${text}</p>`;
+
+const words = (s: string) => new Set([...s.replace(/<[^>]+>/g, '').matchAll(/[\p{L}\p{N}]+/gu)].map((m) => m[0].slice(0, 2)));
+const said = words(Astro.props.lead ?? '');
+/** 본문 첫 문단의 낱말이 열에 여섯 넘게 설명에도 있으면 같은 말로 본다 */
+const first = (all: string, text: string) => {
+  const mine = [...words(text)];
+  return mine.filter((w) => said.has(w)).length >= mine.length * 0.6 ? `<p class="article-twice">${text}</p>` : all;
+};
+
 const body = Astro.props.html
+  .replace(/^\s*<p>([\s\S]*?)<\/p>/, first)
   .replace(/<ol>((?:(?!<[ou]l>)[\s\S])*?)<\/ol>/g, list('ol', 'article-ranks', RANK, rankItem))
   .replace(/<ul>((?:(?!<[ou]l>)[\s\S])*?)<\/ul>/g, list('ul', 'article-pairs', PAIR, pairItem))
   .replace(/<table>(?=\s*<thead>\s*<tr>\s*<th[^>]*>[^<]*<\/th>\s*<th[^>]*>[^<]*<\/th>\s*<\/tr>)/g, '<table class="article-two">')
   .replace(/<table>[\s\S]*?<\/table>/g, wideTable)
-  .replace(/<p><strong>팁<\/strong> /g, '<p class="article-tip"><strong>팁</strong> ')
+  .replace(/<p><strong>팁<\/strong> ([\s\S]*?)<\/p>/g, tip)
   .replace(/(<h2[^>]*)>저라면[^<]*<\/h2>\s*(<ol class="article-ranks">[\s\S]*?<\/ol>)/g, again)
   .replace(/ (TOP \d+)<\/h2>/g, ' <span class="article-top">$1</span></h2>');
 ---
