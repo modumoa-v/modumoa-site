@@ -1,0 +1,62 @@
+---
+import { BUILD_DATE, ddayLabel, stepText, type EventItem } from '../lib/events';
+import { BOARD_ART } from '../lib/boardArt';
+import { shortReward } from '../lib/picks';
+import { splitReward } from '../lib/prize';
+import { keepDot, phoneName, picOf } from '../lib/prizePic';
+import FillThree from './FillThree.astro';
+
+/** 폰 「오늘의 정리」의 접고 펴는 칸 하나 — 이벤트 셋. 완료했으면 다음 것이 온다. 하나를 펴면 펴져 있던 칸은 접힌다 (모양은 styles/phone/daily.css, 여닫는 일은 pages/daily/index.astro) */
+interface Props {
+  id: string;
+  heading: string;
+  art: keyof typeof BOARD_ART;
+  items: EventItem[];
+  href: string;
+  count: number;
+  /** 오늘 끝나는 칸만: 자정이 지나면 보일 내일 건수 */
+  next?: number;
+  /** 제목 줄 오른쪽에 건수 대신 적을 말 */
+  note?: string;
+  /** 처음에 펴 둘지 */
+  open?: boolean;
+}
+const { id, heading, art, items, href, count, next, note, open = false } = Astro.props;
+const n = count.toLocaleString('ko-KR');
+const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE)) / 864e5 <= 1;
+const rows = items.map((it) => {
+  const part = splitReward(shortReward(it.reward));
+  const name = phoneName(part.name);
+  return { it, name: keepDot(name) || it.title, people: name.endsWith(' 외') ? '' : part.people, todo: stepText(it) };
+});
+---
+
+{
+  items.length > 0 && (
+    <section class="df" data-open={open ? '' : undefined} data-track-section={`daily-${id}`}>
+      <h2>
+        <button type="button" class="df-head" aria-expanded={open ? 'true' : 'false'} aria-controls={id}>
+          <svg viewBox="0 0 120 120" aria-hidden="true" set:html={BOARD_ART[art]} />
+          <span class="df-name">{heading}</span>
+          <span class="df-note">{note ?? <><span data-next={next}>{n}</span>건</>}</span>
+          <svg class="df-turn" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+        </button>
+      </h2>
+      <div id={id} class="df-panel"><div>
+        <ul data-today={next === undefined ? undefined : ''}>
+          {rows.map(({ it, name, people, todo }, i) => (
+            <li data-id={it.id} data-deadline={it.deadline} hidden={i >= 3}>
+              <a href={`/deal/${it.id}/`} aria-label={`${name}, ${it.title}`}>
+                <b>{name}</b>
+                <span>{people && <strong>{people}</strong>}{todo && <i>{todo}</i>}{next === undefined && <i data-dday="long" class={soon(it) ? 'df-soon' : undefined}>{ddayLabel(it.deadline, BUILD_DATE)}</i>}</span>
+                <svg viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <FillThree />
+        <a href={href} class="df-more"><span data-next={next}>{n}</span>건 모두 보기</a>
+      </div></div>
+    </section>
+  )
+}
