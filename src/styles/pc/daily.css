@@ -15,12 +15,20 @@
   .daily-line, .daily-panel { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 0.28s cubic-bezier(0.3, 0.7, 0.3, 1), visibility 0.28s; }
   .daily-line > *, .daily-panel > * { min-height: 0; overflow: hidden; }
   .daily-fold:not([data-open]) > .daily-line, .daily-fold[data-open] > .daily-panel { grid-template-rows: 1fr; visibility: visible; }
+  /* 두 높이의 합이 움직이는 내내 같게 (위의 0fr·1fr 은 중간에 흰 틈이 벌어진다. 모르는 브라우저는 위의 것을 쓴다) */
+  @supports (interpolate-size: allow-keywords) {
+    .daily-pc { interpolate-size: allow-keywords; }
+    .daily-line, .daily-panel { display: block; height: 0; overflow: hidden; transition: height 0.28s cubic-bezier(0.3, 0.7, 0.3, 1), visibility 0.28s; }
+    .daily-fold:not([data-open]) > .daily-line, .daily-fold[data-open] > .daily-panel { height: auto; }
+    .daily-line > *, .daily-panel > * { display: flow-root; }
+  }
   /* 1차 하늘 · 2차 살구 · 3차 민트 (넷째부터 되풀이) */
   [data-tone='0'] { --face: #b6ebdc; --soft: #374e45; }
   [data-tone='1'] { --face: #c5e3fa; --soft: #345064; }
   [data-tone='2'] { --face: #ffd9bc; --soft: #64432f; }
   /* 티켓: 어디를 눌러도 글이 열린다 */
-  .daily-story { --stub: 160px; --art: 300px; position: relative; display: flex; min-height: max(390px, var(--tall, 0px)); border-radius: 20px; background: var(--face); color: var(--ink); }
+  .daily-pc { --stub: 160px; --high: 390px; }
+  .daily-story { --art: 300px; position: relative; display: flex; min-height: max(var(--high), var(--tall, 0px)); border-radius: 20px; background: var(--face); color: var(--ink); }
   /* 글자는 그림 앞에서 멈춘다 */
   .daily-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(100% - var(--stub) - var(--art) + 6px); padding: 43px 0 44px 48px; }
   .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 750; }
@@ -42,7 +50,13 @@
   .daily-art { position: absolute; top: 50%; right: calc(var(--stub) - 2px); width: var(--art); height: 330px; translate: 0 -50%; }
   .daily-art > svg { display: block; width: 100%; height: 100%; }
   .daily-stub { position: absolute; inset: 0 0 0 auto; width: var(--stub); border-left: 1.5px dashed rgb(35 35 32 / 0.32); }
-  .daily-stub::before { content: ''; position: absolute; top: 50%; left: 50%; width: 66px; height: 190px; opacity: 0.82; translate: -50% -50%; background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 12px, transparent 12px 14px, var(--ink) 14px 15px, transparent 15px 18px, var(--ink) 18px 20px, transparent 20px 21px, var(--ink) 21px 22px, transparent 22px 25px); }
+  /* 바코드는 한 장이면 티켓에, 여러 장이면 묶음에 하나만 둔다 — 티켓을 바꿀 때 잘렸다 다시 그려지지 않고 새 티켓 자리로 옮겨 가기만 한다 (--at: 펼친 티켓의 차례) */
+  .daily-pc { --bar-w: 66px; --bar-h: 190px; }
+  .daily-stub::before, .daily-pc > section:has(> .daily-fold ~ .daily-fold)::after { content: ''; position: absolute; width: var(--bar-w); height: var(--bar-h); opacity: 0.82; background: repeating-linear-gradient(var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 8px, var(--ink) 8px 12px, transparent 12px 14px, var(--ink) 14px 15px, transparent 15px 18px, var(--ink) 18px 20px, transparent 20px 21px, var(--ink) 21px 22px, transparent 22px 25px); pointer-events: none; }
+  .daily-stub::before { top: calc(50% - var(--bar-h) / 2); left: calc(50% - var(--bar-w) / 2); }
+  .daily-pc > section:has(> .daily-fold ~ .daily-fold) { position: relative; }
+  .daily-pc > section:has(> .daily-fold ~ .daily-fold)::after { z-index: 2; top: calc(var(--at, 0) * 72px + (max(var(--high), var(--tall, 0px)) - var(--bar-h)) / 2); right: calc((var(--stub) - var(--bar-w)) / 2); transition: top 0.28s cubic-bezier(0.3, 0.7, 0.3, 1); }
+  .daily-fold:has(~ .daily-fold) .daily-stub::before, .daily-fold ~ .daily-fold .daily-stub::before { content: none; }
   .daily-story::before, .daily-story::after { content: ''; position: absolute; z-index: 1; right: calc(var(--stub) - 12.5px); width: 25px; height: 25px; border-radius: 50%; background: var(--paper); }
   .daily-story::before { top: -13px; }
   .daily-story::after { bottom: -13px; }
@@ -105,14 +119,12 @@
   .daily-days b { flex: none; min-width: 84px; color: var(--brand-ink); font-size: 14px; font-weight: 730; }
 }
 @media (640px <= width < 1200px) {
-  .daily-story { --stub: 118px; }
-  .daily-stub::before { width: 50px; height: 160px; }
+  .daily-pc { --stub: 118px; --bar-w: 50px; --bar-h: 160px; }
   .daily-copy, .daily-same { padding-left: 36px; }
   .daily-art { width: 30%; height: auto; right: calc(var(--stub) + 2px); }
 }
 @media (640px <= width <= 860px) {
-  .daily-story { --stub: 72px; min-height: max(322px, var(--tall, 0px)); }
-  .daily-stub::before { width: 32px; height: 124px; }
+  .daily-pc { --stub: 72px; --high: 322px; --bar-w: 32px; --bar-h: 124px; }
   .daily-copy { width: 68%; padding: 30px 0 32px 28px; }
   .daily-same { padding-left: 28px; }
   .daily-story h2 { font-size: 27px; }
@@ -120,7 +132,7 @@
   .daily-art { width: 27%; right: calc(var(--stub) - 10px); }
 }
 @media (width >= 640px) and (prefers-reduced-motion: reduce) {
-  .daily-line, .daily-panel { transition: none; }
+  .daily-line, .daily-panel, .daily-pc > section::after { transition: none !important; }
 }
 @media (640px <= width < 1200px) {
   .board, .board-low { --gap: 18px; }

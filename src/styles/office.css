@@ -147,6 +147,7 @@
   html[data-office] .parking-table tbody tr:nth-child(-n + 3)::before { border: 1px solid var(--color-slate-300); background: linear-gradient(var(--color-slate-300), var(--color-slate-300)) right var(--stub) center / 1px 100% no-repeat, var(--flat); }
   html[data-office] .daily-story { min-height: var(--tall, 0); border: 1px solid var(--color-slate-300); background: none; }
   html[data-office] :is(.daily-art, .daily-stub) { display: none; }
+  html[data-office] .daily-pc > section::after { content: none !important; }
   html[data-office] :is(.board-art, .board-pic) { display: none; }
   html[data-office] .board-head { height: 82px; }
   html[data-office] .board-head h2 span { background: none; }

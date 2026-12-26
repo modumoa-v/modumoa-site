@@ -140,12 +140,11 @@ const jsonLd = [
                 var box = document.currentScript.parentElement;
                 var folds = [].slice.call(box.querySelectorAll('.daily-fold'));
                 if (folds.length < 2) return;
-                // 보통은 정해 둔 높이(styles/pc/daily.css) 안에 들어온다. 제목이 유난히 긴 날에만 가장 큰 것에 맞춘다
+                // 가장 큰 티켓에 맞춘다. 보통은 정해 둔 높이(styles/pc/daily.css) 그대로이고, 제목이 유난히 긴 날에만 늘어난다
                 var fit = function () {
                   box.style.removeProperty('--tall');
                   var size = folds.map(function (f) { return f.querySelector('.daily-story').offsetHeight; });
-                  var tall = Math.max.apply(null, size);
-                  if (tall > Math.min.apply(null, size)) box.style.setProperty('--tall', tall + 'px');
+                  box.style.setProperty('--tall', Math.max.apply(null, size) + 'px');
                 };
                 fit();
                 var wide = box.offsetWidth;
@@ -166,6 +165,7 @@ const jsonLd = [
                   turned = Date.now();
                   fit();
                   var mine = line.closest('.daily-fold');
+                  box.style.setProperty('--at', folds.indexOf(mine));
                   folds.forEach(function (f) {
                     f.toggleAttribute('data-open', f === mine);
                     f.querySelector('.daily-same').setAttribute('aria-expanded', String(f === mine));
