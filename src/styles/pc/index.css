@@ -38,8 +38,6 @@
   .index-calc .index-pic { width: 42px; height: 42px; }
   .index-copy { display: grid; gap: 4px; min-width: 0; margin-right: auto; color: inherit; font-size: 19px; font-weight: 755; line-height: 1.45; letter-spacing: -0.037em; }
   .index-copy small { color: var(--color-slate-500); font-size: 14.5px; font-weight: 480; line-height: 1.5; letter-spacing: -0.022em; }
-  .index-do { flex: none; margin-right: -12px; color: var(--brand); font-size: 14px; font-weight: 630; letter-spacing: -0.025em; opacity: 0; }
-  .index-row:is(:hover, :focus-visible) .index-do { opacity: 1; }
 
   /* 모아보기 목록: 위에서 아래로 두 단 */
   .index-hubs { grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: minmax(0, 1fr); gap: 0 48px; margin-top: 26px; reading-flow: grid-order; }
