@@ -4,7 +4,6 @@ export const SAVED_KEY = 'modumoa:saved:v1';
 export const HIDE_DONE_KEY = 'modumoa:hideDone:v1';
 /** PC 목록에서 찜한 것을 숨길지 */
 export const HIDE_SAVED_KEY = 'modumoa:hideSaved:v1';
-export const SEEN_KEY = 'modumoa:seenMaxId:v1';
 /** 이벤트 목록을 「목록」으로 볼지 (기본은 격자) */
 export const LIST_VIEW_KEY = 'modumoa:listView:v1';
 /** 상세 필터를 펼쳐 뒀는지 ('1' 펼침 · '0' 접음) */
@@ -57,22 +56,6 @@ export function readFlag(key: string): boolean {
 export function writeFlag(key: string, v: boolean): void {
   try {
     localStorage.setItem(key, v ? '1' : '0');
-  } catch {
-    /* ignore */
-  }
-}
-
-export function readNumber(key: string): number | null {
-  try {
-    const v = localStorage.getItem(key);
-    return v == null ? null : Number(v);
-  } catch {
-    return null;
-  }
-}
-export function writeNumber(key: string, n: number): void {
-  try {
-    localStorage.setItem(key, String(n));
   } catch {
     /* ignore */
   }

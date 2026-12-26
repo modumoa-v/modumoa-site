@@ -242,7 +242,6 @@
   html[data-office] .coupon > h3 a > span:last-child { flex: 0 1000 auto; }
 }
 @media (width < 1320px) {
-  html[data-office] #new-note { display: none; }
 }
 @media (900px <= width < 1320px) {
   html[data-office] #home-board { grid-template-columns: 180px minmax(0, 1fr); column-gap: 18px; }

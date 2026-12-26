@@ -199,8 +199,8 @@ const jsonLd = [
 <script>
   import '../../scripts/fold';
   import { refreshDdays, syncMarks } from '../../scripts/cards';
-  import { glide, isPhone } from '../../scripts/glide';
-  import { CHANGE_EVENT, DONE_KEY, kstToday, readSet } from '../../scripts/store';
+  import { isPhone } from '../../scripts/glide';
+  import { DONE_KEY, kstToday, readSet } from '../../scripts/store';
 
   /** 「더 보기」와 좁혀 보기를 이 화면 안에서 처리한다. 상세를 보고 돌아오면 펼친 만큼과 보던 자리를 되살린다 */
   const STEP = 24;
@@ -219,7 +219,7 @@ const jsonLd = [
     const live = (card: HTMLElement) => card.dataset.deadline! >= today;
     /** 빌드한 뒤 날이 바뀌어 앞의 카드가 빠졌는지 */
     const stale = today > list.dataset.buildDate!;
-    /** 폰: 완료한 카드는 목록에서 뺀다 */
+    /** 폰: 이 화면을 열 때 이미 완료해 둔 카드는 목록에서 뺀다. 보는 동안 누른 것은 남아 있다가 다음에 열 때 빠진다 */
     const gone = (card: HTMLElement) => done.has(Number(card.dataset.id)) && isPhone();
 
     const scroller = (): Element => {
@@ -276,17 +276,34 @@ const jsonLd = [
     }
     if (stale || (done.size && isPhone())) sync();
     document.getElementById('done-out')?.remove();
-    document.addEventListener(CHANGE_EVENT, () => {
-      const had = done.size;
-      done = readSet(DONE_KEY);
-      if (done.size !== had && isPhone()) glide(list, sync);
-    });
+    let opened: HTMLElement | null = null;
+    let shift = 0;
+    const at = (el: HTMLElement) => el.getBoundingClientRect().top - list.getBoundingClientRect().top;
+    list.addEventListener('click', (e) => (e.target as HTMLElement).closest('a[href^="/deal/"]') && (opened = (e.target as HTMLElement).closest('.event-card')), true);
+    /** 완료한 줄을 빼도 열었던 줄(없으면 맨 위에 보이던 줄)은 제자리에 둔다. 그 줄이 빠졌으면 다음 줄이 그 자리에 온다 */
     const again = () => {
       done = readSet(DONE_KEY);
-      if (isPhone()) sync();
+      if (!isPhone()) return;
+      const cards = [...list.querySelectorAll<HTMLElement>('.event-card')].filter((c) => c.offsetHeight);
+      const from = opened && cards.includes(opened) ? cards.indexOf(opened) : cards.findIndex((c) => c.getBoundingClientRect().bottom > 60);
+      const was = cards[from] ? at(cards[from]) : 0;
+      const mark = from < 0 ? undefined : cards.slice(from).find((c) => !gone(c));
+      sync();
+      if (mark) shift += at(mark) - was; // 빠진 줄의 높이. 돌아왔을 때 그만큼 옮긴다 (떠나는 순간에는 스크롤을 바꿀 수 없다)
     };
-    window.addEventListener('pageshow', (e) => e.persisted && again());
-    window.addEventListener('storage', (e) => e.key === DONE_KEY && again());
+    window.addEventListener('pagehide', (e) => e.persisted && opened && done.size !== readSet(DONE_KEY).size && again());
+    window.addEventListener('pageshow', (e) => {
+      if (!e.persisted) return;
+      again();
+      scroller().scrollBy({ top: shift, behavior: 'instant' });
+      shift = 0;
+      opened = null;
+    });
+    window.addEventListener('storage', (e) => {
+      if (e.key !== DONE_KEY) return;
+      again();
+      shift = 0;
+    });
     matchMedia('(width < 640px)').addEventListener('change', () => done.size && sync());
     const remember = () => history.replaceState({ ...history.state, hub: { n: limit, pick, y: Math.round(scroller().scrollTop) } }, '');
     /** 불러오지 못하면 링크가 가리키는 곳(같은 조건의 홈)으로 보낸다 */

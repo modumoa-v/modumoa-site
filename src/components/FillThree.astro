@@ -30,18 +30,18 @@
   })();
 </script>
 <script>
-  import { glide, isPhone } from '../scripts/glide';
-  import { CHANGE_EVENT, DONE_KEY, readSet } from '../scripts/store';
+  import { isPhone } from '../scripts/glide';
+  import { DONE_KEY, readSet } from '../scripts/store';
   const fill = (window as unknown as { fillThree: (box: HTMLElement) => void }).fillThree;
   const boxes = document.querySelectorAll<HTMLElement>('[data-fill]:not([data-wide])'); // data-wide 는 열 때만 채운다
   let had = [...readSet(DONE_KEY)].join();
-  const again = (soft: boolean) => {
+  // 보는 동안 완료한 것은 그대로 두고, 다시 왔을 때 다음 것으로 채운다
+  const again = () => {
     const now = [...readSet(DONE_KEY)].join();
     if (now === had || !isPhone()) return;
     had = now;
-    for (const box of boxes) soft ? glide(box, () => fill(box)) : fill(box);
+    for (const box of boxes) fill(box);
   };
-  document.addEventListener(CHANGE_EVENT, () => again(true));
-  window.addEventListener('pageshow', (e) => e.persisted && again(false));
-  window.addEventListener('storage', (e) => e.key === DONE_KEY && again(false));
+  window.addEventListener('pageshow', (e) => e.persisted && again());
+  window.addEventListener('storage', (e) => e.key === DONE_KEY && again());
 </script>
