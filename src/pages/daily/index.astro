@@ -119,8 +119,8 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
       </div>
       <div class="dp-sheet">
         <DayTrio id="picks" heading="오늘의 추천" items={picksMore.map((item) => ({ item, label: peopleOf(item) }))} />
-        <DayTrio id="phone-closing" heading="오늘 끝나는 것" items={closingMore.map((item) => ({ item }))} today moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
-        <DayTrio id="phone-fresh" heading="새로 올라온 것" items={freshMore.map((item) => ({ item }))} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />
+        <DayTrio id="phone-closing" heading="오늘 끝나요" items={closingMore.map((item) => ({ item }))} today moreHref="/events/today/" moreLabel={`${STATS.today}건 전체`} />
+        <DayTrio id="phone-fresh" heading="새로 왔어요" items={freshMore.map((item) => ({ item }))} moreHref="/?f=new#filters" moreLabel={`${STATS.newToday}건 전체`} />
       </div>
       <script is:inline>
         // 「오늘 마감」「오늘 신규」: 같은 티켓 자리에서 그 묶음만 아홉 개까지 보인다. 높이를 그대로 두어 아래가 움직이지 않는다
@@ -224,8 +224,8 @@ for (const p of posts) byDate.set(p.data.date, [...(byDate.get(p.data.date) ?? [
 
       <div class="board">
         <DayBoard id="picks" heading="오늘의 추천" art="gift" items={picksMore} href="/" count={STATS.total} left />
-        <DayBoard id="closing" heading="오늘 끝나는 것" art="clock" items={closingMore} href="/?f=today#filters" count={STATS.today} next={tomorrow} />
-        <DayBoard id="fresh" heading="새로 올라온 것" art="mail" items={freshMore} href="/?f=new#filters" count={STATS.newToday} left />
+        <DayBoard id="closing" heading="오늘 끝나요" art="clock" items={closingMore} href="/?f=today#filters" count={STATS.today} next={tomorrow} />
+        <DayBoard id="fresh" heading="새로 왔어요" art="mail" items={freshMore} href="/?f=new#filters" count={STATS.newToday} left />
       </div>
 
       <script is:inline>window.fixDays && fixDays(); // 자정이 지나고 새로 올리기 전: 남은 날과 오늘 끝나는 건수를 보는 날에 맞춘다</script>
