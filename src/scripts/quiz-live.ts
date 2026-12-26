@@ -15,7 +15,8 @@ const $ = (q: string, root: ParentNode = document) => root.querySelector<HTMLEle
 
 /**
  * 합치는 규칙: 받은 정답의 날짜가 화면보다 이르면 쓰지 않고(어제 것이 오늘 화면에 섞이지 않게), 늦으면 받은 것으로 바꾼다.
- * 같은 날이면 나중에 고쳐진 쪽을 믿는다: 받은 것이 더 새것이면 합치고, 화면이 더 새것이면 화면에 정답이 하나도 없는 앱의 것만 더한다.
+ * 같은 날이면 나중에 고쳐진 쪽을 믿는다: 받은 것이 더 새것이면 받은 정답으로 고치고, 화면이 더 새것이면 화면의 정답은 그대로 두고 화면에 없는 퀴즈만 더한다
+ * (이름만 다르게 적힌 같은 퀴즈가 두 번 나오지 않게, 같은 앱에 정답까지 같은 것이 있으면 넣지 않는다).
  */
 function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, live: QuizFeed): { date: string; items: QuizSlot[] } | null {
   const at = Date.parse(live.updated_at ?? '');
@@ -24,9 +25,9 @@ function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, liv
   const day = kstDay(live.updated_at!);
   if (day < base.date) return null;
   if (day > base.date) return { date: day, items: uniqueQuiz(fresh) };
-  const newer = at > Date.parse(base.updatedAt);
-  const have = new Set(base.items.map(appOf));
-  return { date: day, items: uniqueQuiz([...base.items, ...(newer ? fresh : fresh.filter((q) => !have.has(appOf(q))))]) };
+  if (at > Date.parse(base.updatedAt)) return { date: day, items: uniqueQuiz([...base.items, ...fresh]) };
+  const same = (q: QuizSlot) => appOf(q) && base.items.some((o) => appOf(o) === appOf(q) && o.answer.trim() === q.answer.trim());
+  return { date: day, items: uniqueQuiz([...base.items, ...fresh.filter((q) => !same(q))], 'first') };
 }
 
 function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) {
