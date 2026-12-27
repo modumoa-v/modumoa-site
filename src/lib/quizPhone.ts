@@ -98,18 +98,25 @@ export function ticketHtml(r: PhoneQuiz, local: (pic: string) => boolean): strin
   );
 }
 const ARROW = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const OPEN = (key: string) => `<p class="qp-t qp-open" data-app="${key}">새 정답이 올라오면 여기에 놓여요</p>`;
-/** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 두 장 이하면 다음 자리에 빈 티켓을 놓는다 */
+const openHtml = (key: string, inside = '') => `<div class="qp-t qp-open" data-app="${key}"${inside ? '' : ' aria-hidden="true"'}><div class="qp-c">${inside}</div></div>`;
+/** 석 장이 안 될 때 남는 자리. 토스의 셋째는 늘 행운퀴즈였고 나오지 않는 날도 많아 그렇게 적는다. 다른 앱은 하루에 여러 번 나뉘어 올라오므로 「끝」이라고 적지 않는다 */
+function restHtml(g: PhoneGroup, used: number): string {
+  if (g.key === 'find' || used >= PER) return '';
+  const luck = g.key === 'toss' && !g.rows.some((r) => r.name.includes('행운퀴즈'));
+  return openHtml(g.key, luck ? '<b>행운퀴즈</b><p class="qp-n">나오는 날에만 올라와요</p>' : '<p class="qp-n">지금까지 올라온 정답이에요</p>') + openHtml(g.key).repeat(PER - used - 1);
+}
+/** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 석 장이 안 되면 남는 자리에 빈 티켓을 놓는다 */
 export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean, next = ''): string {
   const n = g.rows.length;
+  const used = n + (next ? 1 : 0);
   const body = n
-    ? g.rows.map((r) => ticketHtml(r, local)).join('') + (next || (n < PER && g.key !== 'find' ? OPEN(g.key) : ''))
+    ? g.rows.map((r) => ticketHtml(r, local)).join('') + next + restHtml(g, used)
     : g.key === 'find'
       ? '<p class="qp-none">찾는 문제가 없습니다</p>'
       : `<p class="qp-none"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#qa-${g.key}"/></svg>아직 올라오지 않았습니다</p>`;
   return (
     `<section class="qp-app" data-app="${g.key}" aria-label="${esc(g.label)} 정답"><div class="qp-grid">${body}</div>` +
-    (n > PER ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–${PER} / ${n}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '<div class="qp-count"></div>') +
+    (used > PER ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–${PER} / ${used}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '<div class="qp-count"></div>') +
     '</section>'
   );
 }

@@ -5,7 +5,6 @@
   /* 어제 만든 화면에서 새 정답을 기다리는 잠깐: 티켓은 제자리에 두고 글만 비운다 */
   [data-quiz-wait] .quiz-first:has(> .qp) { visibility: visible; }
   [data-quiz-wait] :is(.qp-t, .qp-count) > * { visibility: hidden; }
-  [data-quiz-wait] .qp-open { color: transparent; }
   .quiz-first > .qp.qp { flex: 1; min-height: 0; margin: 0; position: relative; background: var(--paper); color: var(--color-slate-900); letter-spacing: -0.045em; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
   .qp button { touch-action: manipulation; }
   .qp-t[data-app='toss'] { --mark: #aaccfa; }
@@ -52,10 +51,12 @@
   .qp-s > svg { width: var(--art); height: var(--art); rotate: var(--tilt); }
   .qp-s > b { color: #42463f; font-size: 13px; font-weight: 650; line-height: 1.3; }
   .qp-t.qp-next { --face: 26%; --tail: 40%; }
-  .qp-next b { color: #324b65; font-size: clamp(16px, 4.7vw, 18.5px); font-weight: 780; }
+  :is(.qp-next, .qp-open) b { color: #324b65; font-size: clamp(16px, 4.7vw, 18.5px); font-weight: 780; }
 
-  /* 두 장 이하일 때 다음 정답이 놓일 자리 */
-  .qp-t.qp-open { --face: 13%; --tail: 22%; align-items: center; padding-left: clamp(13px, 4.6vw, 19px); color: #6a675e; font-size: clamp(14px, 4vw, 15.5px); font-weight: 560; }
+  /* 석 장이 안 될 때 남는 자리 */
+  .qp-t.qp-open { --face: 13%; --tail: 22%; }
+  .qp-open b { color: #55524a; }
+  .qp-open .qp-n { color: #6a675e; }
 
   /* 정답이 없는 앱 · 못 찾았을 때 */
   .qp-none { grid-row: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 14px; border-radius: 18px; background: color-mix(in srgb, var(--mark, transparent) 34%, var(--paper)); color: #42463f; font-size: 16px; font-weight: 640; }
