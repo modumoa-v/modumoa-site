@@ -10,7 +10,7 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
      Google 뉴스 제목에서 찾는다. 시드에 있는 퀴즈는 「종류」로 가려 건너뛴다 (토스 두근두근이 있어도 행운퀴즈는 따로 모은다).
      실패하거나 쓸 만한 기사가 없으면 그냥 건너뛴다 (전체 실패 아님).
   4. 최근 사흘 글에 있던 캐시워크 정답 가운데 오늘 목록에 없는 것을 맨 뒤에 잇는다. 같은 문제가 며칠씩 다시 나오기 때문이다.
-     메모에 「12월 22일에 나온 문제」처럼 날짜를 적고, 오늘 것이 올라오면 그 문제는 빠진다.
+     메모에 「12월 22일에 나온 문제」처럼 날짜를 적고, 오늘 것이 올라오면 그 문제는 빠진다. 오늘 기사에도 나온 것을 앞에 둔다.
   5. 결과가 기존 KV 와 같으면 POST 하지 않고 끝낸다 (`no changes`).
   6. 달라졌으면 POST /api/quiz  Authorization: Bearer $QUIZ_PUSH_TOKEN
      본문: {"updated_at": "<ISO UTC>", "date": "YYYY-MM-DD", "items": [...]}
@@ -94,13 +94,17 @@ SOURCES = [
     "https://www.hansbiz.co.kr/rss/S1N49.xml",
     "https://www.bizwnews.com/rss/allArticle.xml",
     "https://www.namdonews.com/rss/allArticle.xml",
+    "https://www.bntnews.co.kr/sitemap/news",
 ]
 # 이곳의 캐시워크 답은 초성 힌트와 맞거나, 다른 언론사가 같은 문제에 같은 답을 적었을 때만 올린다 (하루 한 문제인 퀴즈는 다른 곳과 똑같이 다룬다)
-CHECKED_HOSTS = {"www.hansbiz.co.kr", "www.bizwnews.com"}
-GATES = {"www.vegannews.co.kr": threading.Lock()}  # 한꺼번에 여러 장을 달라고 하면 거절하는 곳은 한 장씩 읽는다
+CHECKED_HOSTS = {"www.hansbiz.co.kr", "www.bizwnews.com", "www.bntnews.co.kr"}
+# 한 장씩 천천히 읽는 곳과 그 사이에 쉬는 초. 비건뉴스는 한꺼번에 달라고 하면 거절하고, bnt뉴스는 robots.txt 가 5초(Crawl-delay)를 정해 두었다
+GATES = {"www.vegannews.co.kr": (threading.Lock(), 0.7), "www.bntnews.co.kr": (threading.Lock(), 5)}
 MAX_ARTICLES = 24  # 한 번에 여는 기사 수
 MAX_PAGE = 2_000_000  # 한 화면에서 읽는 최대 크기
 NEWS_RSS = "https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko"
+NEWS_EVERY = 29 * 60  # 구글 뉴스 제목은 30분에 한 번만 찾는다 (10분마다 도는 차례가 조금 일찍 와도 거르지 않게 1분을 뺀다)
+NEWS_REST = 60 * 60  # 너무 자주 온다고 거절(429)하면 이만큼 쉰다
 ANSWER_AFTER = re.compile(
     r"정답\s*(?:은|는|공개)?\s*[:：]?\s*[‘’'\"“”「『]([^‘’'\"“”「」『』\n]{1,40})[’'\"“”」』]"
 )
@@ -110,6 +114,8 @@ MAX_PUBLIC_ANSWER = 60
 MIN_SOURCES = 2 if os.environ.get("QUIZ_MIN_SOURCES", "").strip() == "2" else 1
 # 차례와 차례 사이에 이어 쓰는 것을 두는 폴더 (.github/workflows/quiz-sync.yml 이 정한다. 없으면 이어 쓰지 않는다)
 #   held.json  보류한 문제 — 한 언론사가 잠깐 안 열린 차례에 보류한 답이 도로 올라가지 않게 한다
+#   alive.json 오늘 기사에 「진행 중」으로 나온 캐시워크 문제 — 기사를 못 연 차례에도 지난 문제의 순서가 흔들리지 않게 한다
+#   news.json  구글 뉴스를 다음에 찾을 시각
 #   read.json  이미 읽은 기사 — 한 번 올리면 고치지 않는 곳(READ_ONCE)의 기사를 10분마다 다시 열지 않는다
 STATE_DIR = os.environ.get("QUIZ_STATE_DIR", "").strip()
 READ_ONCE = {"www.hansbiz.co.kr", "www.bizwnews.com", "www.namdonews.com"}
@@ -267,8 +273,9 @@ def load_seeds(today: str) -> tuple[list[dict], list[str]]:
     return seeds, used
 
 
-def load_carry(today: str, have: list[dict]) -> list[dict]:
-    """최근 며칠 글의 캐시워크 정답 가운데 오늘 목록(have)에 없는 것. 가까운 날부터 담고, 같은 문제는 가까운 날의 것만 쓴다."""
+def load_carry(today: str, have: list[dict], alive: list[dict]) -> list[dict]:
+    """최근 며칠 글의 캐시워크 정답 가운데 오늘 목록(have)에 없는 것. 가까운 날부터 담고, 같은 문제는 가까운 날의 것만 쓴다.
+    오늘 기사에도 나온 것(alive)은 아직 진행 중이므로 앞에 둔다."""
     cashwalk = KINDS[1]
     seen = [it for it in have if kind_of(it["name"]) is cashwalk]
     out: list[dict] = []
@@ -280,7 +287,7 @@ def load_carry(today: str, have: list[dict]) -> list[dict]:
             item = {**item, "note": f"{day.month}월 {day.day}일{CARRY_NOTE}"}
             seen.append(item)
             out.append(item)
-    return out
+    return sorted(out, key=lambda it: not any(same_quiz(it, q) for q in alive))
 
 
 # ── 공개 뉴스 피드 (실패해도 전혀 문제 없음) ─────────────────────────────────
@@ -360,10 +367,12 @@ def read_gently(url: str) -> str:
     gate = GATES.get(urllib.parse.urlsplit(url).netloc)
     if not gate:
         return http_request(url, timeout=6)[1]
-    with gate:
-        body = http_request(url, timeout=6)[1]
-        time.sleep(0.7)
-        return body
+    lock, rest = gate
+    with lock:
+        try:
+            return http_request(url, timeout=10)[1]
+        finally:
+            time.sleep(rest)
 
 
 def kind_of(name: str) -> dict | None:
@@ -587,7 +596,33 @@ def parse_namdo(text: str, today: str) -> list[dict]:
     return [{"kind": kind, "topic": "", "question": ask.group(1) if ask else "", "answer": m.group(1).strip()}]
 
 
-PARSERS = {"www.hansbiz.co.kr": parse_hansbiz, "www.bizwnews.com": parse_bizworld, "www.namdonews.com": parse_namdo}
+BNT_SOL = re.compile(rf"^(?:신한\s*슈퍼SOL\s*쏠퀴즈\s*문제\s*(.{{5,300}})\n)?쏠퀴즈\s*정답은\s*{QUOTED}\s*이?다", re.M)
+BNT_PANG = re.compile(rf"^신한\s*SOL페이\s*퀴즈팡팡\s*(?:문제\s*(.{{5,300}}))?\n정답은\s*{QUOTED}\s*이?다", re.M)
+
+
+def parse_bnt(text: str, today: str) -> list[dict]:
+    """bnt뉴스: 「○월 ○일 … 정답을 (정리하여) 공개한다.」 뒤부터 「■」 안내 앞까지만 읽는다. 캐시워크 기사는 앱에 나온 차례대로 진행 중인 문제를 모두 적고,
+    끝난 것에는 「종료된」을 붙인다(쓰지 않는다). 날짜가 오늘이 아니면 어제 글을 고치기 전이므로 읽지 않는다."""
+    start = re.search(rf"(?<!\d){int(today[5:7])}월\s*{int(today[8:10])}일[^\n]*?정답을\s*(?:정리하여\s*)?공개한다\.?", text)
+    if not start:
+        return []
+    now = text[start.end():].split("■")[0]
+    out = []
+    if "캐시워크" in start.group(0):
+        for m in CASHWALK.finditer(now):
+            topic = m.group(1).strip()
+            if not topic.startswith("종료된") and "캐시워크" not in topic:
+                out.append({"kind": KINDS[1]["name"], "topic": topic, "question": "", "answer": m.group(2)})
+        return out
+    for kind, found in (("신한 쏠퀴즈", BNT_SOL.search(now)), ("신한 SOL페이 퀴즈팡팡", BNT_PANG.search(now))):
+        if found:
+            out.append({"kind": kind, "topic": "", "question": (found.group(1) or "").strip(), "answer": found.group(2)})
+    if m := KB_PAY.search(now):
+        out.append({"kind": kind_of("KB Pay")["name"], "topic": "", "question": "", "answer": m.group(1)})
+    return out
+
+
+PARSERS = {"www.hansbiz.co.kr": parse_hansbiz, "www.bizwnews.com": parse_bizworld, "www.namdonews.com": parse_namdo, "www.bntnews.co.kr": parse_bnt}
 
 
 def parse_from(host: str, title: str, text: str, today: str) -> list[dict]:
@@ -737,9 +772,9 @@ def same_quiz(a: dict, b: dict) -> bool:
     return same_ask(a, b, guess=not (auto and kind_of(a["name"]) is KINDS[1]))
 
 
-def collect_public(today: str, known: list[dict]) -> tuple[list[dict], list[dict]]:
+def collect_public(today: str, known: list[dict]) -> tuple[list[dict], list[dict], list[dict]]:
     """오늘 기사 본문에서, 그래도 빈 종류는 뉴스 제목에서 정답을 보탠다. 모든 실패는 그 출처만 건너뛴다.
-    돌려주는 것: (보탤 정답, 언론사마다 답이 달라 보류한 문제)"""
+    돌려주는 것: (보탤 정답, 언론사마다 답이 달라 보류한 문제, 오늘 기사에 나온 캐시워크 문제)"""
     month, day = int(today[5:7]), int(today[8:10])
     date_re = re.compile(rf"(?<!\d)(?:{month}\s*월\s*)?{day}\s*일(?!\s*월)")
     note = f"{month}월 {day}일 · {AUTO_NOTE}"
@@ -804,6 +839,12 @@ def collect_public(today: str, known: list[dict]) -> tuple[list[dict], list[dict
         if q["check"] == "어긋남":
             warn(f"{full_name(q)} 답 「{q['answer']}」 이 힌트와 어긋나 버림 ({q['host']})")
     parsed = [q for q in parsed if q["check"] != "어긋남"]
+    alive = [{**q, "name": full_name(q)} for q in parsed if q["kind"] == KINDS[1]["name"]]
+    # bnt뉴스가 진행 중인 것을 모두 적으므로, 그 기사를 못 연 차례에는 앞 차례의 것을 이어 쓴다
+    if any(q["host"] == "www.bntnews.co.kr" for q in alive):
+        save_state("alive", today, alive)
+    else:
+        alive += load_state("alive", today) or []
     # 답이 언론사마다 다르면 어느 쪽도 올리지 않는다 (틀린 답보다 빈칸이 낫다)
     now_held, sure = disputed(parsed)
     for name in sorted({h["name"] for h in now_held}):
@@ -811,33 +852,56 @@ def collect_public(today: str, known: list[dict]) -> tuple[list[dict], list[dict
     held = remember_held(today, now_held, sure)
     ident = lambda q: (q["host"], full_name(q), answer_key(q["answer"]))
     agreed = {ident(q) for q in sure}
+    unsure: dict[str, list[str]] = {}
     # 회차가 적힌 것을 먼저 담는다 (같은 답이 회차 없이 또 있으면 겹친 것으로 빠진다)
     for q in sorted(parsed, key=lambda q: not q["topic"]):
         two = ident(q) in agreed
         if MIN_SOURCES > 1 and not two:
             continue
         if q["kind"] == KINDS[1]["name"] and q["host"] in CHECKED_HOSTS and q["check"] != "맞음" and not two:
-            print(f"quiz-sync: 확인 못 해 올리지 않음 — {full_name(q)} → {q['answer']} ({q['host']})", file=sys.stderr)
+            unsure.setdefault(q["host"], []).append(f"{q['topic']} → {q['answer']}")
             continue
         if not is_held({**q, "name": full_name(q)}, held):
             offer(q["kind"], q["topic"], q["question"], q["answer"])
+    for name, rows in unsure.items():
+        print(f"quiz-sync: 확인 못 해 올리지 않음 {len(rows)} ({name}) — {' / '.join(rows)}", file=sys.stderr)
     pairs = {(q["kind"], answer_key(q["answer"])) for q in sure}
     both = sum((kind_of(it["name"])["name"], answer_key(it["answer"])) in pairs for it in extras)
     print(("::notice::" if IN_ACTIONS else "") + f"quiz-sync: 두 곳 이상 일치 {both} · 한 곳만 {len(extras) - both} · 보류 {len(held)}", file=sys.stderr)
 
+    # 구글 뉴스는 자주 물으면 429 로 거절한다. 30분에 한 번만 묻고, 거절당하면 남은 것을 묻지 않고 한 시간 쉰다
+    rest_until = float(load_state("news", today) or 0)
+    if rest_until > time.time():
+        print(f"quiz-sync: 구글 뉴스는 {dt.datetime.fromtimestamp(rest_until, KST):%H:%M} 뒤에 찾음", file=sys.stderr)
+        return extras, held, alive
+    blocked = False
+
+    def titles_of(word: str) -> list[str]:
+        nonlocal blocked
+        save_state("news", today, time.time() + NEWS_EVERY)
+        try:
+            return fetch_news_titles(word, today)
+        except urllib.error.HTTPError as exc:
+            if exc.code == 429:
+                blocked = True
+                save_state("news", today, time.time() + NEWS_REST)
+            raise
+
     for kind in KINDS:
+        if blocked:
+            break
         # 제목 한 줄은 한 곳의 말이므로 두 곳을 요구할 때는 쓰지 않는다
         if MIN_SOURCES > 1 or not kind["query"] or any(h["kind"] == kind["name"] for h in held) or any(kind_of(it["name"]) is kind for it in [*known, *extras]):
             continue
         strict = re.compile(rf"(?<!\d){month}\s*월\s*{day}\s*일")
-        for title in attempt(lambda word: fetch_news_titles(word, today), kind["query"], f"뉴스 제목[{kind['name']}]", []):
+        for title in attempt(titles_of, kind["query"], f"뉴스 제목[{kind['name']}]", []):
             # 다른 앱 정답이 앞에 오는 제목(「카카오뱅크 … 정답 ‘매주문’…토스 행운퀴즈도」)은 쓰지 않는다
             head = title.split("정답")[0]
             answer = extract_answer(title) if strict.search(title) and kind["match"].search(head) else None
             if answer:
                 offer(kind["name"], "", "", answer)
                 break
-    return extras, held
+    return extras, held, alive
 
 
 # ── 병합 ────────────────────────────────────────────────────────────────────
@@ -953,9 +1017,10 @@ def main(argv: list[str]) -> int:
     seeds, used_files = load_seeds(today)
 
     extras: list[dict] = []
+    alive: list[dict] = []
     if not no_web:
         try:
-            extras, held = collect_public(today, [*kept_items, *seeds])
+            extras, held, alive = collect_public(today, [*kept_items, *seeds])
             # 먼저 올렸는데 나중에 다른 답이 나온 것은 내린다 (사람이 쓴 것은 그대로 둔다)
             kept_items = [it for it in kept_items if AUTO_NOTE not in it.get("note", "") or not is_held(it, held)]
         except Exception as exc:  # 어떤 이유로도 공개 수집이 동기화를 막지 않는다
@@ -963,7 +1028,7 @@ def main(argv: list[str]) -> int:
             extras = []
 
     merged = merge_items(kept_items, seeds, extras)
-    carried = load_carry(today, merged)
+    carried = load_carry(today, merged, alive)
     merged = [*merged, *carried][:MAX_ITEMS]
 
     items_changed = merged != (existing_items if same_day else [])
