@@ -161,6 +161,7 @@
   html[data-office] .daily-same { min-height: 52px; padding: 0 24px 0 32px; border: 1px solid var(--color-slate-300); border-radius: 0; background: none; color: inherit; }
   html[data-office] .daily-same b { color: var(--paper); }
   html[data-office] .article-main .prose-mm .article-rank { grid-template-columns: 30px minmax(0, 1fr) auto 44px; column-gap: 6px; }
+  html[data-office] .article-end i { width: auto; border: 0; box-shadow: none; font-size: 13px; font-weight: 600; rotate: none; }
   html[data-office] .article-save { justify-self: end; width: 36px; height: 32px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; }
   html[data-office] .article-save::after { content: '찜'; }
   html[data-office] .article-save svg { display: none; }

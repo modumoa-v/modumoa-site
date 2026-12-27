@@ -7,9 +7,11 @@
  * - 두 칸 목록: <ul> 의 모든 줄이 「<strong>이름:</strong> 내용」일 때만
  * - 칸이 둘뿐인 표 (글 오른쪽에 놓는다)
  * - 칸이 넷 넘는 표: 폰에서 한 줄을 「이름 / 칸 제목 | 내용」으로 쌓도록 칸 제목을 적어 둔다
+ * 상세 화면이 없어진 이벤트는 링크와 찜·완료 단추를 빼고 그 자리에 「종료」 도장을 찍는다.
  * 모양이 다르면 손대지 않으므로 보통 목록으로 보인다.
  */
 import { BUILD_DATE, formatMonthDay } from '../lib/events';
+import { dropGone, markGone } from '../lib/content';
 import { prizeOf, splitReward } from '../lib/prize';
 import { phoneName, picOf, picSprite } from '../lib/prizePic';
 
@@ -20,7 +22,7 @@ interface Props {
 }
 
 const ITEM = /<li>([\s\S]*?)<\/li>/g;
-const RANK = /^<a href="(\/deal\/\d+\/)">([^<]+)<\/a> — ([\s\S]+)$/;
+const RANK = /^<a (href|data-gone)="(\/deal\/\d+\/)">([^<]+)<\/a> — ([\s\S]+)$/;
 const DUE = /^([\s\S]+)(, )(\d+월 \d+일(?: (?:오전|오후|낮|밤) \d+시(?: \d+분)?)? 마감)$/;
 const PAIR = /^<strong>([^<]+?)(:)<\/strong>(:?) ([\s\S]+)$|^<strong>([^<:]+)<\/strong>(:) ([\s\S]+)$/;
 const today = `${formatMonthDay(BUILD_DATE)} `;
@@ -30,7 +32,8 @@ const markButton = (attr: string, kind: string, icon: string, label: string) =>
   `<button type="button" class="mark-btn ${kind}" ${attr} data-short aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${icon}"/></svg><span data-label>${label}</span></button>`;
 
 function rankItem(li: string): string {
-  const [, href, prize, rest] = li.match(RANK)!;
+  const [, attr, href, prize, rest] = li.match(RANK)!;
+  const live = attr === 'href';
   const { name, people, open, close } = splitReward(prize);
   const kind = prizeOf(prize);
   const id = href.match(/\d+/)![0];
@@ -38,12 +41,15 @@ function rankItem(li: string): string {
   pics.push(pic);
   const [, how, comma, due] = rest.match(DUE) ?? [, rest, '', ''];
   return (
-    `<li class="article-rank"><span class="article-ticket pz-${kind}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#p-${kind}"/></svg></span>` +
+    `<li class="article-rank"${live ? '' : ' data-end'}><span class="article-ticket pz-${kind}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#p-${kind}"/></svg></span>` +
     `<svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-${pic}"/></svg>` +
-    `<a href="${href}"><span class="article-name">${name}</span><span class="article-only-phone" aria-hidden="true">${phoneName(name)}</span>${people && `<span class="article-people">${open}${people}${close}</span>`}</a>${off(' — ')}<span class="article-how">${how}</span>` +
+    `<a${live ? ` href="${href}"` : ''}><span class="article-name">${name}</span><span class="article-only-phone" aria-hidden="true">${phoneName(name)}</span>${people && `<span class="article-people">${open}${people}${close}</span>`}</a>${off(' — ')}<span class="article-how">${how}</span>` +
     `${due && `${off(comma)}<span class="article-due"${due.startsWith(today) ? ' data-today' : ''}>${due}</span>`}` +
-    `<button type="button" class="article-save" data-save-for="${id}" data-short aria-pressed="false" aria-label="찜: ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark"/></svg></button>` +
-    `<span class="article-only-phone"><span class="mark-set">${markButton(`data-save-for="${id}"`, 'save-toggle', 'i-bookmark', '찜')}${markButton(`data-done-for="${id}"`, 'done-toggle', 'i-check', '완료')}</span></span></li>`
+    (live
+      ? `<button type="button" class="article-save" data-save-for="${id}" data-short aria-pressed="false" aria-label="찜: ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark"/></svg></button>` +
+        `<span class="article-only-phone"><span class="mark-set">${markButton(`data-save-for="${id}"`, 'save-toggle', 'i-bookmark', '찜')}${markButton(`data-done-for="${id}"`, 'done-toggle', 'i-check', '완료')}</span></span>`
+      : '<span class="article-end"><i>종료</i></span>') +
+    '</li>'
   );
 }
 
@@ -88,7 +94,8 @@ const first = (all: string, text: string) => {
 };
 
 const tops = Astro.props.html.match(/ TOP \d+<\/h2>/g)?.length ?? 0;
-const body = Astro.props.html
+const body = dropGone(
+  markGone(Astro.props.html)
   .replace(/^\s*<p>([\s\S]*?)<\/p>/, first)
   .replace(/<ol>((?:(?!<[ou]l>)[\s\S])*?)<\/ol>/g, list('ol', 'article-ranks', RANK, rankItem))
   .replace(/<ul>((?:(?!<[ou]l>)[\s\S])*?)<\/ul>/g, list('ul', 'article-pairs', PAIR, pairItem))
@@ -97,7 +104,8 @@ const body = Astro.props.html
   .replace(/<p><strong>팁<\/strong> ([\s\S]*?)<\/p>/g, tip)
   .replace(/(<h2[^>]*)>저라면[^<]*<\/h2>\s*(<ol class="article-ranks">[\s\S]*?<\/ol>)/g, again)
   // 「TOP 3」이 여러 제목에 되풀이되면 뜻이 없으므로 떼고, 하나뿐이면 색으로 강조한다
-  .replace(/ (TOP \d+)<\/h2>/g, tops > 1 ? '</h2>' : ' <span class="article-top">$1</span></h2>');
+  .replace(/ (TOP \d+)<\/h2>/g, tops > 1 ? '</h2>' : ' <span class="article-top">$1</span></h2>'),
+);
 ---
 
 <Fragment set:html={body} />

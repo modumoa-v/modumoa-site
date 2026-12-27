@@ -101,7 +101,11 @@
   .article-main .article-rank > a { grid-area: name; color: inherit; font-size: 18px; font-weight: 800; letter-spacing: -0.035em; text-decoration: none; }
   /* 줄 전체를 눌러도 이벤트로 간다. 찜 단추만 그 위에 있다 */
   .article-main .article-rank > a::after { content: ''; position: absolute; z-index: 1; inset: 0; }
-  .article-main .article-rank:hover > a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  /* 없어진 이벤트: 줄은 흐리게, 찜 자리에 「종료」 도장 */
+  .article-main .article-rank[data-end]::before, .article-rank[data-end] > :not(.article-end) { opacity: 0.5; }
+  .article-end { grid-area: save; justify-self: center; }
+  .article-end i { width: 46px; height: 28px; font-size: 15px; }
+  .article-main .article-rank:hover > a[href] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .article-main .article-rank > a:focus-visible { outline: none; }
   .article-main .article-rank > a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 8px; }
   .article-save { grid-area: save; position: relative; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; color: var(--color-slate-400); }

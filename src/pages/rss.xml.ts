@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
-import { dailyPosts, guidePosts } from '../lib/content';
+import { dailyPosts, dropGone, guidePosts, markGone } from '../lib/content';
 import { SITE } from '../lib/site';
 import { kstIso } from '../lib/seo';
 
@@ -10,7 +10,7 @@ import { kstIso } from '../lib/seo';
  * 피드를 읽는 곳에서도 링크가 열리게 사이트 안 주소는 전체 주소로 바꾼다.
  */
 const fullText = (html: string | undefined, site: URL, link: string) =>
-  html?.replace(/\b(href|src)="(\/(?!\/)|#)/g, (_, attr: string, start: string) => `${attr}="${new URL(start === '#' ? link : '/', site).href}${start === '#' ? '#' : ''}`);
+  html && dropGone(markGone(html)).replace(/\b(href|src)="(\/(?!\/)|#)/g, (_, attr: string, start: string) => `${attr}="${new URL(start === '#' ? link : '/', site).href}${start === '#' ? '#' : ''}`);
 
 /** 「오늘의 정리」 새 글과 가이드(샘플 제외)를 묶은 피드 */
 export const GET: APIRoute = async (context) => {

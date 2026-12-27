@@ -1,5 +1,6 @@
 import { groupApptech, monthDay, uniqueQuiz, type QuizSlot } from './apptech';
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { PAGE_ITEMS } from './events';
 
 export type DailyPost = CollectionEntry<'daily'>;
 export type GuidePost = CollectionEntry<'guides'>;
@@ -16,6 +17,12 @@ export const roundOf = (post: DailyPost): number => (isRoundup(post) ? (post.dat
 /** 같은 날짜 안에서의 순서: 이벤트 정리(늦은 차수 먼저) → 큰 이벤트 하나 → 오늘 마감 → 퀴즈 정답 → 그 외 */
 const KIND_ORDER = ['event', 'closing-today', 'quiz-answers', 'app-quiz', 'weekly', 'note'];
 const rank = (post: DailyPost): number => (isRoundup(post) ? -1 : KIND_ORDER.indexOf(post.data.kind));
+
+/** 상세 화면이 없어진 이벤트의 링크를 표시만 남기고 푼다 (누르면 404 가 되므로). 글 원본은 그대로 둔다 */
+const pages = new Set(PAGE_ITEMS.map((it) => String(it.id)));
+export const markGone = (html: string): string => html.replace(/<a href="(\/deal\/(\d+)\/)">/g, (all, path: string, id: string) => (pages.has(id) ? all : `<a data-gone="${path}">`));
+/** 표시해 둔 링크를 글자로 바꾼다 */
+export const dropGone = (html: string): string => html.replace(/<a data-gone="[^"]*">([\s\S]*?)<\/a>/g, '$1');
 
 /** 데일리 글 — 최신순, 같은 날은 대표 글 먼저 (draft 제외) */
 export async function dailyPosts(): Promise<DailyPost[]> {
