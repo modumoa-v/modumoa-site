@@ -264,6 +264,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
       )
     }
     <!-- 방문 통계 스크립트는 src/scripts/track.ts 가 추적 거부 여부를 확인한 뒤 불러온다 -->
+    {/* 커서를 올리거나 누르기 시작한 링크의 문서를 미리 받아 둔다. 배포 직후 처음 여는 상세(0.5~0.9초)를 기다리지 않게. 모르는 브라우저는 그냥 넘어간다 */}
+    <script is:inline type="speculationrules" set:html={JSON.stringify({ prefetch: [{ where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/api/*' } }, { not: { selector_matches: '[target=_blank], [download]' } }] }, eagerness: 'moderate' }] })} />
   </head>
   <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <!-- 아이콘 스프라이트 (카드마다 반복되는 SVG 경로를 한 곳에 모음) -->
