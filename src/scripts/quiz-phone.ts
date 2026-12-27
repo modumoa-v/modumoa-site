@@ -3,7 +3,7 @@
  * 티켓은 빌드할 때 그려 두고(components/QuizPhone.astro), 새 정답이 오면(scripts/quiz-live.ts 의 quiz:items) 같은 모양으로 다시 그린다.
  */
 import type { QuizSlot } from '../lib/apptech';
-import { COPY, PER, dayName, findQuiz, groupHtml, phoneGroups, waitText, wordsOf, type PhoneGroup } from '../lib/quizPhone';
+import { COPY, PER, dayName, findQuiz, groupHtml, phoneGroups, wordsOf, type PhoneGroup } from '../lib/quizPhone';
 import { copyText } from './clipboard';
 import { kstToday } from './store';
 import { tell } from './toast';
@@ -24,8 +24,6 @@ if (root && nav && base) {
   let now = { app: picks[0].dataset.app!, page: 0 };
   let finding = false;
   const local = (pic: string) => Boolean(document.getElementById(`g-${pic}`));
-  /** 오늘 화면이면 한국 시각, 지난 날 화면이면 24 */
-  const hour = () => (date === kstToday().iso ? new Date(Date.now() + 9 * 3600_000).getUTCHours() : 24);
 
   /* ---------- 장 ---------- */
   const GAP = 5; // 모양 파일의 --gap 과 같다
@@ -181,7 +179,7 @@ if (root && nav && base) {
   };
 
   /* ---------- 다시 그리기 ---------- */
-  const htmlOf = (g: PhoneGroup) => groupHtml(g, local, hour());
+  const htmlOf = (g: PhoneGroup) => groupHtml(g, local);
   /** 화면에 없던 그림은 모아 둔 파일에서 부른다. PC 는 부르지 않는다 */
   const far = () => {
     for (const el of strip.querySelectorAll('use[data-far]')) {
@@ -236,14 +234,9 @@ if (root && nav && base) {
     groups = phoneGroups(got.items, date);
     drawSoon();
   });
-  const pmCheck = () => {
-    const el = strip.querySelector('[data-pm]');
-    if (el) el.textContent = waitText(hour());
-  };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     touched = false;
-    pmCheck();
     if (held) draw();
   });
 
@@ -345,7 +338,6 @@ if (root && nav && base) {
     else closeFind();
   });
 
-  pmCheck();
   // 다른 화면에서 돌아왔으면 보던 앱부터 (뒤로 가기는 적어 둔 것, 주소에 적혀 있으면 그 앱)
   const want = history.state?.quizApp ?? location.hash.slice(1);
   function begin() {

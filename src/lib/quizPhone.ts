@@ -105,21 +105,18 @@ const DAILY: Record<string, [RegExp, string][]> = {
   shinhan: [[/쏠\s*퀴즈|쏠\s*야구/, '신한 쏠퀴즈'], [/팡팡/, '신한 SOL페이 퀴즈팡팡'], [/출석/, '신한 슈퍼SOL 출석퀴즈']],
   kb: [[/스타\s*퀴즈/, 'KB스타뱅킹 스타퀴즈'], [/한국사/, 'KB스타뱅킹 한국사 매일퀴즈'], [/KB\s*Pay|KB\s*페이/i, 'KB Pay 오늘의 퀴즈']],
 };
-/** 빈 칸의 큰 글. 토스 오후 정답은 낮 12시 무렵 들어온다 (hour: 오늘 화면의 한국 시각) */
-export const waitText = (hour: number) => (hour < 13 ? '낮 12시쯤' : '아직 없어요');
-const waitHtml = (key: string, name: string, hour: number) => {
-  const pm = key === 'toss' && name.endsWith('(오후)');
-  return `<div class="qp-t qp-wait" data-app="${key}"><div class="qp-c"><b${pm ? ' data-pm' : ''}>${pm ? waitText(hour) : '아직 없어요'}</b><p class="qp-n"><span>${name}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
+const waitHtml = (key: string, name: string) => {
+  return `<div class="qp-t qp-wait" data-app="${key}"><div class="qp-c"><b>아직 없어요</b><p class="qp-n"><span>${name}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
 };
-/** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 석 장이 안 되면 아직 안 올라온 퀴즈로 채운다. hour: 오늘 화면이면 한국 시각, 지난 날 화면이면 24 */
-export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean, hour = 24): string {
+/** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 석 장이 안 되면 아직 안 올라온 퀴즈로 채운다. */
+export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean): string {
   const n = g.rows.length;
   const waits = (DAILY[g.key] ?? []).filter(([re]) => !g.rows.some((r) => re.test(r.name))).slice(0, Math.max(0, PER - n));
   const body = n + waits.length
-    ? g.rows.map((r) => ticketHtml(r, local)).join('') + waits.map(([, name]) => waitHtml(g.key, name, hour)).join('')
+    ? g.rows.map((r) => ticketHtml(r, local)).join('') + waits.map(([, name]) => waitHtml(g.key, name)).join('')
     : g.key === 'find'
       ? '<p class="qp-none">찾는 문제가 없습니다</p>'
-      : `<p class="qp-none"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#qa-${g.key}"/></svg>아직 올라오지 않았습니다</p>`;
+      : `<p class="qp-none"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#qa-${g.key}"/></svg>아직 없어요</p>`;
   return (
     `<section class="qp-app" data-app="${g.key}" aria-label="${esc(g.label)} 정답"><div class="qp-grid">${body}</div>` +
     (n > PER ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–${PER} / ${n}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '<div class="qp-count"></div>') +

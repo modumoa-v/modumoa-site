@@ -13,5 +13,9 @@ const PICS: Record<string, string> = {
   'deposit-interest-tax': 'gold',
   'hometown-donation': 'donation',
   'unwanted-gift-exchange': 'luckybox',
+  'pension-irp-tax-credit': 'bank',
+  'winter-car-inspection': 'car',
+  'year-end-expiring-points': 'point',
+  'year-end-tax-checklist': 'tax',
 };
 export const guidePic = (id: string): string => PICS[id] ?? 'book';
