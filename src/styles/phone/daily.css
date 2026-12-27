@@ -36,7 +36,7 @@
   .dt-save:active > svg { scale: 0.87; }
   [data-torn] > .dt-save { display: none; }
 
-  /* 완료한 티켓: 뜯는 쪽이 떨어지고 그 자리에 도장(상세 화면의 완료 도장과 같은 모양). 자리와 글자는 그대로 */
+  /* 완료한 티켓: 뜯는 쪽이 살짝 벌어지고, 그림이 비켜난 그 종이 위에 도장(상세 화면의 완료 도장과 같은 모양). 자리와 글자는 그대로 */
   .dt-seal { --line: 2px; position: relative; display: none; align-items: center; justify-content: center; gap: 0.24em; width: 4.9em; height: 2.35em; border: var(--line) solid currentColor; border-radius: 0.36em; color: #17613c; font-size: clamp(16px, 4.6vw, 18px); font-style: normal; font-weight: 850; line-height: 1; letter-spacing: -0.065em; white-space: nowrap; rotate: -9deg; pointer-events: none; }
   .dt-seal::before { content: ''; position: absolute; inset: calc(var(--line) * 1.7); border: calc(var(--line) / 2) solid currentColor; border-radius: 0.17em; }
   .dt-seal > svg { width: 0.95em; height: 0.95em; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
@@ -44,11 +44,14 @@
   .dt-page li[data-torn] > a::after { display: none; }
   [data-torn] .dt-copy::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: clamp(14px, 4.65vw, 19px) 0 0 clamp(14px, 4.65vw, 19px); background: color-mix(in srgb, var(--mark) 44%, var(--paper)); mask: radial-gradient(circle at 100% 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; }
   [data-torn] .dt-copy::after { content: ''; position: absolute; top: var(--notch); right: -1px; bottom: var(--notch); width: 6px; background: radial-gradient(circle at 100% 50%, var(--paper) 2.7px, transparent 3.3px) right top / 6px 10px repeat-y; }
-  [data-torn] .dt-stub { border-radius: 0 clamp(14px, 4.65vw, 19px) clamp(14px, 4.65vw, 19px) 0; background: color-mix(in srgb, var(--mark) var(--tail), var(--paper)); opacity: 0; }
-  [data-torn] .dt-seal { display: inline-flex; position: absolute; top: calc(50% - 1.175em); right: calc(var(--stub) / 2 - 2.45em); }
-  [data-torn][data-now] .dt-stub { animation: dt-tear 0.46s 0.18s cubic-bezier(0.4, 0, 0.8, 0.6) both; }
-  :is([data-torn], [data-full])[data-now] .dt-seal { animation: dt-stamp 0.2s 0.54s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
-  @keyframes dt-tear { from { opacity: 1; } 60% { opacity: 1; } to { opacity: 0; translate: 26% 34%; rotate: 17deg; } }
+  [data-torn] .dt-stub { --gap: 5px; margin-left: var(--gap); border-radius: 0 clamp(14px, 4.65vw, 19px) clamp(14px, 4.65vw, 19px) 0; background: color-mix(in srgb, var(--mark) 40%, var(--paper)); mask: radial-gradient(circle at 0 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; }
+  [data-torn] .dt-stub > svg { opacity: 0; }
+  [data-torn] .dt-seal { display: inline-flex; position: absolute; top: calc(50% - 1.175em); right: calc((var(--stub) - 5px) / 2 - 2.45em); }
+  [data-torn][data-now] .dt-stub { animation: dt-tear 0.32s 0.1s ease-out both; }
+  [data-torn][data-now] .dt-stub > svg { animation: dt-clear 0.22s 0.16s ease-out both; }
+  :is([data-torn], [data-full])[data-now] .dt-seal { animation: dt-stamp 0.2s 0.46s cubic-bezier(0.2, 0.9, 0.3, 1.25) both; }
+  @keyframes dt-tear { from { translate: calc(-1 * var(--gap)) 0; background-color: color-mix(in srgb, var(--mark) var(--tail), var(--paper)); } }
+  @keyframes dt-clear { from { opacity: 1; } }
   @keyframes dt-stamp { from { opacity: 0; scale: 1.7; } }
 
   /* 묶음 셋을 다 완료하면 그 색의 한 장에 뜯은 조각 셋, 모든 묶음을 다 하면 봉투 하나에 모두. 티켓 셋이 있던 자리를 그대로 쓴다 */
@@ -72,11 +75,14 @@
   .dt-album > .dt-front { z-index: 4; pointer-events: none; }
   .dt-album > .dt-seal { top: 71%; left: 31.5%; font-size: 7.6cqw; }
   .dt-bundle { position: absolute; top: 13%; left: 13.7%; z-index: 1; width: 28%; height: 55%; rotate: -13deg; transform-origin: 50% 90%; }
-  .dt-bundle:nth-child(3) { top: 3%; left: 36%; z-index: 2; rotate: 1deg; }
+  .dt-bundle:nth-child(3) { top: 7%; left: 36%; z-index: 2; rotate: 1deg; }
   .dt-bundle:nth-child(4) { left: 58.5%; z-index: 3; rotate: 13deg; }
   .dt-leaf { position: absolute; left: -5%; width: 100%; height: 69%; overflow: hidden; border-radius: 0 3.6cqw 3.6cqw 0; background: var(--mark); box-shadow: inset 0 0 0 1.7px #22231f; transform-origin: bottom; rotate: -4deg; }
   .dt-leaf:nth-child(2) { top: 23%; left: 4%; background: color-mix(in srgb, var(--mark) 60%, var(--paper)); rotate: 3deg; }
   .dt-leaf:nth-child(3) { top: 46%; left: -1%; rotate: -1deg; }
+  /* 가운데 묶음은 봉투가 낮은 자리라 앞 조각이 길게 드러난다. 간격을 벌려 양옆과 같은 만큼만 보이게 한다 */
+  .dt-bundle:nth-child(3) > .dt-leaf:nth-child(2) { top: 27%; }
+  .dt-bundle:nth-child(3) > .dt-leaf:nth-child(3) { top: 54%; }
   .dt-leaf::before { content: ''; position: absolute; top: 6%; bottom: 6%; left: 8%; width: 1px; background: repeating-linear-gradient(#22231f61 0 3px, transparent 3px 7px); }
   .dt-leaf > svg { position: absolute; top: 1.5%; left: 30%; width: 50%; }
   [data-full][data-now] :is(.dt-scrap, .dt-bundle) { animation: dt-drop 0.38s calc(0.08s * var(--i, 0)) cubic-bezier(0.2, 0.8, 0.3, 1.1) both; }
