@@ -32,7 +32,7 @@ const benefits = readJson('./src/data/benefits.json');
 const today = kstDate();
 // 마감한 이벤트와 내용이 짧은 이벤트는 사이트맵에서 뺀다. src/lib/events.ts 의 isForGoogle(CLOSED_INDEX_DAYS 0)과 맞춘다.
 const indexableFrom = today;
-const noindexDeals = new Set(events.items.filter((/** @type {{deadline: string, hint: string}} */ it) => it.deadline < indexableFrom || !hasSubstance(it.hint)).map((/** @type {{id: number}} */ it) => `/deal/${it.id}/`));
+const noindexDeals = new Set(events.items.filter((/** @type {import('./src/lib/participation.mjs').Item & {deadline: string}} */ it) => it.deadline < indexableFrom || !hasSubstance(it)).map((/** @type {{id: number}} */ it) => `/deal/${it.id}/`));
 
 /** 마크다운 frontmatter 에서 필요한 값만 가볍게 읽는다 (sitemap lastmod · 샘플 제외용) */
 /** @param {string} dir */

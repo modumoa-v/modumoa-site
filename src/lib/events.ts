@@ -90,8 +90,8 @@ export const PAGE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= a
 
 export const isClosed = (it: EventItem): boolean => it.deadline < BUILD_DATE;
 export const isIndexable = (it: EventItem): boolean => it.deadline >= addDaysISO(BUILD_DATE, -CLOSED_INDEX_DAYS);
-/** 구글에 올리는 상세. 짧은 상세를 한꺼번에 열었다가 사이트 전체의 노출이 줄어(2026-12-24~) 내용이 있는 것만 남긴다 */
-export const isForGoogle = (it: EventItem): boolean => isIndexable(it) && hasSubstance(it.hint);
+/** 구글에 올리는 상세. 짧은 상세를 한꺼번에 열었다가 사이트 전체의 노출이 줄어(2026-12-24~) 쉬운 것과 내용이 있는 것만 남긴다 */
+export const isForGoogle = (it: EventItem): boolean => isIndexable(it) && hasSubstance(it);
 
 /** hint 를 「참여 방법」과 「정답」으로 분리 */
 export function parseHint(item: EventItem): { method: string; answer: string } {
