@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-22T13:00:00+09:00",
+  "updated_at": "2026-12-28T00:30:00+09:00",
   "month": "2026-12",
   "items": [
     {
@@ -112,7 +112,7 @@
       "issuer": "롯데카드",
       "name": "LOCA LIKIT 1.5",
       "channel": "네이버페이 카드 이벤트",
-      "cashback": 230000,
+      "cashback": 170000,
       "spend_required": 300000,
       "spend_by": "2027-01-10까지",
       "annual_fee": 10000,
@@ -121,12 +121,12 @@
       "conditions": [
         "네이버페이 이벤트 페이지에서 응모 필수",
         "선택 동의 4개 항목 전체 동의·혜택 지급일까지 유지",
-        "2026.12.1~2027.1.10 AMEX 브랜드로 30만 원 이상 이용 시 23만 원, 국내전용·Mastercard는 15만 원"
+        "2026.12.21~2027.1.10 AMEX 브랜드로 30만 원 이상 이용 시 17만 원, 국내전용·Mastercard는 10만 원"
       ],
       "url": "https://www.lottecard.co.kr/app/LPBNFDA_V590.lc?cco_evn_gubun=naverpay_loca1&evn_bult_seq=9884",
       "affiliate_url": "",
       "review_no": "",
-      "note": "네이버페이 포인트 쿠폰(LMS)으로 2027.1.31 이내 지급. 연회비 국내전용·해외겸용(MASTER·AMEX) 1만 원. 동월 다른 롯데카드 이벤트에 응모하면 마지막 응모 이벤트만 적용"
+      "note": "2026.12.21 개편으로 응모 12.21~12.31·이용 12.21~1.10 변경. 네이버페이 포인트 쿠폰(LMS)으로 2027.1.31 이내 지급. 연회비 국내전용·해외겸용(MASTER·AMEX) 1만 원. 동월 다른 롯데카드 이벤트에 응모하면 마지막 응모 이벤트만 적용"
     },
     {
       "id": "kb-allpoint-202612",
@@ -147,7 +147,7 @@
       "url": "https://kbcard-ad.com/allpoint_promo/2612/mo/",
       "affiliate_url": "",
       "review_no": "",
-      "note": "25만 원 이상 이용 시 20만 원 + 마케팅·카드론 동의 시 3만 원. 300만 원 이상 추가 이용 시 구간별 3만~30만 원 별도(2027.3.5 이내). 연회비 K-WORLD(UPI)·Mastercard 1만 5천 원, VISA 2만 원. 직전 1년 KB국민카드 온라인 이용증대 프로모션 수혜 이력이 있으면 제외"
+      "note": "25만 원 이상 이용 시 20만 원 + 마케팅·카드론 동의 시 3만 원. 300만 원 이상 추가 이용 시 구간별 3만~30만 원 별도(2027.3.5 이내). 연회비 K-WORLD(UPI)·Mastercard 1만 5천 원, VISA 2만 원(모바일 단독 K-WORLD·Mastercard 9,000원, VISA 1만 4,000원). 직전 1년 KB국민카드 온라인 이용증대 프로모션 수혜 이력이 있으면 제외"
     },
     {
       "id": "hana-moving-travellog-202612",
