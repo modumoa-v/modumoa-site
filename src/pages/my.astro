@@ -1,4 +1,5 @@
 ---
+import { DEAL_ART } from '../lib/dealArt';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import '../styles/pc/index.css';
 import '../styles/phone/lists.css';
@@ -197,15 +198,10 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             box.hidden = pages < 2;
             return at;
           };
-          /** 폰: 티켓이 97px 보다 납작해지지 않는 만큼(셋~다섯) 넣고, 남는 높이는 티켓에 나눠 준다. 자판이 올라와도 바뀌지 않게 폭이 바뀔 때만 다시 잰다 */
+          /** 한 장의 줄 수. 폰은 화면 높이로 정한다 (phone/frame.css). 자판이 올라와도 바뀌지 않게 폭이 바뀔 때만 다시 읽는다 */
           let per = 5;
           const fit = () => {
-            per = 5;
-            if (!phone.matches) return pair.style.removeProperty('--row');
-            const room = innerHeight - 213; // 머리 53 · 고르는 단추 60 · 넘기는 줄 40 · 아래 메뉴 60
-            const tall = () => Math.floor((room - (per - 1) * 10) / per);
-            while (per > 3 && tall() < 97) per--;
-            pair.style.setProperty('--row', `${Math.max(97, Math.min(132, tall()))}px`);
+            per = phone.matches ? Number(getComputedStyle(document.documentElement).getPropertyValue('--per')) || 5 : 5;
           };
           fit();
           let wide = innerWidth;
@@ -241,6 +237,17 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           // 이벤트를 보고 돌아오면 보던 장을 그대로 편다
           addEventListener('pagehide', () => history.replaceState({ ...history.state, myAt: PAGERS.map(mind) }, ''));
 
+          /** 폰의 고르는 그림 둘: 건수와 고른 것을 맞춘다. 목록보다 늦게 읽히므로 그 자리에서도 한 번 부른다 */
+          const dock = () => {
+            const box = document.getElementById('my-tabs');
+            if (!box) return;
+            box.hidden = root.hasAttribute('data-empty');
+            box.style.visibility = root.hasAttribute('data-wait') ? 'hidden' : '';
+            for (const b of box.querySelectorAll('[data-tab]')) {
+              b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
+              b.querySelector('b').textContent = document.getElementById(`n-${b.dataset.tab}`).textContent;
+            }
+          };
           const tabs = ['saved', 'done'].map((k) => document.getElementById(`tab-${k}`));
           let tab = '';
           const open = (k) => {
@@ -252,6 +259,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
               document.getElementById(t.getAttribute('aria-controls')).toggleAttribute('data-off', !on);
             }
             PAGERS.forEach(mind);
+            dock();
           };
           // 주소도 맞춰 둔다 — 알림의 「찜·완료 보기」(#done)를 다시 눌러도 그 탭이 열리고, 상세에 다녀와도 보던 쪽이 열리게
           const address = () => history.replaceState(history.state, '', tab === 'done' ? '#done' : location.pathname + location.search);
@@ -338,6 +346,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             fill('list-saved', rows(mine, false), text || '찜한 이벤트가 없습니다.\n이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
             fill('list-done', rows([...wait, ...rest], true), text || '완료한 이벤트가 없습니다.\n참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
             root.removeAttribute('data-wait');
+            dock();
             // 폰: 다시 그려도 보던 장에 그대로 있게
             if (phone.matches) {
               slide(PAGERS[now], Math.min(list && back ? back[now] || 0 : seen, (Number(PAGERS[now].list.dataset.paged) || 1) - 1));
@@ -353,7 +362,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
               back = null;
             }
           };
-          window.myRecords = { draw, first: null };
+          window.myRecords = { draw, dock, first: null };
 
           const mine = new Set([...ids('modumoa:saved:v1'), ...ids('modumoa:done:v1')]);
           const cache = parse('modumoa:myCache:v1');
@@ -411,6 +420,22 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
       </div>
       <IndexPics names={['devices', 'calendar']} />
     </div>
+  </div>
+
+  <!-- 폰: 맨 아래 메뉴 바로 위에서 찜과 완료를 고른다 (styles/phone/frame.css 의 .phone-dock) -->
+  <div id="my-tabs" slot="dock" class="phone-dock sm:hidden" data-two role="group" aria-label="찜·완료" style="visibility:hidden">
+    {(['saved', 'done'] as const).map((k) => (
+      <button type="button" data-tab={k} data-label={k === 'saved' ? '찜' : '완료'} aria-pressed="false" style={`--mark:${DEAL_ART[k].mark}`}>
+        <svg viewBox="0 0 80 80" aria-hidden="true" set:html={DEAL_ART[k].art} />
+        <span>{k === 'saved' ? '찜' : '완료'} <b>0</b></span>
+      </button>
+    ))}
+    <script is:inline>
+      document.querySelectorAll('#my-tabs > button').forEach(function (b) {
+        b.addEventListener('click', function () { document.getElementById('tab-' + b.dataset.tab).click(); });
+      });
+      myRecords.dock();
+    </script>
   </div>
 </BaseLayout>
 

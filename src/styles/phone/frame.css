@@ -1,3 +1,11 @@
+/* 폰의 티켓 목록(첫 화면·찜·완료)은 한 장에 셋~다섯. 티켓이 97px 보다 납작해지지 않는 만큼 넣고 남는 높이는 티켓에 나눠 준다.
+   161px = 머리 53 · 위 여백 12 · 넘기는 줄 36 · 맨 아래 메뉴 60 */
+@media (width < 640px) {
+  :root { --dock: clamp(74px, 12.8svh, 108px); --per: 3; --row: max(97px, calc((100svh - 161px - env(safe-area-inset-bottom) - var(--dock) - (var(--per) - 1) * 10px) / var(--per))); }
+}
+@media (width < 640px) and (height >= 664px) { :root { --per: 4; } }
+@media (width < 640px) and (height >= 787px) { :root { --per: 5; } }
+
 /* 폰의 공통 틀 — 머리글(52) · 내용 · 아래 메뉴(60). 화면을 옮겨 다녀도 이 자리는 움직이지 않는다 */
 @media (width < 640px) {
   body { background: var(--color-slate-100); letter-spacing: -0.02em; }
@@ -20,13 +28,18 @@
   #phone-tabs [aria-current] :is(path:first-child, circle, rect) { fill: var(--brand); }
   #phone-tabs [aria-current] :is(path, circle, rect) + path { stroke: var(--paper); }
 
-  /* 금융·혜택의 고르는 그림 (MoneyTabs.astro). 길게 내려 보는 화면이라 퀴즈·오늘의 정리보다 낮다 */
-  #money-tabs { --h: clamp(74px, 12.8svh, 108px); position: sticky; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 39; display: grid; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--h); padding: 0 6px; background: var(--color-slate-100); touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
-  #money-tabs::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 2px; background: var(--color-slate-900); }
-  #money-tabs > a { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--h) * 0.045); min-width: 0; padding-bottom: 5px; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); }
-  #money-tabs > [aria-current] { --on: 1; }
-  #money-tabs svg { overflow: visible; width: calc(var(--h) * 0.47); height: calc(var(--h) * 0.47); opacity: calc(0.4 + 0.6 * var(--on)); scale: calc(1 + 0.12 * var(--on)); }
-  #money-tabs span { padding: 0 4px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 11px no-repeat; font-size: clamp(13.5px, 3.8vw, 15px); font-weight: 800; line-height: 22px; letter-spacing: -0.06em; white-space: nowrap; scale: calc(1 + 0.1 * var(--on)); }
+  /* 맨 아래 메뉴 바로 위의 고르는 그림: 첫 화면 · 찜·완료 · 금융·혜택(MoneyTabs.astro) */
+  .phone-dock { --h: var(--dock); position: sticky; bottom: calc(60px + env(safe-area-inset-bottom)); z-index: 39; display: grid; flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--h); padding: 0 6px; background: var(--color-slate-100); touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; }
+  .phone-dock::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 2px; background: var(--color-slate-900); }
+  .phone-dock > :is(a, button) { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--h) * 0.045); min-width: 0; padding-bottom: 5px; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); }
+  .phone-dock > :is([aria-current], [aria-pressed='true']) { --on: 1; }
+  .phone-dock svg { overflow: visible; width: calc(var(--h) * 0.47); height: calc(var(--h) * 0.47); opacity: calc(0.4 + 0.6 * var(--on)); scale: calc(1 + 0.12 * var(--on)); }
+  .phone-dock span { padding: 0 4px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 11px no-repeat; font-size: clamp(13.5px, 3.8vw, 15px); font-weight: 800; line-height: 22px; letter-spacing: -0.06em; white-space: nowrap; scale: calc(1 + 0.1 * var(--on)); }
+
+  .phone-dock[hidden] { display: none; }
+  .phone-dock > :disabled > svg { opacity: 0.2; }
+  /* 둘뿐이면 넷일 때와 같은 간격으로 가운데에 */
+  .phone-dock[data-two] > :first-child { grid-column-start: 2; }
 
   .mark-toast { bottom: calc(76px + env(safe-area-inset-bottom)); background: #232320; }
   .mark-toast :is(a, button) { color: #ffab92; }
@@ -53,13 +66,13 @@
   main .article-by[data-bar-time] { margin: 0; padding: 8px 4px 0; }
   /* 화면 맨 위의 고르는 단추 줄: 로고 줄과 같은 바탕으로 이어 한 덩어리로 만들고 맨 아래에 선 하나. 고른 것은 그 선 위에 굵은 밑줄.
      자리와 높이(53~101px)는 모든 화면이 같다. 바탕은 화면 끝까지 칠하기만 하고 자리는 차지하지 않는다 */
-  :is(.calc-tabs, #hub-narrow, .index-seg, #phone-quick) { translate: 0 -4px; z-index: 6; border-image: linear-gradient(to top, var(--color-slate-200) 1px, var(--paper) 1px) fill 0 / 0 / 4px 100vw 0; }
-  :is(#hub-narrow, .index-seg, #phone-quick) { position: relative; }
-  :is(.calc-tabs > [aria-pressed='true'], #hub-narrow > [aria-current], .index-seg > [aria-selected='true'], #phone-quick > [data-active='true']) { background: linear-gradient(var(--u, var(--brand)) 0 0) bottom / min(68px, 74%) 3px no-repeat !important; }
+  :is(.calc-tabs, #hub-narrow) { translate: 0 -4px; z-index: 6; border-image: linear-gradient(to top, var(--color-slate-200) 1px, var(--paper) 1px) fill 0 / 0 / 4px 100vw 0; }
+  #hub-narrow { position: relative; }
+  :is(.calc-tabs > [aria-pressed='true'], #hub-narrow > [aria-current]) { background: linear-gradient(var(--u, var(--brand)) 0 0) bottom / min(68px, 74%) 3px no-repeat !important; }
   :is(.calc-tabs > [aria-pressed='true'], #hub-narrow > [aria-current]) { color: var(--brand) !important; }
   /* 단추 줄이 있는 화면은 로고 줄 아래 선을 빼고, 줄이 올라가 사라지면 그때 선이 보인다 */
-  body:has(:is(.calc-tabs, #hub-narrow, .index-seg, #phone-quick)) > header { border-color: transparent; }
-  body:has(:is(.calc-tabs, #hub-narrow, .index-seg, #phone-quick)) #page-scroll::before { content: ''; position: sticky; top: 0; z-index: 5; display: block; height: 1px; margin-bottom: -1px; background: var(--color-slate-200); }
+  body:has(:is(.calc-tabs, #hub-narrow)) > header { border-color: transparent; }
+  body:has(:is(.calc-tabs, #hub-narrow)) #page-scroll::before { content: ''; position: sticky; top: 0; z-index: 5; display: block; height: 1px; margin-bottom: -1px; background: var(--color-slate-200); }
   main [data-subnav='top'] ~ * nav[data-bar] + :is(h1, header) { margin-bottom: 12px; }
 }
 @media (width < 640px) {

@@ -9,6 +9,7 @@ import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
 import { isNewToday, ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz, type EventItem } from '../lib/events';
+import { DEAL_ART } from '../lib/dealArt';
 import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts, guideShort } from '../lib/content';
 import { homePicks } from '../lib/picks';
@@ -37,7 +38,7 @@ const QUICK = [
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
 /** 휴대폰 목록 위에 늘 보이는 조건 — PC·폰을 합쳐 가장 많이 누른 것. 보이는 말은 네 글자로 맞춘다 */
-const PHONE_QUICK = ([['간단', '간단 참여'], ['오늘 마감', '오늘 마감'], ['오늘 신규', '오늘 신규']] as const).map(([l, text]) => ({ ...QUICK.find((t) => t.label === l)!, text }));
+const PHONE_QUICK = ([['간단', '간단 참여', 'easy'], ['오늘 마감', '오늘 마감', 'today'], ['오늘 신규', '오늘 신규', 'fresh']] as const).map(([l, text, art]) => ({ ...QUICK.find((t) => t.label === l)!, text, art }));
 /** PC 왼쪽 칸의 단추 앞 그림 */
 const QUICK_ICON: Record<string, string> = {
   all: 'M4 6h16M4 12h16M4 18h16',
@@ -224,7 +225,7 @@ const LEVEL_HELP: Record<string, string> = {
                 var KEY = 'modumoa:visit:v1', OLD = 'modumoa:seenMaxId:v1', from = null, n = 0;
                 window.freshen = function (b) {
                   if (!b || !n) return;
-                  [].forEach.call(b.childNodes, function (x) { if (x.nodeType === 3 && x.data.trim()) x.data = '새 이벤트'; });
+                  [].forEach.call((b.querySelector('span:not([data-count])') && !b.closest('#quick-chips') ? b.querySelector('span') : b).childNodes, function (x) { if (x.nodeType === 3 && x.data.trim()) x.data = '새 이벤트'; });
                   b.dataset.value = 'fresh';
                   b.dataset.label = '새 이벤트';
                   b.dataset.n = n;
@@ -477,12 +478,6 @@ const LEVEL_HELP: Record<string, string> = {
       </div>
     </div>
 
-    <!-- 휴대폰: 많이 누르는 조건 셋. 필터를 펼치면 같은 조건이 그 안에 있으므로 숨긴다 (styles/phone/home.css) -->
-    <div id="phone-quick" class="sm:hidden" role="group" aria-label="많이 찾는 조건">
-      {PHONE_QUICK.map((t) => <button type="button" data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON[t.value]} /></svg>{t.text}</button>)}
-      <script is:inline>freshen(document.querySelector('#phone-quick [data-value="new"]')); document.currentScript.remove();</script>
-    </div>
-
     <!-- 폰의 상세필터 자리와 저장해 둔 정렬을 첫 화면부터 맞춘다 (깜빡임 방지) -->
     <script is:inline define:vars={{ firstPaint: firstItems.length, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
       var phone = window.matchMedia('(max-width: 639.98px)').matches;
@@ -491,7 +486,7 @@ const LEVEL_HELP: Record<string, string> = {
         var bar = document.getElementById('result-bar');
         var box = document.getElementById('detail-filters');
         document.querySelector('#head-search').before(bar);
-        if (box) document.getElementById('phone-quick').before(box), box.prepend(document.getElementById('search-form')); // 검색창은 상세필터 맨 위에
+        if (box) document.currentScript.before(box), box.prepend(document.getElementById('search-form')); // 검색창은 상세필터 맨 위에
       }
       // 기본과 다른 정렬을 골라 둔 방문자: 전체 카드를 받아 다시 늘어놓을 때까지 목록을 흐리게 둔다 (순서가 눈앞에서 뒤바뀌지 않게).
       // 스크립트가 끝내 못 풀면 4초 뒤 스스로 푼다
@@ -531,14 +526,14 @@ const LEVEL_HELP: Record<string, string> = {
     <DoneOut />
     <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-ranked={LIST.defaultSort === 'best' ? '' : undefined} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-wide-size={LIST.widePageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       <script is:inline define:vars={{ mid: LIST.pageSize, big: LIST.widePageSize }}>
-        // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 보이는 네 번째 카드 뒤로 (옮기기 전에는 global.css 가 감춰 둔다).
+        // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 둘째 장의 맨 아래로 (옮기기 전에는 global.css 가 감춰 둔다).
         // PC: 앞의 10개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
         window.cardRead = function (last) {
           var me = document.currentScript, grid = me.parentNode, picks = document.getElementById('home-picks');
           var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
           var live = [].filter.call(grid.children, function (c) { return c.dataset.deadline >= today; });
           if (window.fixDays) fixDays();
-          var pc = matchMedia('(width >= 640px)').matches, wide = matchMedia('(width >= 1024px)').matches, size = wide ? big : mid, gone = [];
+          var pc = matchMedia('(width >= 640px)').matches, per = Number(getComputedStyle(document.documentElement).getPropertyValue('--per')) || 5, wide = matchMedia('(width >= 1024px)').matches, size = wide ? big : mid, gone = [];
           if (pc && !last) return me.remove();
           // 폰과, PC 에서 「숨기기」를 켜 둔 방문자: 숨길 줄이 잠깐 보였다 빠지지 않게 여기서 미리 뺀다
           var ids = function (k) { return JSON.parse(localStorage.getItem('modumoa:' + k + ':v1') || '[]').map(Number); };
@@ -549,9 +544,12 @@ const LEVEL_HELP: Record<string, string> = {
           live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
           if (pc) live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
           else {
-            if (picks && picks.parentNode !== grid && (live.length >= 4 || last)) me.before(picks);
+            if (picks && picks.parentNode !== grid && (live.length >= per * 2 - 1 || last)) me.before(picks);
             // 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 아래 것이 올라오지 않게 자리를 잡아 둔다
             if (last && gone.length && live.length < 8) grid.setAttribute('data-loading', '');
+            // 상세를 보고 돌아왔으면 보던 장부터 보인다
+            var nav = performance.getEntriesByType('navigation')[0], back = nav && nav.type === 'back_forward' && history.state && history.state.spot;
+            if (last && back && back.at) grid.scrollTo({ left: back.at * (grid.clientWidth - 23), behavior: 'instant' });
           }
           me.remove();
         };
@@ -564,6 +562,16 @@ const LEVEL_HELP: Record<string, string> = {
         </>
       ))}
       <div id="infeed-ad" class="empty:hidden"><AdSlot placement="infeed" /></div>
+    </div>
+
+    <!-- 휴대폰: 한 장씩 옆으로 넘긴다 -->
+    <div id="deal-turn" class="sm:hidden" role="group" aria-label="목록 넘기기">
+      <button type="button" aria-label="이전" data-label="목록 이전" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+      <p></p>
+      <button type="button" aria-label="다음" data-label="목록 다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+      <script is:inline define:vars={{ all: ACTIVE_ITEMS.length }}>
+        document.currentScript.parentNode.children[1].textContent = '1–' + getComputedStyle(document.documentElement).getPropertyValue('--per').trim() + ' / ' + all.toLocaleString('ko-KR');
+      </script>
     </div>
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
@@ -598,6 +606,13 @@ const LEVEL_HELP: Record<string, string> = {
     </div>
   </section>
   </div>
+
+  <!-- 휴대폰: 맨 아래 메뉴 바로 위에서 목록을 고른다 (styles/phone/frame.css 의 .phone-dock) -->
+  <nav id="deal-tabs" slot="dock" class="phone-dock sm:hidden" aria-label="이벤트 고르기">
+    <button type="button" data-label="전체" aria-pressed="true" style={`--mark:${DEAL_ART.all.mark}`}><svg viewBox="0 0 80 80" aria-hidden="true" set:html={DEAL_ART.all.art} /><span>전체</span></button>
+    {PHONE_QUICK.map((t) => <button type="button" data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} style={`--mark:${DEAL_ART[t.art].mark}`}><svg viewBox="0 0 80 80" aria-hidden="true" set:html={DEAL_ART[t.art].art} /><span>{t.text}</span></button>)}
+    <script is:inline>freshen(document.querySelector('#deal-tabs [data-value="new"]')); document.currentScript.remove();</script>
+  </nav>
 
   <div class="home-money mx-auto mt-14 max-w-site px-4 sm:px-6">
     <MoneyLinks placement="event" />
@@ -804,6 +819,8 @@ const LEVEL_HELP: Record<string, string> = {
     const titleCount = document.getElementById('title-count');
     const emptyEl = document.getElementById('empty-state');
     const picksEl = document.getElementById('home-picks');
+    const dockBtns = [...document.querySelectorAll<HTMLButtonElement>('#deal-tabs > button')];
+    const turnBox = document.getElementById('deal-turn');
     const resetBtn = document.getElementById('reset-filters') as HTMLButtonElement | null;
     const keepBtn = document.getElementById('keep-query');
     const emptyTitle = document.getElementById('empty-title');
@@ -875,7 +892,7 @@ const LEVEL_HELP: Record<string, string> = {
     // 상세를 보고 뒤로 왔을 때: 「더 보기」로 펼친 만큼 다시 펼치고 누른 카드를 보던 자리에 둔다.
     // 브라우저가 이전 화면을 통째로 보관하면 필요 없지만, 앱 속 브라우저처럼 새로 여는 곳에서는 처음으로 돌아가 버린다
     const cameBack = (performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined)?.type === 'back_forward';
-    const spot = cameBack ? (history.state?.spot as { n: number; page?: number; id: string; top: number; next?: string[] } | undefined) : undefined;
+    const spot = cameBack ? (history.state?.spot as { n: number; page?: number; at?: number; id: string; top: number; next?: string[] } | undefined) : undefined;
     // 한 번 쓴 위치는 지운다 — 남아 있으면 나중에 다른 데를 보다 돌아왔을 때 옛 자리로 간다
     if (history.state?.spot) {
       try {
@@ -998,6 +1015,9 @@ const LEVEL_HELP: Record<string, string> = {
         clearAllBtn.dataset.active = String(none);
         clearAllBtn.setAttribute('aria-pressed', String(none));
       }
+      // 폰의 그림은 하나만 켠다
+      const tab = dockBtns.find((b) => b.dataset.facet === 'st' && sel.st === b.dataset.value) ?? dockBtns.find((b) => b.dataset.facet === 'lv' && sel.lv === b.dataset.value) ?? dockBtns[0];
+      for (const b of dockBtns) b.setAttribute('aria-pressed', String(b === tab));
       // 켜진 조건 요약
       if (activeBox && activeChips) {
         // 이름은 상세필터 칩의 것을 먼저 쓴다 (휴대폰 빠른 칩은 「신규」처럼 줄여 적는다)
@@ -1027,7 +1047,7 @@ const LEVEL_HELP: Record<string, string> = {
       }
       // 상세 필터 안에서만 보이는 조건(빠른 줄에 칩이 없는 것)을 고른 수
       if (detailCount) {
-        const n = picked.filter((f) => !chipEls.some((b) => isQuick(b) && b.dataset.facet === f && b.dataset.value === sel[f])).length;
+        const n = picked.filter((f) => !(narrow.matches && tab?.dataset.facet === f) && !chipEls.some((b) => isQuick(b) && b.dataset.facet === f && b.dataset.value === sel[f])).length;
         for (const el of [detailCount, detailCountM]) {
           if (!el) continue;
           el.hidden = n === 0;
@@ -1060,12 +1080,11 @@ const LEVEL_HELP: Record<string, string> = {
       return i.facets.has(`${f}:${v}`);
     }
 
-    /** 추천 세 줄의 자리 — 휴대폰은 네 번째 카드 뒤, PC 는 목록 위 */
-    const PICKS_AFTER = 4;
+    /** 추천 세 줄의 자리 — 휴대폰은 둘째 장의 맨 아래, PC 는 목록 위 */
     function placePicks(list: HTMLElement[]) {
       if (!picksEl) return;
       if (narrow.matches) {
-        const before = list[PICKS_AFTER] ?? null;
+        const before = list[per * 2 - 1] ?? null;
         if (picksEl.parentElement !== grid || (before && picksEl.nextElementSibling !== before)) grid!.insertBefore(picksEl, before);
       } else if (picksEl.parentElement === grid) grid!.closest('.event-results')?.before(picksEl);
     }
@@ -1088,6 +1107,51 @@ const LEVEL_HELP: Record<string, string> = {
       const m = q.match(DATE_WORD);
       if (!m || +m[1]! < 1 || +m[1]! > 12 || +m[2]! < 1 || +m[2]! > 31) return null;
       return { day: `${m[1]!.padStart(2, '0')}-${m[2]!.padStart(2, '0')}`, rest: q.replace(m[0], ' ').split(/\s+/).filter(Boolean) };
+    }
+
+    // ── 폰: 한 장에 셋~다섯 줄씩 옆으로 넘긴다. 넘기는 일은 브라우저의 가로 스크롤이 맡는다 (모양은 styles/phone/home.css) ──
+    let per = 5;
+    /** 한 장의 줄 수. 자판이 올라와도 바뀌지 않게 폭이 바뀔 때만 다시 정한다 */
+    const fit = () => {
+      const s = document.documentElement.style;
+      s.removeProperty('--per');
+      per = Number(getComputedStyle(document.documentElement).getPropertyValue('--per')) || 5;
+      if (narrow.matches) s.setProperty('--per', String(per));
+    };
+    fit();
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+    /** 붙어 있는 칸 수(추천 한 칸 포함)와 찾은 건수. 세는 중이면 NaN */
+    let slots = 0;
+    let hits = total;
+    let movedAt = -1e9;
+    /** 한 장을 넘기는 거리: 목록 폭에서 양쪽 여백 28px 을 빼고 사이 5px 을 더한다 */
+    const stride = () => grid!.clientWidth - 23;
+    const leafNow = () => Math.max(0, Math.round(grid!.scrollLeft / stride()));
+    /** 밀던 힘이 남아 있으면 끊는다. 그대로 두면 옮기려는 자리와 서로 당겨 덜덜거린다 */
+    function halt() {
+      if (performance.now() - movedAt > 400) return;
+      const x = grid!.scrollLeft;
+      grid!.style.display = 'none';
+      void grid!.offsetWidth;
+      grid!.style.display = '';
+      grid!.scrollTo({ left: x, behavior: 'instant' });
+    }
+    function toLeaf(at: number, smooth = false) {
+      halt();
+      grid!.scrollTo({ left: at * stride(), behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
+    }
+    /** 몇 번째 이벤트를 보고 있는지 적는다. 추천 한 칸은 세지 않는다 */
+    function mind() {
+      const at = leafNow();
+      grid!.toggleAttribute('data-first', grid!.scrollLeft < 4); // 첫 장에서 오른쪽으로 밀면 이전 화면으로 나가 버리므로 막는다
+      if (!turnBox || Number.isNaN(hits)) return;
+      const pickAt = picksEl && picksEl.parentElement === grid && !picksEl.hidden ? Math.min(per * 2 - 1, slots - 1) : Infinity;
+      const upto = (n: number) => (n > pickAt ? n - 1 : n);
+      const last = Math.min(hits, upto((at + 1) * per));
+      turnBox.hidden = hits === 0;
+      turnBox.children[1]!.textContent = `${Math.min(last, upto(at * per) + 1)}–${last} / ${hits.toLocaleString('ko-KR')}`;
+      (turnBox.children[0] as HTMLButtonElement).disabled = at === 0;
+      (turnBox.children[2] as HTMLButtonElement).disabled = last >= hits;
     }
 
     function apply() {
@@ -1158,7 +1222,8 @@ const LEVEL_HELP: Record<string, string> = {
           const n = counts.get(b) ?? 0;
           const el = b.querySelector('[data-count]');
           if (el) el.textContent = String(n);
-          b.disabled = n === 0 && sel[b.dataset.facet as Facet] !== b.dataset.value;
+          // 폰의 그림은 하나만 고르므로 다른 조건과 겹친 수로 막지 않는다
+          b.disabled = dockBtns.includes(b) ? !cards.some((c) => info(c).deadline >= today && has(c, b.dataset.facet!, b.dataset.value!, today)) : n === 0 && sel[b.dataset.facet as Facet] !== b.dataset.value;
         }
       }
 
@@ -1264,6 +1329,9 @@ const LEVEL_HELP: Record<string, string> = {
         moreWrap.hidden = remaining <= 0;
         moreCount.textContent = remaining.toLocaleString('ko-KR');
       }
+      slots = shownCards.length + (picksEl && picksEl.parentElement === grid && !picksEl.hidden ? 1 : 0);
+      hits = loading ? NaN : knownTotal - skipped;
+      if (narrow.matches) mind();
       if (pager && wide.matches && !loading) {
         const pages = Math.max(1, Math.ceil(knownTotal / pageSize));
         pager.hidden = pages < 2;
@@ -1298,6 +1366,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (resetLimit) {
         limit = pageSize;
         page = 0;
+        if (narrow.matches) toLeaf(0);
       }
       syncChips();
       syncUrl();
@@ -1313,6 +1382,13 @@ const LEVEL_HELP: Record<string, string> = {
       b.addEventListener('click', () => {
         const f = b.dataset.facet as Facet;
         const v = b.dataset.value || '';
+        if (dockBtns.includes(b)) {
+          // 폰의 그림: 넷 가운데 하나만 고른다. 켜진 것을 다시 누르면 첫 장으로
+          if (b.getAttribute('aria-pressed') === 'true') return toLeaf(0, true);
+          delete sel.st;
+          delete sel.lv;
+          if (detailBox?.dataset.open === 'true') detailToggle?.click();
+        }
         // 켜져 있는 칩을 다시 누르면 해제한다
         if (sel[f] === v) delete sel[f];
         else sel[f] = v;
@@ -1320,6 +1396,34 @@ const LEVEL_HELP: Record<string, string> = {
         update(true, narrow.matches && Boolean(detailBox?.contains(b)));
       });
     }
+    dockBtns[0]?.addEventListener('click', () => {
+      if (detailBox?.dataset.open === 'true') detailToggle?.click();
+      if (!FACETS.some((f) => sel[f]) && !query.trim()) return toLeaf(0, true);
+      showAll();
+      resetAll();
+    });
+    let settle = 0;
+    let frame = 0;
+    grid.addEventListener('scroll', () => {
+      if (!narrow.matches) return;
+      movedAt = performance.now();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(mind);
+      // 멈춘 뒤에, 끝이 두 장 안으로 다가왔으면 뒤를 더 붙인다 (넘기는 도중에는 손대지 않는다)
+      window.clearTimeout(settle);
+      settle = window.setTimeout(() => {
+        if (!(limit < hits) || (leafNow() + 3) * per <= slots) return;
+        limit += pageSize;
+        update(false);
+      }, 120);
+    }, { passive: true });
+    [0, 2].forEach((i) => turnBox?.children[i]?.addEventListener('click', () => toLeaf(leafNow() + i - 1, true)));
+    let from: Touch | null = null;
+    turnBox?.addEventListener('touchstart', (e) => (from = e.touches.length === 1 ? e.touches[0]! : null), { passive: true });
+    turnBox?.addEventListener('touchend', (e) => {
+      const x = from ? e.changedTouches[0]!.clientX - from.clientX : 0;
+      if (Math.abs(x) > 44) toLeaf(Math.max(0, leafNow() + (x < 0 ? 1 : -1)), true);
+    }, { passive: true });
     detailToggle?.addEventListener('click', () => {
       if (!detailBox) return;
       const open = detailBox.dataset.open !== 'true';
@@ -1357,6 +1461,7 @@ const LEVEL_HELP: Record<string, string> = {
     /** 화면 폭이 바뀌면 그 화면의 개수로. 「더 보기」를 눌러 펼쳐 둔 것은 그대로 둔다 */
     const resize = () => {
       const first = limit === pageSize;
+      fit();
       pageSize = sizeNow();
       if (first) limit = pageSize;
       page = 0;
@@ -1369,10 +1474,10 @@ const LEVEL_HELP: Record<string, string> = {
     });
     const onNarrow = () => {
       const bar = document.getElementById('result-bar')!;
-      const quick = document.getElementById('phone-quick')!;
+      const list = document.getElementById('home-list')!;
       if (narrow.matches) document.querySelector('#head-search')!.before(bar);
-      else quick.before(bar);
-      if (detailBox) narrow.matches ? quick.before(detailBox) : document.getElementById('filter-line')?.after(detailBox);
+      else list.before(bar);
+      if (detailBox) narrow.matches ? list.before(detailBox) : document.getElementById('filter-line')?.after(detailBox);
       if (searchForm) narrow.matches ? detailBox?.prepend(searchForm) : document.getElementById('filter-line')?.prepend(searchForm);
       resize();
       syncChips(); // 앞줄에 보이는 칸이 달라지므로 조건 줄도 다시 맞춘다
@@ -1380,7 +1485,16 @@ const LEVEL_HELP: Record<string, string> = {
     };
     narrow.addEventListener('change', onNarrow);
     // 이 스크립트가 오기 전에 화면을 돌렸으면 여기서 맞춘다
-    if (detailBox && (detailBox.nextElementSibling?.id === 'phone-quick') !== narrow.matches) onNarrow();
+    if (detailBox && Boolean(detailBox.closest('.event-results')) !== narrow.matches) onNarrow();
+    let width = innerWidth;
+    window.addEventListener('resize', () => {
+      if (innerWidth === width) return;
+      width = innerWidth;
+      if (!narrow.matches) return;
+      fit();
+      toLeaf(0);
+      apply();
+    });
     sortSelect?.addEventListener('change', () => {
       sortKey = pickSort(sortSelect.value) || SERVER_SORT;
       writeText(SORT_KEY, sortKey);
@@ -1537,6 +1651,7 @@ const LEVEL_HELP: Record<string, string> = {
       const mark = from < 0 ? undefined : all.slice(from).find((c) => !done.has(info(c).id));
       syncChips();
       apply();
+      if (narrow.matches) return; // 보던 장에 그대로 있으면 된다
       if (mark?.isConnected) shift += at(mark) - was;
     }
     // 떠날 때 미리 정리해 둔다 — 뒤로 가기로 돌아왔을 때 누른 줄이 눈앞에서 빠지지 않게
@@ -1578,6 +1693,8 @@ const LEVEL_HELP: Record<string, string> = {
       for (const b of chipEls) {
         // 단추 앞에 그림이 있을 수 있어 글자만 찾아 바꾼다
         const name = b.dataset.value === 'new' && [...b.childNodes].find((n) => n.nodeType === 3 && n.textContent?.trim());
+        const text = b.dataset.value === 'new' && dockBtns.includes(b) && b.querySelector('span');
+        if (text) text.textContent = b.dataset.label = '최근 신규';
         if (name) name.textContent = b.dataset.label = '최근 신규';
       }
     }
@@ -1590,7 +1707,7 @@ const LEVEL_HELP: Record<string, string> = {
       const next = narrow.matches ? all.slice(all.indexOf(card) + 1).slice(0, 3).map((c) => c.dataset.id) : undefined;
       try {
         opened = card.dataset.id;
-        history.replaceState({ ...history.state, spot: { n: limit, page: page || undefined, id: card.dataset.id, top: Math.round(card.getBoundingClientRect().top), next } }, '');
+        history.replaceState({ ...history.state, spot: { n: limit, page: page || undefined, at: (narrow.matches && leafNow()) || undefined, id: card.dataset.id, top: Math.round(card.getBoundingClientRect().top), next } }, '');
       } catch {}
     });
     let holdSpot = Boolean(spot);
@@ -1599,7 +1716,8 @@ const LEVEL_HELP: Record<string, string> = {
       if (!holdSpot || !spot) return;
       let card: HTMLElement | null = null;
       for (const id of [spot.id, ...(spot.next ?? [])]) card ??= grid!.querySelector<HTMLElement>(`.event-card[data-id="${CSS.escape(id)}"]`);
-      if (card) {
+      if (narrow.matches) toLeaf(spot.at ?? 0);
+      else if (card) {
         const box = document.getElementById('page-scroll');
         const scroller = box && getComputedStyle(box).overflowY !== 'visible' ? box : window;
         scroller.scrollBy({ top: card.getBoundingClientRect().top - spot.top, behavior: 'instant' });

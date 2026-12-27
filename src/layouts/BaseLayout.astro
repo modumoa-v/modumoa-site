@@ -334,6 +334,8 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     </div>
     <Footer />
     </div>
+    <!-- 폰: 맨 아래 메뉴 바로 위의 고르는 그림 (첫 화면·찜·완료가 넣는다) -->
+    <slot name="dock" />
     <MoneyTabs />
     <PhoneTabs tab={tab} />
     <script is:inline>

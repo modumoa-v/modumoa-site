@@ -16,7 +16,7 @@ const now = Astro.url.pathname.replace(/\/$/, '') + '/';
 ---
 
 {ITEMS.some((m) => m.href === now) && (
-  <nav id="money-tabs" class="sm:hidden" aria-label="금융·혜택">
+  <nav id="money-tabs" class="phone-dock sm:hidden" aria-label="금융·혜택">
     {ITEMS.map((m) => (
       <a href={m.href} aria-current={m.href === now ? 'page' : undefined} style={`--mark:${MONEY_ART[m.key].mark}`} draggable="false">
         <svg viewBox="0 0 80 80" aria-hidden="true" set:html={MONEY_ART[m.key].art} />

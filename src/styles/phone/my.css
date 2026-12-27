@@ -1,17 +1,12 @@
-/* 폰의 찜·완료 — 고르는 단추 둘, 그 아래 이벤트 카드와 같은 티켓(card.css 의 .ec-* 를 그대로 쓴다), 접어 둔 안내 두 줄 */
+/* 폰의 찜·완료 — 이벤트 카드와 같은 티켓(card.css 의 .ec-* 를 그대로 쓴다), 접어 둔 안내 두 줄 */
 @media (width < 640px) {
   /* 기록을 읽는 동안 바닥글이 올라와 있다가 밀리지 않게 */
   #my-root[data-wait] { min-height: 100dvh; }
 
-  .index-seg { gap: 8px; height: 44px; margin: 8px 0; padding: 0; background: none; }
-  .index-seg > .index-tab { --u: var(--c); min-height: 44px; background: none; box-shadow: none; color: var(--color-slate-600); font-size: 15px; font-weight: 600; letter-spacing: -0.04em; transition: none; }
-  .index-seg > .index-tab[aria-selected='true'] { color: var(--color-slate-900); font-weight: 700; }
-  .index-seg > .index-tab > span { font-size: 14px; }
-  /* 찜은 주황, 완료는 초록 (카드의 단추와 같은 색) */
-  #tab-saved { --c: var(--brand); }
-  #tab-done { --c: var(--done); }
+  /* 고르는 것은 맨 아래 메뉴 위의 그림 둘이다 (frame.css 의 .phone-dock) */
+  .index-seg { display: none; }
   /* 찜과 완료를 옆으로 잇는다: 한 장에 셋~다섯(화면 높이에 맞춘다), 찜의 끝에서 더 넘기면 완료. 둘이 같은 높이를 쓰므로 넘겨도 아래가 움직이지 않는다 (움직임은 pages/my.astro) */
-  .index-pair { position: relative; display: flex; align-items: flex-start; margin: 0 -14px; overflow: auto hidden; container-type: inline-size; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .index-pair { position: relative; display: flex; align-items: flex-start; margin: 12px -14px 0; overflow: auto hidden; container-type: inline-size; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .index-pair::-webkit-scrollbar { display: none; }
   .index-pair[data-first], .index-pair[data-first] * { touch-action: pan-right pan-y pinch-zoom; }
   /* 목록이 짧을 때 그 아래에서 옆으로 밀어도 이전 화면으로 나가지 않게 */
@@ -21,7 +16,9 @@
   .index-blank { display: grid; align-content: center; height: var(--row, 98px); padding: 0 12px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; white-space: pre-line; } /* 티켓 한 장과 같은 높이 */
 
   .index-mine > [data-top] { scroll-margin-left: 14px; scroll-snap-align: start; scroll-snap-stop: always; }
-  .index-turn:not([hidden]) { position: sticky; left: 14px; width: calc(100cqw - 28px); height: 48px; margin-bottom: -8px; }
+  .index-turn:not([hidden]) { position: sticky; left: 14px; width: calc(100cqw - 28px); height: 36px; }
+  .index-turn > button { position: relative; height: 36px; }
+  .index-turn > button::after { content: ''; position: absolute; inset: -4px 0; }
 
   /* 티켓 */
   .index-item { --stub: 58px; display: grid; grid-template: 'pic when how foot' auto 'pic name name foot' auto 'pic org org foot' auto / 54px auto minmax(0, 1fr) var(--stub); align-content: center; align-items: center; gap: 0 7px; min-height: var(--row, 98px); padding: 0 0 0 13px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }

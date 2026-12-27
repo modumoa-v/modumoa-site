@@ -1,4 +1,4 @@
-/* 폰 메인 — 로고 줄에 건수 · 정렬 · 필터를 얹고, 그 아래 많이 찾는 조건 셋과 티켓. 제목은 필터 안에 있다 */
+/* 폰 메인 — 로고 줄에 건수 · 정렬 · 필터, 그 아래 옆으로 넘기는 티켓. 고르는 그림 넷은 맨 아래 메뉴 위에 있다 (frame.css) */
 @media (width < 640px) {
   #top-panel { position: absolute; top: 0; left: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #top-panel :is(#filters, #title-line a, #top-intro) { display: none; }
@@ -37,28 +37,36 @@
   #detail-filters button[data-facet] > span { display: none; }
   #detail-filters > [role='group'] > button { justify-content: center; min-height: 44px; padding: 0 4px; border: 0; border-radius: 22px; background: var(--color-slate-100); box-shadow: none; color: var(--color-slate-800); font-size: 14.5px; font-weight: 600; letter-spacing: -0.045em; }
   #detail-filters > [role='group'] > button[data-active='true'] { background: var(--brand); color: #fff; }
-  /* 많이 찾는 조건 셋 — 화면 폭을 똑같이 셋으로 나눈다. 켜도 크기가 같다 */
-  #phone-quick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 8px; }
-  #detail-filters:not([data-open='false']) ~ #phone-quick { display: none; }
-  #phone-quick button { display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; padding-right: 3px; background: none; color: var(--color-slate-800); font-size: clamp(14.5px, 4.1vw, 16.5px); font-weight: 700; line-height: 1; letter-spacing: -0.04em; white-space: nowrap; }
-  #phone-quick svg { flex: none; width: 19px; height: 19px; color: var(--brand); }
-  #phone-quick button[data-active='true'] { color: var(--brand); }
-  #phone-quick button:disabled { opacity: 0.4; }
-  #event-grid { gap: 10px; margin-top: 8px; }
-  /* 조건에 맞는 카드를 기다리는 동안 아래 내용이 올라왔다 내려가지 않게 */
-  html[data-filter-wait] #event-grid { position: relative; min-height: 100dvh; }
-  html[data-filter-wait] #event-grid::before { content: ''; position: absolute; inset: 0; visibility: visible; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='98'%3E%3Crect width='100%25' height='98' rx='16' fill='%23fffefa'/%3E%3C/svg%3E") 0 0 / 100% 108px repeat-y; }
+  /* 목록: 한 장에 셋~다섯 줄(frame.css 의 --per · --row)씩 옆으로 넘긴다. 다음 장이 10px 보인다 */
+  #page-scroll:has(#event-grid) { touch-action: pan-y pinch-zoom; }
+  #home-list { container-type: inline-size; }
+  #event-grid { display: grid; grid-template-rows: repeat(var(--per), var(--row)); grid-auto-flow: column; grid-auto-columns: 100cqw; align-content: start; gap: 10px 5px; min-height: 0; margin: 12px -14px 0; padding: 0 14px 3px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  #event-grid::-webkit-scrollbar { display: none; }
+  #event-grid > * { min-width: 0; min-height: 0; scroll-margin-left: 14px; scroll-snap-align: start; scroll-snap-stop: always; }
+  #event-grid[data-first], #event-grid[data-first] * { touch-action: pan-right pan-y pinch-zoom; }
+  #home-list:has(> #empty-state:not([hidden])) > #event-grid { display: none; }
+  #deal-turn:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; margin-top: -3px; touch-action: pan-y pinch-zoom; }
+  #deal-turn > p { min-width: 104px; color: var(--color-slate-900); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-align: center; white-space: nowrap; }
+  #deal-turn > button { position: relative; display: grid; place-items: center; width: 48px; height: 36px; color: var(--color-slate-900); }
+  #deal-turn > button::after { content: ''; position: absolute; inset: -4px 0; }
+  #deal-turn > button:disabled { color: var(--color-slate-300); }
+  #deal-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  #more-wrap { display: none; }
+  /* 조건에 맞는 카드를 기다리는 동안 빈 티켓을 깔아 둔다 */
+  html[data-filter-wait] #event-grid { position: relative; overflow: hidden; }
+  html[data-filter-wait] #event-grid::before { content: ''; position: absolute; inset: 0 14px 3px; visibility: visible; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100%25' height='100%25'%3E%3Crect width='100%25' height='100%25' rx='16' fill='%23fffefa'/%3E%3C/svg%3E") 0 0 / 100% var(--row) no-repeat space; }
 
   /* 오늘의 추천 — 아래 티켓(흰 판)과 헷갈리지 않게 옅은 주홍 바탕에 그림 셋을 가로로 놓는다 */
-  #home-picks { margin: 0; padding: 13px 7px; border-radius: 14px; background: var(--brand-soft); }
+  #home-picks { align-content: center; margin: 0; padding: 4px 7px; border-radius: 14px; background: var(--brand-soft); }
   /* 이름표가 무엇인지 말해 주므로 제목은 낭독기에만 읽어 준다 */
   #home-picks h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #home-picks:not([hidden]) { display: grid; }
   #home-picks .coupons { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   #home-picks .coupon { display: flex; flex-direction: column; padding: 0 5px; text-align: center; }
   #home-picks .coupon:is(:nth-child(n + 4), [hidden]) { display: none; }
   #home-picks .coupon + .coupon { border-left: 1px dashed color-mix(in srgb, var(--brand) 30%, transparent); }
   /* 이름표 → 그림 → 이름 차례. 이름은 한 줄이든 두 줄이든 남은 자리의 가운데 */
-  #home-picks .coupon > .pk { order: -1; width: 48px; height: 48px; margin: 5px auto 3px; }
+  #home-picks .coupon > .pk { order: -1; width: 38px; height: 38px; margin: 2px auto 0; }
   #home-picks .coupon p:first-child { order: -2; }
   #home-picks .coupon h3 { flex: 1; display: grid; align-content: center; }
   #home-picks .coupon p { justify-content: center; }
@@ -66,16 +74,11 @@
   /* 이름이 한 줄이어도 두 줄 자리를 둬 아래 티켓의 자리가 늘 같다 */
   /* 짧은 이름은 글자로 넣지 않는다: 같은 이름이 소스에 두 번 적히지 않고, 낭독기는 위의 온전한 이름을 읽는다 */
   #home-picks .pk-name::before { content: attr(data-name); }
-  #home-picks .pk-name { display: grid; align-content: center; min-height: 2.6em; margin-top: 2px; color: var(--color-slate-900); font-size: clamp(14px, 3.9vw, 15.5px); font-weight: 700; line-height: 1.3; letter-spacing: -0.045em; text-wrap: balance; }
+  #home-picks .pk-name { display: grid; align-content: center; min-height: 2.5em; margin-top: 0; color: var(--color-slate-900); font-size: clamp(14px, 3.9vw, 15.5px); font-weight: 700; line-height: 1.25; letter-spacing: -0.045em; text-wrap: balance; }
 
   /* 놓치기 쉬운 생활 혜택 — 제목만 한 판에 줄로 */
   .home-guides > div + div { gap: 0; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .home-guides > div + div > a { display: flex; align-items: center; min-height: 52px; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
   .home-guides > div + div > a + a { border-top: 1px solid var(--color-slate-200); }
   .home-guides > div + div > a > span:nth-child(2) { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.04em; }
-}
-@media (width < 640px) {
-  /* 「더 보기」 — 이벤트 모음 화면과 같은 모양 */
-  #more-btn { justify-content: center; width: 100%; min-height: 48px; border: 0; border-radius: 12px; background: none; box-shadow: none; color: var(--color-slate-900); font-size: 16px; font-weight: 700; letter-spacing: -0.03em; }
-  #more-btn > span { color: var(--color-slate-500); font-size: 14px; font-weight: 600; }
 }
