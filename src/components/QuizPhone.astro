@@ -12,7 +12,7 @@ interface Props {
 }
 const { items, date, today } = Astro.props;
 const groups = phoneGroups(items, date);
-// 앱마다 첫 장의 그림만 화면에 넣는다. 나머지 장의 그림은 quiz-pics.svg 에서 부른다
+// 앱마다 앞의 그림만 화면에 넣는다. 나머지 장의 그림은 quiz-pics.svg 에서 부른다
 const pics = new Set(groups.flatMap((g) => g.rows.slice(0, 4).map((r) => r.pic)));
 const local = (pic: string) => pics.has(pic);
 const pm = today && waitsForPm(groups[0].rows.map((r) => ({ ...r, sub: r.since }))) ? nextHtml(pmText(0)) : '';

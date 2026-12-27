@@ -11,6 +11,8 @@ export interface PhoneQuiz {
   /** 어느 앱의 문제인지 (apptech.ts 의 key) */
   app: string;
   title: string;
+  /** 줄이기 전의 이름. 찾을 때만 쓴다 (「돈버는퀴즈」로도 찾아지게) */
+  name: string;
   answer: string;
   question: string;
   /** 며칠 전부터 있던 문제면 그 날짜 */
@@ -50,6 +52,7 @@ export function phoneGroups(items: QuizSlot[], date: string): PhoneGroup[] {
     rows.map((r, i) => ({
       app,
       title: r.title.replace(/^돈버는퀴즈 — /, '').replace(' — ', ' '),
+      name: slots[i].name,
       answer: r.answer,
       question: r.question,
       since: sinceOf(slots[i], date),
@@ -65,28 +68,28 @@ export function phoneGroups(items: QuizSlot[], date: string): PhoneGroup[] {
 }
 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2h-8A2.5 2.5 0 0 0 3 5.5v8a2 2 0 0 0 2 2h.5"/></svg>';
+export const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2h-8A2.5 2.5 0 0 0 3 5.5v8a2 2 0 0 0 2 2h.5"/></svg>';
 /** 복사 그림이 혼자 다음 줄로 떨어지지 않게 마지막 낱말(길면 끝 글자)에 붙인다 */
 function answerHtml(answer: string): string {
-  const cut = answer.length - (/\S{1,8}$/.exec(answer)?.[0].length ?? 1);
-  const at = cut > 0 && /\S/.test(answer[cut - 1]) ? answer.length - 1 : cut;
+  const cut = answer.length - (/\S{1,8}$/u.exec(answer)?.[0].length ?? 1);
+  const at = cut > 0 && /\S/.test(answer[cut - 1]) ? answer.length - [...answer].at(-1)!.length : cut;
   const size = answer.length > 26 ? 2 : answer.length > 15 ? 1 : 0;
   return `<button type="button" class="qp-a" data-qp-copy data-size="${size}" data-label="정답 복사" aria-label="${esc(answer)} 복사">${esc(answer.slice(0, at))}<span>${esc(answer.slice(at))}${COPY}</span></button>`;
 }
-/** 답이 여러 개인 문제는 낱말마다 따로 복사한다 */
-export const partsOf = (answer: string) => answer.split(', ').map((v) => v.trim()).filter(Boolean);
+/** 답이 여러 개인 문제(캐시워크)는 낱말마다 따로 복사한다. 다른 앱의 쉼표는 답의 일부다 (PC 는 scripts/quiz-split.ts 의 answersOf) */
+const partsOf = (r: PhoneQuiz) => (r.app === 'cashwalk' ? r.answer.split(', ').map((v) => v.trim()).filter(Boolean) : [r.answer]);
 const manyHtml = (parts: string[]) =>
   `<div class="qp-many" data-size="${parts.join(', ').length > 26 ? 2 : 1}">${parts.map((v) => `<button type="button" data-qp-one data-label="정답 복사" aria-label="${esc(v)} 복사">${esc(v)}</button>`).join('')}</div>`;
 
-/** 티켓 한 장. local: 화면에 이미 들어 있는 그림인지 (아니면 모아 둔 파일에서 부른다) */
-export function ticketHtml(r: PhoneQuiz, at: number, all: number, local: (pic: string) => boolean): string {
-  const parts = partsOf(r.answer);
+/** 한 장에 놓는 티켓 수. 어느 앱이든 같아서 앱을 바꿔도 티켓 줄이 어긋나지 않는다 */
+export const PER = 3;
+/** 티켓 한 장. local: 화면에 이미 들어 있는 그림인지 (아니면 폰에서만 모아 둔 파일을 부른다 — scripts/quiz-phone.ts 의 far) */
+export function ticketHtml(r: PhoneQuiz, local: (pic: string) => boolean): string {
+  const parts = partsOf(r);
   const day = r.where ?? r.since;
-  const pic = `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="${local(r.pic) ? '' : '/quiz-pics.svg'}#g-${r.pic}"/></svg>`;
-  // 한 장에 넷(낮은 폰은 셋)씩 놓을 때 마지막 장에 놓이는지
-  const last = (per: number) => Math.floor(at / per) === Math.floor((all - 1) / per);
+  const pic = `<svg viewBox="0 0 64 64" aria-hidden="true"><use ${local(r.pic) ? 'href="' : 'data-far="/quiz-pics.svg'}#g-${r.pic}"/></svg>`;
   return (
-    `<div class="qp-t" data-app="${r.app}"${last(4) ? ' data-end4' : ''}${last(3) ? ' data-end3' : ''}>` +
+    `<div class="qp-t" data-app="${r.app}">` +
     `<div class="qp-c">${parts.length > 1 ? manyHtml(parts) : answerHtml(r.answer)}<p class="qp-n"${parts.length > 1 || r.where ? ' data-line' : ''}><span>${esc(r.title)}</span>${day ? ` <i>${esc(day)}</i>` : ''}</p></div>` +
     (r.question
       ? `<button type="button" class="qp-s" data-qp-ask data-label="문제 보기" aria-expanded="false">${pic}<b>문제 보기</b></button><p class="qp-q" hidden>${esc(r.question)}</p>`
@@ -95,24 +98,24 @@ export function ticketHtml(r: PhoneQuiz, at: number, all: number, local: (pic: s
   );
 }
 const ARROW = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-/** 앱 하나의 티켓 묶음. 넷이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다. 셋 이하는 석 장 크기로 두고 남는 자리는 비운다 */
+const OPEN = (key: string) => `<p class="qp-t qp-open" data-app="${key}">새 정답이 올라오면 여기에 놓여요</p>`;
+/** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 두 장 이하면 다음 자리에 빈 티켓을 놓는다 */
 export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean, next = ''): string {
   const n = g.rows.length;
   const body = n
-    ? g.rows.map((r, i) => ticketHtml(r, i, n, local)).join('') + next
+    ? g.rows.map((r) => ticketHtml(r, local)).join('') + (next || (n < PER && g.key !== 'find' ? OPEN(g.key) : ''))
     : g.key === 'find'
       ? '<p class="qp-none">찾는 문제가 없습니다</p>'
       : `<p class="qp-none"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#qa-${g.key}"/></svg>아직 올라오지 않았습니다</p>`;
-  const few = g.key !== 'find' && n <= 3;
   return (
-    `<section class="qp-app" data-app="${g.key}" aria-label="${esc(g.label)} 정답"${few ? ' data-few' : ''}${n > 4 ? ' data-more4' : ''}${n > 3 && !few ? ' data-more3' : ''}><div class="qp-grid">${body}</div>` +
-    (n > 3 ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–4 / ${n}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '') +
+    `<section class="qp-app" data-app="${g.key}" aria-label="${esc(g.label)} 정답"><div class="qp-grid">${body}</div>` +
+    (n > PER ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–${PER} / ${n}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '<div class="qp-count"></div>') +
     '</section>'
   );
 }
 /** 토스 오후 정답이 놓일 자리: 오전 정답만 있을 때 비워 두고 언제쯤 올라오는지 적는다 */
 export const nextHtml = (text: string) =>
-  `<div class="qp-t qp-next" data-app="toss" data-end4 data-end3><div class="qp-c"><b>두근두근 1등 찍기 (오후)</b><p class="qp-n"><span data-pm>${esc(text)}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
+  `<div class="qp-t qp-next" data-app="toss"><div class="qp-c"><b>두근두근 1등 찍기 (오후)</b><p class="qp-n"><span data-pm>${esc(text)}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
 
 const flat = (v: string) => v.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 /** 찾는 낱말. 빈칸 자리(「OOO」 「ㅇㅇ」)는 찾는 말이 아니다 */
@@ -125,7 +128,7 @@ export function findQuiz(text: string, days: { name: string; groups: PhoneGroup[
   for (const d of days)
     for (const g of d.groups)
       for (const r of g.rows) {
-        const all = flat(`${r.title} ${r.question} ${r.answer} ${g.key === REST.key ? '' : g.label}`);
+        const all = flat(`${r.name} ${r.title} ${r.question} ${r.answer} ${g.key === REST.key ? '' : g.label}`);
         const hit = ask.filter((w) => all.includes(w)).length;
         const id = `${flat(r.title)}=${flat(r.answer)}`;
         if (!hit || seen.has(id)) continue;

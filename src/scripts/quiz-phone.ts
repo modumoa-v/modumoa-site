@@ -3,7 +3,7 @@
  * 티켓은 빌드할 때 그려 두고(components/QuizPhone.astro), 새 정답이 오면(scripts/quiz-live.ts 의 quiz:items) 같은 모양으로 다시 그린다.
  */
 import { pmText, waitsForPm, type QuizSlot } from '../lib/apptech';
-import { dayName, findQuiz, groupHtml, nextHtml, phoneGroups, wordsOf, type PhoneGroup } from '../lib/quizPhone';
+import { COPY, PER, dayName, findQuiz, groupHtml, nextHtml, phoneGroups, wordsOf, type PhoneGroup } from '../lib/quizPhone';
 import { copyText } from './clipboard';
 import { kstToday } from './store';
 import { tell } from './toast';
@@ -27,11 +27,10 @@ if (root && nav && base) {
   const hour = () => new Date(Date.now() + 9 * 3600_000).getUTCHours();
 
   /* ---------- 장 ---------- */
-  const PEEK = 22;
+  const GAP = 5; // 모양 파일의 --gap 과 같다
   const sections = () => [...strip.querySelectorAll<HTMLElement>('.qp-app')].filter((s) => s.offsetParent);
-  const perOf = (s: HTMLElement) => Number(getComputedStyle(s.firstElementChild!).getPropertyValue('--per')) || 4;
-  const pagesOf = (s: HTMLElement) => Math.max(1, Math.ceil(s.querySelectorAll('.qp-t').length / perOf(s)));
-  const step = () => strip.clientWidth - PEEK;
+  const pagesOf = (s: HTMLElement) => Math.max(1, Math.ceil(s.querySelectorAll('.qp-t').length / PER));
+  const step = () => (sections()[0].querySelector('.qp-grid')!.firstElementChild as HTMLElement).offsetWidth + GAP;
   /** 앱 고르는 그림의 진하기와 개수 줄을 넘긴 자리에 맞춘다 */
   const follow = () => {
     const w = strip.clientWidth;
@@ -46,16 +45,15 @@ if (root && nav && base) {
       const gap = Math.max(start - x, x - (start + last * step()), 0);
       picks.find((p) => p.dataset.app === s.dataset.app)?.style.setProperty('--on', Math.max(0, 1 - gap / w).toFixed(3));
       if (gap < best.gap) best = { gap, app: s.dataset.app!, page };
-      const bar = s.querySelector('.qp-count');
+      const bar = s.querySelector('.qp-count:not(:empty)');
       if (bar) {
-        const per = perOf(s);
         const n = s.querySelectorAll('.qp-t').length;
-        bar.querySelector('span')!.textContent = `${page * per + 1}–${Math.min(n, (page + 1) * per)} / ${n}개`;
+        bar.querySelector('span')!.textContent = `${page * PER + 1}–${Math.min(n, (page + 1) * PER)} / ${n}개`;
         bar.querySelector<HTMLButtonElement>("[data-qp-go='-1']")!.disabled = page === 0;
         bar.querySelector<HTMLButtonElement>("[data-qp-go='1']")!.disabled = page === last;
       }
     }
-    if (best.app === now.app && best.page === now.page) return;
+    if (best.page === now.page && (finding || best.app === now.app)) return;
     shut();
     if (finding) return void (now.page = best.page);
     now = { app: best.app, page: best.page };
@@ -81,14 +79,22 @@ if (root && nav && base) {
     if (!smooth) follow();
   };
   let wait = 0;
+  let settle = 0;
+  let movedAt = -Infinity;
   strip.addEventListener('scroll', () => {
+    movedAt = performance.now();
     cancelAnimationFrame(wait);
     wait = requestAnimationFrame(follow);
+    clearTimeout(settle);
+    settle = window.setTimeout(() => held && held !== now.app && draw(), 260);
   }, { passive: true });
-  let width = strip.clientWidth;
+  let size = '';
   addEventListener('resize', () => {
-    if (!strip.clientWidth || strip.clientWidth === width) return;
-    width = strip.clientWidth;
+    const next = `${strip.clientWidth}x${strip.clientHeight}`;
+    if (!strip.clientWidth || next === size) return;
+    const first = !size; // PC 폭으로 열었다가 폰 폭이 됐다
+    size = next;
+    if (first) return begin();
     shut();
     go(finding ? 'find' : now.app, now.page);
   });
@@ -106,19 +112,24 @@ if (root && nav && base) {
     if (back) opened.focus({ preventScroll: true });
     opened = null;
   }
-  const open = (btn: HTMLElement) => {
+  const open = (btn: HTMLElement, still = false) => {
     shut();
     const t = btn.closest<HTMLElement>('.qp-t')!;
     const grid = t.parentElement!;
     const css = getComputedStyle(t);
-    const per = perOf(grid.parentElement!);
-    const row = [...grid.children].indexOf(t) % per;
+    const row = [...grid.children].indexOf(t) % PER;
     const box = t.getBoundingClientRect();
     const at = strip.getBoundingClientRect();
     const gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
     const top = box.top - at.top - row * (box.height + gap);
     const big = t.cloneNode(true) as HTMLElement;
     big.classList.add('qp-wide');
+    if (still) big.style.animation = 'none';
+    // 방금 복사해 체크로 바뀐 그림까지 베끼지 않게
+    for (const el of big.querySelectorAll('[data-ok]')) {
+      if (el.matches('svg')) el.outerHTML = COPY;
+      else el.removeAttribute('data-ok');
+    }
     for (const v of ['--mark', '--face', '--tail', '--tilt', '--fs', '--art']) big.style.setProperty(v, css.getPropertyValue(v));
     big.style.left = `${box.left - at.left + strip.scrollLeft}px`;
     big.style.width = `${box.width}px`;
@@ -137,14 +148,14 @@ if (root && nav && base) {
     // 제 칸부터 재어 보고, 글이 안 들어가면 옆 칸까지 쓴다
     text.style.alignSelf = 'start';
     let fits = false;
-    for (let span = 1; span <= per && !fits; span++) {
-      const from = Math.max(0, Math.min(row, per - span));
+    for (let span = 1; span <= PER && !fits; span++) {
+      const from = Math.max(0, Math.min(row, PER - span));
       const height = span * box.height + (span - 1) * gap;
       big.style.top = `${top + from * (box.height + gap)}px`;
       big.style.height = `${height}px`;
       big.style.setProperty('--from', row === from ? '0%' : row === from + span - 1 ? '100%' : '50%');
       big.toggleAttribute('data-grow', span > 1);
-      for (const size of span === per ? [15.5, 14.5, 13.5, 12.5] : [15.5, 14.5]) {
+      for (const size of span === PER ? [15.5, 14.5, 13.5, 12.5] : [15.5, 14.5]) {
         ask.style.fontSize = `${size}px`;
         if ((fits = text.offsetHeight <= height)) break;
       }
@@ -157,32 +168,82 @@ if (root && nav && base) {
   };
 
   /* ---------- 다시 그리기 ---------- */
-  const drawAll = () => {
+  const htmlOf = (g: PhoneGroup) => {
+    const pm = g.key === 'toss' && date === kstToday().iso && waitsForPm(g.rows.map((r) => ({ ...r, sub: r.since })));
+    return groupHtml(g, local, pm ? nextHtml(pmText(hour())) : '');
+  };
+  /** 화면에 없던 그림은 모아 둔 파일에서 부른다. PC 는 부르지 않는다 */
+  const far = () => {
+    for (const el of strip.querySelectorAll('use[data-far]')) {
+      el.setAttribute('href', el.getAttribute('data-far')!);
+      el.removeAttribute('data-far');
+    }
+  };
+  const drawn = new Map(groups.map((g) => [g.key, htmlOf(g)]));
+  const nameIn = (t: Element) => t.querySelector('.qp-n > span')?.textContent;
+  /** 손을 댄 뒤에는 보고 있는 티켓을 다른 문제로 바꾸지 않는다 — 누르려던 정답이 바뀌면 안 된다. 다른 앱으로 넘기거나 화면에 다시 돌아오면 바꾼다 */
+  let touched = false;
+  let held = '';
+  root.addEventListener('pointerdown', () => (touched = true), { passive: true });
+  const shifts = (g: PhoneGroup, s: HTMLElement) =>
+    [...s.querySelectorAll('.qp-t:not(.qp-open, .qp-next)')].slice(now.page * PER, (now.page + 1) * PER).some((t, i) => nameIn(t) !== g.rows[now.page * PER + i]?.title);
+  /** 바뀐 앱만 다시 그린다. 보던 장과 펴 둔 문제는 그대로 둔다 */
+  function draw() {
+    held = '';
+    const change: [HTMLElement, string][] = [];
+    for (const g of groups) {
+      const html = htmlOf(g);
+      if (html === drawn.get(g.key)) continue;
+      const s = strip.querySelector<HTMLElement>(`.qp-app[data-app='${g.key}']`)!;
+      if (touched && !finding && g.key === now.app && shifts(g, s)) {
+        held = g.key;
+        continue;
+      }
+      drawn.set(g.key, html);
+      change.push([s, html]);
+    }
+    if (!change.length) return;
+    const card = opened?.closest('.qp-t');
+    const was = card && [card.closest<HTMLElement>('.qp-app')!.dataset.app, nameIn(card)];
     shut();
-    const today = kstToday().iso;
-    const toss = groups.find((g) => g.key === 'toss');
-    const pm = date === today && toss && waitsForPm(toss.rows.map((r) => ({ ...r, sub: r.since }))) ? nextHtml(pmText(hour())) : '';
-    strip.innerHTML = groups.map((g) => groupHtml(g, local, g.key === 'toss' ? pm : '')).join('');
-    if (finding) return look();
-    go(now.app, now.page);
+    for (const [s, html] of change) s.outerHTML = html;
+    far();
+    if (finding) look(now.page);
+    else go(now.app, now.page);
+    if (!was) return;
+    const page = [...strip.querySelectorAll(`.qp-app[data-app='${was[0]}'] .qp-t`)].slice(now.page * PER, (now.page + 1) * PER);
+    const ask = page.find((t) => nameIn(t) === was[1])?.querySelector<HTMLElement>('[data-qp-ask]');
+    if (ask) open(ask, true);
+  }
+  /** 옆으로 넘기는 중이면 멈춘 뒤에 그린다 */
+  const drawSoon = () => {
+    if (touched && performance.now() - movedAt < 200) setTimeout(drawSoon, 220);
+    else draw();
   };
   document.addEventListener('quiz:items', (e) => {
     const got = (e as CustomEvent<{ date: string; items: QuizSlot[] }>).detail;
     date = got.date;
     groups = phoneGroups(got.items, date);
-    drawAll();
+    drawSoon();
   });
   const pmCheck = () => {
     const el = strip.querySelector('.qp-next');
-    if (el && date !== kstToday().iso) el.remove();
-    else if (el) el.querySelector('[data-pm]')!.textContent = pmText(hour());
+    if (el && date !== kstToday().iso) {
+      drawn.delete('toss');
+      draw();
+    } else if (el) el.querySelector('[data-pm]')!.textContent = pmText(hour());
   };
-  document.addEventListener('visibilitychange', () => document.visibilityState === 'visible' && pmCheck());
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    touched = false;
+    pmCheck();
+    if (held) draw();
+  });
 
   /* ---------- 찾기 ---------- */
   const form = document.querySelector<HTMLFormElement>('#quiz-ask');
   const input = form?.querySelector('input');
-  let past: { name: string; groups: PhoneGroup[] }[] | null = null;
+  let past: { date: string; groups: PhoneGroup[] }[] | null = null;
   let kept = 0;
   const load = async () => {
     if (past) return;
@@ -190,22 +251,23 @@ if (root && nav && base) {
       const res = await fetch('/quiz-past.json');
       if (!res.ok) return;
       const days = (await res.json()) as { date: string; items: QuizSlot[] }[];
-      const today = kstToday().iso;
-      past = days.filter((d) => d.date < date).map((d) => ({ name: dayName(d.date, today), groups: phoneGroups(d.items, d.date) }));
-      if (finding) look();
+      past = days.map((d) => ({ date: d.date, groups: phoneGroups(d.items, d.date) }));
+      if (finding) look(now.page);
     } catch {
       // 받지 못하면 화면에 있는 것에서만 찾는다
     }
   };
-  function look() {
+  function look(page = 0) {
     shut();
     strip.querySelector("[data-app='find']")?.remove();
-    const rows = findQuiz(input!.value, [{ name: dayName(date, kstToday().iso), groups }, ...(past ?? [])]);
+    const today = kstToday().iso;
+    const days = [{ date, groups }, ...(past ?? []).filter((d) => d.date < date)];
+    const rows = findQuiz(input!.value, days.map((d) => ({ name: dayName(d.date, today), groups: d.groups })));
     strip.insertAdjacentHTML('beforeend', groupHtml({ key: 'find', label: '찾은', rows }, local));
+    far();
     strip.setAttribute('data-find', '');
-    strip.scrollLeft = 0;
+    go('find', page);
     for (const p of picks) p.style.setProperty('--on', '0');
-    follow();
   }
   const unlook = () => {
     if (!finding) return;
@@ -279,9 +341,14 @@ if (root && nav && base) {
   pmCheck();
   // 다른 화면에서 돌아왔으면 보던 앱부터 (뒤로 가기는 적어 둔 것, 주소에 적혀 있으면 그 앱)
   const want = history.state?.quizApp ?? location.hash.slice(1);
-  const start = () => (picks.some((p) => p.dataset.app === want) && want !== now.app ? go(want, 0) : follow());
+  function begin() {
+    far();
+    if (picks.some((p) => p.dataset.app === want) && want !== now.app) go(want, 0);
+    else follow();
+    mark();
+  }
   if (phone.matches) {
-    start();
-    if (now.app === picks[0].dataset.app) mark();
+    size = `${strip.clientWidth}x${strip.clientHeight}`;
+    begin();
   }
 }

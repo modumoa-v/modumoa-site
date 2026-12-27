@@ -110,6 +110,26 @@ const jsonLd = [
       <QuizLive feed={feed} />
     </section>
     <QuizApps />
+    <script is:inline define:vars={{ day: app?.date ?? '' }}>
+      // 폰: 티켓은 자리가 정해져 있어 새 정답을 기다리지 않고 바로 보여 준다. 보던 앱이 있으면 그리기 전에 그 앱으로 옮겨 둔다 (scripts/quiz-phone.ts)
+      (() => {
+        const strip = document.querySelector('.qp-strip');
+        if (!strip.clientWidth) return;
+        const want = (history.state && history.state.quizApp) || location.hash.slice(1);
+        const of = (box) => [...document.querySelectorAll(box)].find((el) => el.dataset.app === want);
+        const to = of('.quiz-apps > a');
+        if (to) {
+          strip.scrollTo({ left: of('.qp-app').offsetLeft, behavior: 'instant' });
+          for (const a of document.querySelectorAll('.quiz-apps > a')) {
+            a.style.setProperty('--on', a === to ? '1' : '0');
+            if (a === to) a.setAttribute('aria-current', 'true');
+            else a.removeAttribute('aria-current');
+          }
+        }
+        // 어제 만든 화면이면 어제 정답이 스치지 않게 새 정답을 잠깐 기다린다
+        if (day === new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10)) document.documentElement.removeAttribute('data-quiz-wait');
+      })();
+    </script>
     </div>
 
     <NextPicks />
