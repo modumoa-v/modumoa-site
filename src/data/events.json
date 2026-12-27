@@ -1,7 +1,7 @@
 {
- "updated_at": "2026-12-28T00:04:02+09:00",
- "total": 1886,
- "excluded": 958,
+ "updated_at": "2026-12-28T00:30:15+09:00",
+ "total": 1885,
+ "excluded": 959,
  "items": [
   {
    "id": 684,
@@ -20726,15 +20726,25 @@
    "won_amount": 0,
    "deadline": "2026-12-28",
    "announce": "",
-   "url": "https://eventmoa.net/event/u1798240202065-c3d8e8a8",
+   "url": "https://funkeys.co.kr/bbs/board.php?bo_table=notice&wr_id=2844",
    "tags": [
+    "네이버폼",
     "설문",
-    "무로그인",
-    "10초컷",
+    "폼제출",
+    "로그인필요",
+    "캡처",
+    "복잡",
     "실물"
    ],
-   "hint": "설문 참여",
-   "added": "2026-12-26"
+   "hint": "스토어 7색 모두 찜·캡처 후 네이버폼 응모 · 네이버 로그인 필요",
+   "added": "2026-12-26",
+   "detail": {
+    "limits": [
+     "7가지 색상 모두 찜·캡처",
+     "네이버폼 제출"
+    ],
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": 3068,
@@ -22401,8 +22411,8 @@
    "reward": "GS25 모바일 상품권 2천원권 (300명)",
    "won_amount": 0,
    "deadline": "2026-12-28",
-   "announce": "",
-   "url": "https://www.eventhouse.kr/sites/catalog.php?no=323777",
+   "announce": "2026-12-31",
+   "url": "https://www.instagram.com/p/DhPL5gFGaD8/",
    "tags": [
     "인스타",
     "설문",
@@ -22712,17 +22722,26 @@
    "reward": "나주한우 세트 (10명)·이삭토스트 5,000원권 (200명)",
    "won_amount": 0,
    "deadline": "2026-12-28",
-   "announce": "",
-   "url": "https://www.eventhouse.kr/sites/catalog.php?no=323699",
+   "announce": "2026-12-30",
+   "url": "https://blog.naver.com/najusipr/224526189820",
    "tags": [
+    "인스타",
+    "팔로우",
+    "좋아요",
+    "댓글",
     "설문",
-    "투표",
-    "무로그인",
-    "10초컷",
+    "복잡",
     "실물"
    ],
-   "hint": "설문·투표 참여",
-   "added": "2026-12-23"
+   "hint": "인스타그램 팔로우·좋아요·댓글 + 설문 참여 · 로그인 필요",
+   "added": "2026-12-23",
+   "detail": {
+    "limits": [
+     "응원 댓글 작성",
+     "정책 4개 선택 설문"
+    ],
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": 2057,
@@ -23884,7 +23903,7 @@
    "reward": "네이버페이 1만원 30명",
    "won_amount": 0,
    "deadline": "2026-12-28",
-   "announce": "",
+   "announce": "2026-12-30",
    "url": "https://blog.naver.com/korfish01/224511168588",
    "tags": [
     "네이버블로그",
@@ -23894,7 +23913,15 @@
     "네이버페이"
    ],
    "hint": "네이버 블로그 팔로우 참여 · 네이버 로그인 필요",
-   "added": "2026-12-18"
+   "added": "2026-12-18",
+   "detail": {
+    "limits": [
+     "인증샷 업로드 필수",
+     "당첨은 1인 1회(전화번호 기준)",
+     "선정일까지 팔로우 유지"
+    ],
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": 986,
@@ -33889,18 +33916,24 @@
    "won_amount": 0,
    "deadline": "2026-12-31",
    "announce": "",
-   "url": "https://forms.gle/otQqvtkU6sJMnRBy9",
+   "url": "https://ajou.ac.kr/kr/ajou/notice.do?articleNo=381238&mode=view",
    "tags": [
     "구글폼",
     "설문",
     "폼제출",
     "로그인필요",
     "간단",
-    "10초컷",
     "기프티콘"
    ],
    "hint": "구글폼 설문 참여 · 로그인 필요",
-   "added": "2026-12-23"
+   "added": "2026-12-23",
+   "detail": {
+    "limits": [
+     "아주대학교 구성원만",
+     "중복 응모 시 최초 응답만"
+    ],
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": 2043,
@@ -34944,7 +34977,14 @@
     "네이버페이"
    ],
    "hint": "리뉴얼된 B world 를 둘러본 뒤 응모 화면에서 이름·연락처 입력",
-   "added": "2026-12-21"
+   "added": "2026-12-21",
+   "detail": {
+    "limits": [
+     "만 14세 이상",
+     "1인 1회(최초 응모만)"
+    ],
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": 1734,
@@ -35268,7 +35308,15 @@
     "상품권"
    ],
    "hint": "퀴즈 참여 · 로그인 필요",
-   "added": "2026-12-19"
+   "added": "2026-12-19",
+   "detail": {
+    "limits": [
+     "커리어넷 회원만 참여",
+     "퀴즈 3문항 모두 정답",
+     "중복 참여 불가"
+    ],
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": 1330,
@@ -35291,25 +35339,6 @@
    "added": "2026-12-19"
   },
   {
-   "id": 1323,
-   "org": "한국여성정책연구원 성인지통계",
-   "title": "성인지통계 「2026년 12월 성인지통계 퀴즈이벤트」",
-   "category": "설문·퀴즈",
-   "reward": "문화상품권 30명",
-   "won_amount": 0,
-   "deadline": "2026-12-31",
-   "announce": "2027-01-04",
-   "url": "https://gsis.kwdi.re.kr/gsis/kr/event/EventView.html",
-   "tags": [
-    "퀴즈",
-    "무로그인",
-    "10초컷",
-    "상품권"
-   ],
-   "hint": "퀴즈 참여 · 정답: 2",
-   "added": "2026-12-19"
-  },
-  {
    "id": 1322,
    "org": "한국전력공사",
    "title": "한국전력 「전력을 다해 맞혀라! 전력퀴즈 2차」",
@@ -35317,7 +35346,7 @@
    "reward": "투썸플레이스 아메리카노 100명",
    "won_amount": 0,
    "deadline": "2026-12-31",
-   "announce": "",
+   "announce": "2027-01-07",
    "url": "https://kepcoquiz.kr/",
    "tags": [
     "퀴즈",
@@ -35326,7 +35355,14 @@
     "기프티콘"
    ],
    "hint": "퀴즈 참여 · 정답: 1② 11년 / 2① 약 9분 / 3③ 혁신상 5관왕",
-   "added": "2026-12-19"
+   "added": "2026-12-19",
+   "detail": {
+    "limits": [
+     "휴대전화번호당 1회 응모",
+     "중복 응모·당첨 불인정"
+    ],
+    "checked": "2026-12-28"
+   }
   },
   {
    "id": 1309,
@@ -37467,8 +37503,8 @@
    "reward": "기프티콘 5천원권 (200명)",
    "won_amount": 0,
    "deadline": "2027-01-04",
-   "announce": "",
-   "url": "https://eventmoa.net/event/u1798124509066-22e04260",
+   "announce": "2027-01-08",
+   "url": "https://www.facebook.com/bsbukgu/posts/pfbid0W4nbiX7Qt8BksAdFTkpL45SemkBFVmUtmgzpxr4XwnjF7YinCSNoEJiQHa61cyPpl",
    "tags": [
     "카카오",
     "구독",
