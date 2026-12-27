@@ -2,7 +2,7 @@
  * 퀴즈 화면의 새 정답 반영 — 화면을 열 때와 앱에 다녀와 다시 볼 때 /api/quiz 를 확인한다.
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
-import { APPTECH_APPS, REST, appOf, basisText, briefRows, dayOfOld, fullRow, groupApptech, groupRows, monthDay, pmText, quizName, todayOnly, uniqueQuiz, waitsForPm, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
+import { APPTECH_APPS, REST, appOf, basisText, briefRows, dayOfOld, fullRow, groupApptech, groupRows, monthDay, pmText, quizName, shownOf, uniqueQuiz, waitsForPm, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
 import { quizPic } from '../lib/quizPic';
 import { PART_NAMES, answersOf, askParts, brandsOf, cellsOf, isBoard, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, tailOf, titleParts, unitsOf, viewLines, viewTall } from './quiz-split';
 import { kstToday } from './store';
@@ -18,6 +18,7 @@ const $ = (q: string, root: ParentNode = document) => root.querySelector<HTMLEle
  * 합치는 규칙: 받은 정답의 날짜가 화면보다 이르면 쓰지 않고(어제 것이 오늘 화면에 섞이지 않게), 늦으면 받은 것으로 바꾼다.
  * 같은 날이면 나중에 고쳐진 쪽을 믿는다: 받은 것이 더 새것이면 받은 정답으로 고치고, 화면이 더 새것이면 화면의 정답은 그대로 두고 화면에 없는 퀴즈만 더한다
  * (이름만 다르게 적힌 같은 퀴즈가 두 번 나오지 않게, 같은 앱에 정답까지 같은 것이 있으면 넣지 않는다).
+ * 이어 온 지난 문제는 받은 쪽이 더 새것이면 받은 것만 쓴다 — 아직 진행 중인 것을 앞에 둔 차례다.
  */
 function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, live: QuizFeed): { date: string; items: QuizSlot[] } | null {
   const at = Date.parse(live.updated_at ?? '');
@@ -26,12 +27,12 @@ function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, liv
   const day = kstDay(live.updated_at!);
   if (day < base.date) return null;
   if (day > base.date) return { date: day, items: uniqueQuiz(fresh) };
-  if (at > Date.parse(base.updatedAt)) return { date: day, items: uniqueQuiz([...base.items, ...fresh]) };
+  if (at > Date.parse(base.updatedAt)) return { date: day, items: uniqueQuiz([...base.items.filter((q) => !dayOfOld(q)), ...fresh]) };
   const same = (q: QuizSlot) => appOf(q) && base.items.some((o) => appOf(o) === appOf(q) && o.answer.trim() === q.answer.trim());
   return { date: day, items: uniqueQuiz([...base.items, ...fresh.filter((q) => !same(q))], 'first') };
 }
 
-function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) {
+function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string, total = rows.length) {
   const list = $('[data-quiz-rows]', group);
   if (!list || !tpl) return;
   const board = Boolean($('[data-quiz-view]', group)) && isBoard(app, rows.length);
@@ -128,14 +129,17 @@ function fill(group: HTMLElement, rows: QuizRow[], app: string, label?: string) 
   }
   for (const n of group.querySelectorAll('[data-quiz-n]')) n.textContent = String(rows.length);
   const left = $('[data-quiz-left]', group);
-  if (left) left.textContent = String(Math.max(0, rows.length - 3));
+  if (left) left.textContent = String(Math.max(0, total - 3));
+  const sum = $('[data-quiz-total]', group);
+  if (sum) sum.textContent = String(total);
+  group.toggleAttribute('data-rest', total > rows.length);
   const names = $('[data-names]', group);
   if (names) names.textContent = brandsOf(rows);
   const more = $('[data-past-more]', group);
   if (more) {
     const limit = Number(more.dataset.pastMore);
     more.hidden = rows.length <= limit;
-    more.textContent = `${rows.length - limit}개 더 보기`;
+    more.textContent = `${Math.max(0, rows.length - limit)}개 더 보기`;
     [...list.children].forEach((el, i) => el.toggleAttribute('data-over', i >= limit));
   }
   dots(group);
@@ -274,8 +278,8 @@ if (box?.textContent && tpl) {
       for (const a of [...apps, { ...REST, slots: rest }]) {
         const el = $(`[data-quiz-group="${a.key}"]`);
         if (!el) continue;
-        const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, briefRows(todayOnly(a.slots), a.label));
-        fill(el, g.rows, a.key === REST.key ? '' : a.label, g.label);
+        const g = a.key === REST.key ? { rows: a.slots.map((q) => fullRow(q, date)), label: undefined } : groupRows(a.label, briefRows(shownOf(a.key, a.slots), a.label));
+        fill(el, g.rows, a.key === REST.key ? '' : a.label, g.label, a.slots.length);
         units.push({ key: a.key, units: unitsOf(g.rows, a.key === REST.key ? undefined : a.label) });
         now[a.key] = el.hidden || el.hasAttribute('data-empty') ? '' : el.style.getPropertyValue('--col').trim();
         if (a.key === REST.key) el.hidden = !a.slots.length;

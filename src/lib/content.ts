@@ -1,4 +1,4 @@
-import { groupApptech, uniqueQuiz, type QuizSlot } from './apptech';
+import { groupApptech, monthDay, uniqueQuiz, type QuizSlot } from './apptech';
 import { getCollection, type CollectionEntry } from 'astro:content';
 
 export type DailyPost = CollectionEntry<'daily'>;
@@ -102,6 +102,13 @@ export function apptechDays(posts: DailyPost[], key: string, max = 7): { date: s
     if (out.length >= max) break;
   }
   return out;
+}
+
+/** 이어 보여 줄 지난 캐시워크 문제: date 앞 사흘의 것에 며칠에 나왔는지를 적는다 (scripts/sync_quiz_kv.py 의 load_carry 와 같은 규칙) */
+const CARRY_DAYS = 3;
+export function carriedCashwalk(posts: DailyPost[], date: string): QuizSlot[] {
+  const days = apptechDays(posts, 'cashwalk').filter((d) => d.date < date && Date.parse(date) - Date.parse(d.date) <= CARRY_DAYS * 86400_000);
+  return days.flatMap((d) => d.slots.map(({ name, question, answer }) => ({ name, question, answer, note: `${monthDay(d.date)}에 나온 문제` })));
 }
 
 /** 최근 글만 전용 공유 이미지를 만든다 (글이 매일 쌓여도 빌드 시간이 늘지 않게) */

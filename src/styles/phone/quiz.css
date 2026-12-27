@@ -71,6 +71,9 @@
   .quiz-first .quiz-swipe dt > span:first-child { grid-area: name; margin: clamp(1px, 1.1svh, 11px) 6px clamp(4px, 0.8svh, 6px) clamp(13px, 5.1vw, 20px); padding: 0; border-radius: 0; background: none; line-height: 1.4; text-wrap: balance; }
   .quiz-first .quiz-swipe dt > span:first-child::after { content: ''; display: inline-block; width: 13px; height: 13px; margin-left: 1px; vertical-align: -0.12em; background: #42463f; opacity: 0.72; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
   .quiz-first .quiz-swipe dt :is([data-t], [data-s]:not([hidden])) { margin: 0 3px 0 0; color: #42463f; font-size: clamp(14px, 4vw, 15.5px); font-weight: 600; line-height: 1.4; letter-spacing: -0.045em; }
+  /* 며칠 전 문제에 적는 날짜는 이름 아래 줄에 둔다 */
+  .quiz-first .quiz-swipe dt [data-s]:not([hidden]) { display: inline; color: #6a665a; font-weight: 520; }
+  .quiz-first .quiz-swipe dt [data-s]:not([hidden])::before { content: '\a'; white-space: pre; }
   .quiz-first .quiz-swipe [data-pic] { grid-area: pic; display: block; place-self: center; width: var(--art); max-width: 94%; aspect-ratio: 1; rotate: var(--tilt); }
   .quiz-first .quiz-swipe dt > [data-q]:not([hidden]) { display: none; }
   /* 답이 여러 개인 퀴즈: 이어 적고, 누른 답 하나만 복사한다 */

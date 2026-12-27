@@ -83,6 +83,13 @@ const CARRIED = /^(\d+월 \d+일)에 나온 문제$/;
 export const dayOfOld = (q: QuizSlot) => CARRIED.exec((q.note ?? '').trim())?.[1];
 /** 위에 보여 줄 문제: 지난 며칠에서 이어 온 것은 뺀다 (앱별 화면의 그 날짜에 있다). 오늘 것이 하나도 없으면 있는 것을 최근 날짜부터 보여 준다 */
 export const todayOnly = <T extends QuizSlot>(slots: T[]): T[] => (slots.some((q) => !dayOfOld(q)) ? slots.filter((q) => !dayOfOld(q)) : slots);
+/** 이어 온 문제를 전체 화면에 몇 개까지 보여 주는지. 나머지는 「모두 보기」로 앱별 화면에 잇는다 */
+const PAST_SHOWN = 5;
+/** 전체 화면에서 한 앱에 보여 줄 문제. 캐시워크는 며칠 전 문제도 앱에 그대로 있으므로, 오늘 것 아래에 이어 온 것을 덧붙인다. 다른 앱은 날마다 문제가 바뀌어 오늘 것만 보여 준다 */
+export function shownOf<T extends QuizSlot>(key: string, slots: T[]): T[] {
+  const now = todayOnly(slots);
+  return key === 'cashwalk' && now.length < slots.length ? [...now, ...slots.filter((q) => dayOfOld(q)).slice(0, PAST_SHOWN)] : now;
+}
 /** 전체 화면의 줄: 앱 이름은 묶음 제목에 있으므로 뗀다 (「KB Pay」 는 붙여 쓰는 이름이라 그대로 둔다). 문제와 메모는 앱별 화면에서 보여 주고, 지난 문제만 날짜를 적는다 */
 export function briefRow(q: QuizSlot, label = ''): QuizRow {
   const title = label && label !== 'KB' && q.name.startsWith(`${label} `) ? q.name.slice(label.length + 1) : q.name;

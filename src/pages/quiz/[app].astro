@@ -92,7 +92,16 @@ const jsonLd = [breadcrumb(Astro.site, trail), webPage(Astro.site, { type: 'Coll
       <section class={byDay ? 'quiz-past quiz-days' : 'quiz-past mt-8'} aria-label="지난 정답" data-track-section="quiz-past">
         {!byDay && <h2 class="mb-3 text-lg font-extrabold tracking-tight text-slate-900">지난 정답<small class="max-sm:hidden">(최근 {past.length}일)</small><button type="button" data-past-toggle aria-expanded={today ? 'false' : 'true'} aria-label="지난 정답 펼치기" data-label="지난 정답"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></h2>}
         <div class="quiz-full grid gap-3"><QuizPast days={past} label={app.label} open={!today} byDay={byDay} /></div>
-        {byDay && <script is:inline>if (innerWidth >= 640) document.querySelector('.quiz-days [data-quiz-fold]').setAttribute('aria-expanded', 'true');</script>}
+        {byDay && <script is:inline define:vars={{ now: today?.slots.length ?? 0 }}>
+          // PC 는 가장 최근 날짜만, 폰은 오늘 것까지 다섯 개가 보일 때까지 펼친다
+          let n = now;
+          for (const fold of document.querySelectorAll('.quiz-days [data-quiz-fold]')) {
+            if (innerWidth < 640 && n >= 5) break;
+            fold.setAttribute('aria-expanded', 'true');
+            if (innerWidth >= 640) break;
+            n += fold.closest('.quiz-app').querySelectorAll('[data-quiz-row]').length;
+          }
+        </script>}
       </section>
     )}
     <QuizApps current={app.key} />

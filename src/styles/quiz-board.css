@@ -12,7 +12,7 @@
   .quiz-app[data-empty] { display: none !important; }
   .quiz-app[data-board] { --strip: #ffdb70; }
   html[data-office] .quiz-app[data-board] { --strip: var(--solid); }
-  .quiz-app[data-board] > .quiz-more { display: none !important; }
+  .quiz-app[data-board]:not([data-rest]) > .quiz-more { display: none !important; }
 
   /* 답 자리 */
   .quiz-view > p { display: flex; align-items: baseline; gap: 12px; }
