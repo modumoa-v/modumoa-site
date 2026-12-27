@@ -156,7 +156,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             li.append(meta, a, el('p', 'index-r col-start-1 mt-0.5 text-[13px] text-emerald-800 max-sm:mt-1.5', it.reward || ''), marks, ...ticket(it, d, inDone));
             return li;
           };
-          // 많으면 폰은 여섯, 넓은 화면은 다섯 줄씩 옆으로 넘긴다 (모양은 phone/my.css · pc/index.css 의 data-paged). 넘침을 넘기는 일은 브라우저의 가로 스크롤이 맡는다
+          // 많으면 폰은 화면 높이에 맞춰 셋~다섯, 넓은 화면은 다섯 줄씩 옆으로 넘긴다 (모양은 phone/my.css · pc/index.css 의 data-paged). 넘침을 넘기는 일은 브라우저의 가로 스크롤이 맡는다
           const phone = matchMedia('(width < 640px)');
           const PAGERS = [...root.querySelectorAll('[data-turn]')].map((box) => ({ box, list: document.getElementById(box.dataset.turn), bar: box.querySelector('i'), prev: box.querySelector('[data-go="-1"]'), next: box.querySelector('[data-go="1"]') }));
           // 폰: 찜과 완료를 한 줄로 이어 옆으로 넘긴다. 찜의 마지막 장 다음이 완료의 첫 장이다
@@ -197,8 +197,26 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             box.hidden = pages < 2;
             return at;
           };
+          /** 폰: 티켓이 97px 보다 납작해지지 않는 만큼(셋~다섯) 넣고, 남는 높이는 티켓에 나눠 준다. 자판이 올라와도 바뀌지 않게 폭이 바뀔 때만 다시 잰다 */
+          let per = 5;
+          const fit = () => {
+            per = 5;
+            if (!phone.matches) return pair.style.removeProperty('--row');
+            const room = innerHeight - 213; // 머리 53 · 고르는 단추 60 · 넘기는 줄 40 · 아래 메뉴 60
+            const tall = () => Math.floor((room - (per - 1) * 10) / per);
+            while (per > 3 && tall() < 97) per--;
+            pair.style.setProperty('--row', `${Math.max(97, Math.min(132, tall()))}px`);
+          };
+          fit();
+          let wide = innerWidth;
+          addEventListener('resize', () => {
+            if (innerWidth === wide) return;
+            wide = innerWidth;
+            fit();
+            PAGERS.forEach(page);
+            if (phone.matches) slide(PAGERS[tab === 'done' ? 1 : 0], 0);
+          });
           const page = (p) => {
-            const per = phone.matches ? 6 : 5;
             const n = p.list.querySelectorAll('.index-item').length;
             if (n > per) p.list.dataset.paged = String(Math.ceil(n / per));
             else delete p.list.dataset.paged;
@@ -216,10 +234,6 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
                 if (top) p.list.scrollTo({ left: top.offsetLeft - p.list.firstElementChild.offsetLeft, behavior: calm.matches ? 'auto' : 'smooth' });
               });
           }
-          phone.addEventListener('change', () => {
-            PAGERS.forEach(page);
-            if (phone.matches) slide(PAGERS[tab === 'done' ? 1 : 0], 0);
-          });
           const fill = (id, rows, empty) => {
             document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'index-blank px-4 py-8 text-center text-sm text-slate-500', empty)]));
             page(PAGERS.find((p) => p.list.id === id));

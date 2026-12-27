@@ -10,7 +10,7 @@
   /* 찜은 주황, 완료는 초록 (카드의 단추와 같은 색) */
   #tab-saved { --c: var(--brand); }
   #tab-done { --c: var(--done); }
-  /* 찜과 완료를 옆으로 잇는다: 한 장에 여섯, 찜의 끝에서 더 넘기면 완료. 둘이 같은 높이를 쓰므로 넘겨도 아래가 움직이지 않는다 (움직임은 pages/my.astro) */
+  /* 찜과 완료를 옆으로 잇는다: 한 장에 셋~다섯(화면 높이에 맞춘다), 찜의 끝에서 더 넘기면 완료. 둘이 같은 높이를 쓰므로 넘겨도 아래가 움직이지 않는다 (움직임은 pages/my.astro) */
   .index-pair { position: relative; display: flex; align-items: flex-start; margin: 0 -14px; overflow: auto hidden; container-type: inline-size; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .index-pair::-webkit-scrollbar { display: none; }
   .index-pair[data-first], .index-pair[data-first] * { touch-action: pan-right pan-y pinch-zoom; }
@@ -18,13 +18,13 @@
   #page-scroll:has(.index-pair) { touch-action: pan-y pinch-zoom; }
   .index-pair > section, .index-pair > section[data-off] { display: block; flex: none; min-width: 100cqw; margin: 0; padding: 0 14px 3px; }
   .index-mine { display: grid; grid-template-rows: repeat(var(--per, 1), auto); grid-auto-flow: column; grid-auto-columns: calc(100cqw - 28px); gap: 10px 5px; border: 0; border-radius: 0; background: none; }
-  .index-blank { display: grid; align-content: center; height: 98px; padding: 0 12px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; white-space: pre-line; } /* 티켓 한 장과 같은 높이 */
+  .index-blank { display: grid; align-content: center; height: var(--row, 98px); padding: 0 12px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; white-space: pre-line; } /* 티켓 한 장과 같은 높이 */
 
   .index-mine > [data-top] { scroll-margin-left: 14px; scroll-snap-align: start; scroll-snap-stop: always; }
   .index-turn:not([hidden]) { position: sticky; left: 14px; width: calc(100cqw - 28px); height: 48px; margin-bottom: -8px; }
 
   /* 티켓 */
-  .index-item { --stub: 58px; display: grid; grid-template: 'pic when how foot' auto 'pic name name foot' auto 'pic org org foot' auto / 54px auto minmax(0, 1fr) var(--stub); align-content: center; align-items: center; gap: 0 7px; min-height: 98px; padding: 0 0 0 13px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  .index-item { --stub: 58px; display: grid; grid-template: 'pic when how foot' auto 'pic name name foot' auto 'pic org org foot' auto / 54px auto minmax(0, 1fr) var(--stub); align-content: center; align-items: center; gap: 0 7px; min-height: var(--row, 98px); padding: 0 0 0 13px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .index-item > :is(.index-meta, .index-r) { display: none; }
   .index-item > .index-t { grid-area: org; height: 0; margin: 0; overflow: hidden; font-size: 0; line-height: 0; }
   .index-item > .ec-org { grid-area: org; line-height: 20px; }

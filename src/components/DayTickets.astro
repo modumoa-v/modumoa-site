@@ -162,6 +162,9 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
       var end = open > 0 && fulls === open;
       album.hidden = !end;
       album.toggleAttribute('data-full', end);
+      // 다 마치면 봉투 하나만 남긴다. 아홉 조각이 그 안에 다 있으니 옆으로 넘기거나 아래 그림을 누를 일이 없다
+      if (end) cards.forEach(function (c) { c.hidden = true; });
+      btns.forEach(function (b) { b.disabled = end; if (end) b.style.setProperty('--on', 0); });
       album.toggleAttribute('data-now', end && fresh);
       try { localStorage.setItem(KEY, JSON.stringify({ day: today, sets: sets, seen: torn })); } catch (e) {}
       window.fixDays && fixDays();
