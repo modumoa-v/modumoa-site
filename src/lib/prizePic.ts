@@ -110,13 +110,21 @@ export function phoneOrg(org: string): string {
   return cut.length >= 2 ? cut : org;
 }
 
-/** 폰 카드에 쓰는 짧은 경품 이름. 뒤에 다른 경품이 더 있으면 첫 경품만 적고 「외」를 붙인다 */
 /** 화면에 적을 때만 쓴다 — 줄이 가운뎃점 앞에서 끊겨 「·숙박권」으로 시작하지 않게 한다 (폭이 없는 글자) */
 export const keepDot = (s: string): string => s.replace(/(\S)·/g, '$1\u2060·');
+/** 경품 앞에 붙은 「참여자 중 추첨을 통해 총 100명에게」「1등 :」 — 경품 이름이 아니다 */
+const LEAD = /^(?:[^,(]{0,14}(?:참여자|참가자|응모자)\s*중,?\s*)?(?:추첨(?:을 통해|하여)\s*)?(?:(?:총\s*)?\d[\d,]*\s*명(?:에게|께)\s*)?(?:\d등\s*[,:]\s*)?/;
+/** 「신세계·이마트 상품권」처럼 파는 곳 이름만 앞에 있으면 거기서 끊지 않는다 */
+const SHOP_ONLY = /^(?:신세계|신세계백화점|편의점|스타벅스)$/;
+/** 폰 카드에 쓰는 짧은 경품 이름. 뒤에 다른 경품이 정말 더 있을 때만 첫 경품 뒤에 「등」을 붙인다 */
 export function phoneName(name: string): string {
-  const flat = name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim();
+  const flat = name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(LEAD, '');
   if (flat.length <= 16) return flat || name;
-  const cut = flat.search(/\s?[+,/·](?!\d)|\s\d[\d,]*\s?명/);
-  const first = (cut > 1 ? flat.slice(0, cut) : flat).trim();
-  return first === flat ? flat : `${first} 외`;
+  // 책 제목 「『구백 살 사미, 오늘부터 중2』」 안에서는 끊지 않는다
+  const ends = [...flat.matchAll(/\s?[+,/·](?!\d)|\s\d[\d,]*\s?명|\s외\s/g)].map((m) => m.index).filter((n) => n > 1 && !/[『「〈][^』」〉]*$/.test(flat.slice(0, n)));
+  const cut = SHOP_ONLY.test(flat.slice(0, ends[0])) ? ends[1] : ends[0];
+  if (!cut) return flat;
+  const first = flat.slice(0, cut).replace(/\s*×$|\s+x$/, '').trim();
+  const more = /[가-힣A-Za-z\d]/.test(flat.slice(cut).replace(/\d[\d,]*\s?명씩?|추첨|증정|선착순|수량 미기재/g, ''));
+  return more ? `${first} 등` : first;
 }

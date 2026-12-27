@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { PAGE_ITEMS, stepText } from '../../lib/events';
+import { PAGE_ITEMS, shortSteps } from '../../lib/events';
 import { splitReward } from '../../lib/prize';
 import { keepDot, phoneName, phoneOrg, picOf } from '../../lib/prizePic';
 
@@ -8,14 +8,13 @@ export const GET: APIRoute = () => {
   const lite = PAGE_ITEMS.map((it) => {
     const { id, title, org, reward, deadline, announce } = it;
     const { name, people } = splitReward(reward);
-    const steps = (stepText(it) || it.category).split('·');
     return {
       id, title, org, reward, deadline, announce,
       pic: picOf(reward),
       name: keepDot(phoneName(name)),
       ...(people && { people }),
       ...(phoneOrg(org) !== org && { by: phoneOrg(org) }),
-      how: steps.length > 1 ? `${steps[0]} 외 ${steps.length - 1}` : steps[0],
+      how: shortSteps(it),
     };
   });
   return new Response(JSON.stringify(lite), { headers: { 'Content-Type': 'application/json; charset=utf-8' } });

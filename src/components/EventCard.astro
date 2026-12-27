@@ -1,7 +1,7 @@
 ---
 import '../styles/phone/card.css';
 import type { EventItem } from '../lib/events';
-import { addedDate, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
+import { addedDate, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, shortSteps, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
 import { keepDot, phoneName, phoneOrg, picOf } from '../lib/prizePic';
@@ -24,7 +24,7 @@ const answer = hasAnswer(item);
 // 날짜 줄 앞에는 실제로 할 일(팔로우·댓글 …)을 적는다. 데이터에 없으면 분야 이름
 const todo = stepText(item) || item.category;
 /**
- * PC 격자에서는 옆 카드와 줄이 맞도록 할 일·마감·발표를 한 줄에 담는다. 할 일이 여럿이라 넘치면 「이웃추가 외 3」으로 줄인다.
+ * PC 격자에서는 옆 카드와 줄이 맞도록 할 일·마감·발표를 한 줄에 담는다. 할 일이 여럿이라 넘치면 「이웃추가 등」으로 줄인다.
  * 폭은 12px 글자로 어림한다 (한글 한 자 11.5px · 가운뎃점 4px). 카드 안쪽 폭은 가장 좁을 때 258px, 날짜 하나가 약 86px.
  */
 const textWidth = (s: string) => [...s].reduce((w, c) => w + (c === '·' || c === ' ' ? 4 : 11.5), 0);
@@ -32,10 +32,10 @@ function shortTodo(): string {
   const room = 256 - 86 * (item.announce ? 2 : 1);
   const list = todo.split('·');
   for (let n = list.length; n > 1; n -= 1) {
-    const s = list.slice(0, n).join('·') + (n < list.length ? ` 외 ${list.length - n}` : '');
+    const s = list.slice(0, n).join('·') + (n < list.length ? ' 등' : '');
     if (textWidth(s) <= room) return s;
   }
-  return list.length > 1 ? `${list[0]} 외 ${list.length - 1}` : todo;
+  return list.length > 1 ? `${list[0]} 등` : todo;
 }
 const todoPc = shortTodo();
 // 주최사 이름은 바로 위 줄에 따로 나온다 — 제목 머리의 같은 이름은 화면에서만 뗀다 (상세·검색 노출 제목은 원래대로)
@@ -46,9 +46,8 @@ const prize = prizeOf(item.reward);
 const split = splitReward(item.reward);
 const short = phoneName(split.name);
 /** 상이 여럿이면 뒤에 적힌 인원은 마지막 상의 것이다 (「대상 300만·…·입선 100명」) — 폰의 짧은 이름 옆에는 적지 않는다 */
-const phonePeople = short.endsWith(' 외') && /대상|최우수|우수|장려|입선|금상|은상/.test(split.name) ? '' : split.people;
-const list = todo.split('·');
-const todoRow = list.length > 1 ? `${list[0]} 외 ${list.length - 1}` : todo;
+const phonePeople = short.endsWith(' 등') && /대상|최우수|우수|장려|입선|금상|은상/.test(split.name) ? '' : split.people;
+const todoRow = shortSteps(item);
 const level = LEVELS.find((l) => item.tags.includes(l));
 const where = CARD_PLATFORM_TAGS.find((t) => item.tags.includes(t)) ?? '홈페이지';
 const ddayClass =

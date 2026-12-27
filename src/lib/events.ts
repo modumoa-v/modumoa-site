@@ -244,6 +244,16 @@ export function cardBadges(tags: string[], limit: number = CARD.maxTags): string
 
 /** 카드에 적는 「실제로 할 일」 — 예: 「팔로우·좋아요·댓글」. 데이터에 없으면 '' */
 export const stepText = (it: EventItem): string => steps(it).join('·');
+/** 목록 줄에 적는 할 일 — 칸(난이도 옆 79px)에 들어가는 만큼 적고, 남으면 「등」을 붙인다. 글자 폭은 15px 기준 어림 */
+export function shortSteps(it: EventItem): string {
+  const list = (stepText(it) || it.category).split('·');
+  const width = (s: string) => [...s].reduce((w, c) => w + (c === '·' || c === ' ' ? 5 : 12.5), 0);
+  for (let n = list.length; n > 1; n -= 1) {
+    const s = list.slice(0, n).join('·') + (n < list.length ? ' 등' : '');
+    if (width(s) <= 79) return s;
+  }
+  return list.length > 1 ? `${list[0]} 등` : list[0];
+}
 
 /** 참여하는 곳 — 태그 이름과, 참여 방법 문구에 이미 적혀 있는지 볼 말 */
 const PLACES: [tag: string, label: string, written: RegExp][] = [

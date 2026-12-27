@@ -23,7 +23,7 @@ const { id, heading, art, items, href, count, next, left = false } = Astro.props
 const rows = items.map((it) => {
   const part = splitReward(shortReward(it.reward));
   const name = phoneName(part.name);
-  return { it, name: keepDot(name), people: name.endsWith(' 외') ? '' : part.people, todo: stepText(it) };
+  return { it, name: keepDot(name), people: name.endsWith(' 등') ? '' : part.people, todo: stepText(it) };
 });
 ---
 

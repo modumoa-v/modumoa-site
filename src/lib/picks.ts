@@ -16,14 +16,14 @@ export function orgAndTitle(it: EventItem): string {
   return known || !it.org ? it.title : `${it.org} · ${it.title}`;
 }
 /**
- * 좁은 칸에 쓰는 경품 이름. 경품이 여러 가지로 길면 「○명」으로 끝나는 앞쪽 경품까지만 쓰고 「외」를 붙인다.
+ * 좁은 칸에 쓰는 경품 이름. 경품이 여러 가지로 길면 「○명」으로 끝나는 앞쪽 경품까지만 쓰고 「등」을 붙인다.
  * 경품 하나가 끝나는 자리를 알 수 없으면 줄이지 않는다 (「신세계백화점·이마트 상품권」을 가운데서 끊지 않게).
  */
 export function shortReward(reward: string, max = 24): string {
   if (reward.length <= max) return reward;
   const ends = [...reward.matchAll(/명\)?(?=\s*[·,+/]\s*\S)/g)].map((m) => m.index + m[0].length).filter((n) => !/\([^)]*$/.test(reward.slice(0, n)));
   const cut = ends.filter((n) => n <= max).at(-1) ?? ends[0];
-  return cut ? `${reward.slice(0, cut)} 외` : reward;
+  return cut ? `${reward.slice(0, cut)} 등` : reward;
 }
 
 /**
@@ -73,7 +73,7 @@ export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
   // 고른 것은 적힌 인원이 많은 순서로 보인다 (인원이 안 적힌 것은 뒤). 전날 올라온 것은 오늘 것 뒤에 그대로 둔다
   const shown = (it: EventItem) => {
     const part = splitReward(shortReward(it.reward));
-    return phoneName(part.name).endsWith(' 외') ? 0 : Number(part.people.replace(/\D/g, ''));
+    return phoneName(part.name).endsWith(' 등') ? 0 : Number(part.people.replace(/\D/g, ''));
   };
   const group = (p: Pick) => p.label + (p.label === '새로 왔어요' ? day(p.item) : '');
   const sorted = new Map<string, Pick[]>();

@@ -27,7 +27,7 @@ const CUT_NUMBER = /^(스타벅스|메가커피|올리브영(?: 기프트카드)
 const COUNT = String.raw`(?<![\d,])(?:총\s*)?\d[\d,]*(?:\s*~\s*\d[\d,]*)?\s*명`;
 const tidy = (s: string): string => s.replace(/\([^)]*(\)|$)/g, ' ').replace(/…|추첨·인원 미표기/g, ' ').replace(/\s+/g, ' ').replace(/ (?=[·,])/g, '').replace(/[\s=+·,:/]+$/, '').trim();
 
-/** 첫 경품과 인원. 뒤에 다른 경품이 더 있으면 「외」를 붙이고, 인원은 어느 경품의 것인지 분명할 때만 적는다 */
+/** 첫 경품과 인원. 뒤에 다른 경품이 더 있으면 「등」을 붙이고, 인원은 어느 경품의 것인지 분명할 때만 적는다 */
 function firstPrize(reward: string): { name: string; people: string } {
   const text = reward.replace(new RegExp(`^(?:총|일일|매일)\\s*\\d[\\d,]*\\s*명\\s*[:—–-]\\s*`), '');
   const whole = splitReward(text);
@@ -42,11 +42,11 @@ function firstPrize(reward: string): { name: string; people: string } {
   if (m && !whole.people) {
     const head = tidy(m[1]);
     const more = /[가-힣A-Za-z]{2}/.test(m[3].replace(/\([^)]*(\)|$)/g, '').replace(/추첨|증정|선착순|[\d,]+\s*명/g, ''));
-    if (head.length <= 26) return more ? { name: `${head} 외`, people: '' } : { name: head, people: /=|\d\s*명/.test(m[3]) ? '' : m[2] };
+    if (head.length <= 26) return more ? { name: `${head} 등`, people: '' } : { name: head, people: /=|\d\s*명/.test(m[3]) ? '' : m[2] };
   }
   if (all.length <= 26 && !/=\s*$/.test(whole.name)) return { name: all, people: whole.people };
-  const cut = phoneName(all).replace(/ \d+ 외$/, ' 외');
-  const more = cut.endsWith(' 외') && cut !== all;
+  const cut = phoneName(all).replace(/ \d+ 등$/, ' 등');
+  const more = cut.endsWith(' 등') && cut !== all;
   return { name: cut, people: more && !whole.open.includes('(') ? '' : whole.people };
 }
 
@@ -54,7 +54,7 @@ export function dealShare(it: EventItem): DealShare {
   const first = firstPrize(it.reward);
   const name = first.name.replace(CUT_NUMBER, '$1');
   // 「추첨 선물」「4,400명 추첨」처럼 무엇을 주는지 없는 자료는 이벤트 이름을 적는다
-  const known = !/구독·좋아요|폼 남음|공지에? 없음|확인 필요|교차확인|시상 없음|^품목|^\d등( 외)?$/.test(name) && !(name.length <= 5 && name.endsWith(' 외') && picOf(name) === 'giftset') && name.replace(/추첨|선물|경품|인원|미표기|증정|기념품|\d[\d,]*\s*명|[\s·]/g, '').length > 0;
+  const known = !/구독·좋아요|폼 남음|공지에? 없음|확인 필요|교차확인|시상 없음|^품목|^\d등( 등)?$/.test(name) && !(name.length <= 5 && name.endsWith(' 등') && picOf(name) === 'giftset') && name.replace(/추첨|선물|경품|인원|미표기|증정|기념품|\d[\d,]*\s*명|[\s·]/g, '').length > 0;
   const event = displayTitle(it.title, it.org).replace(/^\([^)]*\)|\([^)]*\)$/g, ' ').replace(/[「」『』]/g, ' ').replace(/\s+/g, ' ').trim();
   const count = known ? first.people.replace(/^총\s*/, '').replace(/(\d)\s+명/, '$1명') : '';
   const org = orgOf(it.org);

@@ -98,14 +98,14 @@ const { name: prizeName, people } = splitReward(item.reward);
 const many = prizeName.length > 34 && phoneName(prizeName) !== prizeName;
 const ticketName = many ? phoneName(prizeName) : prizeName;
 const level = LEVELS.find((l) => item.tags.includes(l));
-/** 자료에서 잘려 온 끝(「…교…」)은 떼고 「외」로 적는다 */
+/** 자료에서 잘려 온 끝(「…교…」)은 떼고 「등」으로 적는다 */
 function prizeLines(text: string): string[] {
   const lines = text.split(/(?<=명\)?)\s*[·,+]\s*(?=\S)(?![^(]*\))/);
   const tail = lines.at(-1)!;
   if (!tail.endsWith('…')) return lines;
   const kept = tail.replace(/\s*\([^()]*…$/, '').replace(/(?<=\)|\d명)…$/, '');
   const rest = kept.endsWith('…') ? lines.slice(0, -1) : [...lines.slice(0, -1), kept];
-  return rest.length ? [...rest.slice(0, -1), `${rest.at(-1)} 외`] : lines;
+  return rest.length ? [...rest.slice(0, -1), `${rest.at(-1)} 등`] : lines;
 }
 // 폰의 제목은 바로 위에 적힌 주최사 이름을 화면에서만 뗀다 (h1 의 글자는 그대로 있다)
 const bareTitle = displayTitle(fullTitle, item.org);
