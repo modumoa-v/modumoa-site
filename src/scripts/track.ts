@@ -377,7 +377,7 @@ let deadClicks = 0;
 
 /** 링크도 단추도 아닌 글자·그림을 누른 것 — 눌릴 것으로 보이는데 안 눌리는 곳을 찾는다 */
 function onDeadClick(t: Element): void {
-  const quiz = t.closest('[data-quiz-row] dd');
+  const quiz = t.closest('[data-quiz-row] dd, [data-qp-copy], [data-qp-one]');
   if (quiz) return void track('copy', { section: 'quiz' }, { ownOnly: true });
   if (deadClicks >= 3 || t.closest('input,select,textarea,label,summary,.prose-mm') || getSelection()?.toString()) return;
   const hasText = Array.from(t.childNodes).some((n) => n.nodeType === 3 && n.nodeValue!.trim());

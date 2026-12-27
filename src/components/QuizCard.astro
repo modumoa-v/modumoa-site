@@ -1,7 +1,7 @@
 ---
 /** 퀴즈 묶음 하나: 머리말(앱 이름 또는 날짜 · 개수)과 정답 줄. 전체 · 앱별 · 지난 정답이 모두 이 모양이다 (폰은 카드, PC 는 styles/pc/quiz.css) */
 import QuizRow from './QuizRow.astro';
-import { pmText, waitsForPm, type QuizRow as Row } from '../lib/apptech';
+import type { QuizRow as Row } from '../lib/apptech';
 import { answersOf, brandsOf, isBoard, markRuns, pagesOf, viewLines, viewTall, type Place } from '../scripts/quiz-split';
 import '../styles/quiz-board.css';
 interface Props {
@@ -23,16 +23,12 @@ interface Props {
   fold?: 'open' | 'closed';
   /** 접어 둔 날짜 줄에 상품 이름을 적는다 */
   names?: boolean;
-  /** 아직 정답이 없는 앱: PC 는 감추고, 폰은 옆으로 넘기는 칸에 그렇다고 적는다 */
+  /** 아직 정답이 없는 앱: 감춘다 */
   empty?: boolean;
-  /** 오늘 정답인지 (지난 날의 것이면 오후 자리를 비워 두지 않는다) */
-  today?: boolean;
-  /** 폰에서 옆으로 넘기지 않고 한 줄로 접어 두었다가 아래로 펴는 묶음 (그 밖의 퀴즈) */
-  list?: boolean;
   /** PC 전체 화면에서 놓일 자리 */
   place?: Place;
 }
-const { label, color, group, hidden = false, rows, limit = Infinity, total = rows.length, href, place, app, fold, names = false, empty = false, list = false, today = false } = Astro.props;
+const { label, color, group, hidden = false, rows, limit = Infinity, total = rows.length, href, place, app, fold, names = false, empty = false } = Astro.props;
 const board = !fold && isBoard(app, rows.length);
 const show = board ? undefined : place?.show;
 // 폰에서 세 문제씩 나눈 장. 앱별 화면이 따로 있는 묶음(href)은 첫 장만 보여 주고, 없는 묶음은 옆으로 넘긴다 (styles/phone/quiz.css)
@@ -40,7 +36,7 @@ const turn = pagesOf(rows, app);
 const over = (i: number) => (show !== undefined && i >= show) || i >= limit;
 ---
 
-<section data-quiz-group={group} hidden={hidden} data-empty={empty ? '' : undefined} aria-label={label} data-wide={place?.wide ? '' : undefined} data-cap={show ? '' : undefined} data-board={board ? '' : undefined} data-rest={total > rows.length ? '' : undefined} data-slide={href || list ? undefined : ''} data-next={href && group === 'toss' && today && waitsForPm(rows) ? '' : undefined} data-day={fold ? label : undefined} style={[place && `--col:${place.col};--row:${place.row}`, board && `--tall:${viewTall(rows, app)}`].filter(Boolean).join(';') || undefined} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
+<section data-quiz-group={group} hidden={hidden} data-empty={empty ? '' : undefined} aria-label={label} data-wide={place?.wide ? '' : undefined} data-cap={show ? '' : undefined} data-board={board ? '' : undefined} data-rest={total > rows.length ? '' : undefined} data-slide={href || group === 'rest' ? undefined : ''} data-day={fold ? label : undefined} style={[place && `--col:${place.col};--row:${place.row}`, board && `--tall:${viewTall(rows, app)}`].filter(Boolean).join(';') || undefined} class="quiz-app overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm max-sm:shadow-none">
   <h2 class="flex items-center gap-2 border-b border-slate-100 bg-slate-50 px-4 py-2.5 max-sm:px-3.5" style={color && `--app:${color}`}>
     {color && <span data-dot class="size-2.5 rounded-full" style={`background:${color}`} aria-hidden="true" />}
     <span data-quiz-label class="text-lg font-extrabold text-slate-900">{label}</span>
@@ -56,11 +52,6 @@ const over = (i: number) => (show !== undefined && i >= show) || i >= limit;
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
     )}
-    {list && (
-      <button type="button" data-rest-fold class="hidden" aria-expanded="false" aria-label={`${label} 펼치기`} data-label="그 밖의 퀴즈 펼치기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
-      </button>
-    )}
   </h2>
   <slot />
   {/* 이름판의 답 자리. 고른 이름의 답으로 바뀐다 (scripts/quiz-live.ts) */}
@@ -72,15 +63,7 @@ const over = (i: number) => (show !== undefined && i >= show) || i >= limit;
   )}
   {board && <noscript><style is:inline>.quiz-body .quiz-app[data-board] [data-quiz-row] > dd { display: block !important; }</style></noscript>}
   <dl class="divide-y divide-slate-100" data-quiz-rows data-pages={turn.pages > 1 ? turn.pages : undefined}>{markRuns(rows, app).map((r, i) => <QuizRow row={r} app={app} ask={Boolean(fold)} spot={turn.spots[i]} over={over(i)} name={board} pick={board && i === 0} at={i} />)}</dl>
-  {/* 폰: 오전 정답 하나뿐일 때 아래에 비워 두는 오후 자리. 오후 정답이 오면 같은 자리에 티켓이 놓인다 (scripts/quiz-live.ts) */}
-  {href && group === 'toss' && (
-    <p class="quiz-next hidden">
-      <b>두근두근 1등 찍기 (오후)</b><span data-pm>{pmText(0)}</span>
-      <svg viewBox="0 0 100 104" aria-hidden="true"><g stroke="#272925" stroke-linecap="round" stroke-linejoin="round"><path d="M31 78L24 89M69 78L76 89" fill="none" stroke-width="4.5"/><g transform="rotate(-6 50 52)"><path d="M22 33C12 31 9 22 16 16C23 9 33 10 38 18Z" fill="#85b9f4" stroke-width="3.8"/><path d="M62 18C67 10 78 9 84 16C91 23 87 31 78 33Z" fill="#85b9f4" stroke-width="3.8"/><path d="M50 14V20M44 13H56" fill="none" stroke-width="3.7"/><circle cx="50" cy="53" r="35" fill="#8abdf7" stroke-width="4"/><circle cx="50" cy="53" r="28" fill="#fffdf5" stroke-width="3.1"/><path d="M50 29V34M74 53H69M50 77V72M26 53H31" fill="none" stroke-width="2.6"/><path d="M38 32L40 35M62 32L60 35M71 41L68 43M71 65L68 63M62 74L60 71M38 74L40 71M29 65L32 63M29 41L32 43" fill="none" stroke="#7795b2" stroke-width="1.8"/><path d="M50 53V37" fill="none" stroke-width="4"/><path d="M50 53V42" fill="none" stroke="#f37743" stroke-width="2.8"/><circle cx="50" cy="53" r="3.5" fill="#ffb36e" stroke-width="2.4"/></g></g></svg>
-    </p>
-  )}
-  {href && <p class="quiz-empty hidden"><svg viewBox="0 0 120 120" aria-hidden="true"><use href={`#qa-${group}`} /></svg>아직 올라오지 않았습니다</p>}
-  {!href && !list && <p data-quiz-dots class="sm:hidden" aria-hidden="true">{turn.pages > 1 && Array.from({ length: turn.pages }, (_, i) => <i data-on={i === 0 ? '' : undefined} />)}</p>}
+  {!href && <p data-quiz-dots class="sm:hidden" aria-hidden="true">{turn.pages > 1 && Array.from({ length: turn.pages }, (_, i) => <i data-on={i === 0 ? '' : undefined} />)}</p>}
   {/* 전체 화면에서 정답이 많은 앱: 폰은 세 개까지 보이고 남은 개수를 적는다(세 개 이하면 감춘다). PC 는 옆 단 높이만큼(걸쳐 놓일 때는 여섯 개) 보인다. 전부는 앱 화면에서 본다. 정답이 늘어나는 대로 맞도록 모양은 quiz.css 가 정한다 */}
   {href && (
     <a href={href} class="quiz-more hidden" style={color && `--app:${color}`} data-label={`퀴즈 모두 보기 ${label}`}>

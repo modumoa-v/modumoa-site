@@ -2,7 +2,7 @@
  * 퀴즈 화면의 새 정답 반영 — 화면을 열 때와 앱에 다녀와 다시 볼 때 /api/quiz 를 확인한다.
  * 빌드한 정답과 받은 정답을 합쳐, 바뀐 것이 있을 때만 줄을 다시 그린다. 받지 못하면 빌드한 화면 그대로 둔다.
  */
-import { APPTECH_APPS, REST, appOf, basisText, briefRows, dayOfOld, fullRow, groupApptech, groupRows, monthDay, pmText, quizName, shownOf, uniqueQuiz, waitsForPm, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
+import { APPTECH_APPS, REST, appOf, basisText, briefRows, dayOfOld, fullRow, groupApptech, groupRows, monthDay, quizName, shownOf, uniqueQuiz, type QuizFeed, type QuizRow, type QuizSlot } from '../lib/apptech';
 import { quizPic } from '../lib/quizPic';
 import { PART_NAMES, answersOf, askParts, brandsOf, cellsOf, isBoard, isFull, linesOf, markRuns, pagesOf, placeGroups, spotStyle, tailOf, titleParts, unitsOf, viewLines, viewTall } from './quiz-split';
 import { kstToday } from './store';
@@ -249,19 +249,7 @@ if (box?.textContent && tpl) {
   let drawn = JSON.stringify(base.items);
   let checkedAt = 0;
 
-  let shownDate = base.date;
-  /** 폰: 오늘 토스 정답이 오전 것 하나뿐이면 아래에 오후 자리를 비워 둔다 */
-  const pmSlot = () => {
-    const el = base.mode === 'all' ? $('[data-quiz-group="toss"]') : null;
-    if (!el) return;
-    const rows = [...el.querySelectorAll('[data-quiz-row]')].map((r) => ({ title: $('[data-t]', r)!.textContent ?? '', sub: $('[data-s]', r)!.textContent ?? '', question: '', answer: '' }));
-    el.toggleAttribute('data-next', shownDate === kstToday().iso && waitsForPm(rows));
-    text('.quiz-next > [data-pm]', pmText(new Date(Date.now() + 9 * 3600_000).getUTCHours()));
-  };
-  pmSlot();
-
   const draw = (date: string, items: QuizSlot[], at: string) => {
-    shownDate = date;
     const today = kstToday().iso;
     const { apps, rest } = groupApptech(items);
     text('[data-quiz-date]', `${date.slice(0, 4)}년 ${monthDay(date)}`);
@@ -273,6 +261,8 @@ if (box?.textContent && tpl) {
     }
     text('[data-quiz-basis]', basisText(date, today));
     if (base.mode === 'all') {
+      // 폰의 티켓도 같은 정답으로 다시 그린다 (scripts/quiz-phone.ts)
+      document.dispatchEvent(new CustomEvent('quiz:items', { detail: { date, items } }));
       const units: { key: string; units: number }[] = [];
       const now: Record<string, string> = {};
       for (const a of [...apps, { ...REST, slots: rest }]) {
@@ -295,7 +285,6 @@ if (box?.textContent && tpl) {
         el.toggleAttribute('data-cap', show !== undefined);
         el.querySelectorAll('[data-quiz-row]').forEach((row, i) => row.toggleAttribute('data-over', show !== undefined && i >= show));
       }
-      pmSlot();
       const waiting = apps.filter((a) => !a.slots.length);
       text('#quiz-waiting [data-names]', waiting.map((a) => `${a.label}(${a.hint})`).join(' · '));
       const note = $('#quiz-waiting');
@@ -346,7 +335,6 @@ if (box?.textContent && tpl) {
   void check();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    pmSlot();
     void check();
   });
 }

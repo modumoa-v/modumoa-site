@@ -11,13 +11,14 @@
   :is([data-quiz-group='cashwalk'], [data-app='cashwalk']) { --mark: #ffdb70; }
   :is([data-quiz-group='shinhan'], [data-app='shinhan']) { --mark: #cdbfff; }
   :is([data-quiz-group='kb'], [data-app='kb']) { --mark: #ffbc9d; }
+  [data-app='rest'] { --mark: #99e5c3; }
 
-  /* 앱 고르는 그림: 진하기와 밑줄은 넘긴 만큼(--on 0~1) 따라간다 (scripts/quiz-swipe.ts) */
-  .quiz-apps { position: sticky; bottom: 0; z-index: 5; flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); height: var(--picks); margin-top: auto; padding: 0 clamp(2px, 2vw, 8px); background: var(--color-slate-100); -webkit-tap-highlight-color: transparent; }
+  /* 앱 고르는 그림: 진하기와 밑줄은 넘긴 만큼(--on 0~1) 따라간다 (scripts/quiz-phone.ts) */
+  .quiz-apps { position: sticky; bottom: 0; z-index: 5; flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--picks); margin-top: auto; padding: 0 clamp(2px, 2vw, 8px); background: var(--color-slate-100); -webkit-tap-highlight-color: transparent; }
   .quiz-apps::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 2px; background: var(--color-slate-900); }
   .quiz-apps > a { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, 1.1svh, 10px); min-width: 0; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); touch-action: manipulation; }
-  .quiz-apps svg { overflow: visible; width: min(20.5vw, 11.4svh); height: min(20.5vw, 11.4svh); opacity: calc(0.56 + 0.44 * var(--on)); }
-  .quiz-apps span { padding: 0 2px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 9px no-repeat; font-size: clamp(15px, 4.5vw, 17.5px); font-weight: 760; line-height: 25px; letter-spacing: -0.055em; white-space: nowrap; }
+  .quiz-apps svg { overflow: visible; width: min(16.4vw, 9.4svh); height: min(16.4vw, 9.4svh); opacity: calc(0.56 + 0.44 * var(--on)); }
+  .quiz-apps span { padding: 0 2px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 9px no-repeat; font-size: clamp(14px, 4vw, 16.5px); font-weight: 760; line-height: 25px; letter-spacing: -0.06em; white-space: nowrap; }
 
   /* 새 정답을 확인하는 짧은 동안 정답 칸을 비워 둔다 — 뜬 뒤에 밀리지 않고 한꺼번에 나온다 (QuizHead · scripts/quiz-live.ts) */
   [data-quiz-wait] :is(.quiz-first, .quiz-first ~ *) { visibility: hidden; }
@@ -43,86 +44,6 @@
   .quiz-app dl:has([data-quiz-row]) { overflow: hidden; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #413b2610; }
   .quiz-app[data-quiz-group] dl:has([data-quiz-row])::before { content: ''; display: block; height: 4px; background: var(--strip); }
 
-  /* 전체 화면: 앱마다 색 티켓을 세 장까지. 옆으로 넘기고, 장수가 달라도 같은 자리를 꽉 채워 넘겨도 아래가 움직이지 않는다 */
-  .quiz-first > .quiz-body:has(.quiz-swipe), .quiz-body > .quiz-all:has(.quiz-swipe) { display: contents; }
-  /* relative: 옆 장에 숨겨 둔 글자(position: absolute)가 이 틀 밖으로 나가 화면 전체가 옆으로 밀리지 않게 한다 */
-  .quiz-swipe { position: relative; flex: none; min-height: calc(var(--fold) - var(--picks)); display: flex; background: var(--paper); overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
-  .quiz-swipe::-webkit-scrollbar { display: none; }
-  /* 첫 장에서 오른쪽으로 밀면 브라우저가 이전 화면으로 나가 버리므로, 첫 장에서는 왼쪽으로 미는 것만 받는다 */
-  .quiz-swipe[data-first], .quiz-swipe[data-first] * { touch-action: pan-right pan-y pinch-zoom; }
-  .quiz-swipe > .quiz-app { flex: 0 0 100%; display: flex; flex-direction: column; min-width: 0; padding: clamp(11px, 2svh, 17px) clamp(11px, 3.85vw, 15px) clamp(11px, 1.9svh, 16px); scroll-snap-align: start; scroll-snap-stop: always; }
-  .quiz-swipe > .quiz-app:has(> dl[data-pages]) { padding-bottom: 0; }
-  .quiz-swipe > .quiz-app > h2 { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); }
-  .quiz-swipe > .quiz-app > dl { --fs: clamp(20px, min(6.7vw, 3.3svh), 26px); --stub: clamp(78px, 25.5vw, 100px); --art: min(23vw, 11.4svh); flex: 1; display: flex; flex-direction: column; gap: clamp(9px, 1.65svh, 14px); overflow: visible !important; border-radius: 0; background: none; box-shadow: none; }
-  .quiz-swipe > .quiz-app > dl::before { display: none !important; }
-  .quiz-swipe > .quiz-app > dl:not(:has(> :nth-child(3))) { --fs: clamp(22px, min(7.1vw, 3.8svh), 28px); --stub: clamp(84px, 27.5vw, 108px); --art: min(25.5vw, 14svh); }
-  .quiz-swipe > [data-empty] :is([data-count], dl) { display: none; }
-
-  /* 티켓: 왼쪽에 정답(바로 뒤에 복사)과 문제 이름, 뜯는 쪽에 그림. 「오늘의 정리」의 티켓과 같은 모양 */
-  .quiz-first .quiz-swipe [data-quiz-row] { --face: 78%; --tail: 100%; --tilt: 5deg; --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); flex: 1 0 0; grid-template: '. pic' 1fr 'answer pic' auto 'name pic' auto 'ask pic' auto '. pic' 1fr / minmax(0, 1fr) var(--stub) !important; align-content: stretch; gap: 0; min-height: auto; padding: 0; border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; cursor: pointer; transition: scale 0.17s; }
-  .quiz-first .quiz-swipe [data-quiz-row]:nth-child(2) { --face: 48%; --tail: 75%; --tilt: -7deg; }
-  .quiz-first .quiz-swipe [data-quiz-row]:nth-child(3) { --face: 62%; --tail: 88%; }
-  .quiz-first .quiz-swipe [data-quiz-row]:nth-child(n)::before { content: ''; position: absolute; top: calc(var(--notch) + 3px); right: auto; bottom: calc(var(--notch) + 3px); left: var(--cut); display: block; width: 1px; height: auto; background: repeating-linear-gradient(#22231f52 0 4px, transparent 4px 8px); }
-  .quiz-first .quiz-swipe [data-quiz-row]:nth-child(n)::after { display: none; }
-  .quiz-first .quiz-swipe [data-quiz-row]:active:not(:has(dd > :active)) { scale: 0.985; }
-  .quiz-first .quiz-swipe [data-quiz-row] > dd { grid-area: answer; display: block; margin: 0; padding: clamp(2px, 0.8svh, 6px) 2px 0 clamp(13px, 5.1vw, 20px); }
-  .quiz-first .quiz-swipe [data-quiz-row] > dd { --as: var(--fs); --ci: clamp(21px, calc(var(--as) * 0.94), 32px); --cw: calc(var(--ci) + 10px); }
-  .quiz-first .quiz-swipe [data-quiz-row] > dd:has(> [data-long]) { --as: calc(var(--fs) * 0.78); }
-  .quiz-first .quiz-swipe [data-quiz-row] > dd > [data-a]:not([data-many]) { font-size: var(--as); font-weight: 840; line-height: 1.3; letter-spacing: -0.064em; }
-  .quiz-first .quiz-swipe [data-quiz-row] > dd > [data-a][data-long] { letter-spacing: -0.05em; }
-  .quiz-first .quiz-swipe dt > span:first-child { grid-area: name; margin: clamp(1px, 1.1svh, 11px) 6px clamp(4px, 0.8svh, 6px) clamp(13px, 5.1vw, 20px); padding: 0; border-radius: 0; background: none; line-height: 1.4; text-wrap: balance; }
-  .quiz-first .quiz-swipe dt > span:first-child::after { content: ''; display: inline-block; width: 13px; height: 13px; margin-left: 1px; vertical-align: -0.12em; background: #42463f; opacity: 0.72; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
-  .quiz-first .quiz-swipe dt :is([data-t], [data-s]:not([hidden])) { margin: 0 3px 0 0; color: #42463f; font-size: clamp(14px, 4vw, 15.5px); font-weight: 600; line-height: 1.4; letter-spacing: -0.045em; }
-  /* 며칠 전 문제에 적는 날짜는 이름 아래 줄에 둔다 */
-  .quiz-first .quiz-swipe dt [data-s]:not([hidden]) { display: inline; color: #6a665a; font-weight: 520; }
-  .quiz-first .quiz-swipe dt [data-s]:not([hidden])::before { content: '\a'; white-space: pre; }
-  .quiz-first .quiz-swipe [data-pic] { grid-area: pic; display: block; place-self: center; width: var(--art); max-width: 94%; aspect-ratio: 1; rotate: var(--tilt); }
-  .quiz-first .quiz-swipe dt > [data-q]:not([hidden]) { display: none; }
-  /* 답이 여러 개인 퀴즈: 이어 적고, 누른 답 하나만 복사한다 */
-  .quiz-first .quiz-swipe [data-a][data-many] { display: flex; flex-wrap: wrap; gap: 0 16px; margin: 0; font-size: calc(var(--fs) * 0.8); font-weight: 780; letter-spacing: -0.05em; }
-  .quiz-first .quiz-swipe [data-one][data-one] { flex: none; min-height: clamp(30px, 4.6svh, 40px); padding: 0; font-size: 1em !important; letter-spacing: inherit; }
-  .quiz-first .quiz-swipe [data-one][data-one]:not([data-copied])::before, .quiz-swipe [data-one][data-one]::after { display: none; }
-  .quiz-first .quiz-swipe [data-one][data-copied]::before { left: -13px; }
-
-  /* 토스의 오후 자리: 오전 정답만 있을 때 아래 칸을 비워 둔다. 오후 정답이 오면 놓이는 둘째 티켓과 자리·크기가 같다 */
-  .quiz-swipe > [data-next] > .quiz-next { --stub: clamp(84px, 27.5vw, 108px); --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); position: relative; flex: 1; display: grid; grid-template: '. pic' 1fr 'name pic' auto 'when pic' auto '. pic' 1fr / minmax(0, 1fr) var(--stub); row-gap: clamp(4px, 1vh, 9px); margin: clamp(9px, 1.65svh, 14px) 0 0; border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 33%, var(--paper)) var(--cut), color-mix(in srgb, var(--mark) 58%, var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; color: #405873; letter-spacing: -0.045em; }
-  .quiz-next::before { content: ''; position: absolute; top: calc(var(--notch) + 3px); bottom: calc(var(--notch) + 3px); left: var(--cut); width: 1px; background: repeating-linear-gradient(#22231f52 0 4px, transparent 4px 8px); }
-  .quiz-next > :is(b, span) { margin-left: clamp(13px, 5.1vw, 20px); white-space: nowrap; }
-  .quiz-next > b { grid-area: name; color: #324b65; font-size: clamp(16px, 4.9vw, 19px); font-weight: 780; line-height: 1.45; }
-  .quiz-next > span { grid-area: when; font-size: clamp(14px, 4.1vw, 16px); font-weight: 520; line-height: 1.5; }
-  .quiz-next > svg { grid-area: pic; place-self: center; width: min(23vw, 12.6svh); max-width: 94%; }
-
-  /* 정답이 하나뿐인 앱: 그림을 위로 올린 큰 티켓 */
-  @media (height >= 640px) {
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child { --face: 62%; --tail: 92%; --tilt: -4deg; --cut: 46%; --art: min(47vw, 23svh); grid-template: 'pic' var(--cut) '.' 1fr 'answer' auto 'name' auto 'ask' auto '.' 1fr / minmax(0, 1fr) !important; background: linear-gradient(color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut)); mask: radial-gradient(circle at 0 var(--cut), transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--cut), transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat; text-align: center; }
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child::before { top: var(--cut); right: calc(var(--notch) + 3px); bottom: auto; left: calc(var(--notch) + 3px); width: auto; height: 1px; background: repeating-linear-gradient(90deg, #22231f52 0 4px, transparent 4px 8px); }
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child > dd { padding: 0 20px; }
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child > dd:not(:has(> :is([data-many], [data-long]))) { --as: clamp(27px, min(9.2vw, 4.6svh), 36px); }
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child > dd > [data-many] { justify-content: center; }
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child dt > span:first-child { margin: clamp(5px, 1.4svh, 14px) 20px 0; }
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child dt [data-t] { font-size: 16.5px; }
-    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child dt > [data-q]:not([hidden]) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin: clamp(5px, 1.4svh, 13px) 22px 0; color: #575348; font-size: 14.5px; line-height: 1.55; letter-spacing: -0.035em; text-wrap: balance; }
-    .quiz-first .quiz-swipe [data-q] > [data-lead-in] { font-size: 0; line-height: 0; }
-    .quiz-first .quiz-swipe [data-q] > [data-lead-in]::before { content: '… '; font-size: 14.5px; }
-  }
-
-  /* 넷 이상이면 남은 개수를 적어 앱별 화면으로 잇는다. 셋 이하면 낭독기에만 읽어 준다 */
-  .quiz-swipe > .quiz-app > .quiz-more { position: absolute; display: block; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .quiz-swipe > .quiz-app:has(> dl[data-pages]) > .quiz-more { position: static; flex: none; display: flex; align-items: center; justify-content: center; gap: 2px; width: auto; height: 44px; clip-path: none; color: var(--color-slate-600); font-size: 14.5px; font-weight: 620; letter-spacing: -0.04em; }
-
-  /* 아직 정답이 없는 앱 */
-  .quiz-swipe > [data-empty] > .quiz-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: 16px; border-radius: 19px; background: color-mix(in srgb, var(--mark) 34%, var(--paper)); color: #42463f; font-size: 16px; font-weight: 640; letter-spacing: -0.045em; }
-  .quiz-empty > svg { overflow: visible; width: min(34vw, 17svh); height: min(34vw, 17svh); }
-
-  /* 그 밖의 퀴즈: 첫 화면(티켓 · 앱 그림) 바로 아래에 한 줄로 접어 두고, 누르면 아래로 이어 편다 (옆으로 넘기면 문제가 적은 장이 비어 보인다) */
-  .quiz-swipe ~ .quiz-app { order: 1; margin: 6px 14px 0; }
-  .quiz-swipe ~ .quiz-app > h2 { min-height: 52px; }
-  .quiz-swipe ~ .quiz-app:has([aria-expanded='false']) { border-bottom: 1px solid var(--color-slate-200); }
-  [data-rest-fold] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; width: 100%; padding-right: 4px; color: var(--color-slate-500); }
-  [data-rest-fold] > svg { width: 20px; height: 20px; }
-  [data-rest-fold][aria-expanded='true'] > svg { rotate: 180deg; }
-  @media (scripting: enabled) { .quiz-app:has(> h2 > [data-rest-fold][aria-expanded='false']) > dl { display: none; } }
-  @media (scripting: none) { [data-rest-fold] { display: none; } }
   #quiz-none:not([hidden]) { min-height: 80px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .quiz-app [data-quiz-row] { position: relative; display: grid; grid-template: 'name' auto 'answer' auto 'ask' auto / minmax(0, 1fr); align-content: center; align-items: center; column-gap: 8px; min-height: 84px; padding: 15px 12px 15px 17px; border: 0; }
   .quiz-app [data-quiz-row] :is(dt, dd) { display: contents; }
@@ -156,8 +77,8 @@
   .quiz-app dd:has([data-many]) > [data-quiz-copy] { display: none; }
   .quiz-app [data-quiz-row]:has([data-many]) { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'name' 'answer' 'ask'; }
 
-  /* 세 문제가 넘으면: 전체 화면은 첫 장만 보이고 「모두 보기」로 앱 화면에 잇는다. 앱별 화면 · 지난 정답은 세 문제씩 옆으로 넘긴다 — 다음 장의 가장자리가 보이게 둔다 (scripts/quiz-split.ts 의 pagesOf) */
-  .quiz-app [data-quiz-row]:not([data-page]), .quiz-swipe [data-quiz-row]:not([data-page='1']) { display: none; }
+  /* 세 문제가 넘으면 앱별 화면 · 지난 정답은 세 문제씩 옆으로 넘긴다 — 다음 장의 가장자리가 보이게 둔다 (scripts/quiz-split.ts 의 pagesOf) */
+  .quiz-app [data-quiz-row]:not([data-page]) { display: none; }
   .quiz-app[data-slide] [data-quiz-row][data-first]::before, .quiz-app[data-slide] [data-quiz-row][data-first]::after { display: none; }
   .quiz-app[data-slide] dl[data-pages] { display: grid; grid-auto-rows: minmax(44px, auto); grid-auto-columns: calc(100% - 24px); column-gap: 10px; margin: 0 -14px; padding: 0 14px 3px; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 14px; scrollbar-width: none; border-radius: 0; background: none; box-shadow: none; }
   .quiz-app[data-slide] dl[data-pages]::before { display: none !important; }

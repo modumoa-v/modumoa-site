@@ -1,0 +1,143 @@
+/**
+ * 폰 「오늘의 퀴즈 정답」의 티켓 — 자료를 앱별 차례로 다듬고 글(HTML)로 만든다.
+ * 빌드할 때(components/QuizPhone.astro)와 브라우저에서 새 정답을 합치거나 찾을 때(scripts/quiz-phone.ts) 같이 쓰므로 이벤트 자료나 astro 모듈을 불러오지 않는다.
+ * 모양은 styles/phone/quiz-phone.css
+ */
+import { REST, dayOfOld, fullRow, groupApptech, groupRows, monthDay, noteOf, todayOnly, type QuizSlot } from './apptech';
+import { PM_ART } from './quizArt';
+import { quizPic } from './quizPic';
+
+export interface PhoneQuiz {
+  /** 어느 앱의 문제인지 (apptech.ts 의 key) */
+  app: string;
+  title: string;
+  answer: string;
+  question: string;
+  /** 며칠 전부터 있던 문제면 그 날짜 */
+  since: string;
+  /** 찾은 결과에 적는 앱과 날짜 */
+  where?: string;
+  pic: string;
+}
+export interface PhoneGroup {
+  key: string;
+  label: string;
+  rows: PhoneQuiz[];
+}
+/** 앱 고르는 줄에 적는 이름. 다섯째 칸은 어느 앱에도 안 맞는 퀴즈다 */
+export const REST_NAME = '기타';
+
+/** 날짜가 적힌 메모(「12월 21일 공개 · 진행 중」 「12월 24일에 나온 문제」)에서 며칠 전 문제인지. 오늘 것이면 0 */
+function daysAgo(q: QuizSlot, date: string): number {
+  const m = /^(\d+)월 (\d+)일/.exec((q.note ?? '').trim());
+  if (!m || !date) return 0;
+  const at = (y: number) => Date.UTC(y, Number(m[1]) - 1, Number(m[2]));
+  const now = Date.parse(date);
+  const year = Number(date.slice(0, 4));
+  const then = at(year) > now + 86400_000 ? at(year - 1) : at(year); // 1월에 보는 12월 문제
+  return Math.max(0, Math.round((now - then) / 86400_000));
+}
+const sinceOf = (q: QuizSlot, date: string) => {
+  const day = dayOfOld(q);
+  if (day) return `${day} 문제`;
+  return daysAgo(q, date) ? `${/^\d+월 \d+일/.exec(noteOf(q, date))?.[0] ?? ''}부터` : '';
+};
+
+/** 앱마다 보여 줄 줄. 캐시워크는 며칠 전 문제도 앱에 그대로 있으므로 오늘 나온 것을 앞에 두고 최근 날짜부터 잇는다. 다른 앱은 오늘 것만 */
+export function phoneGroups(items: QuizSlot[], date: string): PhoneGroup[] {
+  const { apps, rest } = groupApptech(items);
+  const make = (app: string, slots: QuizSlot[], rows: { title: string; answer: string; question: string }[]): PhoneQuiz[] =>
+    rows.map((r, i) => ({
+      app,
+      title: r.title.replace(/^돈버는퀴즈 — /, '').replace(' — ', ' '),
+      answer: r.answer,
+      question: r.question,
+      since: sinceOf(slots[i], date),
+      pic: quizPic(r.title, r.answer, i),
+    }));
+  return [
+    ...apps.map((a) => {
+      const slots = a.key === 'cashwalk' ? [...a.slots].sort((x, y) => daysAgo(x, date) - daysAgo(y, date)) : todayOnly(a.slots);
+      return { key: a.key, label: a.label, rows: make(a.key, slots, groupRows(a.label, slots.map((q) => fullRow(q, date, a.label))).rows) };
+    }),
+    { key: REST.key, label: REST_NAME, rows: make(REST.key, rest, rest.map((q) => fullRow(q, date))) },
+  ];
+}
+
+const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2h-8A2.5 2.5 0 0 0 3 5.5v8a2 2 0 0 0 2 2h.5"/></svg>';
+/** 복사 그림이 혼자 다음 줄로 떨어지지 않게 마지막 낱말(길면 끝 글자)에 붙인다 */
+function answerHtml(answer: string): string {
+  const cut = answer.length - (/\S{1,8}$/.exec(answer)?.[0].length ?? 1);
+  const at = cut > 0 && /\S/.test(answer[cut - 1]) ? answer.length - 1 : cut;
+  const size = answer.length > 26 ? 2 : answer.length > 15 ? 1 : 0;
+  return `<button type="button" class="qp-a" data-qp-copy data-size="${size}" data-label="정답 복사" aria-label="${esc(answer)} 복사">${esc(answer.slice(0, at))}<span>${esc(answer.slice(at))}${COPY}</span></button>`;
+}
+/** 답이 여러 개인 문제는 낱말마다 따로 복사한다 */
+export const partsOf = (answer: string) => answer.split(', ').map((v) => v.trim()).filter(Boolean);
+const manyHtml = (parts: string[]) =>
+  `<div class="qp-many" data-size="${parts.join(', ').length > 26 ? 2 : 1}">${parts.map((v) => `<button type="button" data-qp-one data-label="정답 복사" aria-label="${esc(v)} 복사">${esc(v)}</button>`).join('')}</div>`;
+
+/** 티켓 한 장. local: 화면에 이미 들어 있는 그림인지 (아니면 모아 둔 파일에서 부른다) */
+export function ticketHtml(r: PhoneQuiz, at: number, all: number, local: (pic: string) => boolean): string {
+  const parts = partsOf(r.answer);
+  const day = r.where ?? r.since;
+  const pic = `<svg viewBox="0 0 64 64" aria-hidden="true"><use href="${local(r.pic) ? '' : '/quiz-pics.svg'}#g-${r.pic}"/></svg>`;
+  // 한 장에 넷(낮은 폰은 셋)씩 놓을 때 마지막 장에 놓이는지
+  const last = (per: number) => Math.floor(at / per) === Math.floor((all - 1) / per);
+  return (
+    `<div class="qp-t" data-app="${r.app}"${last(4) ? ' data-end4' : ''}${last(3) ? ' data-end3' : ''}>` +
+    `<div class="qp-c">${parts.length > 1 ? manyHtml(parts) : answerHtml(r.answer)}<p class="qp-n"${parts.length > 1 || r.where ? ' data-line' : ''}><span>${esc(r.title)}</span>${day ? ` <i>${esc(day)}</i>` : ''}</p></div>` +
+    (r.question
+      ? `<button type="button" class="qp-s" data-qp-ask data-label="문제 보기" aria-expanded="false">${pic}<b>문제 보기</b></button><p class="qp-q" hidden>${esc(r.question)}</p>`
+      : `<div class="qp-s">${pic}</div>`) +
+    '</div>'
+  );
+}
+const ARROW = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+/** 앱 하나의 티켓 묶음. 넷이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다. 셋 이하는 석 장 크기로 두고 남는 자리는 비운다 */
+export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean, next = ''): string {
+  const n = g.rows.length;
+  const body = n
+    ? g.rows.map((r, i) => ticketHtml(r, i, n, local)).join('') + next
+    : g.key === 'find'
+      ? '<p class="qp-none">찾는 문제가 없습니다</p>'
+      : `<p class="qp-none"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#qa-${g.key}"/></svg>아직 올라오지 않았습니다</p>`;
+  const few = g.key !== 'find' && n <= 3;
+  return (
+    `<section class="qp-app" data-app="${g.key}" aria-label="${esc(g.label)} 정답"${few ? ' data-few' : ''}${n > 4 ? ' data-more4' : ''}${n > 3 && !few ? ' data-more3' : ''}><div class="qp-grid">${body}</div>` +
+    (n > 3 ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–4 / ${n}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '') +
+    '</section>'
+  );
+}
+/** 토스 오후 정답이 놓일 자리: 오전 정답만 있을 때 비워 두고 언제쯤 올라오는지 적는다 */
+export const nextHtml = (text: string) =>
+  `<div class="qp-t qp-next" data-app="toss" data-end4 data-end3><div class="qp-c"><b>두근두근 1등 찍기 (오후)</b><p class="qp-n"><span data-pm>${esc(text)}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
+
+const flat = (v: string) => v.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+/** 찾는 낱말. 빈칸 자리(「OOO」 「ㅇㅇ」)는 찾는 말이 아니다 */
+export const wordsOf = (v: string) => v.split(/\s+/).map(flat).filter((w) => w && !(w.length > 1 && /^[oㅇ0]+$/.test(w)));
+/** 앱과 날짜를 가리지 않고 찾는다. 문제를 통째로 붙여 넣어도 되게, 낱말이 다 맞는 것이 없으면 많이 겹치는 것을 보여 준다 (scripts/quiz-find.ts 와 같은 규칙) */
+export function findQuiz(text: string, days: { name: string; groups: PhoneGroup[] }[]): PhoneQuiz[] {
+  const ask = wordsOf(text);
+  const seen = new Set<string>();
+  const hits: { row: PhoneQuiz; score: number }[] = [];
+  for (const d of days)
+    for (const g of d.groups)
+      for (const r of g.rows) {
+        const all = flat(`${r.title} ${r.question} ${r.answer} ${g.key === REST.key ? '' : g.label}`);
+        const hit = ask.filter((w) => all.includes(w)).length;
+        const id = `${flat(r.title)}=${flat(r.answer)}`;
+        if (!hit || seen.has(id)) continue;
+        seen.add(id);
+        const day = r.since || d.name;
+        hits.push({ row: { ...r, where: g.key === REST.key ? day : `${g.label} ${day}` }, score: hit / ask.length });
+      }
+  const exact = hits.filter((h) => h.score === 1);
+  return (exact.length || ask.length < 3 ? exact : hits.filter((h) => h.score >= 0.5).sort((a, b) => b.score - a.score)).map((h) => h.row);
+}
+/** 「어제」 「12월 24일」 */
+export const dayName = (date: string, today: string) => {
+  const gap = Math.round((Date.parse(today) - Date.parse(date)) / 86400_000);
+  return gap <= 0 ? '오늘' : gap === 1 ? '어제' : monthDay(date);
+};
