@@ -199,7 +199,7 @@ const jsonLd = [
           order.forEach(function (li, i) { if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null); });
           document.getElementById('cards-none').hidden = left.length > 0;
           picks.forEach(function (b) { b.setAttribute('aria-pressed', String(own.indexOf(b.dataset.own) >= 0)); });
-          box.querySelector('[data-own-now]').textContent = (own.length > 1 ? own.length + '곳 빼고 ' : own.length ? own[0].replace(/카드$/, '') + ' 빼고 ' : '전체 ') + left.length + '장';
+          box.querySelector('[data-own-now]').textContent = own.length ? left.length + '장 남음' : '전체 ' + left.length + '장';
         };
         var fold = function (on) { open.setAttribute('aria-expanded', String(on)); };
         draw();
