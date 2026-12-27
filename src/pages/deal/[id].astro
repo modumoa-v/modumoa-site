@@ -19,7 +19,7 @@ import {
   formatDateLong,
   formatDateShort,
   isClosed,
-  isIndexable,
+  isForGoogle, isIndexable,
   parseHint,
   similarItems,
   LEVELS,
@@ -122,6 +122,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
   ogDescription={share.description}
   ogImage={dealOg(item)}
   noindex={!isIndexable(item)}
+  noGoogle={!isForGoogle(item)}
   jsonLd={jsonLd}
 >
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">

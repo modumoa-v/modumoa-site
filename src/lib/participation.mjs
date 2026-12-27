@@ -114,5 +114,8 @@ export function answerOf(hint) {
   return NOT_ANSWER.test(answer) ? '' : answer;
 }
 
+/** 구글에 올릴 만큼 우리 내용이 있는 상세 — 정답이 있거나 참여 설명이 60자 이상. 나머지는 구글 검색에서만 뺀다 (events.ts · astro.config.mjs 가 같이 쓴다) @param {string} hint */
+export const hasSubstance = (hint) => answerOf(hint) !== '' || String(hint || '').length >= 60;
+
 /** 주최사가 AI·자동화 참여를 금지한 것 — 참여 방법 문구에 적혀 있다 @param {Item} it */
 export const bansAutomation = (it) => /(AI|자동화|매크로|자동 ?프로그램)[^·]{0,12}금지/i.test(String(it.hint || ''));
