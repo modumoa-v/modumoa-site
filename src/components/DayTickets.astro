@@ -197,14 +197,24 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
       var b = e.target.closest('.dt-save');
       if (b && b.getAttribute('aria-pressed') !== 'true') b.firstElementChild.animate([{ scale: 1 }, { scale: 0.8, offset: 0.25 }, { scale: 1.18, offset: 0.6 }, { scale: 1 }], { duration: 340, easing: 'ease-out' });
     });
-    var wait = 0;
+    var wait = 0, movedAt = -1e9;
     pages.addEventListener('scroll', function () {
+      movedAt = performance.now();
       cancelAnimationFrame(wait);
       wait = requestAnimationFrame(follow);
     }, { passive: true });
     picks.addEventListener('click', function (e) {
       var i = shown().map(btnOf).indexOf(e.target.closest('button'));
-      if (i >= 0) pages.scrollTo({ left: i * pages.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      if (i < 0) return;
+      // 밀던 힘이 남아 있으면 끊는다. 그대로 두면 옮기려는 자리와 서로 당겨 덜덜거린다
+      if (performance.now() - movedAt < 400) {
+        var x = pages.scrollLeft;
+        pages.style.display = 'none';
+        void pages.offsetWidth;
+        pages.style.display = '';
+        pages.scrollTo({ left: x, behavior: 'instant' });
+      }
+      pages.scrollTo({ left: i * pages.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     });
   })();
 </script>

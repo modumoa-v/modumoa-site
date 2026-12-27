@@ -73,15 +73,27 @@ if (root && nav && base) {
     // 다른 화면에 다녀오면 보던 앱이 그대로 있게 적어 둔다
     history.replaceState({ ...history.state, quizApp: now.app }, '');
   };
+  let movedAt = -Infinity;
+  /** 밀던 힘이 남아 있으면 끊는다. 그대로 두면 옮기려는 자리와 서로 당겨 덜덜거리거나 옆 앱에 멈춘다 */
+  const halt = () => {
+    if (performance.now() - movedAt > 400) return;
+    const x = strip.scrollLeft;
+    const at = document.activeElement as HTMLElement | null;
+    strip.style.display = 'none';
+    void strip.offsetWidth;
+    strip.style.display = '';
+    strip.scrollTo({ left: x, behavior: 'instant' });
+    if (at && strip.contains(at)) at.focus({ preventScroll: true });
+  };
   const go = (app: string, page: number, smooth = false) => {
     const s = sections().find((el) => el.dataset.app === app);
     if (!s) return;
+    halt();
     strip.scrollTo({ left: s.offsetLeft + Math.min(page, pagesOf(s) - 1) * step(), behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
     if (!smooth) follow();
   };
   let wait = 0;
   let settle = 0;
-  let movedAt = -Infinity;
   strip.addEventListener('scroll', () => {
     movedAt = performance.now();
     cancelAnimationFrame(wait);

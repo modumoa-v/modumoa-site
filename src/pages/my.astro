@@ -165,7 +165,20 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           const calm = matchMedia('(prefers-reduced-motion: reduce)');
           /** 단추로 넘기는 동안의 도착 자리. 지나가는 장을 고른 것으로 치지 않는다 */
           let going = null;
+          let movedAt = -1e9;
+          /** 밀던 힘이 남아 있으면 끊는다. 그대로 두면 옮기려는 자리와 서로 당겨 덜덜거린다 */
+          const halt = () => {
+            if (performance.now() - movedAt > 400) return;
+            const x = pair.scrollLeft;
+            const at = document.activeElement;
+            pair.style.display = 'none';
+            void pair.offsetWidth;
+            pair.style.display = '';
+            pair.scrollTo({ left: x, behavior: 'instant' });
+            if (at && pair.contains(at)) at.focus({ preventScroll: true });
+          };
           const slide = (p, at, smooth) => {
+            halt();
             const left = placeOf(p, at);
             going = smooth && !calm.matches && Math.abs(left - pair.scrollLeft) > 1 ? left : null;
             pair.scrollTo({ left, behavior: going === null ? 'instant' : 'smooth' });
@@ -230,6 +243,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           const address = () => history.replaceState(history.state, '', tab === 'done' ? '#done' : location.pathname + location.search);
           let wait = 0;
           pair.addEventListener('scroll', () => {
+            movedAt = performance.now();
             cancelAnimationFrame(wait);
             wait = requestAnimationFrame(() => {
               if (!phone.matches) return;
