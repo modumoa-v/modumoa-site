@@ -1,16 +1,15 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import IndexPics, { type PicName } from '../components/IndexPics.astro';
+import EventCard from '../components/EventCard.astro';
+import PrizePics from '../components/PrizePics.astro';
 import '../styles/pc/index.css';
-import '../styles/phone/lists.css';
-import { SITE } from '../lib/site';
+import '../styles/phone/my.css';
+import { homePicks } from '../lib/picks';
 
-const LINKS: { href: string; name: string; pic: PicName }[] = [
-  { href: '/events/today/', name: '오늘 마감', pic: 'clock' },
-  { href: '/events/quiz/', name: '퀴즈 정답', pic: 'quiz' },
-  { href: '/daily/', name: '오늘의 정리', pic: 'news' },
-  { href: '/guides/', name: '혜택 가이드', pic: 'survey' },
-];
+/** 지워진 이벤트를 누르고 온 사람에게 홈으로 가는 단추와 이벤트 세 건을 보여 준다 */
+const picks = homePicks().slice(0, 3).map((p) => p.item);
+/** 찢어진 티켓에 적힌 404 */
+const ART = '<g stroke="#232320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><g fill="none"><path d="M33 56 20 45M43 43l-4-16M23 71l-15-3"/><path d="m441 173 13 10m-25 2 4 15m17-43 16 2"/></g><path d="M70 16c1.8 10 5.7 14.3 15 16-9.3 1.9-13.2 6.1-15 16-1.8-9.9-5.7-14.1-15-16 9.3-1.7 13.2-6 15-16Z" fill="#99e5c3"/><path d="M450 34c1.6 9.1 5.3 12.9 14 14.5-8.7 1.7-12.4 5.6-14 14.5-1.7-8.9-5.3-12.8-14-14.5 8.7-1.6 12.3-5.4 14-14.5Z" fill="#ffdb70"/><path d="M48 164c1.6 8.4 4.9 12 13 13.5-8.1 1.6-11.4 5.1-13 13.5-1.5-8.4-4.9-11.9-13-13.5 8.1-1.5 11.5-5.1 13-13.5Z" fill="#cdbdff"/><circle cx="28" cy="126" r="5" fill="#ffb999"/><circle cx="468" cy="104" r="5" fill="#99e5c3"/><path d="m392 22 8-10 8 7-8 10Z" fill="#a9cbff"/><path d="m347 191 12 5-4 11-12-5Z" fill="#ffb999"/><g transform="rotate(-5 212 110)"><path d="M70 43H357l-8 15 11 11-12 14 10 12-10 13 12 14-11 13 10 13-11 13 9 15H70a12 12 0 0 1-12-12v-35a18 18 0 0 0 0-36V55a12 12 0 0 1 12-12Z" fill="#232320" transform="translate(3 6)"/><path d="M70 43H357l-8 15 11 11-12 14 10 12-10 13 12 14-11 13 10 13-11 13 9 15H70a12 12 0 0 1-12-12v-35a18 18 0 0 0 0-36V55a12 12 0 0 1 12-12Z" fill="#ffdb70"/><path d="M83 55H335M83 164H335" stroke-width="1.8" stroke-dasharray="5 6" fill="none"/><path d="M83 65v10m0 70v9" stroke-width="2" fill="none"/><circle cx="76" cy="57" r="3" fill="#fffefa" stroke-width="1.8"/><circle cx="76" cy="162" r="3" fill="#fffefa" stroke-width="1.8"/><g fill="#232320" stroke="#232320" stroke-width="2.8" transform="translate(2.8 3.2)"><path fill-rule="evenodd" d="M132 67h26v51h11v19h-11v16h-23v-16H94v-18Zm3 25-20 26h20Z"/><path fill-rule="evenodd" d="M211 65c-24 0-37 17-37 45s13 45 37 45 37-17 37-45-13-45-37-45Zm0 21c9 0 13 8 13 24s-4 24-13 24-13-8-13-24 4-24 13-24Z"/><path fill-rule="evenodd" d="M291 67h26v51h11v19h-11v16h-23v-16h-41v-18Zm3 25-20 26h20Z"/></g><g fill="#e74724" stroke="#232320" stroke-width="2.6"><path fill-rule="evenodd" d="M132 67h26v51h11v19h-11v16h-23v-16H94v-18Zm3 25-20 26h20Z"/><path fill-rule="evenodd" d="M211 65c-24 0-37 17-37 45s13 45 37 45 37-17 37-45-13-45-37-45Zm0 21c9 0 13 8 13 24s-4 24-13 24-13-8-13-24 4-24 13-24Z"/><path fill-rule="evenodd" d="M291 67h26v51h11v19h-11v16h-23v-16h-41v-18Zm3 25-20 26h20Z"/></g><g stroke="#ffb999" stroke-width="3" fill="none"><path d="m116 100 19-26h10"/><path d="M185 95q5-22 26-22"/><path d="m275 100 19-26h10"/></g></g><g transform="rotate(11 403 111)"><path d="M378 46h42a12 12 0 0 1 12 12v36a18 18 0 0 0 0 36v37a12 12 0 0 1-12 12h-42l-9-15 11-13-10-13 11-13-12-14 10-13-10-12 12-14-11-11Z" fill="#232320" transform="translate(3 6)"/><path d="M378 46h42a12 12 0 0 1 12 12v36a18 18 0 0 0 0 36v37a12 12 0 0 1-12 12h-42l-9-15 11-13-10-13 11-13-12-14 10-13-10-12 12-14-11-11Z" fill="#cdbdff"/><path d="M389 57v111" stroke-dasharray="4 6" stroke-width="1.8" fill="none"/><path d="M403 62h14m-14 5h14m-14 7h14m-14 4h14m-14 6h14m-14 8h9m-9 4h8m-8 6h6m-6 5h5m-5 7h5m-5 4h6m-6 7h8m-8 4h9m-9 7h14m-14 5h14m-14 7h14m-14 4h14m-14 7h14" fill="none" stroke-width="2.5"/><path d="M403 70h14m-14 18h11m-11 51h14m-14 16h14" stroke-width="1.2"/></g></g>';
 ---
 
 <BaseLayout
@@ -20,23 +19,31 @@ const LINKS: { href: string; name: string; pic: PicName }[] = [
   tab="deals"
   noindex={true}
 >
-  <div class="index-lost mx-auto flex max-w-xl flex-col items-center px-4 py-20 text-center sm:px-6">
-    <p class="text-6xl font-extrabold tracking-tight text-emerald-600">404</p>
-    <h1 class="mt-4 text-2xl font-extrabold tracking-tight text-slate-900">페이지를 찾을 수 없습니다</h1>
-    <p class="mt-2 text-[15px] leading-relaxed text-slate-600">
-      주소가 바뀌었거나, 마감일이 지나 목록에서 제외된 이벤트일 수 있습니다.<br class="max-sm:hidden" />
-      <span class="max-sm:hidden">{SITE.name} 홈에서 진행 중인 혜택·이벤트를 확인해 보세요.</span>
-    </p>
-    <a href="/" class="index-main mt-6 inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-emerald-700">
-      혜택·이벤트 목록 보기 <span aria-hidden="true">→</span>
-    </a>
-    <ul class="index-ways mt-6 flex flex-wrap justify-center gap-2 text-sm">
-      {
-        LINKS.map((l) => (
-          <li><a href={l.href} class="rounded-full border border-slate-200 bg-white px-3.5 py-1.5 font-semibold text-slate-600"><svg class="index-pic" aria-hidden="true"><use href={`#index-${l.pic}`} /></svg>{l.name}<svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg></a></li>
-        ))
-      }
-    </ul>
-    <IndexPics names={LINKS.map((l) => l.pic)} />
+  <div class="page-content mx-auto max-w-site px-4 sm:px-6">
+    <PrizePics items={[...picks, { reward: '' }]} />
+    <div class="lost">
+      <svg class="lost-art" viewBox="0 0 490 222" role="img" aria-label="404" set:html={ART} />
+      <h1>없어진 페이지예요</h1>
+      <a href="/" class="lost-home">홈으로 가기 <span aria-hidden="true">→</span></a>
+    </div>
+    <section class="index-none" aria-labelledby="lost-heading" data-track-section="not-found">
+      <h2 id="lost-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900">이건 어떠세요?</h2>
+      <div class="mt-4 grid max-sm:gap-1.5">{picks.map((it) => <EventCard item={it} />)}</div>
+    </section>
   </div>
 </BaseLayout>
+
+<style>
+  .lost { display: flex; flex-direction: column; align-items: center; padding-top: 34px; }
+  .lost-art { width: 490px; aspect-ratio: 490 / 222; }
+  .lost h1 { margin-top: 16px; color: var(--color-slate-900); font-size: 26px; font-weight: 800; line-height: 1.3; letter-spacing: -0.045em; }
+  .lost-home { display: flex; align-items: center; justify-content: center; gap: 8px; min-width: 200px; min-height: 52px; margin-top: 18px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
+  @media (width < 640px) {
+    .lost { padding-top: 22px; }
+    .lost-art { width: min(100%, clamp(200px, 40svh, 338px)); }
+    .lost h1 { margin-top: 12px; font-size: 21px; }
+    .lost-home { width: 100%; min-height: 48px; margin-top: 14px; border-radius: 12px; font-size: 16px; }
+  }
+  /* 회사 모드에서는 그림 없이 글자만 */
+  :global(html[data-office]) .lost-art { display: none; }
+</style>

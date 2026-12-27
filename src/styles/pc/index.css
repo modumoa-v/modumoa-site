@@ -179,15 +179,8 @@
   .index-care .index-subs { margin-top: 8px; }
   .index-subs > .index-btn { display: flex; justify-content: space-between; min-height: 58px; padding: 0 4px 0 0; border: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; font-size: 16px; transition: none; }
   .index-subs > .index-btn:hover { background: none; color: var(--brand); }
-  :is(.index-subs, .index-ways) a:hover .index-go { color: var(--brand); transform: translateX(3px); }
+  .index-subs a:hover .index-go { color: var(--brand); transform: translateX(3px); }
 
-  /* 404 */
-  .index-lost > p:first-child { color: var(--brand); font-weight: 900; letter-spacing: -0.05em; }
-  .index-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; width: 100%; margin-top: 40px; }
-  .index-ways > li:nth-child(-n + 2) { border-top: 2px solid var(--color-slate-900); }
-  .index-ways a { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 700; letter-spacing: -0.032em; }
-  .index-ways a:hover { color: var(--brand); }
-  .index-ways .index-go { margin-left: auto; }
 }
 @media (640px <= width <= 1160px) {
   .index-cols, .index-calc { column-gap: 32px; }

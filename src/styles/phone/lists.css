@@ -1,5 +1,5 @@
 /*
- * 폰의 목록 화면 — 이벤트 모아보기 · 모음 · 전체 이벤트 · 가이드 목록 · 404
+ * 폰의 목록 화면 — 이벤트 모아보기 · 모음 · 전체 이벤트 · 가이드 목록
  * 맨 위의 두 묶음(.tk 티켓 한 줄, data-folds 접는 칸)은 찜·완료(my.css)와 안내 문서(doc.css)도 함께 쓴다.
  */
 @media (width < 640px) {
@@ -108,16 +108,6 @@
   .index-guides .index-no { display: none; }
   .index-guides .index-row > span { font-size: 17px; font-weight: 700; letter-spacing: -0.045em; text-wrap: balance; }
 
-  /* 404: 제목은 다른 화면의 제목 줄과 같은 자리에 */
-  main:has(.index-lost)::before { content: ''; position: absolute; inset: 0 0 auto; height: 50px; border-bottom: 1px solid var(--color-slate-200); background: var(--paper); }
-  .index-lost { position: relative; align-items: stretch; padding: 63px 14px 0; }
-  .index-lost > h1 { position: absolute; top: 0; left: 14px; margin: 0; font-size: 20px; font-weight: 800; line-height: 50px; letter-spacing: -0.05em; }
-  .index-lost > p:first-child { padding: 18px 16px 0; border-radius: 16px 16px 0 0; background: var(--paper); color: var(--brand); font-size: 34px; line-height: 1.2; }
-  .index-lost > h1 + p { margin: 0; padding: 4px 16px 18px; border-radius: 0 0 16px 16px; background: var(--paper); font-size: 15px; line-height: 1.5; text-wrap: balance; }
-  .index-lost > .index-main { justify-content: center; min-height: 48px; margin-top: 10px; border-radius: 12px; background: var(--brand); box-shadow: none; font-size: 16px; }
-  .index-ways { display: block; margin-top: 13px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
-  .index-ways > li + li { border-top: 1px solid var(--color-slate-200); }
-  .index-ways a { display: flex; align-items: center; min-height: 52px; padding: 0; border: 0; background: var(--go) right -3px center / 20px no-repeat; color: var(--color-slate-900); font-size: 16px; font-weight: 600; letter-spacing: -0.035em; }
 }
 @media (width < 350px) {
   #hub-narrow > * { padding: 0 3px; font-size: 14px; }
