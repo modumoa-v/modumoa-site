@@ -69,17 +69,18 @@ export function phoneGroups(items: QuizSlot[], date: string): PhoneGroup[] {
 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2h-8A2.5 2.5 0 0 0 3 5.5v8a2 2 0 0 0 2 2h.5"/></svg>';
+/** 정답은 모두 같은 크기로 적고, 아주 긴 것만 줄인다 */
+const longOf = (v: string) => (v.length > 26 ? ' data-long' : '');
 /** 복사 그림이 혼자 다음 줄로 떨어지지 않게 마지막 낱말(길면 끝 글자)에 붙인다 */
 function answerHtml(answer: string): string {
   const cut = answer.length - (/\S{1,8}$/u.exec(answer)?.[0].length ?? 1);
   const at = cut > 0 && /\S/.test(answer[cut - 1]) ? answer.length - [...answer].at(-1)!.length : cut;
-  const size = answer.length > 26 ? 2 : answer.length > 15 ? 1 : 0;
-  return `<button type="button" class="qp-a" data-qp-copy data-size="${size}" data-label="정답 복사" aria-label="${esc(answer)} 복사">${esc(answer.slice(0, at))}<span>${esc(answer.slice(at))}${COPY}</span></button>`;
+  return `<button type="button" class="qp-a" data-qp-copy${longOf(answer)} data-label="정답 복사" aria-label="${esc(answer)} 복사">${esc(answer.slice(0, at))}<span>${esc(answer.slice(at))}${COPY}</span></button>`;
 }
 /** 답이 여러 개인 문제(캐시워크)는 낱말마다 따로 복사한다. 다른 앱의 쉼표는 답의 일부다 (PC 는 scripts/quiz-split.ts 의 answersOf) */
 const partsOf = (r: PhoneQuiz) => (r.app === 'cashwalk' ? r.answer.split(', ').map((v) => v.trim()).filter(Boolean) : [r.answer]);
 const manyHtml = (parts: string[]) =>
-  `<div class="qp-many" data-size="${parts.join(', ').length > 26 ? 2 : 1}">${parts.map((v) => `<button type="button" data-qp-one data-label="정답 복사" aria-label="${esc(v)} 복사">${esc(v)}</button>`).join('')}</div>`;
+  `<div class="qp-many"${longOf(parts.join(', '))}>${parts.map((v) => `<button type="button" data-qp-one data-label="정답 복사" aria-label="${esc(v)} 복사">${esc(v)}</button>`).join('')}</div>`;
 
 /** 한 장에 놓는 티켓 수. 어느 앱이든 같아서 앱을 바꿔도 티켓 줄이 어긋나지 않는다 */
 export const PER = 3;
@@ -98,32 +99,33 @@ export function ticketHtml(r: PhoneQuiz, local: (pic: string) => boolean): strin
   );
 }
 const ARROW = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const openHtml = (key: string, inside = '') => `<div class="qp-t qp-open" data-app="${key}"${inside ? '' : ' aria-hidden="true"'}><div class="qp-c">${inside}</div></div>`;
-/** 석 장이 안 될 때 남는 자리. 토스의 셋째는 늘 행운퀴즈였고 나오지 않는 날도 많아 그렇게 적는다. 다른 앱은 하루에 여러 번 나뉘어 올라오므로 「끝」이라고 적지 않는다 */
-function restHtml(g: PhoneGroup, used: number): string {
-  if (g.key === 'find' || used >= PER) return '';
-  const luck = g.key === 'toss' && !g.rows.some((r) => r.name.includes('행운퀴즈'));
-  return openHtml(g.key, luck ? '<b>행운퀴즈</b><p class="qp-n">나오는 날에만 올라와요</p>' : '<p class="qp-n">지금까지 올라온 정답이에요</p>') + openHtml(g.key).repeat(PER - used - 1);
-}
-/** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 석 장이 안 되면 남는 자리에 빈 티켓을 놓는다 */
-export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean, next = ''): string {
+/** 날마다 나오는 퀴즈. 석 장이 안 되면 남는 자리에 아직 안 올라온 것의 이름을 적는다 (scripts/sync_quiz_kv.py 와 같은 이름) */
+const DAILY: Record<string, [RegExp, string][]> = {
+  toss: [[/\(오전\)/, '두근두근 1등 찍기 (오전)'], [/\(오후\)/, '두근두근 1등 찍기 (오후)'], [/행운\s*퀴즈/, '행운퀴즈']],
+  shinhan: [[/쏠\s*퀴즈|쏠\s*야구/, '신한 쏠퀴즈'], [/팡팡/, '신한 SOL페이 퀴즈팡팡'], [/출석/, '신한 슈퍼SOL 출석퀴즈']],
+  kb: [[/스타\s*퀴즈/, 'KB스타뱅킹 스타퀴즈'], [/한국사/, 'KB스타뱅킹 한국사 매일퀴즈'], [/KB\s*Pay|KB\s*페이/i, 'KB Pay 오늘의 퀴즈']],
+};
+/** 빈 칸의 큰 글. 토스 오후 정답은 낮 12시 무렵 들어온다 (hour: 오늘 화면의 한국 시각) */
+export const waitText = (hour: number) => (hour < 13 ? '낮 12시쯤' : '아직 없어요');
+const waitHtml = (key: string, name: string, hour: number) => {
+  const pm = key === 'toss' && name.endsWith('(오후)');
+  return `<div class="qp-t qp-wait" data-app="${key}"><div class="qp-c"><b${pm ? ' data-pm' : ''}>${pm ? waitText(hour) : '아직 없어요'}</b><p class="qp-n"><span>${name}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
+};
+/** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 석 장이 안 되면 아직 안 올라온 퀴즈로 채운다. hour: 오늘 화면이면 한국 시각, 지난 날 화면이면 24 */
+export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean, hour = 24): string {
   const n = g.rows.length;
-  const used = n + (next ? 1 : 0);
-  const body = n
-    ? g.rows.map((r) => ticketHtml(r, local)).join('') + next + restHtml(g, used)
+  const waits = (DAILY[g.key] ?? []).filter(([re]) => !g.rows.some((r) => re.test(r.name))).slice(0, Math.max(0, PER - n));
+  const body = n + waits.length
+    ? g.rows.map((r) => ticketHtml(r, local)).join('') + waits.map(([, name]) => waitHtml(g.key, name, hour)).join('')
     : g.key === 'find'
       ? '<p class="qp-none">찾는 문제가 없습니다</p>'
       : `<p class="qp-none"><svg viewBox="0 0 120 120" aria-hidden="true"><use href="#qa-${g.key}"/></svg>아직 올라오지 않았습니다</p>`;
   return (
     `<section class="qp-app" data-app="${g.key}" aria-label="${esc(g.label)} 정답"><div class="qp-grid">${body}</div>` +
-    (used > PER ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–${PER} / ${used}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '<div class="qp-count"></div>') +
+    (n > PER ? `<div class="qp-count"><button type="button" data-qp-go="-1" aria-label="앞 문제" data-label="퀴즈 앞 장" disabled>${ARROW('m15 5-7 7 7 7')}</button><span>1–${PER} / ${n}개</span><button type="button" data-qp-go="1" aria-label="다음 문제" data-label="퀴즈 다음 장">${ARROW('m9 5 7 7-7 7')}</button></div>` : '<div class="qp-count"></div>') +
     '</section>'
   );
 }
-/** 토스 오후 정답이 놓일 자리: 오전 정답만 있을 때 비워 두고 언제쯤 올라오는지 적는다 */
-export const nextHtml = (text: string) =>
-  `<div class="qp-t qp-next" data-app="toss"><div class="qp-c"><b>두근두근 1등 찍기 (오후)</b><p class="qp-n"><span data-pm>${esc(text)}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
-
 const flat = (v: string) => v.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
 /** 찾는 낱말. 빈칸 자리(「OOO」 「ㅇㅇ」)는 찾는 말이 아니다 */
 export const wordsOf = (v: string) => v.split(/\s+/).map(flat).filter((w) => w && !(w.length > 1 && /^[oㅇ0]+$/.test(w)));

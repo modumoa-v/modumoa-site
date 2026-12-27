@@ -2,8 +2,8 @@
  * 폰 「오늘의 퀴즈 정답」 — 티켓을 옆으로 넘기고, 정답을 복사하고, 문제를 펴 보고, 돋보기로 찾는다.
  * 티켓은 빌드할 때 그려 두고(components/QuizPhone.astro), 새 정답이 오면(scripts/quiz-live.ts 의 quiz:items) 같은 모양으로 다시 그린다.
  */
-import { pmText, waitsForPm, type QuizSlot } from '../lib/apptech';
-import { COPY, PER, dayName, findQuiz, groupHtml, nextHtml, phoneGroups, wordsOf, type PhoneGroup } from '../lib/quizPhone';
+import type { QuizSlot } from '../lib/apptech';
+import { COPY, PER, dayName, findQuiz, groupHtml, phoneGroups, waitText, wordsOf, type PhoneGroup } from '../lib/quizPhone';
 import { copyText } from './clipboard';
 import { kstToday } from './store';
 import { tell } from './toast';
@@ -24,7 +24,8 @@ if (root && nav && base) {
   let now = { app: picks[0].dataset.app!, page: 0 };
   let finding = false;
   const local = (pic: string) => Boolean(document.getElementById(`g-${pic}`));
-  const hour = () => new Date(Date.now() + 9 * 3600_000).getUTCHours();
+  /** 오늘 화면이면 한국 시각, 지난 날 화면이면 24 */
+  const hour = () => (date === kstToday().iso ? new Date(Date.now() + 9 * 3600_000).getUTCHours() : 24);
 
   /* ---------- 장 ---------- */
   const GAP = 5; // 모양 파일의 --gap 과 같다
@@ -168,10 +169,7 @@ if (root && nav && base) {
   };
 
   /* ---------- 다시 그리기 ---------- */
-  const htmlOf = (g: PhoneGroup) => {
-    const pm = g.key === 'toss' && date === kstToday().iso && waitsForPm(g.rows.map((r) => ({ ...r, sub: r.since })));
-    return groupHtml(g, local, pm ? nextHtml(pmText(hour())) : '');
-  };
+  const htmlOf = (g: PhoneGroup) => groupHtml(g, local, hour());
   /** 화면에 없던 그림은 모아 둔 파일에서 부른다. PC 는 부르지 않는다 */
   const far = () => {
     for (const el of strip.querySelectorAll('use[data-far]')) {
@@ -186,7 +184,7 @@ if (root && nav && base) {
   let held = '';
   root.addEventListener('pointerdown', () => (touched = true), { passive: true });
   const shifts = (g: PhoneGroup, s: HTMLElement) =>
-    [...s.querySelectorAll('.qp-t:not(.qp-open, .qp-next)')].slice(now.page * PER, (now.page + 1) * PER).some((t, i) => nameIn(t) !== g.rows[now.page * PER + i]?.title);
+    [...s.querySelectorAll('.qp-t:not(.qp-wait)')].slice(now.page * PER, (now.page + 1) * PER).some((t, i) => nameIn(t) !== g.rows[now.page * PER + i]?.title);
   /** 바뀐 앱만 다시 그린다. 보던 장과 펴 둔 문제는 그대로 둔다 */
   function draw() {
     held = '';
@@ -227,11 +225,8 @@ if (root && nav && base) {
     drawSoon();
   });
   const pmCheck = () => {
-    const el = strip.querySelector('.qp-next');
-    if (el && date !== kstToday().iso) {
-      drawn.delete('toss');
-      draw();
-    } else if (el) el.querySelector('[data-pm]')!.textContent = pmText(hour());
+    const el = strip.querySelector('[data-pm]');
+    if (el) el.textContent = waitText(hour());
   };
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;

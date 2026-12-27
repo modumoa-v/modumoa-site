@@ -1,13 +1,13 @@
 ---
 /** 폰 「오늘의 퀴즈 정답」의 티켓: 앱 다섯을 옆으로 넘긴다. PC 에서는 없는 것과 같다 (모양 styles/phone/quiz-phone.css, 움직임 scripts/quiz-phone.ts) */
-import { pmText, waitsForPm, type QuizSlot } from '../lib/apptech';
-import { groupHtml, nextHtml, phoneGroups } from '../lib/quizPhone';
+import type { QuizSlot } from '../lib/apptech';
+import { groupHtml, phoneGroups } from '../lib/quizPhone';
 import { picSprite } from '../lib/prizePic';
 import '../styles/phone/quiz-phone.css';
 interface Props {
   items: QuizSlot[];
   date: string;
-  /** 오늘 정답인지 (지난 날의 것이면 오후 자리를 비워 두지 않는다) */
+  /** 오늘 정답인지 (지난 날의 것이면 「낮 12시쯤」이라고 적지 않는다) */
   today: boolean;
 }
 const { items, date, today } = Astro.props;
@@ -15,12 +15,12 @@ const groups = phoneGroups(items, date);
 // 앱마다 앞의 그림만 화면에 넣는다. 나머지 장의 그림은 quiz-pics.svg 에서 부른다
 const pics = new Set(groups.flatMap((g) => g.rows.slice(0, 4).map((r) => r.pic)));
 const local = (pic: string) => pics.has(pic);
-const pm = today && waitsForPm(groups[0].rows.map((r) => ({ ...r, sub: r.since }))) ? nextHtml(pmText(0)) : '';
+const hour = today ? new Date(Date.now() + 9 * 3600_000).getUTCHours() : 24;
 ---
 
 <div class="qp sm:hidden" data-track-section="quiz-apptech">
   <svg class="hidden" aria-hidden="true" set:html={picSprite(pics)} />
-  <div class="qp-strip" data-first set:html={groups.map((g) => groupHtml(g, local, g.key === 'toss' ? pm : '')).join('')} />
+  <div class="qp-strip" data-first set:html={groups.map((g) => groupHtml(g, local, hour)).join('')} />
 </div>
 <script>
   import '../scripts/quiz-phone';
