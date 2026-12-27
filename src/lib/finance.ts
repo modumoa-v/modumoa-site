@@ -19,7 +19,7 @@ export interface ParkingItem {
   max_rate: number;
   tiers: Tier[];
   conditions: string[];
-  interest_cycle: 'daily' | 'monthly';
+  interest_cycle: 'daily' | 'monthly' | 'quarterly';
   protected: boolean;
   url: string;
   affiliate_url?: string;
@@ -122,7 +122,7 @@ function checkParking(file: ParkingFile) {
     ids.add(it.id);
     for (const k of ['bank', 'product', 'url'] as const) if (!isStr(it[k]) || !it[k]) fail(F, at, `${k} 가 비어 있습니다`);
     if (!['bank', 'savings', 'securities'].includes(it.sector)) fail(F, at, 'sector 는 bank | savings | securities 중 하나여야 합니다');
-    if (!['daily', 'monthly'].includes(it.interest_cycle)) fail(F, at, 'interest_cycle 은 daily | monthly 중 하나여야 합니다');
+    if (!['daily', 'monthly', 'quarterly'].includes(it.interest_cycle)) fail(F, at, 'interest_cycle 은 daily | monthly | quarterly 중 하나여야 합니다');
     if (!isNum(it.base_rate) || !isNum(it.max_rate)) fail(F, at, 'base_rate · max_rate 는 숫자(연 %)여야 합니다');
     if (!Array.isArray(it.tiers) || !it.tiers.length) fail(F, at, 'tiers 가 비어 있습니다');
     let prev = 0;

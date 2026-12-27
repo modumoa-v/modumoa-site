@@ -216,6 +216,39 @@
       "url": "https://www.welcomebank.co.kr/ib20/mnu/IBNFPMDSP001?ib20_wc=IBNFPMDSP001_00:IBNFPMCMN001_00&prdCd=1110211002&sysDsCd=01",
       "affiliate_url": "",
       "note": "2026.12.28 확인 — 조건을 모두 채우면 3억 원까지 연 3.50%, 3억 원 초과분은 마케팅 동의 우대만 더해 연 1.00%(세전). 조건이 없으면 연 0.80%. 매월 셋째 주 토요일 직전 영업일 결산 후 다음 날 지급"
+    },
+    {
+      "id": "hb-haru-plus",
+      "bank": "HB저축은행",
+      "product": "HB하루플러스 통장",
+      "sector": "savings",
+      "base_rate": 3.0,
+      "max_rate": 5.0,
+      "tiers": [
+        {
+          "up_to": 1000000,
+          "rate": 5.0
+        },
+        {
+          "up_to": 10000000,
+          "rate": 4.0
+        },
+        {
+          "up_to": null,
+          "rate": 3.0
+        }
+      ],
+      "conditions": [
+        "HB저축은행 예·적금이 처음인 고객만 +0.2%p (순위와 이자 계산에는 넣지 않음)",
+        "기본금리는 실적 조건 없음 (금액 구간별)",
+        "최근 20영업일 안에 다른 금융회사에서 입출금 통장을 만들었으면 가입 제한",
+        "만 19세 이상, 1인 1계좌, SB톡톡플러스 앱에서만 가입"
+      ],
+      "interest_cycle": "quarterly",
+      "protected": true,
+      "url": "https://www.hbsb.co.kr/deposit/haru-plus",
+      "affiliate_url": "",
+      "note": "2026.12.28 확인(금리는 2026.11.28 기준 고시) — 100만 원 이하 연 5.00%, 1,000만 원까지 연 4.00%, 1,000만 원 초과분 연 3.00%(세전). 이자는 3·6·9·12월 셋째 주 토요일 결산 후 다음 날 지급"
     }
   ]
 }
