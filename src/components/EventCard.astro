@@ -4,7 +4,7 @@ import type { EventItem } from '../lib/events';
 import { addedDate, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, shortSteps, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
-import { keepDot, phoneName, phoneOrg, picOf } from '../lib/prizePic';
+import { fitName, keepDot, phoneOrg, picOf } from '../lib/prizePic';
 
 interface Props {
   item: EventItem;
@@ -44,9 +44,9 @@ const shownTitle = displayTitle(item.title, item.org);
 // PC 의 한 줄: 경품 그림 | 경품·인원 / 제목·주최사 | 할 일·난이도 / 참여하는 곳 | 마감 | 찜·완료
 const prize = prizeOf(item.reward);
 const split = splitReward(item.reward);
-const short = phoneName(split.name);
+const short = fitName(split.name);
 /** 상이 여럿이면 뒤에 적힌 인원은 마지막 상의 것이다 (「대상 300만·…·입선 100명」) — 폰의 짧은 이름 옆에는 적지 않는다 */
-const phonePeople = short.endsWith(' 등') && /대상|최우수|우수|장려|입선|금상|은상/.test(split.name) ? '' : split.people;
+const phonePeople = / 등$|[·,+]/.test(short) && /대상|최우수|우수|장려|입선|금상|은상/.test(split.name) ? '' : split.people;
 const todoRow = shortSteps(item);
 const level = LEVELS.find((l) => item.tags.includes(l));
 const where = CARD_PLATFORM_TAGS.find((t) => item.tags.includes(t)) ?? '홈페이지';

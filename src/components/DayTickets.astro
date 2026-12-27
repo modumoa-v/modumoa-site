@@ -1,9 +1,8 @@
 ---
 import { BUILD_DATE, ddayLabel, stepText, type EventItem } from '../lib/events';
 import { BOARD_ART, BOARD_DONE, ENVELOPE } from '../lib/boardArt';
-import { shortReward } from '../lib/picks';
 import { splitReward } from '../lib/prize';
-import { keepDot, phoneName, picOf } from '../lib/prizePic';
+import { fitName, keepDot, picOf } from '../lib/prizePic';
 
 /**
  * 폰 「오늘의 정리」 — 첫 화면을 꽉 채우는 티켓 셋과, 그 아래 엄지가 닿는 자리의 고르는 그림 셋.
@@ -21,8 +20,8 @@ const groups = Astro.props.groups
   .map((g) => ({
     ...g,
     rows: g.items.map((it) => {
-      const part = splitReward(shortReward(it.reward));
-      const name = phoneName(part.name);
+      const part = splitReward(it.reward);
+      const name = fitName(part.name, 290);
       return { it, name: keepDot(name) || it.title, people: name.endsWith(' 등') ? '' : part.people, todo: stepText(it) };
     }),
   }));

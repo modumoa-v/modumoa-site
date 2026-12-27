@@ -125,6 +125,16 @@ export function phoneName(name: string): string {
   const cut = SHOP_ONLY.test(flat.slice(0, ends[0])) ? ends[1] : ends[0];
   if (!cut) return flat;
   const first = flat.slice(0, cut).replace(/\s*×$|\s+x$/, '').trim();
-  const more = /[가-힣A-Za-z\d]/.test(flat.slice(cut).replace(/\d[\d,]*\s?명씩?|추첨|증정|선착순|수량 미기재/g, ''));
+  const more = /[가-힣A-Za-z\d]/.test(flat.slice(cut).replace(/\d[\d,]*\s?분께[^·,+]*|\d[\d,]*\s?명씩?|총|추첨|증정|선착순|수량 미기재/g, ''));
   return more ? `${first} 등` : first;
+}
+/** 18px 굵은 글씨의 폭 어림 (실제 폭에 맞춰 둔 값) */
+const widthOf = (s: string): number => [...s].reduce((w, c) => w + (/[가-힣]/.test(c) ? 14.6 : /\d/.test(c) ? 10.5 : /[a-z]/.test(c) ? 8.4 : /\s/.test(c) ? 3.5 : /[A-Z&+×%]/.test(c) ? 10.9 : 5.3), 0);
+/**
+ * 두 줄까지 적을 수 있는 자리의 경품 이름 — 다 들어가면 줄이지 않고, 넘칠 때만 첫 경품 뒤에 「등」을 붙인다.
+ * room 은 18px 글씨로 잰 폭이고, 336 이면 360px 폰의 카드에서 두 줄에 들어간다. 자료에서 이미 잘린 문구(…)는 전부가 아니므로 줄인다.
+ */
+export function fitName(name: string, room = 336): string {
+  const full = name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(LEAD, '').replace(/\s\d[\d,]*\s?명씩?(?=\s*(?:[·,+/]|$))/g, '').replace(/\s+(?=[·,])/g, '').replace(/·\s+/g, '·');
+  return full && !full.includes('…') && !/ 등$|\s[×x]$/.test(full) && widthOf(full) <= room ? full : phoneName(name);
 }
