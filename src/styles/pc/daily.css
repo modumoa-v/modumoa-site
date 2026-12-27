@@ -31,15 +31,15 @@
   .daily-story { --art: 300px; position: relative; display: flex; min-height: max(var(--high), var(--tall, 0px)); border-radius: 20px; background: var(--face); color: var(--ink); }
   /* 글자는 그림 앞에서 멈춘다 */
   .daily-copy { display: flex; flex-direction: column; align-items: flex-start; width: calc(100% - var(--stub) - var(--art) + 6px); padding: 43px 0 44px 48px; }
-  .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 750; }
+  .daily-edition { display: flex; align-items: center; gap: 9px; margin-bottom: 17px; font-size: 16px; font-weight: 800; }
   .daily-edition b, .daily-same b { flex: none; min-width: 42px; padding: 2px 8px; text-align: center; border-radius: 6px; font-size: 15px; font-weight: 800; line-height: 23px; }
   .daily-edition b { background: var(--ink); color: var(--face); }
-  .daily-story h2 { font-size: clamp(30px, 3.05vw, 44px); font-weight: 850; line-height: 1.24; letter-spacing: -0.065em; }
+  .daily-story h2 { font-size: clamp(30px, 3.05vw, 44px); font-weight: 900; line-height: 1.24; letter-spacing: -0.065em; }
   /* 줄은 「·」 뒤에서만 바꾼다 */
   /* 줄은 빌드할 때 나눠 둔다 (lib/lines.ts) — 글꼴이 늦게 와도 줄바꿈이 바뀌지 않는다 */
   :is(.daily-story h2, .daily-summary) > span { display: block; }
   .daily-summary { margin: 17px 0 22px; color: var(--soft); font-size: 17px; line-height: 1.65; }
-  .daily-read { display: inline-flex; align-items: center; gap: 24px; height: 52px; margin-top: auto; padding: 0 23px 0 25px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 750; }
+  .daily-read { display: inline-flex; align-items: center; gap: 24px; height: 52px; margin-top: auto; padding: 0 23px 0 25px; border-radius: 10px; background: var(--ink); color: var(--paper); font-size: 18px; font-weight: 800; }
   .daily-story:hover .daily-read { background: #383832; }
   .daily-read::after { content: ''; position: absolute; inset: 0; border-radius: 20px; }
   .daily-read:focus-visible { outline: none; }
@@ -61,7 +61,7 @@
   .daily-story::before { top: -13px; }
   .daily-story::after { bottom: -13px; }
   /* 접힌 글은 자기 티켓 색의 막대다. 차수 표시는 펼친 티켓과 같은 세로줄에 선다. 사이 간격은 접히는 상자 안에 두어 자리를 바꿔도 전체 높이가 그대로다 */
-  .daily-same { display: flex; align-items: center; gap: 9px; min-height: 62px; padding: 0 28px 0 48px; border-radius: 16px; background: var(--face); color: var(--ink); font-size: 16px; font-weight: 650; }
+  .daily-same { display: flex; align-items: center; gap: 9px; min-height: 62px; padding: 0 28px 0 48px; border-radius: 16px; background: var(--face); color: var(--ink); font-size: 16px; font-weight: 700; }
   .daily-line .daily-same, .daily-panel .daily-story { margin-bottom: 10px; }
   .daily-pc > section:has(> .daily-fold) { margin-bottom: -10px; }
   .daily-same b { background: var(--ink); color: var(--face); }
@@ -69,7 +69,7 @@
   .daily-pc .daily-same:focus-visible { outline: 3px solid var(--brand); outline-offset: -3px; }
 
   .daily-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 20px; }
-  :is(.daily-head, .daily-archive) h2 { color: var(--color-slate-900); font-size: 26px; font-weight: 850; line-height: 1.4; letter-spacing: -0.055em; }
+  :is(.daily-head, .daily-archive) h2 { color: var(--color-slate-900); font-size: 26px; font-weight: 900; line-height: 1.4; letter-spacing: -0.055em; }
   .daily-more { display: flex; flex: none; align-items: center; gap: 7px; color: var(--color-slate-900); font-size: 16px; font-weight: 700; }
   .daily-more strong { color: var(--brand); font-weight: 800; }
   :is(.daily-more, .daily-days a):hover { color: var(--brand); }
@@ -81,20 +81,20 @@
   .board-col:nth-child(3) { --mark: #99e5c3; }
   .board-col + .board-col::before { content: ''; position: absolute; inset: 14px auto 0 calc(var(--gap) * -1); border-left: 1.5px dashed var(--color-slate-300); }
   .board-head { display: flex; align-items: center; justify-content: space-between; height: 118px; padding-bottom: 14px; border-bottom: 2px solid var(--color-slate-900); }
-  .board-head h2 { font-size: 26px; font-weight: 850; line-height: 34px; letter-spacing: -0.055em; white-space: nowrap; }
+  .board-head h2 { font-size: 26px; font-weight: 900; line-height: 34px; letter-spacing: -0.055em; white-space: nowrap; }
   .board-head h2 span { background: linear-gradient(var(--mark) 0 0) 0 88% / 100% 11px no-repeat; }
   .board-head .daily-more { justify-content: flex-start; margin-top: 7px; font-size: 15px; }
   .board-art { width: 104px; height: 104px; margin-right: 2px; }
   .board-col li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr); align-items: center; gap: 15px; height: 80px; border-bottom: 1px solid var(--color-slate-200); }
   .board-col li[hidden] { display: none; }
   .board-pic { width: 46px; height: 46px; }
-  .board-col li a { display: block; overflow: hidden; font-size: 18px; font-weight: 750; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
+  .board-col li a { display: block; overflow: hidden; font-size: 18px; font-weight: 800; line-height: 26px; text-overflow: ellipsis; white-space: nowrap; }
   .board-col li a::after { content: ''; position: absolute; inset: 0; }
   .board-col li:hover a { color: var(--brand); }
   .board-col li a:focus-visible { outline: none; }
   .board-col li a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -3px; border-radius: 8px; }
   .board-col li p { display: flex; gap: 9px; overflow: hidden; color: var(--color-slate-500); font-size: 14px; line-height: 21px; white-space: nowrap; }
-  .board-col li p b { color: var(--color-slate-900); font-weight: 690; }
+  .board-col li p b { color: var(--color-slate-900); font-weight: 700; }
   .board-col li p [data-dday] { padding: 0; background: none; color: inherit; font: inherit; }
 
   /* 퀴즈 정답과 날짜별 글: 위의 세 칸과 세로줄을 맞춘다 */
@@ -114,9 +114,9 @@
   .daily-days > li { display: grid; grid-template-columns: 112px minmax(0, 1fr); align-items: center; height: 54px; border-bottom: 1px solid var(--color-slate-200); }
   .daily-days time { color: var(--color-slate-500); font-size: 14px; letter-spacing: -0.01em; }
   .daily-days time.same { visibility: hidden; }
-  .daily-days a { display: flex; align-items: center; gap: 10px; height: 100%; font-size: 16px; font-weight: 640; }
+  .daily-days a { display: flex; align-items: center; gap: 10px; height: 100%; font-size: 16px; font-weight: 600; }
   .daily-days a > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .daily-days b { flex: none; min-width: 84px; color: var(--brand-ink); font-size: 14px; font-weight: 730; }
+  .daily-days b { flex: none; min-width: 84px; color: var(--brand-ink); font-size: 14px; font-weight: 700; }
 }
 @media (640px <= width < 1200px) {
   .daily-pc { --stub: 118px; --bar-w: 50px; --bar-h: 160px; }

@@ -16,12 +16,12 @@
 
   /* 답 자리 */
   .quiz-view > p { display: flex; align-items: baseline; gap: 12px; }
-  .quiz-view b { min-width: 0; overflow: hidden; color: var(--color-slate-700); font-weight: 640; text-overflow: ellipsis; white-space: nowrap; }
+  .quiz-view b { min-width: 0; overflow: hidden; color: var(--color-slate-700); font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
   .quiz-view i { flex: none; color: var(--color-slate-500); font-size: 12.5px; font-style: normal; letter-spacing: -0.03em; }
   .quiz-view small { flex: none; margin-left: auto; color: var(--color-slate-500); font-size: 12.5px; letter-spacing: -0.03em; }
   .quiz-view:has([data-copied]) small { color: var(--brand); }
   .quiz-view:not(:has([data-copied])) small > :last-child, .quiz-view:has([data-copied]) small > :first-child { display: none; }
-  .quiz-page .quiz-view [data-one] { display: block; width: auto; min-width: 0; min-height: 0; padding: 0; color: var(--color-slate-900); font-weight: 790; font-variant-numeric: tabular-nums; letter-spacing: -0.045em; white-space: nowrap; cursor: pointer; }
+  .quiz-page .quiz-view [data-one] { display: block; width: auto; min-width: 0; min-height: 0; padding: 0; color: var(--color-slate-900); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.045em; white-space: nowrap; cursor: pointer; }
   .quiz-page .quiz-view [data-one]::before, .quiz-page .quiz-view [data-one]::after { display: none; }
   .quiz-page .quiz-view [data-one]:is(:active, [data-copied]) { color: var(--brand); }
 
@@ -33,10 +33,10 @@
   .quiz-page .quiz-body .quiz-app[data-board] dt { display: flex; align-items: center; height: 100%; min-height: 46px; cursor: pointer; }
   .quiz-page .quiz-body .quiz-app[data-board] dt > :not(:first-child), .quiz-page .quiz-body .quiz-app[data-board] dt :is([data-s], [data-p]) { display: none; }
   .quiz-page .quiz-body .quiz-app[data-board] dt > span:first-child { display: block; margin: 0; padding: 0; background: none; line-height: 18px; }
-  .quiz-page .quiz-body .quiz-app[data-board] dt [data-t] { display: inline; margin: 0; color: var(--color-slate-800); font-size: 14.5px; font-weight: 540; line-height: 18px; letter-spacing: -0.04em; }
+  .quiz-page .quiz-body .quiz-app[data-board] dt [data-t] { display: inline; margin: 0; color: var(--color-slate-800); font-size: 14.5px; font-weight: 500; line-height: 18px; letter-spacing: -0.04em; }
   .quiz-page .quiz-body .quiz-app[data-board] dt [data-part] { display: inline; padding: 0; background: none; font: inherit; }
   .quiz-page .quiz-body .quiz-app[data-board] dt > span:first-child { text-wrap: balance; }
-  .quiz-page .quiz-body .quiz-app[data-board] [data-pick] dt [data-t] { background: linear-gradient(transparent 58%, var(--strip) 58%); color: var(--color-slate-900); font-weight: 740; }
+  .quiz-page .quiz-body .quiz-app[data-board] [data-pick] dt [data-t] { background: linear-gradient(transparent 58%, var(--strip) 58%); color: var(--color-slate-900); font-weight: 700; }
 }
 @media (width >= 640px) {
   .quiz-app[data-board] > .quiz-view { padding: 17px 2px 13px; border-bottom: 1px solid var(--color-slate-400); }

@@ -28,16 +28,16 @@
   /* 가이드 */
   .index-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 48px; margin-top: 26px; }
   .index-cols li { border: 0; }
-  .index-cols .index-row > span:not(.index-no) { color: inherit; font-size: 17px; font-weight: 670; line-height: 1.45; letter-spacing: -0.032em; }
-  .index-cols .index-no { width: 30px; color: var(--brand); font-size: 20px; font-weight: 795; line-height: 1.45; letter-spacing: -0.03em; }
+  .index-cols .index-row > span:not(.index-no) { color: inherit; font-size: 17px; font-weight: 700; line-height: 1.45; letter-spacing: -0.032em; }
+  .index-cols .index-no { width: 30px; color: var(--brand); font-size: 20px; font-weight: 800; line-height: 1.45; letter-spacing: -0.03em; }
 
   /* 계산기: 도구 다섯 줄은 왼쪽 단에만 두고 오른쪽 단은 비워 둔다 (줄이 양옆으로 길어지지 않게) */
   .index-calc { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); column-gap: 48px; margin-top: 26px; }
   .index-tools { grid-auto-rows: 1fr; gap: 0; margin: 0; border-top: 2px solid var(--color-slate-900); }
   .index-tools .index-row { justify-content: flex-start; gap: 18px; padding-left: 4px; }
   .index-calc .index-pic { width: 42px; height: 42px; }
-  .index-copy { display: grid; gap: 4px; min-width: 0; margin-right: auto; color: inherit; font-size: 19px; font-weight: 755; line-height: 1.45; letter-spacing: -0.037em; }
-  .index-copy small { color: var(--color-slate-500); font-size: 14.5px; font-weight: 480; line-height: 1.5; letter-spacing: -0.022em; }
+  .index-copy { display: grid; gap: 4px; min-width: 0; margin-right: auto; color: inherit; font-size: 19px; font-weight: 800; line-height: 1.45; letter-spacing: -0.037em; }
+  .index-copy small { color: var(--color-slate-500); font-size: 14.5px; font-weight: 500; line-height: 1.5; letter-spacing: -0.022em; }
 
   /* 모아보기 목록: 위에서 아래로 두 단 */
   .index-hubs { grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: minmax(0, 1fr); gap: 0 48px; margin-top: 26px; reading-flow: grid-order; }
@@ -46,16 +46,16 @@
   .index-hubs .index-row { gap: 18px; min-height: 76px; padding-left: 4px; }
   .index-hubs .index-pic { width: 38px; height: 38px; }
   .index-hubs .index-row > span { align-items: center; }
-  .index-hubs .index-row > span > span:first-child { font-size: 18px; font-weight: 710; line-height: 1.45; letter-spacing: -0.032em; }
-  .index-hubs .index-n { color: var(--brand); font-size: 17px; font-weight: 735; letter-spacing: -0.03em; }
+  .index-hubs .index-row > span > span:first-child { font-size: 18px; font-weight: 700; line-height: 1.45; letter-spacing: -0.032em; }
+  .index-hubs .index-n { color: var(--brand); font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
 
   /* 모아보기 상세: 고르는 단추(왼쪽)와 찾기(오른쪽)가 한 줄 */
   .index-bar { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 20px; }
   .index-bar:not(:has(*)) { display: none; }
   .index-bar > * { margin: 0; }
   .index-tabs { gap: 6px; }
-  .index-bar .index-tabs > * { height: 36px; min-height: 0; padding: 0 17px; border: 0; border-radius: 20px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 680; letter-spacing: -0.025em; transition: none; }
-  .index-tabs > * > span { font-weight: 560; }
+  .index-bar .index-tabs > * { height: 36px; min-height: 0; padding: 0 17px; border: 0; border-radius: 20px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 700; letter-spacing: -0.025em; transition: none; }
+  .index-tabs > * > span { font-weight: 600; }
   .index-bar .index-tabs > a:not([aria-current]):hover { background: var(--color-slate-100); }
   .index-bar .index-tabs > [aria-current] { background: var(--color-slate-900); color: var(--paper); }
   .index-bar .index-tabs > .index-link { color: var(--brand); font-size: 14px; }
@@ -72,52 +72,52 @@
   .index-answers { column-gap: 48px; border: 0; border-top: 2px solid var(--color-slate-900); border-radius: 0; background: none; box-shadow: none; }
   .index-answers > li { gap: 0; padding: 20px 4px 20px 0; border-bottom: 1px solid var(--color-slate-200); box-shadow: none; letter-spacing: -0.025em; }
   .index-answers > li:hover { background: none; }
-  .index-answers > li > span:first-child { justify-content: flex-start; width: 36px; height: 24px; margin: 0; border-radius: 0; background: none; color: var(--brand); font-size: 18px; font-weight: 795; letter-spacing: -0.03em; }
+  .index-answers > li > span:first-child { justify-content: flex-start; width: 36px; height: 24px; margin: 0; border-radius: 0; background: none; color: var(--brand); font-size: 18px; font-weight: 800; letter-spacing: -0.03em; }
   .index-answers > li > div { display: grid; grid-template-columns: minmax(0, 1fr) 132px; align-content: start; column-gap: 14px; }
   .index-answers > li > div > * { grid-column: 1; }
   .index-answers div > div { gap: 0 9px; margin-bottom: 6px; color: var(--color-slate-500); font-size: 14px; line-height: 24px; }
-  .index-answers div > div > span:first-child { color: var(--color-slate-900); font-weight: 650; }
-  .index-answers [data-dday] { padding: 0; background: none; color: var(--color-slate-900); font-size: 14px; font-weight: 760; }
+  .index-answers div > div > span:first-child { color: var(--color-slate-900); font-weight: 700; }
+  .index-answers [data-dday] { padding: 0; background: none; color: var(--color-slate-900); font-size: 14px; font-weight: 800; }
   .index-answers [data-dday].bg-rose-500 { color: var(--brand); }
-  .index-answers h3 { margin: 0; font-size: 17.5px; font-weight: 720; line-height: 1.4; letter-spacing: -0.035em; }
-  .index-answers h3 + p { margin: 4px 0 0; color: var(--color-slate-900); font-size: 15px; font-weight: 535; line-height: 1.4; }
+  .index-answers h3 { margin: 0; font-size: 17.5px; font-weight: 700; line-height: 1.4; letter-spacing: -0.035em; }
+  .index-answers h3 + p { margin: 4px 0 0; color: var(--color-slate-900); font-size: 15px; font-weight: 500; line-height: 1.4; }
   .index-answers p.text-slate-500 { margin: 4px 0 0; color: var(--color-slate-500); font-size: 14px; line-height: 1.45; }
   .index-answers p.cursor-text { grid-area: 1 / 2 / span 4; display: block; align-self: center; margin: 0; padding: 4px 0 4px 14px; border: 0; border-left: 1px solid var(--color-slate-200); border-radius: 0; background: none; text-align: center; }
-  .index-answers p.cursor-text > span { display: block; padding: 0; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 805; line-height: 1.35; letter-spacing: -0.04em; text-wrap: balance; }
-  .index-answers p.cursor-text > span:first-child { margin-bottom: 3px; color: var(--brand); font-size: 14px; font-weight: 730; letter-spacing: -0.025em; }
+  .index-answers p.cursor-text > span { display: block; padding: 0; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 800; line-height: 1.35; letter-spacing: -0.04em; text-wrap: balance; }
+  .index-answers p.cursor-text > span:first-child { margin-bottom: 3px; color: var(--brand); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
 
-  .index-btn { gap: 6px; min-height: 40px; padding: 0 15px; border-color: var(--color-slate-300); border-radius: 8px; background: none; color: var(--color-slate-900); font-size: 15px; font-weight: 640; letter-spacing: -0.025em; }
+  .index-btn { gap: 6px; min-height: 40px; padding: 0 15px; border-color: var(--color-slate-300); border-radius: 8px; background: none; color: var(--color-slate-900); font-size: 15px; font-weight: 600; letter-spacing: -0.025em; }
   .index-btn:hover { border-color: var(--color-slate-300); background: var(--color-slate-100); color: var(--color-slate-900); }
   #hub-more { min-height: 48px; padding: 0 32px; }
-  .index-main { min-height: 46px; padding: 0 20px; border-radius: 8px; background: var(--brand); box-shadow: none; font-size: 16px; font-weight: 720; letter-spacing: -0.025em; }
+  .index-main { min-height: 46px; padding: 0 20px; border-radius: 8px; background: var(--brand); box-shadow: none; font-size: 16px; font-weight: 700; letter-spacing: -0.025em; }
   .index-main:hover { background: var(--ink); }
 
   /* 다른 모음: 제목 줄 오른쪽에 전체 보기, 아래는 이름과 건수 */
   :is(.index-other, .index-faq, .index-sec) { margin-top: 42px; }
   .index-other { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
-  :is(.index-other, .index-faq) h2 { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; font-weight: 805; line-height: 33px; letter-spacing: -0.045em; }
+  :is(.index-other, .index-faq) h2 { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; font-weight: 800; line-height: 33px; letter-spacing: -0.045em; }
   .index-other > * { grid-column: 1 / -1; margin: 0; }
   .index-other > h2 { grid-area: 1 / 1; }
   .index-other > h2 ~ p:has(a) { grid-area: 1 / 2; border-bottom: 2px solid var(--color-slate-900); }
-  .index-other > p > a { min-height: 33px; color: var(--color-slate-900); font-size: 14px; font-weight: 650; letter-spacing: -0.025em; }
+  .index-other > p > a { min-height: 33px; color: var(--color-slate-900); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
   .index-other > p > a:hover { color: var(--brand); text-underline-offset: 3px; }
   .index-other > p:not(:has(a)) { margin-top: 14px; }
   .index-other nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0; }
-  .index-other nav > a { justify-content: space-between; min-height: 54px; padding: 10px 4px 10px 0; border: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 640; letter-spacing: -0.03em; transition: none; }
+  .index-other nav > a { justify-content: space-between; min-height: 54px; padding: 10px 4px 10px 0; border: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 600; letter-spacing: -0.03em; transition: none; }
   .index-other nav > a:hover { color: var(--brand); }
-  .index-other nav > a > span { color: var(--brand); font-size: 15px; font-weight: 720; opacity: 1; }
+  .index-other nav > a > span { color: var(--brand); font-size: 15px; font-weight: 700; opacity: 1; }
   .index-other nav > a > span::after { content: '건'; }
 
   .index-faq section > div { margin: 0; border: 0; border-radius: 0; background: none; }
   .index-faq details { border: 0; border-bottom: 1px solid var(--color-slate-200); }
-  .index-faq summary { min-height: 59px; padding: 12px 4px 12px 0; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 635; line-height: 25px; letter-spacing: -0.03em; }
+  .index-faq summary { min-height: 59px; padding: 12px 4px 12px 0; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 600; line-height: 25px; letter-spacing: -0.03em; }
   .index-faq summary:hover { background: none; color: var(--brand); }
-  .index-faq summary > span > span { margin-right: 12px; color: var(--brand); font-weight: 760; }
+  .index-faq summary > span > span { margin-right: 12px; color: var(--brand); font-weight: 800; }
   .index-faq summary svg { width: 20px; height: 20px; color: var(--color-slate-500); }
   .index-faq details > p { max-width: var(--prose-w); padding: 0 0 18px 31px; font-size: 15px; }
 
   .index-pages { gap: 4px; margin-top: 28px; }
-  .index-pages > a { min-width: 38px; height: 38px; border: 0; border-radius: 8px; background: none; color: var(--color-slate-900); font-size: 15px; font-weight: 640; }
+  .index-pages > a { min-width: 38px; height: 38px; border: 0; border-radius: 8px; background: none; color: var(--color-slate-900); font-size: 15px; font-weight: 600; }
   .index-pages > a:hover { background: var(--color-slate-100); }
   .index-pages > a[aria-current] { background: var(--color-slate-900); color: var(--paper); }
 
@@ -131,21 +131,21 @@
   .index-pair { margin-top: 20px; }
   .index-pair > section { margin: 0; }
   .index-head > b { margin-left: -4px; color: var(--brand); font-weight: 800; }
-  .index-head > small { margin-left: auto; color: var(--color-slate-500); font-size: 14px; font-weight: 560; letter-spacing: -0.025em; }
+  .index-head > small { margin-left: auto; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.025em; }
   .index-mine { border: 0; border-top: 2px solid var(--color-slate-900); border-radius: 0; background: none; }
   .index-mine > li { border: 0; border-bottom: 1px solid var(--color-slate-200); }
   .index-item { grid-template: 'r set' auto 't set' auto 'm set' auto / minmax(0, 1fr) auto; gap: 0 14px; padding: 14px 4px 14px 0; letter-spacing: -0.025em; }
   .index-item:hover { background: none; }
   .index-meta > .index-dup { display: none; }
-  .index-item > .index-r { grid-area: r; margin: 0; color: var(--color-slate-900); font-size: 17px; font-weight: 750; line-height: 1.4; letter-spacing: -0.035em; }
+  .index-item > .index-r { grid-area: r; margin: 0; color: var(--color-slate-900); font-size: 17px; font-weight: 800; line-height: 1.4; letter-spacing: -0.035em; }
   .index-item > .index-t { grid-area: t; margin: 3px 0 0; color: var(--color-slate-600); font-size: 14.5px; font-weight: 500; line-height: 1.45; }
   .index-item > .mark-set { grid-area: set; }
   .index-item:has(> .index-r:empty) > .index-t { margin: 0; color: var(--color-slate-900); font-size: 17px; font-weight: 700; }
   .index-item:hover > .index-r { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .index-item > .index-meta { grid-area: m; gap: 0 10px; margin-top: 5px; color: var(--color-slate-500); font-size: 13.5px; line-height: 1.45; }
-  .index-meta > span { font-weight: 520; }
-  .index-meta > .index-now { color: var(--brand-ink); font-weight: 720; }
-  .index-meta > .index-ann { color: #1d5a91; font-weight: 650; }
+  .index-meta > span { font-weight: 500; }
+  .index-meta > .index-now { color: var(--brand-ink); font-weight: 700; }
+  .index-meta > .index-ann { color: #1d5a91; font-weight: 700; }
   .index-item .mark-set { align-items: center; gap: 8px; }
   .index-item .mark-btn { height: 35px; padding: 0 13px; border-color: var(--color-slate-300); border-radius: 7px; background: var(--paper); font-size: 14px; }
   .index-item .mark-btn svg { width: 15px; height: 15px; }
@@ -182,7 +182,7 @@
   :is(.index-subs, .index-ways) a:hover .index-go { color: var(--brand); transform: translateX(3px); }
 
   /* 404 */
-  .index-lost > p:first-child { color: var(--brand); font-weight: 860; letter-spacing: -0.05em; }
+  .index-lost > p:first-child { color: var(--brand); font-weight: 900; letter-spacing: -0.05em; }
   .index-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; width: 100%; margin-top: 40px; }
   .index-ways > li:nth-child(-n + 2) { border-top: 2px solid var(--color-slate-900); }
   .index-ways a { display: flex; align-items: center; gap: 14px; min-height: 66px; padding: 12px 4px; border: 0; border-bottom: 1px solid var(--color-slate-200); border-radius: 0; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 700; letter-spacing: -0.032em; }
@@ -219,8 +219,8 @@
 @media (640px <= width < 1024px) {
   .index-pair .index-head { display: none; }
   .index-seg { display: inline-flex; margin-top: 20px; border-radius: 10px; }
-  .index-seg > .index-tab { min-width: 128px; min-height: 36px; border-radius: 7px; color: var(--color-slate-600); font-size: 15px; font-weight: 640; letter-spacing: -0.025em; transition: none; }
-  .index-seg > .index-tab[aria-selected='true'] { background: var(--paper); box-shadow: none; color: var(--brand-ink); font-weight: 740; }
+  .index-seg > .index-tab { min-width: 128px; min-height: 36px; border-radius: 7px; color: var(--color-slate-600); font-size: 15px; font-weight: 600; letter-spacing: -0.025em; transition: none; }
+  .index-seg > .index-tab[aria-selected='true'] { background: var(--paper); box-shadow: none; color: var(--brand-ink); font-weight: 700; }
 }
 
 /* 찜·완료의 넘기기: 화살표 둘 사이의 가는 막대에서 주황 구간이 지금 장이다 (폰과 함께 쓴다) */

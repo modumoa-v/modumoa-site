@@ -30,7 +30,7 @@
   .qp-t:nth-child(3n + 2) { --face: 48%; --tail: 75%; --tilt: -6deg; }
   .qp-t:nth-child(3n) { --face: 62%; --tail: 88%; }
   .qp-c { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: clamp(2px, 0.7svh, 8px); padding: 4px 6px 4px clamp(13px, 4.6vw, 19px); }
-  .qp-a { display: block; width: 100%; font-size: var(--fs); font-weight: 830; line-height: 1.24; letter-spacing: -0.06em; text-align: left; overflow-wrap: anywhere; }
+  .qp-a { display: block; width: 100%; font-size: var(--fs); font-weight: 800; line-height: 1.24; letter-spacing: -0.06em; text-align: left; overflow-wrap: anywhere; }
   .qp-a[data-long] { font-size: clamp(14.5px, calc(var(--fs) * 0.68), 17px); line-height: 1.32; }
   .qp-a > span { white-space: nowrap; }
   .qp-a svg { display: inline-block; width: 0.9em; height: 0.9em; margin-left: 0.3em; vertical-align: -0.1em; color: #42463f; }
@@ -41,7 +41,7 @@
   .qp-many > button { min-width: 0; min-height: 0; background: repeating-linear-gradient(90deg, #22231f66 0 3px, transparent 3px 6px) 0 100% / 100% 1.5px no-repeat; text-align: left; }
   .qp-many > button[data-ok] { color: var(--brand); }
   .qp-n { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #42463f; font-size: clamp(13.5px, 3.85vw, 15px); font-weight: 600; line-height: 1.35; }
-  .qp-n > i { color: #6c6756; font-style: normal; font-weight: 520; white-space: nowrap; }
+  .qp-n > i { color: #6c6756; font-style: normal; font-weight: 500; white-space: nowrap; }
   /* 자리가 모자라는 티켓은 이름을 줄이고 날짜를 남긴다 */
   .qp-n[data-line] { display: flex; gap: 0.35em; }
   .qp-n[data-line] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -51,16 +51,16 @@
   .qp-grid .qp-c > .qp-n { align-self: start; }
   .qp-s { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
   .qp-s > svg { width: var(--art); height: var(--art); rotate: var(--tilt); }
-  .qp-s > b { color: #42463f; font-size: 13px; font-weight: 650; line-height: 1.3; }
+  .qp-s > b { color: #42463f; font-size: 13px; font-weight: 700; line-height: 1.3; }
 
   /* 아직 안 올라온 퀴즈의 자리 */
   .qp-t.qp-wait { --face: 16%; --tail: 27%; }
-  .qp-wait b { color: #6c695f; font-size: var(--fs); font-weight: 760; line-height: 1.24; letter-spacing: -0.06em; }
+  .qp-wait b { color: #6c695f; font-size: var(--fs); font-weight: 800; line-height: 1.24; letter-spacing: -0.06em; }
   .qp-wait .qp-n { color: #5c5a52; }
   .qp-wait .qp-s > svg { opacity: 0.5; }
 
   /* 정답이 없는 앱 · 못 찾았을 때 */
-  .qp-none { grid-row: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 14px; border-radius: 18px; background: color-mix(in srgb, var(--mark, transparent) 34%, var(--paper)); color: #42463f; font-size: 16px; font-weight: 640; }
+  .qp-none { grid-row: 1 / -1; display: grid; place-content: center; justify-items: center; gap: 14px; border-radius: 18px; background: color-mix(in srgb, var(--mark, transparent) 34%, var(--paper)); color: #42463f; font-size: 16px; font-weight: 600; }
   .qp-app[data-app='toss'] > div > .qp-none { --mark: #aaccfa; }
   .qp-app[data-app='cashwalk'] > div > .qp-none { --mark: #ffdb70; }
   .qp-app[data-app='shinhan'] > div > .qp-none { --mark: #cdbfff; }
@@ -69,7 +69,7 @@
   .qp-none > svg { overflow: visible; width: 110px; height: 110px; }
 
   /* 몇째 장인지. 옆으로 넘겨도 제자리에 있고, 한 장뿐인 앱에도 같은 높이를 비워 둔다 */
-  .qp-count { position: sticky; left: 0; flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100cqw; height: clamp(28px, 4.4svh, 38px); color: #55524a; font-size: 14.5px; font-weight: 640; font-variant-numeric: tabular-nums; }
+  .qp-count { position: sticky; left: 0; flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100cqw; height: clamp(28px, 4.4svh, 38px); color: #55524a; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .qp-count > button { display: grid; place-items: center; width: 52px; height: 44px; margin-block: -4px; }
   .qp-count svg { width: 19px; height: 19px; }
   .qp-count [disabled] { opacity: 0.22; }
@@ -78,7 +78,7 @@
   .qp-strip > .qp-wide { position: absolute; z-index: 2; margin: 0; }
   .qp-wide[data-grow] { animation: qp-grow 0.18s ease-out; transform-origin: 50% var(--from); }
   .qp-wide .qp-c { gap: clamp(3px, 0.8svh, 8px); padding-block: 10px; }
-  .qp-wide .qp-q { margin-top: clamp(3px, 0.8svh, 8px); color: #33342e; font-weight: 560; line-height: 1.5; letter-spacing: -0.04em; white-space: pre-line; overflow-wrap: anywhere; }
+  .qp-wide .qp-q { margin-top: clamp(3px, 0.8svh, 8px); color: #33342e; font-weight: 600; line-height: 1.5; letter-spacing: -0.04em; white-space: pre-line; overflow-wrap: anywhere; }
   .qp-wide .qp-c[data-long] { justify-content: flex-start; overflow-y: auto; }
 
   /* 로고 줄: 돋보기를 누르면 같은 줄이 찾는 칸이 된다 */

@@ -33,18 +33,18 @@
   .calc-near a::before { content: ''; position: absolute; left: 13px; top: 50%; width: 19px; height: 19px; margin-top: -9.5px; background: var(--color-slate-500); mask: var(--chev) center / contain; rotate: 180deg; }
   .calc-near a[data-next]::before { left: auto; right: 13px; rotate: none; }
   .calc-near :is(span, b) { display: block; }
-  .calc-near span { color: var(--color-slate-500); font-size: 14px; font-weight: 540; line-height: 20px; }
-  .calc-near b { color: var(--color-slate-900); font-size: 17px; font-weight: 730; line-height: 23px; letter-spacing: -0.045em; }
+  .calc-near span { color: var(--color-slate-500); font-size: 14px; font-weight: 500; line-height: 20px; }
+  .calc-near b { color: var(--color-slate-900); font-size: 17px; font-weight: 700; line-height: 23px; letter-spacing: -0.045em; }
 
   /* 연봉표 · 가족 수 표 */
   .calc-page .calc-side section, .calc-page section.calc-side { margin-top: 24px; }
-  .calc-page .calc-side .calc-head { margin: 0 3px; font-size: 18px; font-weight: 760; line-height: 25px; letter-spacing: -0.045em; }
+  .calc-page .calc-side .calc-head { margin: 0 3px; font-size: 18px; font-weight: 800; line-height: 25px; letter-spacing: -0.045em; }
   .calc-page .calc-side .calc-note { margin: 0 3px; padding: 3px 0 0; }
   .calc-page .calc-side .calc-scroll + .calc-note, .calc-page .calc-side [aria-labelledby='family-heading'] .calc-note, .calc-page .calc-side div + .calc-note { display: none; }
   .calc-page .calc-side .calc-scroll { margin-top: 10px; padding: 4px var(--pad) 0; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .calc-page .calc-side .mt-3 > .calc-scroll { margin-top: 0; }
   .calc-page .calc-side div.mt-3 { margin-top: 10px; }
-  .calc-page .calc-side .calc-scroll td:last-child { font-weight: 710; }
+  .calc-page .calc-side .calc-scroll td:last-child { font-weight: 700; }
   .calc-page .calc-side .calc-scroll tbody a { display: flex; align-items: center; min-height: 48px; margin: -6px 0; color: inherit; text-decoration-color: var(--color-slate-300); text-underline-offset: 4px; }
   .calc-page .calc-side tr[data-on] :is(th, td), .calc-page .calc-side tr[data-on] td:not(:first-child, :last-child) { color: var(--brand); }
   .calc-page .calc-side th span { color: inherit; font-weight: inherit; }

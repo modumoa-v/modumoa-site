@@ -21,16 +21,16 @@
   .event-card :is(.ec-reward, .ec-name) { display: contents; }
   .ec-pic { grid-area: pic; width: 54px; height: 54px; margin-right: 6px; }
   .ec-when { grid-area: when; color: var(--brand); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
-  .ec-when b { padding: 0; background: none; color: inherit; font-weight: 760; }
+  .ec-when b { padding: 0; background: none; color: inherit; font-weight: 800; }
   .ec-how { grid-area: how; min-width: 0; overflow: hidden; color: var(--color-slate-500); font-size: 14px; line-height: 20px; white-space: nowrap; }
   .ec-how b { font-weight: 600; }
   .ec-how b::before { content: ''; display: inline-block; width: 3px; height: 3px; margin-right: 7px; border-radius: 50%; background: var(--color-slate-400); vertical-align: middle; }
-  .ec-s { grid-area: name; margin: 2px 0 3px; color: var(--color-slate-900); font-size: 18px; font-weight: 770; line-height: 1.25; letter-spacing: -0.045em; text-wrap: balance; }
+  .ec-s { grid-area: name; margin: 2px 0 3px; color: var(--color-slate-900); font-size: 18px; font-weight: 800; line-height: 1.25; letter-spacing: -0.045em; text-wrap: balance; }
   /* 제목은 상세에서 본다. 글자는 화면 낭독과 카드 전체 링크를 위해 남긴다 */
   .event-card .event-title { grid-area: org; min-width: 0; overflow: hidden; font-size: 0; line-height: 20px; white-space: nowrap; }
   .event-card .event-title a { display: block; height: 0; font-size: 0; line-height: 0; }
   .ec-of { display: none; }
-  .ec-on { margin-right: 7px; color: var(--color-slate-900); font-weight: 680; }
+  .ec-on { margin-right: 7px; color: var(--color-slate-900); font-weight: 700; }
   .ec-org { display: block; overflow: hidden; color: var(--color-slate-500); font-size: 14px; font-weight: 500; }
   /* 긴 주최는 「…」로 끊지 않고 들어가는 낱말까지만 보인다 */
   .ec-org { height: 20px; overflow-wrap: anywhere; white-space: normal; word-break: keep-all; }
@@ -74,7 +74,7 @@
   .event-card .done-toggle svg { padding: 3px; border: 1.7px solid; border-radius: 50%; }
   .event-card .mark-btn::before { inset: 0; }
   .event-card .done-toggle::after { content: ''; position: absolute; top: 0; width: 26px; height: 1px; background: var(--color-slate-200); }
-  .event-card .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
+  .event-card .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 700; }
   .event-card .done-toggle[aria-pressed='true'] { color: var(--done); }
   .event-card.is-done .event-title { text-decoration: none; }
   .event-card.is-done .ec-s { text-decoration: line-through; text-decoration-color: var(--color-slate-400); }

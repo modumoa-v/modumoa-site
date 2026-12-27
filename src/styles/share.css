@@ -1,5 +1,5 @@
 /* 「공유」 단추 — 줄을 새로 만들지 않고 제목 줄·단추 줄의 오른쪽 끝에 놓는다 (퀴즈 화면) */
-.share-copy:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--color-slate-700); font-size: 14px; font-weight: 640; letter-spacing: -0.035em; white-space: nowrap; }
+.share-copy:not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 5px; color: var(--color-slate-700); font-size: 14px; font-weight: 600; letter-spacing: -0.035em; white-space: nowrap; }
 .share-copy svg { flex: none; width: 16px; height: 16px; }
 .share-copy:hover { color: var(--brand); }
 .quiz-body { position: relative; }

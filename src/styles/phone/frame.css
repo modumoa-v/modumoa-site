@@ -4,7 +4,7 @@
   body > header { border-color: var(--color-slate-200); background: var(--paper); backdrop-filter: none; }
   body > header a[href='/'] > span { font-size: 23px; }
   /* 화면 이름 (되돌아갈 곳이 있으면 화살표와 함께) — 로고 줄 오른쪽 */
-  #phone-bar:not([hidden]) { display: flex; align-items: center; justify-content: flex-end; flex: 1; gap: 2px; min-width: 0; height: 52px; color: var(--color-slate-900); font-size: 17px; font-weight: 740; letter-spacing: -0.045em; }
+  #phone-bar:not([hidden]) { display: flex; align-items: center; justify-content: flex-end; flex: 1; gap: 2px; min-width: 0; height: 52px; color: var(--color-slate-900); font-size: 17px; font-weight: 700; letter-spacing: -0.045em; }
   #phone-bar > svg { flex: none; width: 20px; height: 20px; }
   #phone-bar:not([href]) > svg { display: none; }
   #phone-bar > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -14,9 +14,9 @@
   #phone-share svg { width: 21px; height: 21px; }
 
   #phone-tabs { position: sticky; bottom: 0; z-index: 40; display: flex; flex: none; height: calc(60px + env(safe-area-inset-bottom)); padding: 0 4px env(safe-area-inset-bottom); border-top: 1px solid var(--color-slate-200); background: var(--paper); }
-  #phone-tabs a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--color-slate-500); font-size: 12.5px; font-weight: 570; letter-spacing: -0.04em; white-space: nowrap; }
+  #phone-tabs a { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 4px; color: var(--color-slate-500); font-size: 12.5px; font-weight: 600; letter-spacing: -0.04em; white-space: nowrap; }
   #phone-tabs a:nth-child(even) { flex: 1.15; }
-  #phone-tabs [aria-current] { color: var(--brand); font-weight: 760; }
+  #phone-tabs [aria-current] { color: var(--brand); font-weight: 800; }
   #phone-tabs [aria-current] :is(path:first-child, circle, rect) { fill: var(--brand); }
   #phone-tabs [aria-current] :is(path, circle, rect) + path { stroke: var(--paper); }
 
@@ -26,7 +26,7 @@
   #money-tabs > a { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--h) * 0.045); min-width: 0; padding-bottom: 5px; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); }
   #money-tabs > [aria-current] { --on: 1; }
   #money-tabs svg { overflow: visible; width: calc(var(--h) * 0.47); height: calc(var(--h) * 0.47); opacity: calc(0.4 + 0.6 * var(--on)); scale: calc(1 + 0.12 * var(--on)); }
-  #money-tabs span { padding: 0 4px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 11px no-repeat; font-size: clamp(13.5px, 3.8vw, 15px); font-weight: 760; line-height: 22px; letter-spacing: -0.06em; white-space: nowrap; scale: calc(1 + 0.1 * var(--on)); }
+  #money-tabs span { padding: 0 4px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 11px no-repeat; font-size: clamp(13.5px, 3.8vw, 15px); font-weight: 800; line-height: 22px; letter-spacing: -0.06em; white-space: nowrap; scale: calc(1 + 0.1 * var(--on)); }
 
   .mark-toast { bottom: calc(76px + env(safe-area-inset-bottom)); background: #232320; }
   .mark-toast :is(a, button) { color: #ffab92; }
@@ -75,7 +75,7 @@
   .deal-money > a { padding: 13px 0; border-color: var(--color-slate-200); }
   .deal-money > a:first-child { border-top: 0; }
   .deal-money > a > span:first-child { color: var(--color-slate-500); font-size: 13.5px; font-weight: 600; }
-  .deal-money > a > span:nth-child(2) { font-size: 17px; font-weight: 740; letter-spacing: -0.04em; }
+  .deal-money > a > span:nth-child(2) { font-size: 17px; font-weight: 700; letter-spacing: -0.04em; }
   /* 왼쪽에 통장·카드 이름, 오른쪽에 금액 */
   .money-m { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
   .money-m > span { min-width: 0; word-break: keep-all; }
@@ -84,7 +84,7 @@
 
 /* 자주 묻는 질문: 상자 없이 줄만 (Faq) */
 @media (width < 640px) {
-  .faq > h2 { padding: 0 4px; font-size: 18px; font-weight: 760; letter-spacing: -0.04em; }
+  .faq > h2 { padding: 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -0.04em; }
   .faq > div { margin-top: 8px; overflow: visible; border: 0; border-top: 1px solid var(--color-slate-200); border-radius: 0; background: none; }
   .faq summary { padding: 12px 4px; background: none; font-weight: 600; line-height: 1.45; text-wrap: balance; }
   .faq summary > span > span { display: none; }

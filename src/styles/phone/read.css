@@ -13,9 +13,9 @@
   /* 제목 티켓: 그림 | 날짜(묶음) / 제목 / 쓴 사람. 아래로 절취선, 이어지는 줄 */
   .article-page nav[aria-label] + .article-head { display: grid; grid-template-columns: 72px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 16px; min-height: 124px; margin-top: 8px; padding: 18px 18px 18px 16px; border-radius: 16px; background: var(--paper); box-shadow: var(--card); }
   .article-face { grid-area: 1 / 1 / 4; width: 72px; height: 72px; }
-  .article-page .article-head h1 { grid-area: 2 / 2; margin: 3px 0 4px; font-size: 21px; font-weight: 780; line-height: 1.33; letter-spacing: -0.045em; text-wrap: balance; }
+  .article-page .article-head h1 { grid-area: 2 / 2; margin: 3px 0 4px; font-size: 21px; font-weight: 800; line-height: 1.33; letter-spacing: -0.045em; text-wrap: balance; }
   .article-lead, .article-dash, .article-tail, .article-cut { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .article-tail { display: block; margin-top: 3px; color: var(--color-slate-600); font-size: 16px; font-weight: 560; letter-spacing: -0.04em; }
+  .article-tail { display: block; margin-top: 3px; color: var(--color-slate-600); font-size: 16px; font-weight: 600; letter-spacing: -0.04em; }
   .article-page .article-head .article-meta { display: contents; }
   .article-page .article-head :is(.article-meta > time, .article-kind) { grid-area: 1 / 2; margin: 0; color: var(--color-slate-500); font-size: 14.5px; font-weight: 600; }
   .article-page .article-head :is(.article-meta > span:last-child, .article-by) { grid-area: 3 / 2; margin: 0; color: var(--color-slate-500); font-size: 14.5px; font-weight: 500; }
@@ -28,7 +28,7 @@
   .article-page .article-seg::before { content: ''; position: absolute; inset: 0 18px auto; border-top: 1px solid var(--color-slate-200); }
   .article-page .article-head + .article-seg { background: var(--notch), var(--paper); }
   .article-page .article-head + .article-seg::before { inset-inline: 12px; border-top: 1.5px dashed var(--color-slate-300); }
-  .article-page .article-seg a.article-link, .article-page a.article-seg { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding-block: 10px; color: var(--brand); font-size: 16px; font-weight: 690; line-height: 1.4; letter-spacing: -0.035em; text-decoration: none; white-space: normal; }
+  .article-page .article-seg a.article-link, .article-page a.article-seg { display: flex; align-items: center; justify-content: space-between; min-height: 50px; padding-block: 10px; color: var(--brand); font-size: 16px; font-weight: 700; line-height: 1.4; letter-spacing: -0.035em; text-decoration: none; white-space: normal; }
   .article-page .article-seg a.article-link { padding-inline: 0; background: none; }
   .article-page :is(.article-seg a.article-link, a.article-seg)::after { content: ''; flex: none; width: 18px; height: 18px; margin-left: 10px; background: currentColor; mask: var(--go) center / contain no-repeat; }
   .article-page .article-old { padding-block: 14px; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
@@ -42,12 +42,12 @@
   .article-daily .prose-mm > p { padding: 0 4px; }
   .article-page .prose-mm > * + * { margin-top: 0.85em; }
   .article-page .prose-mm :is(h2, h3, strong) { color: var(--color-slate-900); }
-  .article-page .prose-mm h2 { margin-top: 32px; font-size: 19px; font-weight: 770; line-height: 1.4; letter-spacing: -0.045em; text-wrap: pretty; }
+  .article-page .prose-mm h2 { margin-top: 32px; font-size: 19px; font-weight: 800; line-height: 1.4; letter-spacing: -0.045em; text-wrap: pretty; }
   .article-page .prose-mm h3 { margin-top: 24px; font-size: 17px; letter-spacing: -0.04em; }
   .article-page .prose-mm :is(ul, ol) { padding-left: 1.15em; }
   .article-page .prose-mm li + li { margin-top: 0.5em; }
   .article-page .prose-mm li::marker { color: var(--color-slate-400); }
-  .article-page .prose-mm ol > li::marker { color: var(--color-slate-600); font-weight: 650; }
+  .article-page .prose-mm ol > li::marker { color: var(--color-slate-600); font-weight: 700; }
   .article-page .prose-mm blockquote { padding: 0 0 0 14px; border-radius: 0; background: none; color: inherit; }
   .article-page .article-pairs > li > strong { display: block; }
   /* 표는 글 폭에 꼭 맞춘다 */
@@ -62,7 +62,7 @@
   .article-page .article-wide tr:first-child { padding-top: 0; }
   .article-page .prose-mm .article-wide td { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 3px 0; border: 0; text-wrap: pretty; }
   .article-page .article-wide td::before { content: attr(data-th); color: var(--color-slate-500); font-size: 14.5px; }
-  .article-page .prose-mm .article-wide td:first-child { display: block; padding-bottom: 4px; font-size: 16.5px; font-weight: 720; }
+  .article-page .prose-mm .article-wide td:first-child { display: block; padding-bottom: 4px; font-size: 16.5px; font-weight: 700; }
   .article-page .article-wide td:first-child::before { content: none; }
   .article-page .prose-mm th { color: var(--color-slate-500); font-size: 14px; font-weight: 600; }
   .article-page .prose-mm .article-two :is(th, td):last-child { text-align: right; }
@@ -70,19 +70,19 @@
 
   /* 글 속 순위: 이벤트 카드와 같은 티켓. 그림 | 마감 / 번호·경품·인원 / 할 일 | 찜·완료 */
   .article-daily .prose-mm h2 { margin-top: 20px; padding: 0 4px; font-size: 18px; line-height: 40px; }
-  .article-top { color: var(--brand); font-size: 16px; font-weight: 680; }
+  .article-top { color: var(--brand); font-size: 16px; font-weight: 700; }
   .article-page .prose-mm h2 + .article-ranks { margin-top: 0; }
   .article-page .prose-mm .article-ranks { display: grid; gap: 10px; padding: 0; list-style: none; }
   .article-page .prose-mm .article-rank { --stub: 58px; counter-increment: rank; position: relative; display: grid; grid-template-columns: 54px minmax(0, 1fr); align-content: center; align-items: center; column-gap: 13px; min-height: 98px; margin: 0; padding: 12px calc(var(--stub) + 10px) 12px 13px; border-radius: 16px; background: var(--paper); box-shadow: var(--card); line-height: 20px; letter-spacing: -0.02em; }
   .article-ranks { counter-reset: rank; }
   .article-pic { grid-area: 1 / 1 / 4; width: 54px; height: 54px; }
-  .article-page .article-due { grid-area: 1 / 2; color: var(--color-slate-500); font-size: 14px; font-weight: 660; }
+  .article-page .article-due { grid-area: 1 / 2; color: var(--color-slate-500); font-size: 14px; font-weight: 700; }
   .article-page .article-due[data-today] { color: var(--brand); }
-  .article-page .prose-mm .article-rank > a { grid-area: 2 / 2; margin: 2px 0 3px; color: var(--color-slate-900); font-size: 18px; font-weight: 770; line-height: 1.28; letter-spacing: -0.045em; text-decoration: none; text-wrap: balance; }
+  .article-page .prose-mm .article-rank > a { grid-area: 2 / 2; margin: 2px 0 3px; color: var(--color-slate-900); font-size: 18px; font-weight: 800; line-height: 1.28; letter-spacing: -0.045em; text-decoration: none; text-wrap: balance; }
   .article-page .article-rank > a::before { content: counter(rank) '. '; }
   .article-page .article-rank > a::after { content: ''; position: absolute; inset: 0; }
   .article-rank .article-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .article-rank .article-people { margin-left: 6px; font-size: 14.5px; font-weight: 660; letter-spacing: -0.02em; white-space: nowrap; }
+  .article-rank .article-people { margin-left: 6px; font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
   .article-page .article-how { grid-area: 3 / 2; color: var(--color-slate-500); font-size: 14px; font-weight: 500; text-wrap: pretty; }
   .article-rank .mark-set { position: absolute; inset: 3px 0 3px auto; flex-direction: column; gap: 0; width: var(--stub); }
   .article-rank .mark-set::before { content: ''; position: absolute; inset: 7px auto 7px 0; border-left: 1.5px dashed var(--color-slate-300); }
@@ -93,7 +93,7 @@
   .article-rank .mark-btn svg { width: 20px; height: 20px; }
   .article-rank .done-toggle svg { padding: 3px; border: 1.7px solid; border-radius: 50%; }
   .article-rank .done-toggle::after { content: ''; position: absolute; top: 0; width: 26px; height: 1px; background: var(--color-slate-200); }
-  .article-rank .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 740; }
+  .article-rank .mark-btn[aria-pressed='true'] { background: none; color: var(--brand); font-weight: 700; }
   .article-rank .done-toggle[aria-pressed='true'] { color: var(--done); }
 
   /* 팁은 폰에서 싣지 않는다 */
@@ -101,17 +101,17 @@
 
   /* 본문 아래 칸의 제목 */
   .article-page :is(.article-quiz, .article-deals, .article-faq, .quiz-picks) { margin-top: 24px; }
-  .article-page :is(.article-quiz, .article-deals, .faq, .quiz-picks) h2 { padding: 0 4px; color: var(--color-slate-900); font-size: 18px; font-weight: 760; line-height: 28px; letter-spacing: -0.04em; }
+  .article-page :is(.article-quiz, .article-deals, .faq, .quiz-picks) h2 { padding: 0 4px; color: var(--color-slate-900); font-size: 18px; font-weight: 800; line-height: 28px; letter-spacing: -0.04em; }
 
   /* 앱테크 퀴즈 정답 */
   .article-page .article-quiz dl { margin-top: 8px; padding: 0 16px; border: 0; border-radius: 16px; background: var(--paper); box-shadow: var(--card); }
   .article-page .article-quiz dl > div { padding: 13px 0; border-color: var(--color-slate-200); }
-  .article-page .article-quiz dt { font-size: 15px; font-weight: 640; line-height: 1.42; letter-spacing: -0.035em; text-wrap: pretty; }
+  .article-page .article-quiz dt { font-size: 15px; font-weight: 600; line-height: 1.42; letter-spacing: -0.035em; text-wrap: pretty; }
   .article-page .article-quiz dd { margin-top: 1px; }
   .article-page .article-quiz dd > span:first-child:not(.inline-flex) { color: var(--color-slate-500); font-size: 14px; line-height: 1.45; text-wrap: pretty; }
   .article-page .article-quiz dd > .inline-flex { margin-top: 4px; }
   .article-page .article-quiz dd > .inline-flex > span { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); }
-  .article-page .article-quiz dd strong { color: var(--brand); font-size: 18px; font-weight: 770; line-height: 1.35; letter-spacing: -0.04em; text-wrap: balance; }
+  .article-page .article-quiz dd strong { color: var(--brand); font-size: 18px; font-weight: 800; line-height: 1.35; letter-spacing: -0.04em; text-wrap: balance; }
   .article-page .article-quiz dd > span + .block { display: inline; margin-left: 7px; font-size: 14px; }
 
   /* 이런 이벤트는 어떠세요? */
@@ -120,10 +120,10 @@
   .article-page .quiz-picks li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 0 12px; min-height: 62px; padding: 9px 16px; }
   .article-page .quiz-picks li > span:first-child { width: auto; color: var(--color-slate-500); font-size: 13px; font-weight: 600; line-height: 18px; }
   .article-page .quiz-picks li > a { grid-area: 2 / 1; }
-  .article-page .quiz-picks li > a > span:first-child { display: block; font-size: 16px; font-weight: 740; letter-spacing: -0.04em; text-wrap: balance; }
+  .article-page .quiz-picks li > a > span:first-child { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.04em; text-wrap: balance; }
   .article-page .quiz-picks li > a > span + span { display: none; }
-  .article-page .quiz-picks li > [data-dday] { grid-area: 1 / 2 / 3; padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 760; }
-  .article-page .quiz-picks > a { min-height: 46px; margin-top: 0; padding: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 680; }
+  .article-page .quiz-picks li > [data-dday] { grid-area: 1 / 2 / 3; padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 800; }
+  .article-page .quiz-picks > a { min-height: 46px; margin-top: 0; padding: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 700; }
 
   /* 이벤트 목록: 경품 / 남은 날·주최. 앞의 여섯 건만 펼쳐 둔다 */
   .article-page .article-note { padding: 0 4px; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
@@ -133,16 +133,16 @@
   .article-deals li > div { display: flex; flex-direction: column; }
   .article-deals li > div > div { order: 1; gap: 0 7px; font-size: 14px; line-height: 20px; }
   .article-deals li > div > div > span { font-weight: 500; }
-  .article-page .article-deals li [data-dday] { order: -1; padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 760; }
+  .article-page .article-deals li [data-dday] { order: -1; padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 800; }
   .article-page .article-deals li [data-dday].bg-slate-200 { color: var(--color-slate-500); }
   .article-deals li [data-dday] + span { display: none; }
-  .article-page .article-deals h3 { margin: 0; font-size: 16.5px; font-weight: 740; letter-spacing: -0.04em; }
+  .article-page .article-deals h3 { margin: 0; font-size: 16.5px; font-weight: 700; letter-spacing: -0.04em; }
   .article-page .article-deals li:has(h3 + .text-emerald-800) h3 { font-size: 0; line-height: 0; }
-  .article-page .article-deals h3 + .text-emerald-800 { margin: 0 0 2px; color: var(--color-slate-900); font-size: 16.5px; font-weight: 740; line-height: 1.35; letter-spacing: -0.04em; text-wrap: balance; }
+  .article-page .article-deals h3 + .text-emerald-800 { margin: 0 0 2px; color: var(--color-slate-900); font-size: 16.5px; font-weight: 700; line-height: 1.35; letter-spacing: -0.04em; text-wrap: balance; }
   .article-page .article-deals li p.text-slate-500 { display: none; }
   .article-page .article-deals .cursor-text { order: 2; gap: 6px; margin-top: 3px; padding: 0; border: 0; background: none; }
   .article-page .article-deals .cursor-text > span { padding: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 600; line-height: 20px; }
-  .article-page .article-deals .cursor-text > span + span { color: var(--brand); font-size: 15.5px; font-weight: 740; }
+  .article-page .article-deals .cursor-text > span + span { color: var(--brand); font-size: 15.5px; font-weight: 700; }
   .article-deals:has(.article-rest:not([open])) li:nth-child(n + 7 of [data-deadline]:not([data-told])),
   .article-deals:has(.article-rest:not([open])) li[data-deadline]:nth-child(n + 7 of [data-deadline]:not([data-told])) ~ .row-full { display: none; }
   /* 지난 글: 마감된 것은 뒤로 보내고, 접어 둔 동안에는 아직 할 수 있는 여섯 건을 보인다 */
@@ -150,12 +150,12 @@
   .article-deals:has(.article-rest:not([open])):has(li:not([data-told]) [data-dday]:not(.bg-slate-200)) li:has([data-dday].bg-slate-200) { display: none; }
   .article-deals:has(.article-rest:not([open])) li:not(:nth-child(n + 7 of [data-deadline]:not([data-told]):not(:has(.bg-slate-200)))):has([data-dday]:not(.bg-slate-200)) { display: flex; }
   .article-page .article-deals li[data-told] { display: none; } /* 위에서 이미 소개한 이벤트 */
-  .article-page :is(.article-rest, .article-quiz details) > summary { display: flex; align-items: center; justify-content: center; min-height: 48px; color: var(--color-slate-700); font-size: 15px; font-weight: 640; }
+  .article-page :is(.article-rest, .article-quiz details) > summary { display: flex; align-items: center; justify-content: center; min-height: 48px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; }
   .article-rest[open] > summary > span:first-child, .article-rest:not([open]) > summary > span:last-child { display: none; }
 
   /* 자주 묻는 질문 · 이어지는 글 */
   .article-page .faq > div { margin-top: 6px; overflow: visible; border: 0; border-top: 1px solid var(--color-slate-200); border-radius: 0; background: none; }
-  .article-page .faq summary { padding: 12px 4px; background: none; font-size: 15.5px; font-weight: 620; line-height: 1.45; text-wrap: balance; }
+  .article-page .faq summary { padding: 12px 4px; background: none; font-size: 15.5px; font-weight: 600; line-height: 1.45; text-wrap: balance; }
   .article-page .faq summary > span > span { display: none; }
   .article-page .faq details > p { padding: 0 4px 16px; color: var(--color-slate-700); font-size: 15.5px; line-height: 1.65; text-wrap: pretty; }
 
@@ -196,7 +196,7 @@
   .article-guide .prose-mm > h2 { display: flex; align-items: flex-start; gap: 9px; margin: 40px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.055em; }
   .article-guide .prose-mm > h2::before { content: ''; flex: none; width: 23px; height: 16px; margin-top: 7px; border-radius: 3px; background: linear-gradient(#23232060 0 2px, transparent 2px 4px) 15px 0 / 1px 4px repeat-y, var(--accent); mask: radial-gradient(circle 3px at 0 50%, transparent 92%, #000 100%) left / 51% 100% no-repeat, radial-gradient(circle 3px at 100% 50%, transparent 92%, #000 100%) right / 51% 100% no-repeat; }
   .article-guide .prose-mm > h2 + * { margin-top: 13px; }
-  .article-guide .prose-mm > h3 { margin-top: 28px; font-size: 18px; font-weight: 760; }
+  .article-guide .prose-mm > h3 { margin-top: 28px; font-size: 18px; font-weight: 800; }
   .article-guide .prose-mm > h3 + * { margin-top: 8px; }
 
   .article-guide .prose-mm ul { padding: 0; list-style: none; }
@@ -211,7 +211,7 @@
   .article-guide .prose-mm :is(th, td):last-child { padding-right: 14px; }
   .article-guide .prose-mm th { padding-block: 11px; border-bottom: 1px solid var(--color-slate-200); background: #eeece2; color: #55544d; font-size: 14px; font-weight: 700; line-height: 1.45; }
   .article-guide .prose-mm tr + tr > td { border-top: 1px solid var(--color-slate-200); }
-  .article-guide .prose-mm td:first-child { font-weight: 650; }
+  .article-guide .prose-mm td:first-child { font-weight: 700; }
   .article-guide .prose-mm .article-wide tr { padding: 14px; }
   .article-guide .prose-mm .article-wide tr:last-child { border: 0; }
   .article-guide .prose-mm .article-wide td { padding: 3px 0; border: 0; }
@@ -219,7 +219,7 @@
   /* 본문의 접는 줄: 해당되는 사람만 볼 표와 조건 — 글 끝의 「자주 묻는 질문」과 같은 모양 */
   .article-guide .article-fold { margin-top: 20px; border-block: 1px solid var(--color-slate-300); }
   .article-guide .prose-mm > .article-fold + .article-fold { margin-top: 0; border-top: 0; }
-  .article-guide .article-fold > summary { display: flex; align-items: center; min-height: 52px; padding: 8px 28px 8px 0; background: var(--down) right center / 20px no-repeat; color: var(--color-slate-900); font-size: 16px; font-weight: 680; line-height: 1.45; }
+  .article-guide .article-fold > summary { display: flex; align-items: center; min-height: 52px; padding: 8px 28px 8px 0; background: var(--down) right center / 20px no-repeat; color: var(--color-slate-900); font-size: 16px; font-weight: 700; line-height: 1.45; }
   .article-guide .article-fold[open] > summary { background-image: var(--up); }
   .article-guide .article-fold[open] { padding-bottom: 20px; }
   .article-guide .article-fold > summary ~ * + * { margin-top: 13px; }
@@ -237,10 +237,10 @@
   .article-guide .article-src a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border: 0; border-radius: 0; color: var(--color-slate-600); font-size: 14px; font-weight: 500; line-height: 1.55; letter-spacing: -0.035em; text-decoration: underline; text-decoration-color: var(--color-slate-300); text-underline-offset: 4px; }
   .article-guide .article-src a > span { display: none; }
   .article-last { margin-top: 28px; }
-  .article-last > h2 { padding: 0 4px; font-size: 17px; font-weight: 750; line-height: 1.5; letter-spacing: -0.04em; }
+  .article-last > h2 { padding: 0 4px; font-size: 17px; font-weight: 800; line-height: 1.5; letter-spacing: -0.04em; }
   .article-page .article-last > .tk { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 78px; margin-top: 10px; padding: 9px calc(var(--stub) + 8px) 9px 14px; }
-  .article-last > .tk > span { font-size: 17px; font-weight: 720; line-height: 1.4; letter-spacing: -0.045em; text-wrap: balance; }
-  .article-page .article-last > .article-to { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 6px; padding: 0 4px; background: none; color: var(--brand); font-size: 16px; font-weight: 690; letter-spacing: -0.035em; }
+  .article-last > .tk > span { font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -0.045em; text-wrap: balance; }
+  .article-page .article-last > .article-to { display: flex; align-items: center; justify-content: space-between; min-height: 48px; margin-top: 6px; padding: 0 4px; background: none; color: var(--brand); font-size: 16px; font-weight: 700; letter-spacing: -0.035em; }
   .article-last > .article-to::after { content: ''; flex: none; width: 18px; height: 18px; background: currentColor; mask: var(--go) center / contain no-repeat; }
 }
 @media (width < 350px) {

@@ -96,6 +96,10 @@
 }
 
 /*
+ * 글자 굵기는 100 단위(400~900)만 쓴다. 굵기 한 종류마다 브라우저가 글꼴을 새로 만들어, 한 화면에 740·750·760 처럼
+ * 잘게 나누면 첫 그림이 두 배 가까이 늦어진다 (2026-12-28 PC 상세: 약 360ms → 190ms).
+ */
+/*
  * 화면 배치 기준값 — 폭이나 사이드바 기준을 바꿀 때는 여기만 고친다.
  *   --container-site  본문 최대 폭. 클래스 max-w-site, 컨테이너 기준 @site:
  *   --breakpoint-side 사이드바가 뜨는 화면 폭. 클래스 side:
@@ -575,7 +579,7 @@ html[data-sort-wait] #event-grid {
 .my-link:hover, .my-link[aria-current] { color: var(--brand); }
 .my-link > svg { width: 20px; height: 20px; fill: none; }
 .my-link:has(.my-count:not([hidden])) > svg { fill: currentColor; color: var(--brand); }
-.my-count { position: absolute; left: calc(100% - 39px); color: var(--brand); font-size: 14px; font-weight: 750; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.my-count { position: absolute; left: calc(100% - 39px); color: var(--brand); font-size: 14px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .my-count[hidden] { display: none; }
 #head-search { color: var(--color-slate-600); }
 /* 머리글에서 칸은 이것 하나. 누르면 선만 진해지고 크기는 그대로 */
@@ -587,7 +591,7 @@ html[data-sort-wait] #event-grid {
 
 /* 상세 화면의 공유 (PC·태블릿): 「지금 어디인지」 줄의 오른쪽 끝 */
 @media (width >= 640px) {
-  .page-share { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin-left: auto; padding: 0 13px; border: 1px solid var(--color-slate-300); border-radius: 18px; color: var(--color-slate-700); font-size: 14px; font-weight: 640; letter-spacing: -0.03em; }
+  .page-share { display: inline-flex; align-items: center; gap: 5px; min-height: 36px; margin-left: auto; padding: 0 13px; border: 1px solid var(--color-slate-300); border-radius: 18px; color: var(--color-slate-700); font-size: 14px; font-weight: 600; letter-spacing: -0.03em; }
   .page-share svg { width: 16px; height: 16px; }
   .page-share:hover { border-color: currentColor; color: var(--brand); }
 }
@@ -805,13 +809,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     background: none;
     color: var(--color-slate-900);
     font-size: 18px;
-    font-weight: 750;
+    font-weight: 800;
     line-height: 1.4;
     letter-spacing: -0.035em;
   }
   .ec-name { display: flex; align-items: baseline; gap: 9px; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .ec-t { overflow: hidden; text-overflow: ellipsis; }
-  .ec-n { flex: none; color: var(--color-slate-500); font-size: 14px; font-weight: 550; letter-spacing: -0.01em; }
+  .ec-n { flex: none; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
   .ec-n i { display: none; }
   .ec-pic, .ec-s, .ec-on, .ec-os { display: none; }
   .ec-ok, .event-card.is-new .ec-reward::after { flex: none; padding: 1px 6px; border-radius: 4px; background: #e3effb; color: #1d5a91; font-size: 12px; font-weight: 700; letter-spacing: 0; }
@@ -836,9 +840,9 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-how, .ec-when { align-self: center; text-align: center; font-size: 15px; white-space: nowrap; }
   .ec-how { grid-area: how; }
   .ec-when { grid-area: when; }
-  :is(.ec-how, .ec-when) b { font-weight: 690; letter-spacing: -0.02em; }
+  :is(.ec-how, .ec-when) b { font-weight: 700; letter-spacing: -0.02em; }
   :is(.ec-how, .ec-when) small { display: block; margin-top: 3px; color: var(--color-slate-500); font-size: 13.5px; }
-  .ec-how em { margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #f0eee5; color: #5d5b52; font-size: 12px; font-style: normal; font-weight: 650; }
+  .ec-how em { margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #f0eee5; color: #5d5b52; font-size: 12px; font-style: normal; font-weight: 700; }
   .ec-how em[data-lv='간단'] { background: #e1f3e9; color: #2c6b52; }
   .ec-how em[data-lv='쉬움'] { background: #e3effb; color: #1d5a91; }
   .ec-when b[data-dday] { background: none; color: var(--color-slate-900); }
@@ -870,14 +874,14 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #pager button:not(:disabled):hover { color: var(--brand); }
   #pager svg { width: 24px; height: 24px; }
   #pager p { display: grid; grid-template-columns: 1fr auto 1fr; gap: 7px; color: var(--color-slate-500); font-size: 16px; font-variant-numeric: tabular-nums; }
-  #pager b { color: var(--color-slate-900); font-weight: 720; text-align: right; }
+  #pager b { color: var(--color-slate-900); font-weight: 700; text-align: right; }
   #more-btn { height: 46px; padding-inline: 26px; border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; font-size: 15px; }
   #empty-state { margin-top: 0; border: 0; border-radius: 0; background: none; padding-block: 64px; }
   #empty-title { font-size: 20px; }
   #empty-state button { border-radius: 8px; }
   #reset-filters { background: var(--brand); }
   .home-guides > div:first-child { align-items: center; padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); }
-  #guide-heading { font-size: 23px; font-weight: 805; line-height: 1.35; }
+  #guide-heading { font-size: 23px; font-weight: 800; line-height: 1.35; }
   .home-guides > div:first-child a { font-size: 14.5px; }
   .home-guides > div + div { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; margin-top: 0; }
   .home-guides > div + div > a { padding: 22px 24px; border: 0; border-left: 1px solid var(--color-slate-200); border-radius: 0; background: none; box-shadow: none; }
@@ -900,12 +904,12 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   [data-subnav] ~ * .page-share { margin-left: 12px; }
 
   /* 자주 묻는 질문: 상자 대신 줄 */
-  .faq > h2 { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; font-weight: 805; line-height: 1.35; }
+  .faq > h2 { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; font-weight: 800; line-height: 1.35; }
   .faq > div { margin: 0; border: 0; border-radius: 0; background: none; }
   .faq details { border: 0; border-bottom: 1px solid var(--color-slate-200); }
-  .faq summary { min-height: 59px; padding: 12px 2px; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 635; }
+  .faq summary { min-height: 59px; padding: 12px 2px; background: none; color: var(--color-slate-900); font-size: 17px; font-weight: 600; }
   .faq summary:hover { background: none; color: var(--brand); }
-  .faq summary > span > span { margin-right: 12px; color: var(--brand); font-weight: 760; }
+  .faq summary > span > span { margin-right: 12px; color: var(--brand); font-weight: 800; }
   .faq details > p { max-width: 46em; padding: 0 2px 18px 31px; font-size: 15px; }
 
   /* 메인 아래쪽 세 덩어리: 사이를 40px 로 맞추고, 질문은 두 줄로 나란히 (줄마다 따로 펼쳐진다) */
@@ -949,12 +953,12 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   /* 세 줄이 어느 티켓에서나 같은 높이: 남은 날·찜 / 이름·명수 / 주최·바코드. 한 줄 이름은 두 줄 자리의 가운데에 둔다 */
   .coupon > h3 { grid-area: 2 / 1; padding: 10px 14px 25px 24px; }
   .coupon > h3 a { display: grid; grid-template-rows: calc(2.5 * var(--name)) auto; align-items: center; row-gap: 6px; }
-  .coupon > h3 span:first-child { margin: 0; color: inherit; font-size: var(--name); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; }
+  .coupon > h3 span:first-child { margin: 0; color: inherit; font-size: var(--name); font-weight: 800; line-height: 1.25; letter-spacing: -0.05em; }
   .coupon > h3 span + span { display: block; margin: 0; overflow: hidden; color: color-mix(in srgb, var(--ink) 85.1%, transparent); font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
   .coupon:hover > h3 span:first-child { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .cp-stub { position: absolute; inset: 12px 0 12px auto; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: var(--stub); padding-bottom: 12px; border-left: 1.5px dashed color-mix(in srgb, var(--ink) 33.33%, transparent); line-height: 1.2; }
   /* 명수는 경품 이름과 같은 크기로, 이름의 가운데 높이에 둔다 */
-  .cp-stub b { position: absolute; top: calc(50% + 3.5px); left: 0; right: 0; translate: 0 -50%; font-size: var(--name); font-weight: 830; line-height: 1.25; letter-spacing: -0.05em; text-align: center; white-space: nowrap; }
+  .cp-stub b { position: absolute; top: calc(50% + 3.5px); left: 0; right: 0; translate: 0 -50%; font-size: var(--name); font-weight: 800; line-height: 1.25; letter-spacing: -0.05em; text-align: center; white-space: nowrap; }
   .cp-stub b[data-long] { padding-inline: 4px; font-size: clamp(13px, 1.25vw, 17px); white-space: normal; overflow-wrap: anywhere; }
   .cp-stub i { width: 72%; height: 32px; background: var(--bars); }
 }
@@ -1041,13 +1045,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #result-bar :is(#sort-toggle, #hide-toggle, #filters-toggle-m):hover { color: var(--brand-ink); }
   #result-bar #filters-toggle-m[data-active='true'] { color: var(--brand); }
   .drop > [aria-expanded='true'] > svg { rotate: 180deg; }
-  #result-bar #filters-toggle-count-m:not([hidden]) { width: 16px; padding: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 730; line-height: 1; text-align: center; }
+  #result-bar #filters-toggle-count-m:not([hidden]) { width: 16px; padding: 0; background: none; color: var(--brand); font-size: 15px; font-weight: 700; line-height: 1; text-align: center; }
   #result-bar #filters-toggle-count-m:not([hidden]) + svg { display: none; }
   /* 펼친 동안에는 목록의 찜·완료 단추보다 위에 */
   #result-bar:has(.drop-menu:not([hidden])) { z-index: 20; }
   .drop { position: relative; }
   .drop-menu { position: absolute; top: 52px; right: -14px; width: 148px; padding: 6px 0; border: 1px solid var(--color-slate-300); border-top: 0; background: var(--paper); }
-  .drop-menu > * { display: flex; align-items: center; gap: 10px; width: 100%; height: 42px; padding: 0 16px; color: var(--color-slate-800); font-size: 15px; font-weight: 550; letter-spacing: -0.02em; cursor: pointer; }
+  .drop-menu > * { display: flex; align-items: center; gap: 10px; width: 100%; height: 42px; padding: 0 16px; color: var(--color-slate-800); font-size: 15px; font-weight: 600; letter-spacing: -0.02em; cursor: pointer; }
   .drop-menu > :hover { background: var(--color-slate-100); }
   .drop-menu input { width: 17px; height: 17px; margin: 0; accent-color: var(--brand); }
   .drop-menu svg { width: 17px; height: 17px; margin-left: auto; visibility: hidden; }
@@ -1063,7 +1067,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   /* 쪽이 여럿이면 줄이 모자란 마지막 쪽도 같은 높이 */
   #home-list:has(#pager:not([hidden])) > #event-grid { align-content: start; min-height: calc(10 * var(--row, 76px)); }
   #home-side h2 { height: 52px; border-bottom: 2px solid var(--color-slate-900); font-size: 19px; font-weight: 800; line-height: 38px; }
-  #home-side h3 { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--color-slate-200); font-size: 17px; font-weight: 765; }
+  #home-side h3 { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--color-slate-200); font-size: 17px; font-weight: 800; }
   :is(#quick-chips, #prize-chips) { display: grid; padding: 9px 0 0; }
   :is(#quick-chips, #prize-chips) button {
     display: flex;
@@ -1080,13 +1084,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     box-shadow: none;
     color: var(--color-slate-900);
     font-size: 15.5px;
-    font-weight: 570;
+    font-weight: 600;
     text-align: left;
     scale: none;
   }
   #quick-chips button > span { display: inline !important; margin-left: auto; color: var(--color-slate-500); font-size: 14px; font-weight: 500; text-align: right; opacity: 1; }
   :is(#quick-chips, #prize-chips) button:hover { background: var(--color-slate-100); }
-  :is(#quick-chips, #prize-chips) button[data-active='true'] { background: #ffede5; color: var(--brand-ink); font-weight: 720; }
+  :is(#quick-chips, #prize-chips) button[data-active='true'] { background: #ffede5; color: var(--brand-ink); font-weight: 700; }
   #quick-chips button[data-active='true'] > span { color: inherit; }
   #prize-chips i { width: 19px; height: 14px; border-radius: 3px; background: var(--tint); mask: radial-gradient(circle at left, transparent 2px, #000 2.5px) left / 52% 100% no-repeat, radial-gradient(circle at right, transparent 2px, #000 2.5px) right / 52% 100% no-repeat; }
   :is(#quick-chips, #prize-chips) button.sm\:hidden { display: none; }

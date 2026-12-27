@@ -27,12 +27,12 @@
   .deal-copy { grid-column: 2; padding: 24px 12px 24px 24px; }
   .deal-coupon:not(:has(.deal-art)) .deal-copy { grid-column: 1 / 3; padding-left: 30px; }
   .deal-copy > p:first-child { line-height: 1; }
-  .deal-copy > p:first-child > span { display: inline-block; padding: 4px 9px; border-radius: 5px; background: var(--ink); color: var(--tint); font-size: 14px; font-weight: 740; line-height: 1.45; letter-spacing: -0.01em; }
-  .deal-copy > :is(p:last-child, strong) { display: block; margin: 14px 0 0; color: inherit; font-size: clamp(24px, 2.32vw, 32px); font-weight: 845; line-height: 1.28; letter-spacing: -0.055em; text-wrap: balance; }
+  .deal-copy > p:first-child > span { display: inline-block; padding: 4px 9px; border-radius: 5px; background: var(--ink); color: var(--tint); font-size: 14px; font-weight: 700; line-height: 1.45; letter-spacing: -0.01em; }
+  .deal-copy > :is(p:last-child, strong) { display: block; margin: 14px 0 0; color: inherit; font-size: clamp(24px, 2.32vw, 32px); font-weight: 800; line-height: 1.28; letter-spacing: -0.055em; text-wrap: balance; }
   .deal-coupon[data-size='m'] .deal-copy > p:last-child { font-size: clamp(20px, 1.8vw, 25px); letter-spacing: -0.045em; }
   .deal-coupon[data-size='s'] .deal-copy > p:last-child { font-size: clamp(16px, 1.4vw, 19px); line-height: 1.42; letter-spacing: -0.035em; }
   .deal-copy > strong { margin: 0 0 6px; }
-  .deal-copy > strong + span { font-size: 16px; font-weight: 560; letter-spacing: -0.025em; }
+  .deal-copy > strong + span { font-size: 16px; font-weight: 600; letter-spacing: -0.025em; }
   .deal-stub {
     grid-column: 3;
     display: flex;
@@ -43,13 +43,13 @@
     margin-block: 12px;
     border-left: 1.5px dashed color-mix(in srgb, var(--ink) 34.9%, transparent);
     font-size: 17px;
-    font-weight: 740;
+    font-weight: 700;
     line-height: 1.3;
     letter-spacing: -0.025em;
     text-align: center;
   }
   .deal-stub small { font-size: 13px; font-weight: 600; }
-  .deal-stub b { font-size: clamp(18px, 1.75vw, 24px); font-weight: 820; line-height: 1.2; letter-spacing: -0.04em; }
+  .deal-stub b { font-size: clamp(18px, 1.75vw, 24px); font-weight: 800; line-height: 1.2; letter-spacing: -0.04em; }
   .deal-stub i { width: 62%; max-width: 82px; height: 27px; margin-top: 12px; background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 4px, var(--ink) 4px 5px, transparent 5px 7px, var(--ink) 7px 11px, transparent 11px 12px, var(--ink) 12px 13px, transparent 13px 16px, var(--ink) 16px 18px, transparent 18px 19px, var(--ink) 19px 20px, transparent 20px 22px, var(--ink) 22px 25px, transparent 25px 28px, var(--ink) 28px 29px, transparent 29px 31px); }
 
   /* 오른쪽: 이름 | 내용 줄. 순서는 정답 → 마감·발표 → 참여 방법 → 함께 필요 → 주최 */
@@ -81,21 +81,21 @@
   .deal-rows .deal-wait > .deal-v { color: var(--color-slate-500); }
   .deal-rows .deal-dday { background: none; color: var(--brand); font-weight: 800; letter-spacing: -0.02em; }
   .deal-rows .deal-dday.bg-slate-200 { color: var(--color-slate-500); }
-  .deal-cond { color: var(--color-slate-500); font-size: 15px; font-weight: 520; }
+  .deal-cond { color: var(--color-slate-500); font-size: 15px; font-weight: 500; }
   /* 딱지는 줄 오른쪽 끝. 참여 방법이 길면 아랫줄 왼쪽으로 내려간다 */
   .deal-rows .deal-v:has(> .deal-tags) { flex-wrap: wrap; align-content: center; justify-content: space-between; gap: 6px 12px; }
   .deal-tags { display: flex; flex-wrap: wrap; gap: 5px; }
-  .deal-tags > * { padding: 2px 6px; border-radius: 4px; background: var(--color-slate-100); font-size: 13px; font-weight: 620; line-height: 1.45; letter-spacing: -0.025em; white-space: nowrap; }
+  .deal-tags > * { padding: 2px 6px; border-radius: 4px; background: var(--color-slate-100); font-size: 13px; font-weight: 600; line-height: 1.45; letter-spacing: -0.025em; white-space: nowrap; }
   .deal-tags > a:hover { background: var(--brand-soft); color: var(--brand-ink); }
-  .deal-notes { grid-column: 1 / -1; order: 2; margin: 0; padding-top: 6px; color: var(--color-slate-500); font-size: 14px; font-weight: 520; line-height: 1.5; }
+  .deal-notes { grid-column: 1 / -1; order: 2; margin: 0; padding-top: 6px; color: var(--color-slate-500); font-size: 14px; font-weight: 500; line-height: 1.5; }
   .deal-notes > p { margin: 0; }
 
   /* 단추 — 글자는 언제나 「찜」「완료」, 누르면 색만 바뀐다 */
   .deal-acts { flex-direction: row; gap: 10px; margin: 0; }
   .deal-acts > div { gap: 10px; }
-  .deal-acts .deal-btn { gap: 7px; height: 50px; padding: 0 12px; border: 1px solid var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; color: var(--color-slate-900); font-size: 15px; font-weight: 640; letter-spacing: -0.025em; white-space: nowrap; }
+  .deal-acts .deal-btn { gap: 7px; height: 50px; padding: 0 12px; border: 1px solid var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; color: var(--color-slate-900); font-size: 15px; font-weight: 600; letter-spacing: -0.025em; white-space: nowrap; }
   .deal-acts .deal-btn:hover { background: var(--color-slate-100); }
-  .deal-acts > .deal-btn { font-size: 17px; font-weight: 760; }
+  .deal-acts > .deal-btn { font-size: 17px; font-weight: 800; }
   .deal-acts > .deal-btn svg { width: 19px; height: 19px; stroke-width: 2; }
   .deal-acts > .deal-btn path { d: path('M6 18 18 6M7 6h11v11'); }
   .deal-acts > .deal-join { border-color: var(--brand); background: var(--brand); color: var(--paper); }
@@ -108,14 +108,14 @@
   .deal-acts [data-done-for][aria-pressed='true'] { border-color: var(--done); background: none; color: var(--done); }
   /* 완료하면 경품 티켓의 바코드 위에 도장을 찍는다 (자리를 차지하지 않는다) */
   .deal-stub i { position: relative; }
-  .deal-seal { position: absolute; top: 50%; left: 50%; display: none; align-items: center; justify-content: center; gap: 4px; width: 92px; height: 44px; border: 2.5px solid #17613c; border-radius: 7px; background: var(--tint); box-shadow: inset 0 0 0 2px var(--tint), inset 0 0 0 3px #17613c; color: #17613c; font-size: 19px; font-style: normal; font-weight: 850; letter-spacing: -0.02em; translate: -50% -50%; rotate: -9deg; }
+  .deal-seal { position: absolute; top: 50%; left: 50%; display: none; align-items: center; justify-content: center; gap: 4px; width: 92px; height: 44px; border: 2.5px solid #17613c; border-radius: 7px; background: var(--tint); box-shadow: inset 0 0 0 2px var(--tint), inset 0 0 0 3px #17613c; color: #17613c; font-size: 19px; font-style: normal; font-weight: 900; letter-spacing: -0.02em; translate: -50% -50%; rotate: -9deg; }
   .deal-seal svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .deal-main:has([data-done-for][aria-pressed='true']) .deal-seal { display: flex; }
 
   /* 가이드 한 줄. 돌아왔을 때의 안내가 같은 칸에 겹쳐 있다 */
   .deal-guide { display: grid; justify-content: start; margin: 18px 0 0; }
   .deal-guide > a { grid-area: 1 / 1; display: flex; align-items: center; gap: 9px; height: 32px; color: var(--color-slate-900); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; }
-  .deal-guide b { flex: none; color: var(--brand); font-size: 14px; font-weight: 720; }
+  .deal-guide b { flex: none; color: var(--brand); font-size: 14px; font-weight: 700; }
   .deal-guide span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .deal-guide svg { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .deal-guide > a:hover span { text-decoration: underline; text-underline-offset: 3px; }
@@ -124,8 +124,8 @@
   .deal-sec { margin-top: 42px; }
   .deal-guide + .deal-sec { margin-top: 26px; }
   .deal-head { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); }
-  h2.deal-head, .deal-head > h2 { font-size: 23px; font-weight: 805; line-height: 33px; letter-spacing: -0.045em; }
-  .deal-head > a { gap: 5px; min-height: 0; color: var(--color-slate-900); font-size: 14px; font-weight: 650; letter-spacing: -0.025em; }
+  h2.deal-head, .deal-head > h2 { font-size: 23px; font-weight: 800; line-height: 33px; letter-spacing: -0.045em; }
+  .deal-head > a { gap: 5px; min-height: 0; color: var(--color-slate-900); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
   .deal-head > a:hover { color: var(--brand); text-underline-offset: 3px; }
   .deal-sec > .deal-main { margin-top: 24px; }
   :is(.deal-arrow, .deal-go svg, .deal-back svg) { flex: none; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -134,7 +134,7 @@
   .deal-money { grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0; }
 
   .deal-back { margin-top: 30px; text-align: center; }
-  .deal-back > a { display: inline-flex; align-items: center; gap: 5px; padding: 4px; color: var(--color-slate-900); font-size: 14px; font-weight: 650; letter-spacing: -0.025em; }
+  .deal-back > a { display: inline-flex; align-items: center; gap: 5px; padding: 4px; color: var(--color-slate-900); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
   .deal-back > a:hover { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 }
 @media (640px <= width < 1150px) {
@@ -208,20 +208,20 @@
     margin: 0;
     font-size: 16px;
     line-height: 1.25;
-    font-weight: 650;
+    font-weight: 700;
     letter-spacing: -.035em;
   }
   .deal-money .figure {
     font-size: clamp(28px, 2.5vw, 34px);
-    font-weight: 820;
+    font-weight: 800;
     letter-spacing: -.045em;
     line-height: 1.14;
   }
-  .deal-money .won { font-size: 20px; font-weight: 750; margin-left: 2px; }
+  .deal-money .won { font-size: 20px; font-weight: 800; margin-left: 2px; }
   .deal-money .formula {
     display: inline-block;
     font-size: clamp(21px, 1.9vw, 26px);
-    font-weight: 780;
+    font-weight: 800;
     line-height: 1.49;
     letter-spacing: -.05em;
   }

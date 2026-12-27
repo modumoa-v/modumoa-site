@@ -13,7 +13,7 @@
   .quiz-head > p > [data-quiz-basis] { max-width: 260px; text-align: right; text-wrap: balance; }
 
   .quiz-tabs { gap: 6px; margin-top: 20px; }
-  .quiz-tabs > a { min-height: 36px; height: 36px; padding: 0 17px; border: 0; border-radius: 20px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 680; letter-spacing: -0.025em; }
+  .quiz-tabs > a { min-height: 36px; height: 36px; padding: 0 17px; border: 0; border-radius: 20px; background: none; color: var(--color-slate-900); font-size: 16px; font-weight: 700; letter-spacing: -0.025em; }
   .quiz-tabs > a:hover { background: var(--c); color: var(--ink); }
   .quiz-tabs > a[aria-current='page'] { background: var(--color-slate-900); color: var(--paper); }
   html:not([data-office]) .quiz-tabs > a[aria-current='page']:not([href='/quiz/']) { background: var(--c); color: var(--ink); } /* 고른 앱은 그 앱의 색, 전체는 먹색 */
@@ -31,14 +31,14 @@
     background: none;
     color: var(--color-slate-900);
     font-size: 22px;
-    font-weight: 805;
+    font-weight: 800;
     line-height: 30px;
     letter-spacing: -0.045em;
   }
   .quiz-app > h2 { position: relative; gap: 8px; }
   .quiz-app > h2 > [data-dot] { width: 9px; height: 9px; }
   .quiz-app [data-quiz-label] { font-size: inherit; font-weight: inherit; }
-  .quiz-app [data-count] { margin: 0; color: var(--brand); font-size: 19px; font-weight: 770; letter-spacing: -0.035em; }
+  .quiz-app [data-count] { margin: 0; color: var(--brand); font-size: 19px; font-weight: 800; letter-spacing: -0.035em; }
   .quiz-app > h2 > a { display: block; }
   .quiz-app > h2 > a::after { content: ''; position: absolute; inset: 0; }
   .quiz-app > h2 > a > svg { width: 17px; height: 17px; }
@@ -46,7 +46,7 @@
   .quiz-app > h2:has(> a:hover) > [data-quiz-label] { color: inherit; }
 
   /* 정답 줄 */
-  .quiz-app dt :is([data-t], [data-p]) { display: inline; font-size: 15.5px; font-weight: 545; line-height: 1.4; }
+  .quiz-app dt :is([data-t], [data-p]) { display: inline; font-size: 15.5px; font-weight: 500; line-height: 1.4; }
   .quiz-all dt span:has(+ [data-p]:not(:empty)) { display: none; }
   /* 전체 화면은 회차 칸이 없으므로, 회차만 다른 첫 줄도 이름을 줄이지 않는다 */
   .quiz-all [data-run]:not([data-run='0'], [data-run='1']) dt span:has(+ [data-p]:not(:empty)) { display: inline; }
@@ -55,7 +55,7 @@
   .quiz-app dt [data-q] { margin: 0; color: var(--color-slate-500); font-size: 15px; line-height: 1.45; }
   .quiz-app dd { position: relative; align-items: center; gap: 10px; margin: 0; cursor: pointer; }
   .quiz-app [data-k] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .quiz-app [data-a] { flex: 1; color: var(--color-slate-900); font-size: 20px; font-weight: 805; line-height: 1.32; letter-spacing: -0.037em; }
+  .quiz-app [data-a] { flex: 1; color: var(--color-slate-900); font-size: 20px; font-weight: 800; line-height: 1.32; letter-spacing: -0.037em; }
   .quiz-app [data-quiz-copy] { position: relative; display: block; flex: none; width: 18px; height: 18px; color: var(--color-slate-500); opacity: 0.64; }
   .quiz-app [data-quiz-copy]::before { content: ''; position: absolute; inset: -10px; }
   .quiz-app [data-quiz-copy]::after {
@@ -75,7 +75,7 @@
   .quiz-app [data-many] > i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .quiz-app dd:has([data-many]) > [data-quiz-copy] { display: none; }
   .quiz-app dd:has([data-many]) { cursor: auto; }
-  .quiz-app [data-one] { position: relative; padding: 4px var(--gap); color: var(--color-slate-900); font-size: 16px; font-weight: 740; line-height: 24px; letter-spacing: -0.045em; white-space: nowrap; }
+  .quiz-app [data-one] { position: relative; padding: 4px var(--gap); color: var(--color-slate-900); font-size: 16px; font-weight: 700; line-height: 24px; letter-spacing: -0.045em; white-space: nowrap; }
   .quiz-app [data-one]:not(:first-child)::before { content: ''; position: absolute; top: calc(50% - 6px); left: 0; width: 1px; height: 12px; background: var(--color-slate-300); }
   .quiz-app [data-one]:is(:hover, [data-copied]) { color: var(--brand); }
 
@@ -93,14 +93,14 @@
   /* 양쪽에 걸친 묶음이 여덟 개를 넘으면 여섯 개만, 오른쪽 단을 혼자 쓰는 묶음은 왼쪽과 같은 높이까지만 보이고 앱 화면으로 잇는다 */
   .quiz-all [data-over] { display: none; }
   .quiz-all [data-wide]:has([data-quiz-row]:nth-child(9)) [data-quiz-row]:nth-child(n + 7) { display: none; }
-  .quiz-all :is([data-cap], [data-rest], [data-wide]:has([data-quiz-row]:nth-child(9))) > .quiz-more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 47px; margin-top: 12px; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); color: var(--color-slate-900); font-size: 16px; font-weight: 720; letter-spacing: -0.04em; }
+  .quiz-all :is([data-cap], [data-rest], [data-wide]:has([data-quiz-row]:nth-child(9))) > .quiz-more { display: flex; align-items: center; justify-content: center; gap: 5px; height: 47px; margin-top: 12px; border-radius: 9px; background: color-mix(in oklab, var(--app) 17%, var(--paper)); color: var(--color-slate-900); font-size: 16px; font-weight: 700; letter-spacing: -0.04em; }
   .quiz-all .quiz-app > .quiz-more:hover { color: var(--brand); }
   .quiz-more::after { content: ''; width: 16px; height: 16px; background: currentColor; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 5 7 7-7 7'/%3E%3C/svg%3E") center / contain no-repeat; }
 
   /* 추천: 홈과 같은 티켓 세 장 */
   .quiz-page .quiz-picks { margin-top: 38px; padding: 0; border: 0; border-radius: 0; background: none; }
-  .quiz-page .quiz-picks > h2 { font-size: 22px; font-weight: 805; line-height: 30px; letter-spacing: -0.045em; }
-  .quiz-page .quiz-picks > a { position: absolute; top: 0; right: 0; min-height: 30px; margin: 0; padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 680; }
+  .quiz-page .quiz-picks > h2 { font-size: 22px; font-weight: 800; line-height: 30px; letter-spacing: -0.045em; }
+  .quiz-page .quiz-picks > a { position: absolute; top: 0; right: 0; min-height: 30px; margin: 0; padding: 0; background: none; color: var(--brand); font-size: 14px; font-weight: 700; }
   .quiz-page .quiz-picks > a:hover { background: none; text-decoration: underline; }
   .quiz-page .quiz-picks > .coupons { display: grid; }
   .quiz-page .quiz-picks > ol:not(.coupons) { display: none; }
@@ -108,9 +108,9 @@
   /* 질문 */
   .quiz-page section:has(> div > details) > div { margin: 0; border: 0; border-radius: 0; background: none; }
   .quiz-page section:has(> div > details) details { border: 0; border-bottom: 1px solid var(--color-slate-200); }
-  .quiz-page section:has(> div > details) summary { min-height: 56px; padding: 10px 4px; background: none; color: var(--color-slate-900); font-size: 15.5px; font-weight: 560; }
+  .quiz-page section:has(> div > details) summary { min-height: 56px; padding: 10px 4px; background: none; color: var(--color-slate-900); font-size: 15.5px; font-weight: 600; }
   .quiz-page section:has(> div > details) summary:hover { color: var(--brand); }
-  .quiz-page section:has(> div > details) summary > span > span { margin-right: 12px; color: var(--brand); font-size: 17px; font-weight: 760; }
+  .quiz-page section:has(> div > details) summary > span > span { margin-right: 12px; color: var(--brand); font-size: 17px; font-weight: 800; }
   .quiz-page section:has(> div > details) details > p { padding: 0 4px 16px 32px; }
 }
 
