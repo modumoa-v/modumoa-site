@@ -67,6 +67,7 @@
   #home-picks .coupon + .coupon { border-left: 1px dashed color-mix(in srgb, var(--brand) 30%, transparent); }
   /* 이름표 → 그림 → 이름 차례. 이름은 한 줄이든 두 줄이든 남은 자리의 가운데 */
   #home-picks .coupon > .pk { order: -1; width: 38px; height: 38px; margin: 2px auto 0; }
+  @media (width < 350px) { #home-picks .coupon > .pk { width: 28px; height: 28px; margin-top: 0; } }
   #home-picks .coupon p:first-child { order: -2; }
   #home-picks .coupon h3 { flex: 1; display: grid; align-content: center; }
   #home-picks .coupon p { justify-content: center; }

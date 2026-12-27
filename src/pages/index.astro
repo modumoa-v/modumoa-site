@@ -526,7 +526,7 @@ const LEVEL_HELP: Record<string, string> = {
     <DoneOut />
     <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-ranked={LIST.defaultSort === 'best' ? '' : undefined} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-wide-size={LIST.widePageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       <script is:inline define:vars={{ mid: LIST.pageSize, big: LIST.widePageSize }}>
-        // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 둘째 장의 맨 아래로 (옮기기 전에는 global.css 가 감춰 둔다).
+        // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 둘째 장의 가운데로 (옮기기 전에는 global.css 가 감춰 둔다).
         // PC: 앞의 10개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
         window.cardRead = function (last) {
           var me = document.currentScript, grid = me.parentNode, picks = document.getElementById('home-picks');
@@ -544,7 +544,7 @@ const LEVEL_HELP: Record<string, string> = {
           live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
           if (pc) live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
           else {
-            if (picks && picks.parentNode !== grid && (live.length >= per * 2 - 1 || last)) me.before(picks);
+            if (picks && picks.parentNode !== grid && (live.length >= per + ((per - 1) >> 1) || last)) me.before(picks);
             // 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 아래 것이 올라오지 않게 자리를 잡아 둔다
             if (last && gone.length && live.length < 8) grid.setAttribute('data-loading', '');
             // 상세를 보고 돌아왔으면 보던 장부터 보인다
@@ -558,7 +558,7 @@ const LEVEL_HELP: Record<string, string> = {
       {firstItems.map((item, i) => (
         <>
           <EventCard item={item} />
-          {i >= 3 && (i < 12 || i === firstItems.length - 1) && <script is:inline set:html={`cardRead(${i === firstItems.length - 1})`} />}
+          {i >= 3 && <script is:inline set:html={`cardRead(${i === firstItems.length - 1})`} />}
         </>
       ))}
       <div id="infeed-ad" class="empty:hidden"><AdSlot placement="infeed" /></div>
@@ -1080,11 +1080,13 @@ const LEVEL_HELP: Record<string, string> = {
       return i.facets.has(`${f}:${v}`);
     }
 
-    /** 추천 세 줄의 자리 — 휴대폰은 둘째 장의 맨 아래, PC 는 목록 위 */
+    /** 폰: 둘째 장의 가운데 칸 (한 장이 네 칸이면 둘째 칸). 위의 cardRead 와 같은 식 */
+    const pickSlot = () => per + ((per - 1) >> 1);
+    /** 추천 세 줄의 자리 — 휴대폰은 둘째 장의 가운데, PC 는 목록 위 */
     function placePicks(list: HTMLElement[]) {
       if (!picksEl) return;
       if (narrow.matches) {
-        const before = list[per * 2 - 1] ?? null;
+        const before = list[pickSlot()] ?? null;
         if (picksEl.parentElement !== grid || (before && picksEl.nextElementSibling !== before)) grid!.insertBefore(picksEl, before);
       } else if (picksEl.parentElement === grid) grid!.closest('.event-results')?.before(picksEl);
     }
@@ -1145,7 +1147,7 @@ const LEVEL_HELP: Record<string, string> = {
       const at = leafNow();
       grid!.toggleAttribute('data-first', grid!.scrollLeft < 4); // 첫 장에서 오른쪽으로 밀면 이전 화면으로 나가 버리므로 막는다
       if (!turnBox || Number.isNaN(hits)) return;
-      const pickAt = picksEl && picksEl.parentElement === grid && !picksEl.hidden ? Math.min(per * 2 - 1, slots - 1) : Infinity;
+      const pickAt = picksEl && picksEl.parentElement === grid && !picksEl.hidden ? Math.min(pickSlot(), slots - 1) : Infinity;
       const upto = (n: number) => (n > pickAt ? n - 1 : n);
       const last = Math.min(hits, upto((at + 1) * per));
       turnBox.hidden = hits === 0;
