@@ -349,6 +349,9 @@ ROUND = re.compile(r"(아침|오전|낮|점심|오후|저녁|밤)\s*(\d{1,2})\s*
 ROUND_ANSWER = re.compile(r"((?:아침|오전|낮|점심|오후|저녁|밤)\s*\d{1,2}\s*시)\s*정답은\s*\[\s*([^\]\n]{1,60}?)\s*\]")  # 게임톡: 오전 8시 정답은 [ 답 ]이다
 # 문장 앞의 순서 말은 퀴즈 이름이 아니다: 「두번째 문제는 ○○」 「마지막 퀴즈는 ○○」
 LEAD_IN = re.compile(r"^(?:.{0,16}\s)?(?:문제|문항|퀴즈)[는은]\s+")
+# 상품 이름 없이 때만 적은 말: 「27일 오후 2시에 출제된」
+ONLY_WHEN = re.compile(r"^(?:(?:\d{1,2}월\s*)?\d{1,2}일\s*)?(?:(?:아침|오전|낮|점심|오후|저녁|밤)\s*)?(?:\d{1,2}시(?:\s*\d{1,2}분)?(?:에)?\s*)?(?:출제된|공개된|나온|진행된)$")
+ABOUT = re.compile(r"([^.。\n]{2,40}?)\s*관련\s*(?:문제|퀴즈|문항)[는은]\s")  # 바로 뒤 문장의 「○○ 관련 문제는 …」
 ASKED = re.compile(  # 게임톡: '이름' 관련 … 문제는 '문제'이다. … 정답은 [ 답 ]이다
     r"(?:['‘]([^'’\n]{2,40})['’]\s*관련\s*)?(토스\s*행운퀴즈|캐시워크\s*돈버는퀴즈)[^'‘\n]{0,20}문제는\s*['‘](.{5,300}?)['’]이다\..{0,40}?정답은\s*\[\s*([^\]\n]{1,60}?)\s*\]", re.S)
 
@@ -474,10 +477,18 @@ def parse_article(title: str, text: str) -> list[dict]:
         if dashed and len(line) <= 60 and KINDS[0]["match"].search(title):
             add(KINDS[0], line, "", dashed.group(1))
     if "캐시워크" in title:
-        for m in CASHWALK.finditer(re.sub(r"(?m)^◆.*$", "", text)):  # 「◆」 소제목 아래는 아래쪽에서 읽는다
+        body = re.sub(r"(?m)^◆.*$", "", text)  # 「◆」 소제목 아래는 아래쪽에서 읽는다
+        for m in CASHWALK.finditer(body):
             # 끝난 문제와 일반 설명 문장은 뺀다
             if not re.match(r"\s*(?:종료된|이|해당)\s", m.group(1)) and "캐시워크" not in m.group(1):
-                add(KINDS[1], LEAD_IN.sub("", m.group(1).strip()), "", m.group(2))
+                topic = LEAD_IN.sub("", m.group(1).strip())
+                if ONLY_WHEN.match(topic):
+                    # 바로 다음 문장에 상품 이름이 있으면 그것을 쓰고, 없으면 무슨 문제인지 알 수 없어 뺀다
+                    about = ABOUT.match(body[m.end():].lstrip(" .\n"))
+                    if not about:
+                        continue
+                    topic = about.group(1)
+                add(KINDS[1], topic, "", m.group(2))
     of_title = kind_of(title)
     # 회차가 있는 퀴즈: 회차와 답이 한 문장에 있는 것 (「25일 오전 8시 출제된 카카오뱅크 AI 이모지 퀴즈의 정답은 ‘성운’이다」)
     for sentence in re.split(r"(?<=다\.)\s+|\n", text):
@@ -978,6 +989,8 @@ def main(argv: list[str]) -> int:
     same_day = existing_date == today
     # 이어 온 지난 문제는 돌 때마다 새로 고른다
     kept_items = [it for it in existing_items if not it.get("note", "").endswith(CARRY_NOTE)] if same_day else []
+    # 전에 자동으로 모은 것 가운데 이름이 때만 적힌 것은 버리고 새 이름으로 다시 담는다
+    kept_items = [it for it in kept_items if AUTO_NOTE not in it.get("note", "") or not ONLY_WHEN.match(it["name"].partition(" — ")[2])]
 
     seeds, used_files = load_seeds(today)
 
