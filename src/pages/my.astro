@@ -48,7 +48,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
         <button type="button" role="tab" id="tab-done" aria-controls="panel-done" aria-selected="false" tabindex="-1" class={TAB}>완료 <span id="n-done" class="tabular-nums">0</span></button>
       </div>
 
-      <!-- 넓은 화면은 찜과 완료를 나란히, 좁은 화면은 탭으로 고른 것만 (data-off) -->
+      <!-- 넓은 화면은 찜과 완료를 나란히, 태블릿은 탭으로 고른 것만 (data-off), 폰은 옆으로 이어 붙여 넘긴다 (phone/my.css) -->
       <div class="index-pair">
       <section id="panel-saved" role="tabpanel" aria-labelledby="tab-saved" class="mt-4 max-lg:data-off:hidden" data-track-section="my-saved">
         <h2 class={HEAD}>찜 <b data-n="n-saved">0</b> <small>마감 빠른 순</small></h2>
@@ -159,11 +159,24 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           // 많으면 폰은 여섯, 넓은 화면은 다섯 줄씩 옆으로 넘긴다 (모양은 phone/my.css · pc/index.css 의 data-paged). 넘침을 넘기는 일은 브라우저의 가로 스크롤이 맡는다
           const phone = matchMedia('(width < 640px)');
           const PAGERS = [...root.querySelectorAll('[data-turn]')].map((box) => ({ box, list: document.getElementById(box.dataset.turn), bar: box.querySelector('i'), prev: box.querySelector('[data-go="-1"]'), next: box.querySelector('[data-go="1"]') }));
+          // 폰: 찜과 완료를 한 줄로 이어 옆으로 넘긴다. 찜의 마지막 장 다음이 완료의 첫 장이다
+          const pair = root.querySelector('.index-pair');
+          const placeOf = ({ box, list }, at) => box.parentElement.offsetLeft + at * (list.firstElementChild ? list.firstElementChild.offsetWidth + 5 : 0);
+          const calm = matchMedia('(prefers-reduced-motion: reduce)');
+          /** 단추로 넘기는 동안의 도착 자리. 지나가는 장을 고른 것으로 치지 않는다 */
+          let going = null;
+          const slide = (p, at, smooth) => {
+            const left = placeOf(p, at);
+            going = smooth && !calm.matches && Math.abs(left - pair.scrollLeft) > 1 ? left : null;
+            pair.scrollTo({ left, behavior: going === null ? 'instant' : 'smooth' });
+          };
           /** 지금 몇 번째 장인지 막대와 단추에 적는다 */
-          const mind = ({ box, list, bar, prev, next }) => {
+          const mind = (p) => {
+            const { box, list, bar, prev, next } = p;
             const pages = Number(list.dataset.paged) || 1;
-            const step = list.scrollWidth - list.clientWidth;
-            const at = step > 0 ? Math.round((list.scrollLeft / step) * (pages - 1)) : 0;
+            const step = phone.matches ? placeOf(p, pages - 1) - placeOf(p, 0) : list.scrollWidth - list.clientWidth;
+            const x = phone.matches ? pair.scrollLeft - placeOf(p, 0) : list.scrollLeft;
+            const at = step > 0 ? Math.max(0, Math.min(pages - 1, Math.round((x / step) * (pages - 1)))) : 0;
             bar.style.setProperty('--n', String(pages));
             bar.style.setProperty('--at', String(at));
             prev.disabled = at === 0;
@@ -176,7 +189,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             const n = p.list.querySelectorAll('.index-item').length;
             if (n > per) p.list.dataset.paged = String(Math.ceil(n / per));
             else delete p.list.dataset.paged;
-            p.list.style.setProperty('--per', String(per));
+            p.list.style.setProperty('--per', String(phone.matches ? Math.max(1, Math.min(n, per)) : per));
             [...p.list.children].forEach((li, i) => li.toggleAttribute('data-top', i % per === 0));
             mind(p);
           };
@@ -185,11 +198,15 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             for (const b of [p.prev, p.next])
               b.addEventListener('click', () => {
                 const to = mind(p) + Number(b.dataset.go);
+                if (phone.matches) return slide(p, to, true);
                 const top = p.list.querySelectorAll('[data-top]')[to];
-                if (top) p.list.scrollTo({ left: top.offsetLeft - p.list.firstElementChild.offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+                if (top) p.list.scrollTo({ left: top.offsetLeft - p.list.firstElementChild.offsetLeft, behavior: calm.matches ? 'auto' : 'smooth' });
               });
           }
-          phone.addEventListener('change', () => PAGERS.forEach(page));
+          phone.addEventListener('change', () => {
+            PAGERS.forEach(page);
+            if (phone.matches) slide(PAGERS[tab === 'done' ? 1 : 0], 0);
+          });
           const fill = (id, rows, empty) => {
             document.getElementById(id).replaceChildren(...(rows.length ? rows : [el('li', 'index-blank px-4 py-8 text-center text-sm text-slate-500', empty)]));
             page(PAGERS.find((p) => p.list.id === id));
@@ -209,20 +226,65 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             }
             PAGERS.forEach(mind);
           };
+          // 주소도 맞춰 둔다 — 알림의 「찜·완료 보기」(#done)를 다시 눌러도 그 탭이 열리고, 상세에 다녀와도 보던 쪽이 열리게
+          const address = () => history.replaceState(history.state, '', tab === 'done' ? '#done' : location.pathname + location.search);
+          let wait = 0;
+          pair.addEventListener('scroll', () => {
+            cancelAnimationFrame(wait);
+            wait = requestAnimationFrame(() => {
+              if (!phone.matches) return;
+              // 첫 장에서 오른쪽으로 밀면 이전 화면으로 나가 버리므로 막는다 (phone/my.css)
+              pair.toggleAttribute('data-first', pair.scrollLeft < 4);
+              if (going !== null && Math.abs(going - pair.scrollLeft) < 2) going = null;
+              const k = pair.scrollLeft > placeOf(PAGERS[1], 0) - pair.clientWidth / 2 ? 'done' : 'saved';
+              if (going !== null || k === tab) return PAGERS.forEach(mind);
+              open(k);
+              address();
+            });
+          }, { passive: true });
+          pair.addEventListener('touchstart', () => (going = null), { passive: true });
+          // 목록이 짧으면 그 아래 빈 곳을 밀게 된다. 어디를 밀어도 한 장씩 넘어가게 한다
+          const turn = (by) => {
+            let i = tab === 'done' ? 1 : 0;
+            let at = mind(PAGERS[i]) + by;
+            if (at >= (Number(PAGERS[i].list.dataset.paged) || 1)) at = 0, i += 1;
+            else if (at < 0) i -= 1, at = PAGERS[i] ? (Number(PAGERS[i].list.dataset.paged) || 1) - 1 : 0;
+            if (!PAGERS[i]) return;
+            open(i ? 'done' : 'saved');
+            address();
+            slide(PAGERS[i], at, true);
+          };
+          const view = document.getElementById('page-scroll');
+          let from = null;
+          view.addEventListener('touchstart', (e) => {
+            from = phone.matches && e.touches.length === 1 && !root.hasAttribute('data-empty') && !e.target.closest('.index-pair, input, textarea') ? e.touches[0] : null;
+          }, { passive: true });
+          view.addEventListener('touchend', (e) => {
+            if (!from) return;
+            const x = e.changedTouches[0].clientX - from.clientX;
+            const y = e.changedTouches[0].clientY - from.clientY;
+            from = null;
+            if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 2) turn(x < 0 ? 1 : -1);
+          }, { passive: true });
           tabs.forEach((t, i) => {
             t.addEventListener('click', () => {
               open(t.id.slice(4));
-              // 주소도 맞춰 둔다 — 알림의 「찜·완료 보기」(#done)를 다시 눌러도 그 탭이 열리게
-              history.replaceState(history.state, '', t.id === 'tab-done' ? '#done' : location.pathname + location.search);
+              address();
+              if (phone.matches) slide(PAGERS[i], 0, true);
             });
             t.addEventListener('keydown', (e) => {
               if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
               const next = tabs[1 - i];
               open(next.id.slice(4));
+              if (phone.matches) slide(PAGERS[1 - i], 0, true);
               next.focus();
             });
           });
-          addEventListener('hashchange', () => location.hash === '#done' && open('done'));
+          addEventListener('hashchange', () => {
+            if (location.hash !== '#done') return;
+            open('done');
+            if (phone.matches) slide(PAGERS[1], 0);
+          });
 
           let back = Array.isArray(history.state && history.state.myAt) ? history.state.myAt : null;
           /** list 가 없으면 개수만 적고 목록 자리에 안내(text)를 둔다 */
@@ -242,11 +304,19 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             // 찜: 아직 참여할 것(마감 빠른 순) → 참여를 마친 것 → 참여하지 못하고 끝난 것
             const rank = (it) => (done.has(it.id) ? 1 : it.deadline < today ? 2 : 0);
             const mine = pick(saved).sort((a, b) => rank(a) - rank(b) || a.deadline.localeCompare(b.deadline));
+            const now = tab === 'done' ? 1 : 0;
+            const seen = mind(PAGERS[now]);
             const rows = (items, inDone) => items.map((it) => row(it, saved.has(it.id), done.has(it.id), inDone));
             fill('list-saved', rows(mine, false), text || '찜한 이벤트가 없습니다.\n이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
             fill('list-done', rows([...wait, ...rest], true), text || '완료한 이벤트가 없습니다.\n참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
             root.removeAttribute('data-wait');
-            if (list && back) {
+            // 폰: 다시 그려도 보던 장에 그대로 있게
+            if (phone.matches) {
+              slide(PAGERS[now], Math.min(list && back ? back[now] || 0 : seen, (Number(PAGERS[now].list.dataset.paged) || 1) - 1));
+              pair.toggleAttribute('data-first', pair.scrollLeft < 4);
+              PAGERS.forEach(mind);
+              if (list) back = null;
+            } else if (list && back) {
               back.forEach((at, i) => {
                 const p = PAGERS[i];
                 const top = p && p.list.querySelectorAll('[data-top]')[at];
