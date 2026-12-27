@@ -13,6 +13,7 @@ if (swipe && nav) {
   let at = 0;
   const follow = () => {
     const x = swipe.clientWidth ? swipe.scrollLeft / swipe.clientWidth : 0;
+    swipe.toggleAttribute('data-first', x < 0.01);
     picks.forEach((p, i) => p.style.setProperty('--on', Math.max(0, 1 - Math.abs(x - i)).toFixed(3)));
     const now = Math.min(cards.length - 1, Math.max(0, Math.round(x)));
     if (now === at) return;
@@ -27,6 +28,7 @@ if (swipe && nav) {
     wait = requestAnimationFrame(follow);
   }, { passive: true });
   // 상세에서 돌아왔으면 그 앱부터 (뒤로 가기는 적어 둔 것, 켜진 그림을 눌러 왔으면 주소의 #)
+  follow();
   const back = Number(history.state?.quizApp ?? cards.findIndex((c) => `#${c.dataset.quizGroup}` === location.hash));
   if (phone.matches && back > 0 && back < cards.length) {
     swipe.scrollLeft = back * swipe.clientWidth;

@@ -171,6 +171,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
     // 넘기는 대로 아래 그림이 따라 켜진다. 봉투에서는 셋이 함께 켜진다
     var follow = function () {
       var list = shown(), x = pages.clientWidth ? pages.scrollLeft / pages.clientWidth : 0;
+      pages.toggleAttribute('data-first', x < 0.01);
       list.forEach(function (c, i) {
         if (c !== album) btnOf(c).style.setProperty('--on', Math.max(0, 1 - Math.abs(x - i), list[0] === album ? 1 - x : 0).toFixed(3));
       });

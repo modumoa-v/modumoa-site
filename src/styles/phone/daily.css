@@ -9,6 +9,8 @@
 
   .dt-pages { display: flex; min-width: 0; min-height: 0; overflow: auto hidden; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .dt-pages::-webkit-scrollbar { display: none; }
+  /* 첫 장에서 오른쪽으로 밀면 브라우저가 이전 화면으로 나가 버리므로, 첫 장에서는 왼쪽으로 미는 것만 받는다 */
+  .dt-pages[data-first], .dt-pages[data-first] * { touch-action: pan-right pan-y pinch-zoom; }
   .dt-page { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
   :is(.dt-page, .dt-picks > button)[hidden] { display: none; }
   .dt-page > ul { display: flex; flex-direction: column; gap: clamp(9px, 1.65svh, 14px); height: 100%; padding: clamp(11px, 2svh, 17px) clamp(11px, 3.85vw, 15px) clamp(12px, 2.35svh, 20px); }
