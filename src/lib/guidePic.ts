@@ -17,5 +17,6 @@ const PICS: Record<string, string> = {
   'winter-car-inspection': 'car',
   'year-end-expiring-points': 'point',
   'year-end-tax-checklist': 'tax',
+  '2027-changes': 'calendar',
 };
 export const guidePic = (id: string): string => PICS[id] ?? 'book';
