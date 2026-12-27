@@ -166,7 +166,7 @@
       "protected": true,
       "url": "https://pay.naver.com/savings/detail/bc13e8f1ea23bf647cb9781b56b70114",
       "affiliate_url": "",
-      "note": "2026.12.22 확인 — 30만 원 이하 연 8.00%, 300만 원까지 연 2.60%, 3,000만 원까지 연 2.30%, 3,000만 원 초과분 연 1.00%(세전). 기본금리는 30만 원 이하 연 6.00%. 매월 이자 지급(결산일 미확인)"
+      "note": "2026.12.22 확인 — 30만 원 이하 연 8.00%, 300만 원까지 연 2.60%, 3,000만 원까지 연 2.30%, 3,000만 원 초과분 연 1.00%(세전). 기본금리는 30만 원 이하 연 6.00%. 매월 말일 결산해 다음 날 원금에 더함"
     },
     {
       "id": "jt-savings-jumpup2",
@@ -186,6 +186,36 @@
       "url": "https://pay.naver.com/savings/detail/cdfaccadac8b032b15236adecb81f945",
       "affiliate_url": "",
       "note": "2026.12.22 확인(금리 2026.11.5 기준) — 5,000만 원 이하 연 3.50%, 5,000만 원 초과~1억 원 연 2.75%, 1억 원 초과분 연 0.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급, 비대면 가입 가능"
+    },
+    {
+      "id": "welcome-main-account",
+      "bank": "웰컴저축은행",
+      "product": "웰컴 주거래통장",
+      "sector": "savings",
+      "base_rate": 0.8,
+      "max_rate": 3.5,
+      "tiers": [
+        {
+          "up_to": 300000000,
+          "rate": 3.5
+        },
+        {
+          "up_to": null,
+          "rate": 1.0
+        }
+      ],
+      "conditions": [
+        "급여 또는 생활비 100만 원 이상 이체 +0.5%p",
+        "CMS·지로 자동납부 1건 이상 +0.5%p",
+        "간편결제 또는 체크카드 월 10만 원 이상 +1.5%p",
+        "마케팅 이용 동의 +0.2%p",
+        "우대금리는 조건을 채운 달의 다음 달에 적용, 1인 1계좌"
+      ],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://www.welcomebank.co.kr/ib20/mnu/IBNFPMDSP001?ib20_wc=IBNFPMDSP001_00:IBNFPMCMN001_00&prdCd=1110211002&sysDsCd=01",
+      "affiliate_url": "",
+      "note": "2026.12.28 확인 — 조건을 모두 채우면 3억 원까지 연 3.50%, 3억 원 초과분은 마케팅 동의 우대만 더해 연 1.00%(세전). 조건이 없으면 연 0.80%. 매월 셋째 주 토요일 직전 영업일 결산 후 다음 날 지급"
     }
   ]
 }
