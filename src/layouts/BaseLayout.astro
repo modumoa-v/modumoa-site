@@ -6,6 +6,7 @@ import '../styles/global.css';
 import '../styles/phone/frame.css';
 import '../styles/office.css';
 import Header from '../components/Header.astro';
+import MoneyTabs from '../components/MoneyTabs.astro';
 import PhoneSubNav from '../components/PhoneSubNav.astro';
 import PhoneTabs from '../components/PhoneTabs.astro';
 import Footer from '../components/Footer.astro';
@@ -331,6 +332,7 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     </div>
     <Footer />
     </div>
+    <MoneyTabs />
     <PhoneTabs tab={tab} />
     <script is:inline>
       // 휴대폰(안쪽 상자 스크롤)에서 뒤로 가기로 돌아왔을 때 보던 위치를 되살린다. 위치는 탭을 닫으면 사라진다.

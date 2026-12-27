@@ -1,0 +1,44 @@
+---
+/**
+ * 폰 「금융·혜택」 — 맨 아래 메뉴 바로 위에서 네 화면을 오가는 그림. 퀴즈·오늘의 정리의 고르는 그림과 같은 모양이다.
+ * 묶음의 첫 화면 넷에만 있고 글이나 계산기 안에는 없다. 누르거나, 그림 줄 위에서 옆으로 밀면 옆 화면으로 간다
+ * (목록은 길게 내려 보고 금액도 넣으므로 본문에서는 밀리지 않게 한다). 모양은 styles/phone/frame.css
+ */
+import { MONEY_ART } from '../lib/moneyArt';
+
+const ITEMS = [
+  { key: 'parking', href: '/parking/', name: '파킹통장' },
+  { key: 'cards', href: '/cards/', name: '카드' },
+  { key: 'calc', href: '/calc/', name: '계산기' },
+  { key: 'guides', href: '/guides/', name: '가이드' },
+] as const;
+const now = Astro.url.pathname.replace(/\/$/, '') + '/';
+---
+
+{ITEMS.some((m) => m.href === now) && (
+  <nav id="money-tabs" class="sm:hidden" aria-label="금융·혜택">
+    {ITEMS.map((m) => (
+      <a href={m.href} aria-current={m.href === now ? 'page' : undefined} style={`--mark:${MONEY_ART[m.key].mark}`} draggable="false">
+        <svg viewBox="0 0 80 80" aria-hidden="true" set:html={MONEY_ART[m.key].art} />
+        <span>{m.name}</span>
+      </a>
+    ))}
+  </nav>
+)}
+
+<script is:inline>
+  (function () {
+    var bar = document.getElementById('money-tabs'), from = null;
+    if (!bar) return;
+    bar.addEventListener('touchstart', function (e) { from = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+    bar.addEventListener('touchend', function (e) {
+      if (!from) return;
+      var x = e.changedTouches[0].clientX - from.clientX, y = e.changedTouches[0].clientY - from.clientY, now = bar.querySelector('[aria-current]');
+      from = null;
+      if (Math.abs(x) < 44 || Math.abs(x) < Math.abs(y) * 2) return;
+      var to = x < 0 ? now.nextElementSibling : now.previousElementSibling;
+      e.preventDefault();
+      if (to) to.click();
+    });
+  })();
+</script>

@@ -1,6 +1,6 @@
 /* 폰의 카드 캐시백 — 파킹통장과 같은 모양: 1~3위는 티켓(순위·카드사 / 카드 이름 / 이용 조건 | 캐시백), 4위부터는 한 장의 줄 목록. 누르면 나머지 조건과 안내 단추가 펼쳐진다 */
 @media (width < 640px) {
-  .cards-table { --stub: 96px; --gap: 17px; display: block; margin: 0; font-variant-numeric: tabular-nums; }
+  .cards-table { --stub: 88px; --gap: 17px; display: block; margin: 0; font-variant-numeric: tabular-nums; }
   /* 쓰는 카드사 빼기: 파킹통장의 금액 칸과 같은 자리 · 같은 높이 (phone/parking.css). 고르는 단추는 티켓 위에 떠서 아래가 밀리지 않는다 */
   .cards-own { position: relative; margin: 0 2px 24px; }
   [data-own-open] { display: flex; align-items: center; width: 100%; height: 49px; padding: 0 1px; border-bottom: 1px solid var(--color-slate-300); color: var(--color-slate-900); letter-spacing: -0.04em; text-align: left; }
@@ -98,8 +98,8 @@
   .cards-table + p { margin: 12px 3px 0; text-wrap: pretty; }
 }
 @media (width < 350px) {
-  .cards-table { --stub: 84px; }
-  .cards-page .cards-table > .is-top { --stub: 82px; grid-template-rows: minmax(38.5px, auto) auto minmax(38.5px, auto); grid-template-columns: 36px minmax(0, 1fr) var(--stub); }
+  .cards-table { --stub: 76px; }
+  .cards-page .cards-table > .is-top { --stub: 76px; grid-template-rows: minmax(38.5px, auto) auto minmax(38.5px, auto); grid-template-columns: 36px minmax(0, 1fr) var(--stub); }
   .is-top .cards-top > div > p > span:first-child { font-size: 24px; }
   .is-top .cards-issuer, .cards-item.is-top dl > div:first-child { padding-left: 9px; }
   .cards-item.is-top h2 { padding: 0 6px 0 9px; }

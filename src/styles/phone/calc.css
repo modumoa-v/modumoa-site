@@ -170,20 +170,14 @@
   .calc-jump > span:first-child > span + span { display: none; }
   .calc-jump > span:last-child { width: 19px; height: 19px; margin-right: -2px; background: var(--brand); font-size: 0; mask: var(--chev) center / contain; }
 
-  /* 계산기 모음 */
-  .calc-index .index-tools { display: block; margin: 0; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
-  .calc-index .index-tools li + li { border-top: 1px solid var(--color-slate-200); }
-  .calc-index .index-tools .index-row { gap: 12px; height: auto; min-height: 62px; padding: 0; border: 0; border-radius: 0; background: none; }
-  .calc-index .index-row .index-pic { display: block; flex: none; width: 34px; height: 34px; color: var(--color-slate-900); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .calc-index .index-copy { margin-right: auto; font-size: 17px; font-weight: 720; letter-spacing: -0.045em; }
-  .calc-index .index-row::after { content: ''; flex: none; width: 19px; height: 19px; background: var(--color-slate-400); mask: var(--chev) center / contain; }
-  .calc-index .index-side section { margin-top: 22px; }
-  .calc-index .index-head { margin-left: 3px; font-size: 18px; font-weight: 760; letter-spacing: -0.045em; }
-  .calc-index .index-sums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 10px; }
-  .calc-index .index-pays { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.3fr); } /* 연봉 계산기의 단추와 같은 네 칸 */
-  .calc-index .index-sums a.rounded-full { justify-content: center; width: 100%; min-height: 44px; padding: 0; border: 0; border-radius: 11px; background: var(--paper); color: var(--color-slate-900); font-size: 15px; font-weight: 600; }
+  /* 계산기 모음: 가이드와 같은 티켓(lists.css 의 .tk). 높이는 파킹통장·카드의 1~3위와 같다 */
+  .calc-index .index-tools { gap: 10px; margin: 0; }
+  .calc-index .index-tools .index-row { gap: 16px; height: 104px; padding: 0 calc(var(--stub) + 8px) 0 18px; }
+  .calc-index .index-row .index-pic { display: block; flex: none; width: 46px; height: 46px; color: var(--color-slate-900); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .calc-index .index-copy { margin-right: auto; font-size: 17.5px; font-weight: 720; line-height: 1.35; letter-spacing: -0.045em; text-wrap: balance; word-break: keep-all; }
 }
 @media (width < 375px) {
+  .calc-index .index-tools .index-row { gap: 12px; padding-left: 13px; }
   .calc-page { --pad: 14px; }
   .calc-quick { gap: 5px; }
   #f-amount-limit:not([hidden]) { width: 74px; }

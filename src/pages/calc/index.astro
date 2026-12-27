@@ -3,10 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
 import IndexPics, { type PicName } from '../../components/IndexPics.astro';
 import '../../styles/pc/index.css';
+import '../../styles/phone/lists.css';
 import '../../styles/phone/calc.css';
-import { PARKING_AMOUNTS } from '../../lib/finance';
-import { wonShort } from '../../lib/calc';
-import { SALARY_PRESETS, SALARY_QUICK, SALARY_YEAR, manLabel } from '../../lib/salary';
+import { SALARY_YEAR } from '../../lib/salary';
 import { LEAVE_YEAR } from '../../lib/parental-leave';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 import { pageOg } from '../../lib/ogCard';
@@ -44,7 +43,7 @@ const jsonLd = [
         {
           TOOLS.map((t) => (
             <li>
-              <a href={t.href} class="index-row page-card flex h-full min-h-14 items-center justify-between rounded-2xl border border-slate-200 bg-white text-slate-500">
+              <a href={t.href} class="index-row tk tk-go page-card flex h-full min-h-14 items-center justify-between rounded-2xl border border-slate-200 bg-white text-slate-500">
                 <svg class="index-pic" aria-hidden="true"><use href={`#index-${t.pic}`} /></svg>
                 <span class="index-copy text-base font-extrabold text-slate-900">{t.name}<small class="max-sm:hidden">{t.desc}</small></span>
                 <svg class="index-go" aria-hidden="true"><use href="#index-go" /></svg>
@@ -53,36 +52,7 @@ const jsonLd = [
           ))
         }
       </ul>
-
-      {/* 폰에서만 — PC 는 연봉 계산기와 파킹통장 화면에 같은 것이 있다 */}
-      <div class="index-side sm:hidden">
-        <section class="mt-10" aria-labelledby="salary-heading">
-          <h2 id="salary-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-money" /></svg>연봉별 실수령액</h2>
-          <ul class="index-sums index-pays mt-3 flex flex-wrap gap-2">
-            {
-              SALARY_PRESETS.map((man) => (
-                <li class:list={[!(SALARY_QUICK as readonly number[]).includes(man) && 'max-sm:hidden']}>
-                  <a href={`/calc/salary/${man}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600">{manLabel(man).replace(' 원', '')}<span class="max-sm:hidden">&nbsp;원</span><svg aria-hidden="true"><use href="#index-open" /></svg></a>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-
-        <section class="mt-8" aria-labelledby="amount-heading">
-          <h2 id="amount-heading" class="index-head text-lg font-extrabold tracking-tight text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-bank" /></svg>금액별 파킹통장 이자</h2>
-          <ul class="index-sums mt-3 flex flex-wrap gap-2">
-            {
-              PARKING_AMOUNTS.map((a) => (
-                <li>
-                  <a href={`/parking/amount/${a.slug}/`} class="inline-flex rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-sm font-semibold text-slate-600">{wonShort(a.amount)}<svg aria-hidden="true"><use href="#index-open" /></svg></a>
-                </li>
-              ))
-            }
-          </ul>
-        </section>
-      </div>
     </div>
-    <IndexPics names={[...TOOLS.map((t) => t.pic), 'money', 'bank']} />
+    <IndexPics names={TOOLS.map((t) => t.pic)} />
   </div>
 </BaseLayout>
