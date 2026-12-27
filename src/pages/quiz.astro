@@ -104,7 +104,7 @@ const jsonLd = [
       <div class="quiz-all grid gap-3">
         <!-- 폰은 네 앱을 옆으로 넘긴다 (scripts/quiz-swipe.ts). PC 에서는 없는 것과 같은 틀이다 -->
         <div class="quiz-swipe sm:contents">
-          {groups.filter((g) => g.app).map((g) => <QuizCard group={g.key} app={g.app} label={g.label} color={g.color} rows={g.rows} empty={g.rows.length === 0} place={places[g.key]} href={`/quiz/${g.key}/`} />)}
+          {groups.filter((g) => g.app).map((g) => <QuizCard group={g.key} app={g.app} label={g.label} color={g.color} rows={g.rows} empty={g.rows.length === 0} place={places[g.key]} href={`/quiz/${g.key}/`} today={app?.date === BUILD_DATE} />)}
         </div>
         {groups.filter((g) => !g.app).map((g) => <QuizCard group={g.key} label={g.label} rows={g.rows} hidden={g.rows.length === 0} place={places[g.key]} list />)}
       </div>

@@ -79,16 +79,24 @@
   .quiz-first .quiz-swipe [data-one][data-one]:not([data-copied])::before, .quiz-swipe [data-one][data-one]::after { display: none; }
   .quiz-first .quiz-swipe [data-one][data-copied]::before { left: -13px; }
 
+  /* 토스의 오후 자리: 오전 정답만 있을 때 아래 칸을 비워 둔다. 오후 정답이 오면 놓이는 둘째 티켓과 자리·크기가 같다 */
+  .quiz-swipe > [data-next] > .quiz-next { --stub: clamp(84px, 27.5vw, 108px); --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); position: relative; flex: 1; display: grid; grid-template: '. pic' 1fr 'name pic' auto 'when pic' auto '. pic' 1fr / minmax(0, 1fr) var(--stub); row-gap: clamp(4px, 1vh, 9px); margin: clamp(9px, 1.65svh, 14px) 0 0; border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) 33%, var(--paper)) var(--cut), color-mix(in srgb, var(--mark) 58%, var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; color: #405873; letter-spacing: -0.045em; }
+  .quiz-next::before { content: ''; position: absolute; top: calc(var(--notch) + 3px); bottom: calc(var(--notch) + 3px); left: var(--cut); width: 1px; background: repeating-linear-gradient(#22231f52 0 4px, transparent 4px 8px); }
+  .quiz-next > :is(b, span) { margin-left: clamp(13px, 5.1vw, 20px); white-space: nowrap; }
+  .quiz-next > b { grid-area: name; color: #324b65; font-size: clamp(16px, 4.9vw, 19px); font-weight: 780; line-height: 1.45; }
+  .quiz-next > span { grid-area: when; font-size: clamp(14px, 4.1vw, 16px); font-weight: 520; line-height: 1.5; }
+  .quiz-next > svg { grid-area: pic; place-self: center; width: min(23vw, 12.6svh); max-width: 94%; }
+
   /* 정답이 하나뿐인 앱: 그림을 위로 올린 큰 티켓 */
   @media (height >= 640px) {
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child { --face: 62%; --tail: 92%; --tilt: -4deg; --cut: 46%; --art: min(47vw, 23svh); grid-template: 'pic' var(--cut) '.' 1fr 'answer' auto 'name' auto 'ask' auto '.' 1fr / minmax(0, 1fr) !important; background: linear-gradient(color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut)); mask: radial-gradient(circle at 0 var(--cut), transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--cut), transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat; text-align: center; }
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child::before { top: var(--cut); right: calc(var(--notch) + 3px); bottom: auto; left: calc(var(--notch) + 3px); width: auto; height: 1px; background: repeating-linear-gradient(90deg, #22231f52 0 4px, transparent 4px 8px); }
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child > dd { padding: 0 20px; }
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child > dd:not(:has(> :is([data-many], [data-long]))) { --as: clamp(27px, min(9.2vw, 4.6svh), 36px); }
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child > dd > [data-many] { justify-content: center; }
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child dt > span:first-child { margin: clamp(5px, 1.4svh, 14px) 20px 0; }
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child dt [data-t] { font-size: 16.5px; }
-    .quiz-first .quiz-swipe dl > [data-quiz-row]:only-child dt > [data-q]:not([hidden]) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin: clamp(5px, 1.4svh, 13px) 22px 0; color: #575348; font-size: 14.5px; line-height: 1.55; letter-spacing: -0.035em; text-wrap: balance; }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child { --face: 62%; --tail: 92%; --tilt: -4deg; --cut: 46%; --art: min(47vw, 23svh); grid-template: 'pic' var(--cut) '.' 1fr 'answer' auto 'name' auto 'ask' auto '.' 1fr / minmax(0, 1fr) !important; background: linear-gradient(color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut)); mask: radial-gradient(circle at 0 var(--cut), transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) left / 51% 100% no-repeat, radial-gradient(circle at 100% var(--cut), transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) right / 51% 100% no-repeat; text-align: center; }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child::before { top: var(--cut); right: calc(var(--notch) + 3px); bottom: auto; left: calc(var(--notch) + 3px); width: auto; height: 1px; background: repeating-linear-gradient(90deg, #22231f52 0 4px, transparent 4px 8px); }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child > dd { padding: 0 20px; }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child > dd:not(:has(> :is([data-many], [data-long]))) { --as: clamp(27px, min(9.2vw, 4.6svh), 36px); }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child > dd > [data-many] { justify-content: center; }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child dt > span:first-child { margin: clamp(5px, 1.4svh, 14px) 20px 0; }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child dt [data-t] { font-size: 16.5px; }
+    .quiz-first .quiz-swipe > :not([data-next]) > dl > [data-quiz-row]:only-child dt > [data-q]:not([hidden]) { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 3; margin: clamp(5px, 1.4svh, 13px) 22px 0; color: #575348; font-size: 14.5px; line-height: 1.55; letter-spacing: -0.035em; text-wrap: balance; }
     .quiz-first .quiz-swipe [data-q] > [data-lead-in] { font-size: 0; line-height: 0; }
     .quiz-first .quiz-swipe [data-q] > [data-lead-in]::before { content: '… '; font-size: 14.5px; }
   }

@@ -112,6 +112,10 @@ export function groupRows(label: string, rows: QuizRow[]): { label: string; rows
 export function quizName(app: { label: string; main: string }, slots: QuizSlot[]): string {
   return slots.some((q) => q.name.includes(app.main)) ? app.main : `${app.label} 퀴즈`;
 }
+/** 토스 「두근두근 1등 찍기」는 날마다 오전·오후 두 번 나온다. 오늘 정답이 오전 것 하나뿐이면 폰에 오후 자리를 미리 비워 둔다 */
+export const waitsForPm = (rows: QuizRow[]): boolean => rows.length === 1 && !rows[0].sub && /1등 찍기.*\(오전\)/.test(rows[0].title);
+/** 오후 정답은 낮 12시 무렵 들어온다. 한 시가 지나도 없으면 말을 바꾼다 (hour: 한국 시각) */
+export const pmText = (hour: number): string => (hour < 13 ? '정답은 낮 12시쯤 올라와요' : '아직 확인하지 못했어요');
 export const basisText = (date: string, today: string) =>
   date === today ? '' : `${monthDay(date)} 정답입니다. 오늘 것은 아직 없습니다.`;
 
