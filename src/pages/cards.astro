@@ -68,10 +68,10 @@ const jsonLd = [
 
     {/* 폰: 신규 캐시백은 그 카드사를 최근에 쓴 사람이 받지 못한다. 쓰는 카드사를 고르면 빼고 다시 순위를 매긴다. 자리와 높이는 파킹통장의 금액 칸과 같다 */}
     {issuers.length > 1 && (
-      <section class="cards-own sm:hidden" aria-label="쓰는 카드사 빼기">
+      <section class="cards-own sm:hidden" aria-label="지금 쓰고 있는 카드">
         <button type="button" data-own-open aria-expanded="false" aria-controls="cards-own-list" data-label="쓰는 카드사 빼기">
-          <span>쓰는 카드사 빼기</span>
-          <b data-own-now aria-live="polite">전체 {cards.length}장</b>
+          <span>지금 쓰고 있는 카드</span>
+          <b data-own-now aria-live="polite">고르기</b>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
         <div id="cards-own-list" role="group" aria-label="뺄 카드사">
@@ -199,7 +199,9 @@ const jsonLd = [
           order.forEach(function (li, i) { if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null); });
           document.getElementById('cards-none').hidden = left.length > 0;
           picks.forEach(function (b) { b.setAttribute('aria-pressed', String(own.indexOf(b.dataset.own) >= 0)); });
-          box.querySelector('[data-own-now]').textContent = own.length ? left.length + '장 남음' : '전체 ' + left.length + '장';
+          var now = box.querySelector('[data-own-now]');
+          now.textContent = own.map(function (x) { return x.replace(/카드$/, ''); }).join('·') || '고르기';
+          now.toggleAttribute('data-many', own.length > 2);
         };
         var fold = function (on) { open.setAttribute('aria-expanded', String(on)); };
         draw();
