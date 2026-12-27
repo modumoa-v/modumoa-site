@@ -85,6 +85,7 @@ CARRY_NOTE = "에 나온 문제"  # 이어 온 것의 표시 (src/lib/apptech.ts
 AUTO_NOTE = "뉴스 자동 수집"  # 자동으로 모은 것의 표시 — 이것만 나중 기사로 고친다
 
 # 본문을 읽는 언론사의 공개 목록 (앞에 있는 곳을 먼저 믿는다). robots.txt 가 막지 않는 주소만 쓴다
+# bnt뉴스는 GitHub 서버에서 여는 것을 403 으로 막아 쓰지 않는다 (2026-12-27 확인)
 SOURCES = [
     "https://www.wikitree.co.kr/news-sitemap.xml",
     "https://www.job-post.co.kr/rss/allArticle.xml",
@@ -94,12 +95,10 @@ SOURCES = [
     "https://www.hansbiz.co.kr/rss/S1N49.xml",
     "https://www.bizwnews.com/rss/allArticle.xml",
     "https://www.namdonews.com/rss/allArticle.xml",
-    "https://www.bntnews.co.kr/sitemap/news",
 ]
 # 이곳의 캐시워크 답은 초성 힌트와 맞거나, 다른 언론사가 같은 문제에 같은 답을 적었을 때만 올린다 (하루 한 문제인 퀴즈는 다른 곳과 똑같이 다룬다)
-CHECKED_HOSTS = {"www.hansbiz.co.kr", "www.bizwnews.com", "www.bntnews.co.kr"}
-# 한 장씩 천천히 읽는 곳과 그 사이에 쉬는 초. 비건뉴스는 한꺼번에 달라고 하면 거절하고, bnt뉴스는 robots.txt 가 5초(Crawl-delay)를 정해 두었다
-GATES = {"www.vegannews.co.kr": (threading.Lock(), 0.7), "www.bntnews.co.kr": (threading.Lock(), 5)}
+CHECKED_HOSTS = {"www.hansbiz.co.kr", "www.bizwnews.com"}
+GATES = {"www.vegannews.co.kr": threading.Lock()}  # 한꺼번에 여러 장을 달라고 하면 거절하는 곳은 한 장씩 읽는다
 MAX_ARTICLES = 24  # 한 번에 여는 기사 수
 MAX_PAGE = 2_000_000  # 한 화면에서 읽는 최대 크기
 NEWS_RSS = "https://news.google.com/rss/search?q={query}&hl=ko&gl=KR&ceid=KR:ko"
@@ -114,7 +113,6 @@ MAX_PUBLIC_ANSWER = 60
 MIN_SOURCES = 2 if os.environ.get("QUIZ_MIN_SOURCES", "").strip() == "2" else 1
 # 차례와 차례 사이에 이어 쓰는 것을 두는 폴더 (.github/workflows/quiz-sync.yml 이 정한다. 없으면 이어 쓰지 않는다)
 #   held.json  보류한 문제 — 한 언론사가 잠깐 안 열린 차례에 보류한 답이 도로 올라가지 않게 한다
-#   alive.json 오늘 기사에 「진행 중」으로 나온 캐시워크 문제 — 기사를 못 연 차례에도 지난 문제의 순서가 흔들리지 않게 한다
 #   news.json  구글 뉴스를 다음에 찾을 시각
 #   read.json  이미 읽은 기사 — 한 번 올리면 고치지 않는 곳(READ_ONCE)의 기사를 10분마다 다시 열지 않는다
 STATE_DIR = os.environ.get("QUIZ_STATE_DIR", "").strip()
@@ -367,12 +365,10 @@ def read_gently(url: str) -> str:
     gate = GATES.get(urllib.parse.urlsplit(url).netloc)
     if not gate:
         return http_request(url, timeout=6)[1]
-    lock, rest = gate
-    with lock:
-        try:
-            return http_request(url, timeout=10)[1]
-        finally:
-            time.sleep(rest)
+    with gate:
+        body = http_request(url, timeout=6)[1]
+        time.sleep(0.7)
+        return body
 
 
 def kind_of(name: str) -> dict | None:
@@ -596,33 +592,7 @@ def parse_namdo(text: str, today: str) -> list[dict]:
     return [{"kind": kind, "topic": "", "question": ask.group(1) if ask else "", "answer": m.group(1).strip()}]
 
 
-BNT_SOL = re.compile(rf"^(?:신한\s*슈퍼SOL\s*쏠퀴즈\s*문제\s*(.{{5,300}})\n)?쏠퀴즈\s*정답은\s*{QUOTED}\s*이?다", re.M)
-BNT_PANG = re.compile(rf"^신한\s*SOL페이\s*퀴즈팡팡\s*(?:문제\s*(.{{5,300}}))?\n정답은\s*{QUOTED}\s*이?다", re.M)
-
-
-def parse_bnt(text: str, today: str) -> list[dict]:
-    """bnt뉴스: 「○월 ○일 … 정답을 (정리하여) 공개한다.」 뒤부터 「■」 안내 앞까지만 읽는다. 캐시워크 기사는 앱에 나온 차례대로 진행 중인 문제를 모두 적고,
-    끝난 것에는 「종료된」을 붙인다(쓰지 않는다). 날짜가 오늘이 아니면 어제 글을 고치기 전이므로 읽지 않는다."""
-    start = re.search(rf"(?<!\d){int(today[5:7])}월\s*{int(today[8:10])}일[^\n]*?정답을\s*(?:정리하여\s*)?공개한다\.?", text)
-    if not start:
-        return []
-    now = text[start.end():].split("■")[0]
-    out = []
-    if "캐시워크" in start.group(0):
-        for m in CASHWALK.finditer(now):
-            topic = m.group(1).strip()
-            if not topic.startswith("종료된") and "캐시워크" not in topic:
-                out.append({"kind": KINDS[1]["name"], "topic": topic, "question": "", "answer": m.group(2)})
-        return out
-    for kind, found in (("신한 쏠퀴즈", BNT_SOL.search(now)), ("신한 SOL페이 퀴즈팡팡", BNT_PANG.search(now))):
-        if found:
-            out.append({"kind": kind, "topic": "", "question": (found.group(1) or "").strip(), "answer": found.group(2)})
-    if m := KB_PAY.search(now):
-        out.append({"kind": kind_of("KB Pay")["name"], "topic": "", "question": "", "answer": m.group(1)})
-    return out
-
-
-PARSERS = {"www.hansbiz.co.kr": parse_hansbiz, "www.bizwnews.com": parse_bizworld, "www.namdonews.com": parse_namdo, "www.bntnews.co.kr": parse_bnt}
+PARSERS = {"www.hansbiz.co.kr": parse_hansbiz, "www.bizwnews.com": parse_bizworld, "www.namdonews.com": parse_namdo}
 
 
 def parse_from(host: str, title: str, text: str, today: str) -> list[dict]:
@@ -840,11 +810,6 @@ def collect_public(today: str, known: list[dict]) -> tuple[list[dict], list[dict
             warn(f"{full_name(q)} 답 「{q['answer']}」 이 힌트와 어긋나 버림 ({q['host']})")
     parsed = [q for q in parsed if q["check"] != "어긋남"]
     alive = [{**q, "name": full_name(q)} for q in parsed if q["kind"] == KINDS[1]["name"]]
-    # bnt뉴스가 진행 중인 것을 모두 적으므로, 그 기사를 못 연 차례에는 앞 차례의 것을 이어 쓴다
-    if any(q["host"] == "www.bntnews.co.kr" for q in alive):
-        save_state("alive", today, alive)
-    else:
-        alive += load_state("alive", today) or []
     # 답이 언론사마다 다르면 어느 쪽도 올리지 않는다 (틀린 답보다 빈칸이 낫다)
     now_held, sure = disputed(parsed)
     for name in sorted({h["name"] for h in now_held}):
