@@ -54,10 +54,10 @@ function overSaved(): Set<number> {
   const saved = readSet(SAVED_KEY);
   return new Set((readCache()?.items ?? []).filter((it) => saved.has(it.id) && !done.has(it.id) && (it.gone || it.deadline < today)).map((it) => it.id));
 }
-/** 끝난 것을 뺀 찜 */
+/** 끝난 것과 완료한 것을 뺀 찜 */
 export function openSaved(): Set<number> {
   const saved = readSet(SAVED_KEY);
-  if (saved.size) for (const id of overSaved()) saved.delete(id);
+  if (saved.size) for (const id of [...overSaved(), ...readSet(DONE_KEY)]) saved.delete(id);
   return saved;
 }
 /**

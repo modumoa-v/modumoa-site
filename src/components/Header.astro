@@ -92,7 +92,7 @@ const isSample = (tabs: TabKey[]) => (tabs.includes('parking') && PARKING_IS_SAM
           const today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
           const done = new Set(read('done') || []);
           const over = new Set(((read('myCache') || {}).items || []).filter((it) => !done.has(it.id) && (it.gone || it.deadline < today)).map((it) => it.id));
-          document.querySelector('.my-link').toggleAttribute('data-on', (read('saved') || []).some((id) => !over.has(id)));
+          document.querySelector('.my-link').toggleAttribute('data-on', (read('saved') || []).some((id) => !over.has(id) && !done.has(id)));
         } catch {}
       </script>
       </div>
