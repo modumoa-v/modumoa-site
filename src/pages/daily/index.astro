@@ -30,19 +30,26 @@ const posts = await dailyPosts();
 // 대표 글: 가장 최근의 「이벤트 정리」
 const roundup = posts.find(isRoundup);
 const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
+// 그날 정리가 아직 한 편뿐이면 어제 글을 한 장 붙인다 (하루 두 편이라 티켓이 늘 두 장). 어제 글 가운데 지금 참여할 수 있는 것이 가장 많은 글로, 다 끝났으면 붙이지 않는다
+const openIds = new Set(ACTIVE_ITEMS.filter((it) => !isClosed(it)).map((it) => String(it.id)));
+const openIn = (p: (typeof posts)[number]) => new Set([...(p.body ?? '').matchAll(/\/deal\/(\d+)\//g)].map((m) => m[1]!).filter((id) => openIds.has(id))).size;
+const before =
+  roundup && !sameDay.some(isRoundup)
+    ? posts.filter((p) => isRoundup(p) && p.data.date === addDaysISO(roundup.data.date, -1) && openIn(p) > 0).sort((a, b) => openIn(b) - openIn(a))[0]
+    : undefined;
 // 큰 티켓: 그날 글마다 한 장. 첫 장만 펼쳐 두고 나머지는 줄로 접는다. 소개 글은 첫 문장만 적고,
 // 제목은 「무료 경품 이벤트 — 내용」의 뒤쪽만 크게 적으며, 그림은 그 제목에 처음 나오는 경품으로 고른다
-const stories = (roundup ? [roundup, ...sameDay] : []).map((p) => {
+const stories = (roundup ? [roundup, ...sameDay, ...(before ? [before] : [])] : []).map((p) => {
   const line = dailyListTitle(p, { dropDate: true });
   const cut = line.indexOf(' — ');
   const headline = cut < 0 ? line : line.slice(cut + 3);
   return {
     href: `/daily/${p.id}/`,
-    tag: dailyLabel(p).replace(/^이벤트 정리 /, ''),
+    tag: p === before ? '어제' : dailyLabel(p).replace(/^이벤트 정리 /, ''),
     // 차수마다 티켓 색이 다르다 (styles/pc/daily.css)
     tone: roundOf(p) % 3,
-    line: keepDot(line),
-    kicker: cut >= 0 ? line.slice(0, cut) : isRoundup(p) ? '이벤트 정리' : '',
+    line: keepDot(p === before ? `이벤트 정리 — ${headline}` : line),
+    kicker: p === before ? '이벤트 정리' : cut >= 0 ? line.slice(0, cut) : isRoundup(p) ? '이벤트 정리' : '',
     headline,
     summary: keepDot(p.data.description.split(/(?<=[.!?])\s+/)[0]),
     art: dailyArt(headline),
