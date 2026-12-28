@@ -12,6 +12,8 @@
   /* 목록이 짧을 때 그 아래에서 옆으로 밀어도 이전 화면으로 나가지 않게 */
   #page-scroll:has(.index-pair) { touch-action: pan-y pinch-zoom; }
   .index-pair > section, .index-pair > section[data-off] { display: block; flex: none; min-width: 100cqw; margin: 0; padding: 0 14px 3px; }
+  /* 넘기는 줄이 있으면 그림자 자리(3px)가 필요 없다. 두면 화면보다 그만큼 길어져 위아래로 밀린다 */
+  .index-pair > section:has(.index-turn:not([hidden])) { padding-bottom: 0; }
   .index-mine { display: grid; grid-template-rows: repeat(var(--per, 1), auto); grid-auto-flow: column; grid-auto-columns: calc(100cqw - 28px); gap: 10px 5px; border: 0; border-radius: 0; background: none; }
   /* 비었을 때는 머리글과 아래 그림 사이의 한가운데 (머리글 52 + 여백 24 + 메뉴 60 + 그림 --dock) */
   .index-blank { display: grid; align-content: center; height: calc(100dvh - 136px - var(--dock) - env(safe-area-inset-bottom)); min-height: 98px; padding: 0 12px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; white-space: pre-line; }
