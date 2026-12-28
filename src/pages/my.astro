@@ -30,6 +30,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
     <Breadcrumb trail={trail} />
     <header class="index-top">
       <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">찜·완료</h1>
+      <!-- PC: 오늘 마감하는 찜과 오늘 발표하는 완료의 수. 둘 다 없으면 나오지 않는다 (아래 draw) -->
+      <p id="my-today" class="my-today max-sm:hidden" hidden>오늘 할 일 <span></span></p>
     </header>
 
     <!-- 폰 티켓의 그림. 빈 문구는 그림을 찾지 못했을 때 쓰는 선물 상자 -->
@@ -345,6 +347,10 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             const rows = (items, inDone) => items.map((it) => row(it, saved.has(it.id), done.has(it.id), inDone));
             fill('list-saved', rows(mine, false), text || '찜한 이벤트가 없습니다.\n이벤트 카드의 「찜」을 누르면 여기에 모입니다.');
             fill('list-done', rows([...wait, ...rest], true), text || '완료한 이벤트가 없습니다.\n참여한 뒤 「완료」를 누르면 발표일과 함께 모입니다.');
+            const todo = document.getElementById('my-today');
+            const due = [['마감', mine.filter((it) => rank(it) === 0 && it.deadline === today).length], ['발표', wait.filter((it) => it.announce === today).length]].filter(([, n]) => n);
+            todo.lastElementChild.replaceChildren(...due.map(([name, n]) => el('b', name === '발표' ? 'my-news' : '', `오늘 ${name} ${n}`)));
+            todo.hidden = !due.length;
             root.removeAttribute('data-wait');
             dock();
             // 폰: 다시 그려도 보던 장에 그대로 있게

@@ -1,4 +1,4 @@
-import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, SORTERS, addDaysISO, addedDate, easyWinners, isClosed, isLocalVoucher, parseHint, type EventItem } from './events';
+import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, SORTERS, addDaysISO, addedDate, easyWinners, forSomeOnly, isClosed, isLocalVoucher, parseHint, type EventItem } from './events';
 import { prizeOf, splitReward } from './prize';
 import { phoneName } from './prizePic';
 import { bansAutomation, isEasy, missingInfo } from './participation.mjs';
@@ -39,7 +39,7 @@ export function shortReward(reward: string, max = 24): string {
  */
 export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
   const used = new Set(skip.map((it) => it.id));
-  const pool = ACTIVE_ITEMS.filter((it) => !isClosed(it) && isEasy(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !missingInfo(it) && !bansAutomation(it));
+  const pool = ACTIVE_ITEMS.filter((it) => !isClosed(it) && isEasy(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !forSomeOnly(it) && !missingInfo(it) && !bansAutomation(it));
   const usable = (it: EventItem) => ['coffee', 'pay', 'voucher', 'food'].includes(prizeOf(it.reward));
   const fits = (it: EventItem) => phoneName(splitReward(shortReward(it.reward)).name).length <= 15;
   // 이름 옆에 적히는 인원이 있을 때만 센다 (상이 여럿이면 뒤의 인원이 앞에 적힌 경품의 것처럼 보인다)

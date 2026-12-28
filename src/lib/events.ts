@@ -282,6 +282,8 @@ export function limitsOf(it: EventItem): string {
   const limits = it.detail?.limits;
   return Array.isArray(limits) ? limits.map((s) => String(s).trim()).filter(Boolean).join(', ') : '';
 }
+/** 정해진 사람만 참여하는 것(소상공인·재학생 등). 참여 제한에 적힌 것으로 가려 추천과 BEST 에서 뺀다 */
+export const forSomeOnly = (it: EventItem): boolean => /소상공인|사업자|재학생|교직원|구성원/.test(limitsOf(it));
 /** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
 export function dealNotes(it: EventItem): string[] {
   const t = it.tags;
@@ -498,7 +500,7 @@ export function easyWinners(it: EventItem): number {
  */
 export function topScore(it: EventItem): number {
   const ok =
-    it.tags.includes('간단') && !missingInfo(it) && !bansAutomation(it) && daysBetween(BUILD_DATE, it.deadline) <= 10 &&
+    it.tags.includes('간단') && !missingInfo(it) && !bansAutomation(it) && !forSomeOnly(it) && daysBetween(BUILD_DATE, it.deadline) <= 10 &&
     KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) && (it.reward.match(/\d\s*명/g) ?? []).length === 1 && winnersOf(it) >= 100;
   return ok ? easyWinners(it) : 0;
 }

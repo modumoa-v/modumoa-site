@@ -48,6 +48,12 @@ const stories = (roundup ? [roundup, ...sameDay] : []).map((p) => {
     art: dailyArt(headline),
   };
 });
+/** 큰 제목의 줄: 경품 하나가 가운뎃점에서 갈라지지 않게(「커피·케이크 200명」) 숫자가 나올 때까지 묶고, 경품은 셋까지만 */
+const headLines = (headline: string) => {
+  const parts = headline.split(/(?<=·)/).reduce<string[]>((out, p) => (out.length && /\d/.test(headline) && !/\d/.test(out.at(-1)!) ? [...out.slice(0, -1), out.at(-1) + p] : [...out, p]), []);
+  const lines = breakLines(parts.slice(0, 3), 14.4);
+  return parts.length > 3 ? lines.map((l, i) => (i === lines.length - 1 ? l.replace(/·$/, '') : l)) : lines;
+};
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
 // 퀴즈 정답 네 줄. 화면을 연 뒤에 오늘 들어온 정답으로 바꾼다 (맨 아래 스크립트)
 // 정답이 네 개가 안 되는 날은 건너뛰고 그 전날 것을 쓴다 (옆의 날짜별 글 네 줄과 끝이 늘 맞게)
@@ -124,7 +130,7 @@ const jsonLd = [
                   <article class="daily-story">
                     <div class="daily-copy">
                       <p class="daily-edition"><b>{t.tag}</b>{t.kicker}</p>
-                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{breakLines(t.headline.split(/(?<=·)/), 14.4).map((l) => <span>{l}</span>)}</h2>
+                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{headLines(t.headline).map((l) => <span>{l}</span>)}</h2>
                       <p class="daily-summary">{breakLines(t.summary.split(/(?<= )/), 20).map((l) => <span>{l} </span>)}</p>
                       <a href={t.href} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
                     </div>

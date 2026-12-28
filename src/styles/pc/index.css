@@ -12,6 +12,13 @@
   /* 제목 옆 한 줄 안내 */
   .index-top { display: flex; align-items: center; gap: 18px; }
   .index-top > h1 { flex: none; }
+  .index-top:has(> .my-today) { align-items: baseline; }
+  .my-today { display: none; }
+  @media (width >= 1024px) { .my-today:not([hidden]) { display: flex; } }
+  .my-today { gap: 12px; margin: 0; color: var(--color-slate-900); font-size: 16px; font-weight: 700; letter-spacing: -0.03em; }
+  .my-today b { color: var(--brand); font-weight: 800; }
+  .my-today b + b::before { content: '·'; margin: 0 6px; color: var(--color-slate-400); }
+  .my-today .my-news { color: var(--done); }
   :is(.index-top, .index-hub) h1 > span { color: var(--brand); }
   .index-note { display: flex; align-items: center; gap: 5px; margin: 4px 0 0; color: var(--color-slate-500); font-size: 14px; font-weight: 500; line-height: 1.45; letter-spacing: -0.025em; }
   .index-note svg { width: 15px; height: 18px; stroke-width: 1.9; }
