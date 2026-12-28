@@ -1,7 +1,7 @@
 ---
 /**
  * 추천 티켓(바로 앞의 ol.coupons)을 그리기 전에 정리한다. 갈래마다 좋은 것부터이므로 섞지 않는다 (lib/picks.ts 의 pickBest).
- * 완료했거나 마감이 지난 것은 빼고 그 갈래의 다음 것을 올린다.
+ * 완료했거나 마감이 지난 것은 빼고 그 갈래의 다음 것을 올린다. 이미 찜한 것은 찜하지 않은 것 뒤로 보낸다 (남은 것이 모자랄 때만 나온다).
  * 보이는 것은 언제나 앞의 세 장이다 (global.css, 폰은 styles/phone/home.css). 「오늘·내일·모레 끝나요」는 보는 날에 맞춰 고쳐 쓴다.
  */
 ---
@@ -11,9 +11,9 @@
     var me = document.currentScript;
     var list = me.previousElementSibling;
     me.remove();
-    var gone = [];
-    // 완료한 추천 대신 남은 것을 앞에 둔다
-    try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
+    var gone = [], saved = [], kept = [];
+    // 완료하거나 찜한 추천 대신 남은 것을 앞에 둔다
+    try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); saved = JSON.parse(localStorage.getItem('modumoa:saved:v1') || '[]').map(Number); } catch (e) {}
     var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
     var groups = {};
     [].forEach.call(list.children, function (li) {
@@ -25,11 +25,12 @@
         var word = ['오늘', '내일', '모레'][(Date.parse(li.dataset.deadline) - Date.parse(today)) / 864e5];
         if (word) li.querySelector('span').textContent = word + ' 끝나요';
       }
-      (groups[kind] = groups[kind] || []).push(li);
+      if (!li.hidden && saved.indexOf(Number(li.dataset.pick)) >= 0) kept.push(li);
+      else (groups[kind] = groups[kind] || []).push(li);
     });
     var kinds = Object.keys(groups), out = [].filter.call(list.children, function (li) { return li.hidden; });
     kinds.forEach(function (k) { groups[k] = groups[k].filter(function (li) { return !li.hidden; }); });
     for (var n = 0; n < list.children.length; n++) kinds.forEach(function (k) { if (groups[k][n]) list.append(groups[k][n]); });
-    out.forEach(function (li) { list.append(li); });
+    kept.concat(out).forEach(function (li) { list.append(li); });
   })();
 </script>

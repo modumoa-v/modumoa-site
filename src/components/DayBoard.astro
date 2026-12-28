@@ -45,6 +45,7 @@ const rows = items.map((it) => {
               <a href={`/deal/${it.id}/`} aria-label={`${name}, ${it.title}`}>{name}</a>
               <p>{people && <b>{people}</b>}{todo && <span>{todo}</span>}{left && <span data-dday="long">{ddayLabel(it.deadline, BUILD_DATE)}</span>}</p>
             </div>
+            <button type="button" class="board-save" data-save-for={it.id} data-short aria-pressed="false" aria-label={`찜: ${name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg></button>
           </li>
         ))}
       </ul>

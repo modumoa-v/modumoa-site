@@ -1091,12 +1091,14 @@ const LEVEL_HELP: Record<string, string> = {
       } else if (picksEl.parentElement === grid) grid!.closest('.event-results')?.before(picksEl);
     }
 
-    /** 폰: 추천 세 자리 가운데 완료한 자리에 다음 추천을 넣는다. 되돌리면 처음 차례로 돌아온다 */
+    /** 폰: 추천 세 자리 가운데 완료하거나 찜한 자리에 다음 추천을 넣는다. 되돌리면 처음 차례로 돌아온다 */
     const pickOrder = [...(picksEl?.querySelectorAll<HTMLElement>('[data-pick]') ?? [])];
     function fillPicks() {
       const next = [...pickOrder];
+      const fresh = (li: HTMLElement) => !li.hidden && !oldSaved.has(Number(li.dataset.pick));
       for (let i = 0; i < 3 && i < next.length; i++) {
-        const j = next[i].hidden ? next.findIndex((li, k) => k > 2 && !li.hidden) : -1;
+        let j = fresh(next[i]) ? -1 : next.findIndex((li, k) => k > 2 && fresh(li));
+        if (j < 0 && next[i].hidden) j = next.findIndex((li, k) => k > 2 && !li.hidden);
         if (j > 0) [next[i], next[j]] = [next[j], next[i]];
       }
       const box = next[0]?.parentElement;
