@@ -202,7 +202,7 @@ const LEVEL_HELP: Record<string, string> = {
         휴대폰은 「전체 · 오늘 마감 · 간단 · 기프티콘」 네 칸만 두고 「상세필터」는 목록 도구줄로 옮긴다.
       -->
       <div id="home-side" class="sm:max-lg:contents">
-          <h2 class="max-lg:hidden">빠른 고르기</h2>
+          <h2 class="max-lg:hidden">골라 보기</h2>
           <div id="quick-chips" class="py-0.5" role="group" aria-label="빠른 필터">
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true"><svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON.all} /></svg>전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}</span></button>
             {QUICK.map((t) => (
