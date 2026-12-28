@@ -15,6 +15,7 @@ import AdSlot from '../components/AdSlot.astro';
 import { sideAdEnabled } from '../lib/ads';
 import { SITE, INTEGRATIONS, type TabKey } from '../lib/site';
 import { BUILD_DATE } from '../lib/events';
+import { FONT_FIRST } from '../lib/fontFirst';
 
 export interface Props {
   title: string;
@@ -111,6 +112,18 @@ const pageType = PAGE_TYPES.find(([re]) => re.test(path))?.[1] ?? 'info';
     <style is:inline>body{margin:0}</style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
+    {/* 글꼴을 한 번 받아 둔 브라우저에서는 먼저 꺼내 둔다 — 그린 뒤에 글씨가 바뀌지 않는다. 처음 온 사람은 첫 화면이 늦어지지 않게 그대로 둔다 */}
+    <script is:inline define:vars={{ files: FONT_FIRST }}>
+      try {
+        var KEY = 'modumoa:font:v1', all = files.join();
+        if (localStorage.getItem(KEY) === all) files.forEach(function (f) {
+          var l = document.createElement('link');
+          l.rel = 'preload'; l.as = 'font'; l.type = 'font/woff2'; l.crossOrigin = ''; l.href = f;
+          document.head.appendChild(l);
+        });
+        else addEventListener('load', function () { document.fonts.ready.then(function () { try { localStorage.setItem(KEY, all); } catch (e) {} }); });
+      } catch (e) {}
+    </script>
     <!-- 새로 배포되는 순간에는 새 모양·동작 파일이 잠깐 없을 수 있고, 그 실패가 브라우저에 오래 저장된다.
          저장된 실패를 새로 받아 덮은 뒤 화면을 다시 연다 (세 번까지). 그동안 모양이 빠진 화면은 감춘다 -->
     <script is:inline>

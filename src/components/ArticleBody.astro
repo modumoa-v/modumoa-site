@@ -23,7 +23,7 @@ interface Props {
 
 const ITEM = /<li>([\s\S]*?)<\/li>/g;
 const RANK = /^<a (href|data-gone)="(\/deal\/\d+\/)">([^<]+)<\/a> — ([\s\S]+)$/;
-const DUE = /^([\s\S]+)(, )(\d+월 \d+일(?: (?:오전|오후|낮|밤) \d+시(?: \d+분)?)? 마감)$/;
+const DUE = /^([\s\S]+)(, )((?:\d{4}년 )?\d+월 \d+일(?: (?:오전|오후|낮|밤) \d+시(?: \d+분)?)? 마감)$/;
 const PAIR = /^<strong>([^<]+?)(:)<\/strong>(:?) ([\s\S]+)$|^<strong>([^<:]+)<\/strong>(:) ([\s\S]+)$/;
 const today = `${formatMonthDay(BUILD_DATE)} `;
 const off = (s: string) => `<span class="article-off">${s}</span>`;
