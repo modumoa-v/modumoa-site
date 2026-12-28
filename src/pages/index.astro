@@ -548,7 +548,6 @@ const LEVEL_HELP: Record<string, string> = {
             if (wide && localStorage.getItem('modumoa:hideSaved:v1') === '1') gone = gone.concat(ids('saved'));
           } catch (e) {}
           gone = gone.concat(window.savedLast || []);
-          if (wide && window.isNew) live.forEach(function (c) { c.toggleAttribute('data-fresh', isNew(Number(c.dataset.id), c.dataset.added)); }); // NEW 스티커 (PicksShuffle.astro)
           live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
           if (pc) live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
           else {
@@ -928,8 +927,6 @@ const LEVEL_HELP: Record<string, string> = {
 
     /** 지난번에 다녀갈 때의 마지막 번호 (다시 온 사람만). 이보다 뒤의 것이 「새 이벤트」다 — 위의 「새 이벤트」 스크립트가 정한다 */
     const freshFrom = (window as unknown as { freshFrom?: number }).freshFrom ?? Infinity;
-    /** NEW 스티커를 붙일지 (PicksShuffle.astro) */
-    const { isNew } = window as unknown as { isNew?: (id: number, added?: string) => boolean };
 
     const textOf = (card: HTMLElement, q: string) => card.querySelector(q)?.textContent || '';
     function prepare(list: HTMLElement[]) {
@@ -955,7 +952,6 @@ const LEVEL_HELP: Record<string, string> = {
           facets: new Set((d.facets || '').split(' ')),
         });
         if (Number(d.id) > freshFrom) card.classList.add('is-new');
-        card.toggleAttribute('data-fresh', Boolean(isNew?.(Number(d.id), d.added)));
       }
     }
     prepare(cards);

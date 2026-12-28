@@ -1,6 +1,6 @@
 ---
 import { shortReward, type Pick } from '../lib/picks';
-import { BUILD_DATE, addedDate, ddayLabel } from '../lib/events';
+import { BUILD_DATE, ddayLabel } from '../lib/events';
 import PicksShuffle from './PicksShuffle.astro';
 import { prizeOf, splitReward, type PrizeKey } from '../lib/prize';
 import { keepDot, phoneName, picOf } from '../lib/prizePic';
@@ -48,7 +48,7 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
       </script>
       <ol id="picks-list" class="coupons">
         {picks.map(({ item, label }, i) => (
-          <li class="coupon group relative min-w-0" data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-added={addedDate(item) || undefined} data-pick={item.id}>
+          <li class="coupon group relative min-w-0" data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-pick={item.id}>
             <p class="flex items-center justify-between gap-2">
               <span class="whitespace-nowrap text-[13px] font-extrabold text-emerald-800 sm:text-sm">{label}</span>
               <span class:list={['rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums max-sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-200/70 text-slate-700']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
@@ -65,7 +65,6 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
               <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg>
             </button>
             <p class="cp-stub">{parts[i].people && <b data-long={parts[i].people.length > 6 || undefined} data-mid={parts[i].people.length === 6 || undefined}>{parts[i].people}</b>}<i aria-hidden="true"></i></p>
-            <span class="cp-new" aria-hidden="true">NEW</span>
           </li>
         ))}
       </ol>

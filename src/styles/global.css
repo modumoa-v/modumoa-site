@@ -336,6 +336,7 @@ details[open] .faq-chevron {
   transform: rotate(180deg);
 }
 
+.ec-new { display: none; } /* 가장 최근 차수에 들어온 것 (lib/events.ts 의 isNewWave). PC 목록에서만 */
 /* 「지난 방문 이후 새로 올라온 이벤트」 표시 */
 .event-card.is-new .new-badge {
   display: inline-flex;
@@ -816,8 +817,9 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-n { flex: none; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
   .ec-n i { display: none; }
   .ec-pic, .ec-s, .ec-on, .ec-os { display: none; }
-  .ec-ok, .event-card.is-new .ec-reward::after { flex: none; padding: 1px 6px; border-radius: 4px; background: #e3effb; color: #1d5a91; font-size: 12px; font-weight: 700; letter-spacing: 0; }
-  .event-card.is-new .ec-reward::after { content: 'NEW'; background: var(--brand-soft); color: var(--brand-ink); }
+  .ec-ok, .ec-new { flex: none; padding: 1px 6px; border-radius: 4px; background: #e3effb; color: #1d5a91; font-size: 12px; font-weight: 700; letter-spacing: 0; }
+  .ec-new { display: block; background: var(--brand-soft); color: var(--brand-ink); }
+  #event-grid[data-new-only] .ec-new { display: none; } /* 새로 온 것만 볼 때는 줄마다 붙으므로 뺀다 */
   .event-card .event-title {
     grid-area: title;
     display: flex;
@@ -832,7 +834,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   }
   .event-title > * { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .event-title > a { min-width: 0; }
-  .ec-org { flex: 0 0 auto; max-width: 40%; padding-left: 9px; border-left: 1px solid var(--color-slate-300); color: var(--color-slate-500); line-height: 1.15; }
+  .ec-org { display: none; } /* 줄이 길어지지 않게 주최사는 상세에서만 보인다 (검색에는 걸린다) */
   .event-card:hover .ec-t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .event-card:not(:has(.ec-reward)) .event-title { grid-row: 1 / -1; color: var(--color-slate-900); font-size: 17px; font-weight: 700; }
   .ec-how, .ec-when { align-self: center; text-align: center; font-size: 15px; white-space: nowrap; }
@@ -1127,13 +1129,10 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 .article-did { cursor: pointer; }
 .article-did i { border-color: var(--done); box-shadow: inset 0 0 0 1.5px var(--paper, #fffefa), inset 0 0 0 2.5px var(--done); color: var(--done); }
 .article-rank:not([data-did]) > .article-did, .article-rank:not([data-end]) > .article-end:not(.article-did), .article-rank:is([data-did], [data-end]) > :is(.article-save, .article-only-phone:has(.mark-set)), .article-rank[data-did] > .article-end:not(.article-did) { display: none; }
-/* NEW 스티커 — PC 추천 티켓과 목록의 줄 (붙일지는 PicksShuffle.astro 의 isNew). BEST 와 같은 모양의 파란 도장이고, BEST 가 찍힌 줄에는 붙이지 않는다. 회사 모드에는 없다
- * BEST 도장 — 폰은 추천순 맨 위 티켓에만(styles/phone/card.css), PC 는 추천순에서 아직 완료하지 않은 맨 위 세 줄에(완료하면 다음 줄로 옮겨 간다). 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
-.ec-best, .cp-new { display: none; }
+/* BEST 도장 — 폰은 추천순 맨 위 티켓에만(styles/phone/card.css), PC 는 추천순에서 아직 완료하지 않은 맨 위 세 줄에(완료하면 다음 줄로 옮겨 간다). 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
+.ec-best { display: none; }
 @media (width >= 1024px) {
-  html:not([data-office]) #event-grid[data-ranked] > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)) .ec-best,
-  html:not([data-office]) #event-grid:not([data-new-only]) > .event-card[data-fresh]:not(.is-done)::before,
-  html:not([data-office]) .coupon[data-fresh] > .cp-new {
+  html:not([data-office]) #event-grid[data-ranked] > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)) .ec-best {
     position: absolute;
     top: 7px;
     left: -5px;
@@ -1154,8 +1153,4 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     rotate: -9deg;
     pointer-events: none;
   }
-  html:not([data-office]) #event-grid:not([data-new-only]) > .event-card[data-fresh]:not(.is-done)::before { content: 'NEW'; color: #1d5a91; }
-  html:not([data-office]) #event-grid[data-ranked]:not([data-new-only]) > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)):has(.ec-best)::before { content: none; }
-  html:not([data-office]) .coupon[data-fresh] > .cp-new { top: -6px; color: #1d5a91; }
-  html:not([data-office]) .event-card.is-new .ec-reward::after { content: none; }
 }

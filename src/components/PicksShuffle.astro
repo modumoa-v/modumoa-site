@@ -7,7 +7,6 @@
  *   - 갈래(data-kind)가 여럿이면 하나씩 번갈아 놓는다. 끝나는 것은 언제나 오늘 것이 먼저다.
  * 보이는 것은 앞의 셋이다. 넷째부터는 CSS 가 감추고(global.css, 폰은 styles/phone/home.css).
  * 「오늘·내일·모레 끝나요」는 보는 날에 맞춰 고쳐 쓴다.
- * window.isNew(번호, 올라온 날): NEW 스티커를 붙일지. 지난번 방문(modumoa:visit:v1) 뒤에 올라왔고 오늘·어제 것. 처음 온 사람에게는 오늘 것
  */
 ---
 
@@ -19,8 +18,6 @@
       var read = function (k) { try { return JSON.parse(localStorage.getItem('modumoa:' + k + ':v1')); } catch (e) { return null; } };
       var ids = function (k) { return [].concat(read(k) || []).map(Number); };
       var day = function (n) { return new Date(Date.now() + 324e5 + n * 864e5).toISOString().slice(0, 10); };
-      var visit = read('visit'), from = visit && visit.max ? (Date.now() - visit.at > 18e5 ? visit.max : visit.from) : null;
-      w.isNew = function (id, added) { return !!added && added >= day(-1) && (from == null ? added === day(0) : id > from); };
       var seen = read('pickSeen'), turned = [];
       if (!seen || !Array.isArray(seen.ids) || !Array.isArray(seen.now)) seen = { at: 0, ids: [], now: [] };
       if (Date.now() - seen.at > 108e5) seen = { ids: seen.ids.filter(function (id) { return seen.now.indexOf(id) < 0; }).concat(seen.now).slice(-60), now: [] };
@@ -32,7 +29,6 @@
           var id = idOf(li), end = li.dataset.deadline, kind = li.dataset.kind || '', heart = li.querySelector('[data-save-for]');
           if (heart) heart.setAttribute('aria-pressed', String(saved.indexOf(id) >= 0));
           li.toggleAttribute('data-gone', done.indexOf(id) >= 0);
-          li.toggleAttribute('data-fresh', w.isNew(id, li.dataset.added));
           if (/ 끝나요$/.test(kind)) {
             kind = '끝';
             var word = ['오늘', '내일', '모레'][(Date.parse(end) - Date.parse(today)) / 864e5];
