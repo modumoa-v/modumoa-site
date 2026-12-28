@@ -32,7 +32,7 @@ const daily = defineCollection({
       .array(
         z.object({
           /** 서비스·퀴즈 이름 (예: 토스 행운퀴즈) */
-          name: z.string().min(2).max(30),
+          name: z.string().min(2).max(80),
           /** 문제 (선택) */
           question: z.string().max(200).optional(),
           /** 정답 — 비워 두면 그 줄은 화면에 나오지 않는다 (틀만 먼저 만들어 둘 수 있다) */
