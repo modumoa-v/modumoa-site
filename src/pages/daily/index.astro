@@ -45,11 +45,14 @@ const stories = (roundup ? [roundup, ...sameDay, ...(before ? [before] : [])] : 
   const headline = cut < 0 ? line : line.slice(cut + 3);
   return {
     href: `/daily/${p.id}/`,
-    tag: p === before ? '어제' : dailyLabel(p).replace(/^이벤트 정리 /, ''),
+    tag: dailyLabel(p).replace(/^이벤트 정리 /, ''),
+    // 펼친 글에 맞춰 화면 제목의 날짜와 말도 바뀐다
+    date: `${p.data.date.slice(0, 4)}년 ${formatMonthDay(p.data.date)}`,
+    day: p === before ? '어제의' : '오늘의',
     // 차수마다 티켓 색이 다르다 (styles/pc/daily.css)
     tone: roundOf(p) % 3,
-    line: keepDot(p === before ? `이벤트 정리 — ${headline}` : line),
-    kicker: p === before ? '이벤트 정리' : cut >= 0 ? line.slice(0, cut) : isRoundup(p) ? '이벤트 정리' : '',
+    line: keepDot(p === before ? `어제의 이벤트 정리 — ${headline}` : line),
+    kicker: cut >= 0 ? line.slice(0, cut) : isRoundup(p) ? '이벤트 정리' : '',
     headline,
     summary: keepDot(p.data.description.split(/(?<=[.!?])\s+/)[0]),
     art: dailyArt(headline),
@@ -106,7 +109,7 @@ const jsonLd = [
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} phone="root" />
     <header class="daily-top mt-4">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span class="max-sm:sr-only">{headDate}</span> 오늘의 <span class="max-sm:hidden">이벤트 </span>정리</h1>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span id="head-date" class="max-sm:sr-only">{headDate}</span> <span id="head-day">오늘의</span> <span class="max-sm:hidden">이벤트 </span>정리</h1>
       <p class="daily-deck mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:contents">
         <time data-bar-time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
       </p>
@@ -129,7 +132,7 @@ const jsonLd = [
         roundup && (
           <section aria-labelledby="roundup-heading" data-track-section="roundup">
             {stories.map((t, i) => (
-              <div class="daily-fold" data-tone={t.tone} data-open={i === 0 ? '' : undefined}>
+              <div class="daily-fold" data-tone={t.tone} data-date={t.date} data-day={t.day} data-open={i === 0 ? '' : undefined}>
                 <div class="daily-line"><div>
                   <a href={t.href} class="daily-same" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`story-${i}`} data-label={`오늘의 정리 ${t.tag} 펼치기`}><b>{t.tag}</b><span>{t.line}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
                 </div></div>
@@ -179,6 +182,8 @@ const jsonLd = [
                   fit();
                   var mine = line.closest('.daily-fold');
                   box.style.setProperty('--at', folds.indexOf(mine));
+                  document.getElementById('head-date').textContent = mine.dataset.date;
+                  document.getElementById('head-day').textContent = mine.dataset.day;
                   folds.forEach(function (f) {
                     f.toggleAttribute('data-open', f === mine);
                     f.querySelector('.daily-same').setAttribute('aria-expanded', String(f === mine));
