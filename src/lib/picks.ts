@@ -36,8 +36,9 @@ export function shortReward(reward: string, max = 24): string {
  * 같은 주최사는 한 갈래에 한 번만.
  * @param rounds 갈래마다 고르는 수
  * @param skip 같은 화면에 이미 나오는 것
+ * @param even 갈래마다 꼭 같은 수를 고를지. 아니면(홈) 끝나는 것과 새로 온 것 가운데 간단한 것이 없을 때 그 자리를 「많이 뽑아요」로 돌린다
  */
-export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
+export function pickBest(rounds: number, skip: EventItem[] = [], even = true): Pick[] {
   const used = new Set(skip.map((it) => it.id));
   const pool = ACTIVE_ITEMS.filter((it) => !isClosed(it) && isEasy(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !forSomeOnly(it) && !missingInfo(it) && !bansAutomation(it));
   const usable = (it: EventItem) => ['coffee', 'pay', 'voucher', 'food'].includes(prizeOf(it.reward));
@@ -56,9 +57,16 @@ export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
     ['끝나요', ending],
     ['새로 왔어요', [...pool].sort((a, b) => later(day(a), day(b)) || good(a, b))],
   ];
+  // 홈은 되도록 「간단」으로만 채운다. 간단한 것이 모자랄 때만, 바로 쓰는 경품을 50명 이상에게 주는 쉬운 것을 뒤에 붙인다
+  if (!even) {
+    kinds[0]![1] = kinds[0]![1].filter((it) => simple(it) || (usable(it) && people(it) >= 50));
+    kinds[1]![1] = ending.filter(simple);
+    kinds[2]![1] = kinds[2]![1].filter((it) => simple(it) && day(it) >= addDaysISO(BUILD_DATE, -1));
+  }
   const out: Pick[] = [];
   for (let i = 0; i < rounds; i++) {
-    for (const [kind, list] of kinds) {
+    for (let [kind, list] of kinds) {
+      if (!even && !list.some((x) => !used.has(x.id))) [kind, list] = kinds[0]!;
       // 끝나는 것의 마지막 자리는 내일 것으로 둔다 (자정이 지나고 새로 빌드하기 전까지 보일 것)
       const last = kind === '끝나요' && i === rounds - 1;
       const orgs = out.filter((p) => (kind === '끝나요' ? p.label.endsWith(kind) : p.label === kind)).map((p) => p.item.org);
@@ -84,4 +92,4 @@ export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
 }
 
 /** 홈에 나오는 추천. 목록 맨 앞에 보이는 것과 겹치지 않는다 — 퀴즈 화면처럼 다른 곳에서도 같은 것을 보여 준다 */
-export const homePicks = (): Pick[] => pickBest(4, HOME_ITEMS.slice(0, 8));
+export const homePicks = (): Pick[] => pickBest(4, HOME_ITEMS.slice(0, 8), false);

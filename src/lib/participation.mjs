@@ -68,8 +68,8 @@ export const LEVELS = /** @type {const} */ (['간단', '쉬움', '보통', '복�
 /**
  * 난이도 — 할 일의 개수만이 아니라 사람이 귀찮아하는 정도로 나눈다. 원본의 난이도 태그는 「복잡」만 그대로 믿는다.
  *   간단  폼(네이버폼·구글폼)이나 로그인 없는 화면에서 설문·투표·정답을 아는 퀴즈로 끝나는 것, 로그인 없이 이름·연락처만 적는 것
- *   쉬움  그 밖의 설문·투표, 답을 직접 찾는 퀴즈, 구독만·팔로우만처럼 한 번 누르면 끝나는 것
- *   보통  댓글, 할 일 두 가지, 댓글로 답하는 SNS 퀴즈, 회원 가입·본인 인증이 필요한 곳, 서술형·8문항 이상, 무엇을 하는지 모르는 것
+ *   쉬움  그 밖의 설문·투표, 답을 직접 찾는 퀴즈, 팔로우만·카카오 채널 추가만처럼 한 번 누르면 끝나는 것
+ *   보통  댓글, 유튜브 구독자 이벤트(구독이라고만 적혀 있어도 댓글까지 달아야 한다), 할 일 두 가지, 댓글로 답하는 SNS 퀴즈, 회원 가입·본인 인증이 필요한 곳, 서술형·8문항 이상, 무엇을 하는지 모르는 것
  *   복잡  할 일 세 가지 이상, 캡처 첨부, 후기·공모·창작, 뽑힌 뒤 직접 참석하는 좌담회·제품 테스트
  * @param {Item} it @returns {'간단' | '쉬움' | '보통' | '복잡'}
  */
@@ -84,7 +84,7 @@ export function levelOf(it) {
   const sns = SNS_PLACE.some(has);
   const open = has('무로그인') || OPEN_HOST.test(url) || (FORMS.some(has) && !sns);
   if (!list.length) return !has('무로그인') ? '보통' : /작성|서명/.test(method) ? '쉬움' : /이름|성명|연락처/.test(method) ? '간단' : '보통';
-  if (!tapOnly) return list.length === 1 && ONE_TAP.includes(list[0]) && (open || !MORE_TO_DO.test(String(it.title ?? ''))) ? '쉬움' : '보통';
+  if (!tapOnly) return list.length === 1 && ONE_TAP.includes(list[0]) && !has('유튜브') && (open || !MORE_TO_DO.test(String(it.title ?? ''))) ? '쉬움' : '보통';
   if (list.includes('퀴즈') && !(open && answerOf(it.hint))) return sns && !FORMS.some(has) ? '보통' : '쉬움';
   return open ? '간단' : '쉬움';
 }

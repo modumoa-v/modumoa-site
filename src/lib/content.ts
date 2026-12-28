@@ -62,6 +62,22 @@ const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
 export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? `${KIND_LABEL.roundup} ${roundOf(post)}차` : KIND_LABEL[post.data.kind]);
 
 /**
+ * 정리 글 제목의 경품 앞에 붙은 주최사 이름을 뺀다 (「NH농협손보 네이버페이 5천 원」 → 「네이버페이 5천 원」).
+ * 글에 실린 이벤트의 주최사와 같거나 그 준말일 때만. 경품에 들어 있는 이름(「GS25 상품권」)은 그대로 둔다.
+ */
+function prizesOnly(title: string, post: DailyPost): string {
+  const ids = new Set([...(post.body ?? '').matchAll(/\/deal\/(\d+)\//g)].map((m) => Number(m[1])));
+  const listed = PAGE_ITEMS.filter((it) => ids.has(it.id));
+  const short = (word: string, org: string) => {
+    let i = 0;
+    for (const c of org) if (c === word[i]) i++;
+    return word.length >= 3 && org.startsWith(word.slice(0, 3)) && i === word.length;
+  };
+  return title.replace(/(^|— |·)([^\s·—]+) (?=[^\s·—\d])/g, (all, head: string, word: string) =>
+    listed.some((it) => short(word, it.org)) && !listed.some((it) => it.reward.includes(word)) ? head : all);
+}
+
+/**
  * 종류 표시(「이벤트 정리 2차」「오늘 마감」) 바로 옆에 놓는 제목.
  * 제목 안에 같은 말이 또 들어 있으면 그 부분을 뺀다. 날짜를 따로 보여 주는 자리에서는 dropDate 로 앞의 「○월 ○일」도 뺀다.
  * 글 화면의 큰 제목과 검색·공유용 제목은 원래 제목을 그대로 쓴다.
@@ -73,6 +89,7 @@ export function dailyListTitle(post: DailyPost, opts: { dropDate?: boolean } = {
   const at = t.indexOf(label);
   if (at >= 0) t = (t.slice(0, at) + ' ' + t.slice(at + label.length).replace(/^\s*[—–\-:·|]\s*/, '')).replace(/\s+/g, ' ').trim();
   if (opts.dropDate) t = t.replace(/^\d+월 \d+일\s*/, '');
+  if (isRoundup(post)) t = prizesOnly(t, post);
   return t.length >= 4 ? t : full;
 }
 /** 정리 글이 줄줄이 나오는 자리의 제목: 날짜와, 줄마다 되풀이되는 「무료 경품 이벤트」를 뺀 뒷내용만 */
