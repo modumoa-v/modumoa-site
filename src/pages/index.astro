@@ -34,6 +34,7 @@ const QUICK = [
   { label: '오늘 마감', phoneLabel: '오늘마감', facet: 'st', value: 'today', count: STATS.today, phone: true, color: 'text-rose-600' },
   { label: '오늘 신규', facet: 'st', value: 'new', count: STATS.newToday },
   { label: '간단', phoneLabel: '간단참여', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
+  { label: '무로그인', facet: 'lv', value: '무로그인', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length },
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
@@ -45,6 +46,7 @@ const QUICK_ICON: Record<string, string> = {
   today: 'M20.5 13a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0ZM12 8v5l3 1.5M2 5l3-3m14 0 3 3M6.5 20 5 22m12.5-2 1.5 2',
   new: 'M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM18 1v7m-3.5-3.5h7',
   간단: 'M14 2 3.8 13H11l-1 9 10.2-12H13z',
+  무로그인: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.8-1.2M12 15v2',
   high: 'M2 5h20v14H2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5.5 12h.25M18 12h.25',
 };
 /** 휴대폰에서 상세필터를 열면 먼저 보이는 플랫폼·경품 조건 (방문 기록에서 많이 눌린 것). 나머지는 「전체 필터」로 편다 */
@@ -120,7 +122,7 @@ const COUNT = 'inline-block text-center text-[11px] font-bold tabular-nums opaci
 /** 칩 숫자 칸의 폭을 전체 기준 자릿수로 고정한다 — 조건을 눌러 숫자가 줄어도 칩 폭이 변하지 않아 줄이 흔들리지 않는다 */
 const cw = (n: number | undefined) => `min-width:${String(n ?? 0).length}ch`;
 /** 진행 중인 이벤트의 번호와 마감일 — 다시 온 사람의 「새 이벤트」 수를 그리기 전에 센다. 「앞 번호와의 차이.빌드한 날부터 남은 날(36진수).종류」를 큰 번호부터. 완료·찜해서 숨길 것을 뺀 건수도 이것으로 센다 */
-const bits = (it: EventItem) => (it.tags.includes('간단') ? 1 : 0) + (it.tags.includes('고보상') ? 2 : 0) + (isNewToday(it) ? 4 : 0);
+const bits = (it: EventItem) => (it.tags.includes('간단') ? 1 : 0) + (it.tags.includes('고보상') ? 2 : 0) + (isNewToday(it) ? 4 : 0) + (it.tags.includes('무로그인') ? 8 : 0);
 const FRESH = [...ACTIVE_ITEMS]
   .sort((a, b) => b.id - a.id)
   .map((it, i, l) => `${(i ? l[i - 1]!.id : STATS.maxId) - it.id}.${Math.round((Date.parse(it.deadline) - Date.parse(BUILD_DATE)) / 864e5).toString(36)}${bits(it) ? `.${bits(it)}` : ''}`)
@@ -272,7 +274,7 @@ const LEVEL_HELP: Record<string, string> = {
                   var gone = localStorage.getItem('modumoa:hideDone:v1') !== '0' ? ids('done') : [];
                   if (localStorage.getItem('modumoa:hideSaved:v1') === '1' && matchMedia('(width >= 1024px)').matches) gone = gone.concat(ids('saved'));
                   var past = Math.round((Date.parse(new Date(Date.now() + 324e5).toISOString().slice(0, 10)) - Date.parse(day)) / 864e5), id = top;
-                  var n = { all: 0, today: 0, new: 0, 간단: 0, high: 0 };
+                  var n = { all: 0, today: 0, new: 0, 간단: 0, 무로그인: 0, high: 0 };
                   window.dealList.split(',').forEach(function (x) {
                     x = x.split('.');
                     id -= x[0];
@@ -283,6 +285,7 @@ const LEVEL_HELP: Record<string, string> = {
                     if (bit & 1) n['간단']++;
                     if (bit & 2) n.high++;
                     if (bit & 4) n.new++;
+                    if (bit & 8) n['무로그인']++;
                   });
                   window.dealCount = n;
                   document.querySelectorAll('#quick-chips [data-value]').forEach(function (b) {
@@ -695,7 +698,7 @@ const LEVEL_HELP: Record<string, string> = {
     /* 창이 아주 좁으면 고보상 탭은 상세필터에서 고른다 (켜져 있으면 보인다) */
     @media (width < 740px) {
       #filter-line { --tab-gap: 0.75rem; }
-      #quick-chips [data-value='high']:not([data-active='true']) { display: none; }
+      #quick-chips :is([data-value='high'], [data-value='무로그인']):not([data-active='true']) { display: none; }
     }
     /* 검색창은 아래 조건 단추들과 시작·끝을 맞춘다: 왼쪽은 줄 이름 칸 다음, 오른쪽은 가장 긴 「플랫폼」 줄의 끝쯤(51rem) */
     html[data-filters-open] #top-panel {
