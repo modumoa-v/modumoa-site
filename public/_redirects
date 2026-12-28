@@ -7,10 +7,16 @@
 /events/no-login/ /?lv=%EB%AC%B4%EB%A1%9C%EA%B7%B8%EC%9D%B8#filters 301
 /events/10sec /?lv=%EA%B0%84%EB%8B%A8#filters 301
 /events/10sec/ /?lv=%EA%B0%84%EB%8B%A8#filters 301
+/events/quiz /?f=answer#filters 301
+/events/quiz/ /?f=answer#filters 301
+/events/survey /?q=%EC%84%A4%EB%AC%B8#filters 301
+/events/survey/ /?q=%EC%84%A4%EB%AC%B8#filters 301
 /events/high-reward /?rw=high#filters 301
 /events/high-reward/ /?rw=high#filters 301
 /events/naverpay /?rw=npay#filters 301
 /events/naverpay/ /?rw=npay#filters 301
+/events/gifticon /?rw=gift#filters 301
+/events/gifticon/ /?rw=gift#filters 301
 /events/instagram /?pf=insta#filters 301
 /events/instagram/ /?pf=insta#filters 301
 /events/youtube /?pf=youtube#filters 301
