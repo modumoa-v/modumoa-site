@@ -11,11 +11,8 @@ import QuizSide from '../../components/QuizSide.astro';
 import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import Faq from '../../components/Faq.astro';
-import DaySheet from '../../components/DaySheet.astro';
 import { BUILD_DATE, byId, formatDateLong, formatMonthDay, isClosed, parseHint, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyTime, dailyLabel, dailyListTitle, dailyShortTitle, isRoundup, latestApptech, type DailyPost } from '../../lib/content';
-import { daySheet } from '../../lib/daySheet';
-import { entryRows } from '../../lib/apptech';
+import { dailyPosts, dailyTime, dailyLabel, dailyListTitle, dailyShortTitle, type DailyPost } from '../../lib/content';
 import { missingInfo } from '../../lib/participation.mjs';
 import { SITE } from '../../lib/site';
 import '../../styles/pc/article.css';
@@ -93,11 +90,6 @@ const recent = await dailyPosts();
 const rest = recent.filter((p) => p.id !== post.id);
 const sameDay = rest.filter((p) => p.data.date === recent[0].data.date);
 const others = sameDay.length ? sameDay : rest.slice(0, 1);
-// PC 의 「이벤트 정리」 화면(DaySheet). 퀴즈는 이 글에 앱 넷이 다 있으면 그것을, 아니면 앱 넷이 다 있는 가장 최근 날의 것을 쓴다
-const fourApps = (slots: typeof apptech) => new Set(entryRows(slots, 4).map((r) => r.href)).size === 4;
-const quizDays = [...new Set(recent.map((p) => p.data.date))].slice(0, 14).map((d) => latestApptech(recent.filter((p) => p.data.date === d)));
-const quizDay = fourApps(apptech) ? { date, slots: apptech } : (quizDays.find((day) => day && fourApps(day.slots)) ?? null);
-const sheet = isRoundup(post) && !fresh.length && !faq.length ? daySheet(post.body ?? '', quizDay) : null;
 const trail = [
   { name: '홈', path: '/' },
   { name: '오늘의 정리', path: '/daily/' },
@@ -125,7 +117,6 @@ const jsonLd = [
 
 <BaseLayout title={searchTitle} description={description} path={path} tab="daily" ogType="article" ogTitle={dailyHead(post)} ogDescription={ogDescription} ogImage={ogImage} published={published} jsonLd={jsonLd}>
   <div class="article-page article-daily page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
-    {sheet && <DaySheet sheet={sheet} date={date} />}
     <div class="article-layout">
     <article class="article-main min-w-0">
       <Breadcrumb trail={trail} back={{ name: '오늘의 정리', path: '/daily/' }} phone="read" />
