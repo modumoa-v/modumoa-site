@@ -85,9 +85,6 @@
   .qb-t[data-tall] [data-many] { display: flex; flex-wrap: wrap; gap: 2px 14px; }
 
   /* 제목 줄과 앱 단추 */
-  html:not([data-office]) .quiz-head h1 { display: flex; align-items: baseline; }
-  html:not([data-office]) .quiz-head h1 > [data-quiz-date] { order: 1; margin-left: 14px; color: var(--color-slate-500); font-size: 14px; font-weight: 400; line-height: 1; letter-spacing: -0.02em; }
-  html:not([data-office]) .quiz-head h1 > [data-quiz-name] { margin-right: 0.24em; }
   html:not([data-office]) .quiz-tabs { gap: 32px; box-shadow: 0 1px 0 var(--color-slate-200); }
   html:not([data-office]) .quiz-tabs > a, html:not([data-office]) .quiz-tabs > a:is(:hover, [aria-current='page'], [aria-current='page']:not([href='/quiz/'])) { position: relative; padding: 0; background: none; color: var(--color-slate-900); }
   html:not([data-office]) .quiz-tabs > a:hover { color: var(--brand); }
