@@ -56,6 +56,8 @@ const guides = frontmatter('./src/content/guides/');
 function isExcluded(pathname) {
   if (/^\/(partials|data|og|my|404)\//.test(pathname)) return true;
   if (noindexDeals.has(pathname)) return true;
+  // 전체 목록의 둘째 쪽부터는 같은 목록이 이어질 뿐이라 구글에 내지 않는다 (pages/events/all 의 noGoogle 과 함께)
+  if (/^\/events\/all\/\d+\/$/.test(pathname)) return true;
   if (parking.is_sample && pathname.startsWith('/parking/')) return true;
   if (cards.is_sample && pathname.startsWith('/cards/')) return true;
   if (benefits.is_sample && pathname.startsWith('/calc/childbirth/')) return true;
