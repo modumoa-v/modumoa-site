@@ -10,7 +10,8 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
      Google 뉴스 제목에서 찾는다. 시드에 있는 퀴즈는 「종류」로 가려 건너뛴다 (토스 두근두근이 있어도 행운퀴즈는 따로 모은다).
      실패하거나 쓸 만한 기사가 없으면 그냥 건너뛴다 (전체 실패 아님).
   4. 최근 사흘 글에 있던 캐시워크 정답 가운데 오늘 목록에 없는 것을 맨 뒤에 잇는다. 같은 문제가 며칠씩 다시 나오기 때문이다.
-     메모에 「12월 22일에 나온 문제」처럼 날짜를 적고, 오늘 것이 올라오면 그 문제는 빠진다. 오늘 기사에도 나온 것을 앞에 둔다.
+     메모에 「12월 22일에 나온 문제」처럼 날짜를 적고, 오늘 것이 올라오면 그 문제는 빠진다.
+     오늘 글에 캐시워크 진행 목록이 올라온 뒤에는 오늘 기사에도 나온 것만 남기고 나머지는 내린다.
   5. 결과가 기존 KV 와 같으면 POST 하지 않고 끝낸다 (`no changes`).
   6. 달라졌으면 POST /api/quiz  Authorization: Bearer $QUIZ_PUSH_TOKEN
      본문: {"updated_at": "<ISO UTC>", "date": "YYYY-MM-DD", "items": [...]}
@@ -82,6 +83,7 @@ KINDS = [
 MAX_PER_KIND = 40  # 한 종류에서 하루에 보태는 최대 문제 수
 CARRY_DAYS = 3  # 지난 캐시워크 정답을 이어 보여 주는 날수
 CARRY_NOTE = "에 나온 문제"  # 이어 온 것의 표시 (src/lib/apptech.ts 의 CARRIED 와 같은 말)
+TOSS_MORNING = re.compile(r"토스\s*두근두근.*\(오전\)")  # 낮 12시부터는 오후 회차만 보여 준다
 AUTO_NOTE = "뉴스 자동 수집"  # 자동으로 모은 것의 표시 — 이것만 나중 기사로 고친다
 
 # 본문을 읽는 언론사의 공개 목록 (앞에 있는 곳을 먼저 믿는다). robots.txt 가 막지 않는 주소만 쓴다
@@ -273,8 +275,9 @@ def load_seeds(today: str) -> tuple[list[dict], list[str]]:
 
 def load_carry(today: str, have: list[dict], alive: list[dict]) -> list[dict]:
     """최근 며칠 글의 캐시워크 정답 가운데 오늘 목록(have)에 없는 것. 가까운 날부터 담고, 같은 문제는 가까운 날의 것만 쓴다.
-    오늘 기사에도 나온 것(alive)은 아직 진행 중이므로 앞에 둔다."""
+    오늘 기사에도 나온 것(alive)은 아직 진행 중이므로 앞에 둔다. 오늘 글에 진행 목록이 있으면(have 의 사람이 쓴 것) 그 밖의 것은 끝난 것으로 보고 뺀다."""
     cashwalk = KINDS[1]
+    listed = any(kind_of(it["name"]) is cashwalk and AUTO_NOTE not in it.get("note", "") for it in have)
     seen = [it for it in have if kind_of(it["name"]) is cashwalk]
     out: list[dict] = []
     for back in range(1, CARRY_DAYS + 1):
@@ -285,7 +288,8 @@ def load_carry(today: str, have: list[dict], alive: list[dict]) -> list[dict]:
             item = {**item, "note": f"{day.month}월 {day.day}일{CARRY_NOTE}"}
             seen.append(item)
             out.append(item)
-    return sorted(out, key=lambda it: not any(same_quiz(it, q) for q in alive))
+    still = lambda it: any(same_quiz(it, q) for q in alive)
+    return [it for it in out if still(it)] if listed else sorted(out, key=lambda it: not still(it))
 
 
 # ── 공개 뉴스 피드 (실패해도 전혀 문제 없음) ─────────────────────────────────
@@ -459,6 +463,9 @@ def section_answers(head: str, body: str) -> list[tuple[dict, str, str]]:
 def parse_article(title: str, text: str) -> list[dict]:
     """본문에서 (종류, 문제 이름, 문제, 답)을 뽑는다."""
     found: list[dict] = []
+    if "캐시워크" in title:
+        # 「종료된 ○○ 퀴즈의 정답은 …」 은 어디에 적혀 있든 문장째 뺀다
+        text = "\n".join(" ".join(x for x in re.split(r"(?<=다\.)\s+", line) if "종료된" not in x) for line in text.split("\n"))
 
     def add(kind: dict | None, topic: str, question: str, answer: str) -> None:
         if kind and kind.get("rounds"):
@@ -794,6 +801,8 @@ def collect_public(today: str, known: list[dict]) -> tuple[list[dict], list[dict
 
     def offer(kind_name: str, topic: str, question: str, answer: str) -> None:
         kind = next(k for k in KINDS if k["name"] == kind_name)
+        if kind is KINDS[1] and not topic:
+            return  # 상품 이름이 없으면 어느 문제의 답인지 알 수 없다
         item = normalize_item({"name": f"{kind_name} — {topic}" if topic and kind["many"] else kind_name, "question": question, "answer": answer, "note": note})
         if not item:
             return
@@ -992,6 +1001,9 @@ def main(argv: list[str]) -> int:
     # 전에 자동으로 모은 것 가운데 이름이 때만 적힌 것은 버리고 새 이름으로 다시 담는다
     kept_items = [it for it in kept_items if AUTO_NOTE not in it.get("note", "") or not ONLY_WHEN.match(it["name"].partition(" — ")[2])]
 
+    # 상품 이름 없이 담긴 캐시워크 답도 버린다
+    kept_items = [it for it in kept_items if AUTO_NOTE not in it.get("note", "") or it["name"] != KINDS[1]["name"]]
+
     seeds, used_files = load_seeds(today)
 
     extras: list[dict] = []
@@ -1007,7 +1019,7 @@ def main(argv: list[str]) -> int:
 
     merged = merge_items(kept_items, seeds, extras)
     carried = load_carry(today, merged, alive)
-    merged = [*merged, *carried][:MAX_ITEMS]
+    merged = [it for it in [*merged, *carried] if now.hour < 12 or not TOSS_MORNING.search(it["name"])][:MAX_ITEMS]
 
     items_changed = merged != (existing_items if same_day else [])
     stale_day = (not same_day) and bool(existing_items)
