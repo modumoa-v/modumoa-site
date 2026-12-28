@@ -56,12 +56,16 @@
   /* 설정: 고른 때만 목록 자리에 나온다 (pages/my.astro 의 data-set) */
   #my-root:not([data-set]) > .index-care, #my-root[data-set] > :not(.index-care) { display: none; }
   .index-care { margin-top: 12px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
-  .index-care > section { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
+  body:has(#my-root[data-set]) #site-footer { display: none; }
+  .index-care > section { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
   .index-care > section + section:not([hidden]) { border-top: 1px solid var(--color-slate-200); }
   .index-care h2 { padding-top: 15px; font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -0.035em; }
   .index-care section > p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
   .index-care section > p[aria-live] { padding: 8px 0 14px; font-size: 14px; }
   .index-care :is(textarea, input) { margin-top: 10px; border-color: var(--color-slate-300); border-radius: 10px; background: none; font-size: 16px; }
+  /* 한 화면에 다 들어오게: 글 상자는 한 줄, 지우기는 제목 오른쪽의 작은 글자로 */
+  .index-care textarea { height: 46px; padding: 11px 12px; resize: none; }
+  .index-care #backup-clear { position: absolute; top: 5px; right: -8px; min-height: 44px; padding: 0 8px; border: 0; color: var(--color-slate-500); font-size: 13.5px; font-weight: 500; }
   .index-care textarea { touch-action: pan-y pinch-zoom; } /* 글 상자를 옆으로 밀어도 이전 화면으로 나가지 않게 */
   .index-care textarea::placeholder, .index-care input::placeholder { font-family: var(--font-sans); font-size: 15px; }
   .index-care section > div { gap: 8px; margin-top: 10px; }
