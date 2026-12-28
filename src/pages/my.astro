@@ -365,8 +365,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             root.toggleAttribute('data-empty', !nSaved && !done.size);
             put('n-saved', nSaved);
             put('n-done', done.size);
-            // 처음 열 때: 찜한 것이 없고 완료한 것만 있으면 「완료」부터
-            if (!tab) open(phone.matches && SET.includes(location.hash) ? 'set' : location.hash === '#done' || (!nSaved && done.size) ? 'done' : 'saved');
+            // 처음 열 때: 폰은 늘 「찜」부터. PC 는 찜한 것이 없고 완료한 것만 있으면 「완료」부터
+            if (!tab) open(phone.matches && SET.includes(location.hash) ? 'set' : location.hash === '#done' || (!phone.matches && !nSaved && done.size) ? 'done' : 'saved');
             // 완료: 기다릴 발표가 있는 것(발표 빠른 순) → 나머지(최근 마감 순)
             const mineDone = pick(done);
             const wait = mineDone.filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
