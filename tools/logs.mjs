@@ -33,7 +33,7 @@
  */
 import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { spawn } from 'node:child_process';
+import { execFile, execFileSync, spawn } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -486,7 +486,8 @@ export function computeStats(rows, opts = {}) {
   const daily = new Map(dayList.map((d) => [d, { day: d, people: 0, fresh: 0, again: 0, bots: 0, page_view: 0, visits: 0, deal_click: 0, outbound_click: 0, affiliate_click: 0 }]));
   const hours = Array.from({ length: 24 }, () => 0);
   const totals = { events: 0, page_view: 0, deal_click: 0, outbound_click: 0, join_click: 0, other_click: 0, affiliate_click: 0, ad_view: 0, search: 0, done_toggle: 0, save_toggle: 0 };
-  const names = ['setups', 'pages', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits', 'emptySearches', 'deadClicks', 'copies', 'returns', 'firstClicks'];
+  const seenOnce = new Set();
+  const names = ['setups', 'pages', 'articles', 'places', 'pageTypes', 'referrers', 'devices', 'refPaths', 'keywords', 'landings', 'campaigns', 'areas', 'cities', 'orgs', 'browsers', 'oses', 'screens', 'visitors', 'langs', 'depth', 'buttons', 'navs', 'outHosts', 'affiliates', 'searches', 'faqs', 'errors', 'viewports', 'dprs', 'darks', 'conns', 'touches', 'tzs', 'protos', 'exits', 'emptySearches', 'deadClicks', 'copies', 'returns', 'firstClicks'];
   const maps = Object.fromEntries(names.map((k) => [k, new Map()]));
   const channels = new Map(CHANNELS.map((k) => [k, 0]));
   const offers = new Map();
@@ -637,6 +638,11 @@ export function computeStats(rows, opts = {}) {
     switch (row.n) {
       case 'page_view': {
         bump(maps.pages, row.p);
+        // 글(가이드·오늘의 정리)과 그 밖의 화면은 한 방문이 여러 번 열어도 한 번으로 센다
+        if (!row.p.startsWith('/deal/') && row.p !== '/' && !seenOnce.has(`${row.s}|${row.p}`)) {
+          seenOnce.add(`${row.s}|${row.p}`);
+          bump(/^\/(guides|daily)\/[^/]+\//.test(row.p) ? maps.articles : maps.places, row.p);
+        }
         bump(maps.pageTypes, d.page_type);
         bump(maps.devices, deviceKind(row.dv, d));
         bump(maps.setups, [{ mobile: '모바일', tablet: '태블릿', desktop: 'PC' }[deviceKind(row.dv, d)] || row.dv, d._os, d._br].filter(Boolean).join(' · '));
@@ -918,7 +924,7 @@ export function computeStats(rows, opts = {}) {
     },
     deals: [...deals.values()].sort((a, b) => b.views + b.clicks + b.outbound - (a.views + a.clicks + a.outbound)).slice(0, 40),
   };
-  const limits = { setups: 25, pages: 30, pageTypes: 14, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15, viewports: 15, dprs: 8, darks: 2, conns: 8, touches: 2, tzs: 12, protos: 5, exits: 20, emptySearches: 30, deadClicks: 30, copies: 15, returns: 20, firstClicks: 6 };
+  const limits = { setups: 25, pages: 30, articles: 10, places: 10, pageTypes: 14, referrers: 20, devices: 5, refPaths: 30, keywords: 30, landings: 30, campaigns: 20, areas: 25, cities: 25, orgs: 25, browsers: 12, oses: 6, screens: 6, visitors: 2, langs: 8, depth: 5, buttons: 30, navs: 20, outHosts: 20, affiliates: 20, searches: 30, faqs: 15, errors: 15, viewports: 15, dprs: 8, darks: 2, conns: 8, touches: 2, tzs: 12, protos: 5, exits: 20, emptySearches: 30, deadClicks: 30, copies: 15, returns: 20, firstClicks: 6 };
   for (const k of names) out[k] = top(maps[k], limits[k]);
   return out;
 }
@@ -942,6 +948,39 @@ function loadRows() {
   return rows;
 }
 const isIp = (v) => typeof v === 'string' && /^[0-9a-f.:]{3,45}$/i.test(v);
+/**
+ * 번호·주소에 붙일 이름. 이 폴더의 자료는 옛것일 수 있어 저장소의 main 에서 읽고, 안 되면 이 폴더의 것을 쓴다.
+ * 한 시간에 한 번 새로 받아 온다(받기만 하고 작업 폴더는 건드리지 않는다).
+ */
+const PLACES = { '/daily/': '오늘의 정리', '/quiz/': '퀴즈', '/quiz/toss/': '토스 퀴즈', '/quiz/cashwalk/': '캐시워크 퀴즈', '/parking/': '주차비 할인', '/cards/': '카드 혜택', '/my/': '찜·완료', '/calc/': '계산기', '/guides/': '금융·혜택', '/events/no-login/': '무로그인 이벤트', '/events/survey/': '설문 이벤트', '/events/quiz/': '퀴즈 이벤트', '/events/10sec/': '10초 이벤트' };
+let titles = null;
+let titlesAt = 0;
+let fetchedAt = 0;
+function loadTitles() {
+  if (Date.now() - fetchedAt > 3600_000) {
+    fetchedAt = Date.now();
+    execFile('git', ['fetch', '-q', 'origin', 'main'], { cwd: root, windowsHide: true, timeout: 60_000, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } }, () => { titlesAt = 0; });
+  }
+  if (titles && Date.now() - titlesAt < 600_000) return titles;
+  const git = (...args) => execFileSync('git', args, { cwd: root, windowsHide: true, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  const out = { ...PLACES };
+  try {
+    let raw;
+    try { raw = git('show', 'origin/main:src/data/events.json'); } catch { raw = readFileSync(resolve(root, 'src/data/events.json'), 'utf8'); }
+    for (const it of JSON.parse(raw).items || []) out[it.id] = `${it.org ? `[${it.org}] ` : ''}${it.title}`;
+  } catch {}
+  try {
+    // 짧은 제목(short)이 있으면 그것을 쓴다. title 이 먼저, short 가 뒤에 나온다
+    let slug = '';
+    for (const line of git('grep', '--heading', '-E', '^(title|short):', 'origin/main', '--', 'src/content/guides').split('\n')) {
+      const file = line.match(/guides\/([^/]+)\.md$/), text = line.match(/^(?:title|short): *"?(.*?)"? *\r?$/);
+      if (file) slug = file[1];
+      else if (text && slug) out[`/guides/${slug}/`] = text[1];
+    }
+  } catch {}
+  titlesAt = Date.now();
+  return (titles = out);
+}
 const loadSettings = () => {
   const s = readJson(SETTINGS, {});
   return { myIps: Array.isArray(s.myIps) ? s.myIps.filter(isIp).slice(0, 50) : [] };
@@ -1054,12 +1093,7 @@ function startServer({ auto }) {
         return json(res, { ...stats, core: core.slice(-9), local: { rows: rows.length, oldest: rows.length ? rows[0].ts : 0, keepDays }, sync: syncView(), myIps: settings.myIps });
       }
       if (req.method === 'GET' && url.pathname === '/titles') {
-        const out = {};
-        try {
-          const { items } = JSON.parse(readFileSync(resolve(root, 'src/data/events.json'), 'utf8'));
-          for (const it of items || []) out[it.id] = `${it.org ? `[${it.org}] ` : ''}${it.title}`;
-        } catch {}
-        return json(res, out);
+        return json(res, loadTitles());
       }
       if (req.method === 'GET' && url.pathname === '/settings') return json(res, loadSettings());
       if (req.method === 'POST' && url.pathname === '/pull') {
