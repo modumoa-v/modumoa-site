@@ -7,8 +7,8 @@ import { fitName, keepDot, picOf } from '../lib/prizePic';
 /**
  * 폰 「오늘의 정리」 — 첫 화면을 꽉 채우는 티켓 셋과, 그 아래 엄지가 닿는 자리의 고르는 그림 셋.
  * 그림을 누르거나 티켓을 옆으로 밀면 그 묶음의 셋으로 바뀌고, 그림의 진하기와 밑줄이 손가락을 따라간다. 티켓을 누르면 그 이벤트로 간다.
- * 묶음마다 셋은 그날 처음 볼 때 정해 하루 동안 그대로 둔다 (완료했던 것은 빼고 고른다). PC 의 세 칸(DayBoard.astro)도 여기서 정한 셋(window.daySets)을 쓴다.
- * 완료하면 뜯는 쪽이 떨어지고 도장이 찍힌다. 셋을 다 하면 그 묶음이 「다 모았어요」로, 모든 묶음을 다 하면 봉투 하나로 바뀐다. 봉투는 새 차수가 올라오면 아직 안 한 것으로 새로 고른다. 자정이 지나도 새로 고른다.
+ * 아홉 개는 차수마다 한 세트로, PC 와 폰이 같다 (lib/nine.ts). 처음 볼 때 이미 완료한 것만 다음 것으로 바꾸고, 그 차수 동안 그대로 둔다. PC 의 세 칸(DayBoard.astro)도 여기서 정한 셋(window.daySets)을 쓴다.
+ * 완료하면 뜯는 쪽이 떨어지고 도장이 찍힌다. 셋을 다 하면 그 묶음이 「다 모았어요」로, 모든 묶음을 다 하면 봉투 하나로 바뀐다. 새 차수가 올라오거나 자정이 지나면 새 세트로 바뀐다.
  * PC 에는 이 화면이 없으므로 셋을 다 하면 다음에 열 때 바로 다음 셋을 고른다.
  * 모양은 styles/phone/daily.css
  */
@@ -95,7 +95,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
     var shown = function () { return [].slice.call(pages.children).filter(function (c) { return !c.hidden; }); };
     var btnOf = function (card) { return btns[cards.indexOf(card)]; };
     var read = function (key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
-    var KEY = 'modumoa:nine:v1'; // { day, sets: { 묶음: [[이벤트 번호, 그림, 이름], …] }, seen: [도장을 보여 준 번호], end: 봉투를 받은 차수 }
+    var KEY = 'modumoa:nine:v1'; // { day, wave, sets: { 묶음: [[이벤트 번호, 그림, 이름], …] }, seen: [도장을 보여 준 번호] }
 
     // 뜯은 조각 하나를 그 이벤트로 잇는다
     var piece = function (a, row) {
@@ -108,9 +108,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
     // 오늘의 셋씩을 정하고, 완료한 것에 도장을 찍는다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다
     var draw = function () {
       var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), done = (read('modumoa:done:v1') || []).map(Number), saved = (read('modumoa:saved:v1') || []).map(Number);
-      var kept = read(KEY), old = kept && kept.day === today && kept.sets ? kept : { sets: {}, seen: [] };
-      var wave = pages.dataset.wave, got = typeof old.end === 'string' ? old.end : ''; // 예전 판은 때(숫자)를 적었다. 그것은 지금 차수로 본다
-      var again = innerWidth >= 640 || (got && got !== wave);
+      var kept = read(KEY), wave = pages.dataset.wave, old = kept && kept.day === today && kept.wave === wave && kept.sets ? kept : { sets: {}, seen: [] };
       var isDone = function (row) { return done.indexOf(row[0]) >= 0; };
       var taken = [], sets = {}, fulls = 0, open = 0, torn = [], fresh = false;
       Object.keys(old.sets).forEach(function (k) { old.sets[k].forEach(function (row) { taken.push(row[0]); }); });
@@ -124,7 +122,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
         });
         var next = ok.filter(function (li) { return !isDone([Number(li.dataset.id)]) && taken.indexOf(Number(li.dataset.id)) < 0; });
         var full = was.length > 0 && was.every(isDone);
-        if (full && again && next.length) { was = []; full = false; }
+        if (full && innerWidth >= 640 && next.length) { was = []; full = false; }
         var set = was;
         if (!full) {
           // 정해 둔 셋은 그대로. 목록에서 빠진 것만 아직 안 한 다음 것으로 채운다
@@ -172,7 +170,7 @@ const soon = (it: EventItem) => (Date.parse(it.deadline) - Date.parse(BUILD_DATE
       btns.forEach(function (b) { b.disabled = end; if (end) b.style.setProperty('--on', 0); });
       album.toggleAttribute('data-now', end && fresh);
       window.daySets = sets;
-      try { localStorage.setItem(KEY, JSON.stringify({ day: today, sets: sets, seen: torn, end: end ? (!again && got) || wave : '' })); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ day: today, wave: wave, sets: sets, seen: torn })); } catch (e) {}
       window.fixDays && fixDays();
       return end && fresh;
     };

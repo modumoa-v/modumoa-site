@@ -7,7 +7,7 @@ import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed } from '../../lib/events';
 import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
-import { PICKS } from '../../lib/picks';
+import { NINE_LISTS } from '../../lib/nine';
 import { entryRows } from '../../lib/apptech';
 import { keepDot } from '../../lib/prizePic';
 import { breakLines } from '../../lib/lines';
@@ -72,8 +72,8 @@ const app = [...new Set(posts.map((p) => p.data.date))].slice(0, 14).map((date) 
 const answered = answeredOf(app);
 const topQuiz = entryRows(answered, 4);
 
-// 추천 · 오늘 끝나는 것 · 새로 올라온 것. 첫 화면·퀴즈의 추천과 같은 것을 같은 차례로 쓴다 (lib/picks.ts). 넷째부터는 완료한 것 대신 채우고, 내일 끝나는 것은 자정이 지난 뒤에 나온다
-const { many: picksMore, closing: closingMore, fresh: freshMore } = PICKS;
+// 추천 · 오늘 끝나는 것 · 새로 올라온 것. 앞의 셋씩 아홉 개가 이 차수의 세트다 (lib/nine.ts). 넷째부터는 완료한 것 대신 채우고, 내일 끝나는 것은 자정이 지난 뒤에 나온다
+const { picks: picksMore, closing: closingMore, fresh: freshMore } = NINE_LISTS;
 const tomorrow = ACTIVE_ITEMS.filter((it) => it.deadline === addDaysISO(BUILD_DATE, 1)).length;
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
 // 화면 제목의 날짜는 티켓에 담긴 글의 날짜다 (자정이 지나 새 글이 오르기 전에는 어제)
