@@ -1,4 +1,4 @@
-import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, SORTERS, addDaysISO, addedDate, easyWinners, forSomeOnly, isClosed, isLocalVoucher, parseHint, type EventItem } from './events';
+import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, SORTERS, addDaysISO, addedDate, easyWinners, forSomeOnly, isClosed, isLocalVoucher, parseHint, winnersOf, type EventItem } from './events';
 import { prizeOf, splitReward } from './prize';
 import { phoneName } from './prizePic';
 import { bansAutomation, isEasy, missingInfo } from './participation.mjs';
@@ -57,11 +57,11 @@ export function pickBest(rounds: number, skip: EventItem[] = [], even = true): P
     ['끝나요', ending],
     ['새로 왔어요', [...pool].sort((a, b) => later(day(a), day(b)) || good(a, b))],
   ];
-  // 홈은 되도록 「간단」으로만 채운다. 끝나는 것과 새로 온 것도 바로 쓰는 경품을 20명 이상에게 줄 때만 올린다.
+  // 홈은 되도록 「간단」으로만 채운다. 어느 갈래든 바로 쓰는 경품을 20명 이상에게 줄 때만 올린다.
   // 간단한 것이 모자랄 때만, 바로 쓰는 경품을 50명 이상에게 주는 쉬운 것을 뒤에 붙인다
-  const worth = (it: EventItem) => simple(it) > 0 && usable(it) && people(it) >= 20;
+  const worth = (it: EventItem) => simple(it) > 0 && usable(it) && people(it) > 0 && winnersOf(it) >= 20;
   if (!even) {
-    kinds[0]![1] = kinds[0]![1].filter((it) => simple(it) || (usable(it) && people(it) >= 50));
+    kinds[0]![1] = kinds[0]![1].filter((it) => worth(it) || (usable(it) && people(it) >= 50));
     kinds[1]![1] = ending.filter(worth);
     kinds[2]![1] = kinds[2]![1].filter((it) => worth(it) && day(it) >= addDaysISO(BUILD_DATE, -1));
   }
