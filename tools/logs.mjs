@@ -407,6 +407,8 @@ function stepText(row) {
  * Cloudflare 가 알려 주는 망 이름(_org)에 이 낱말이 있으면 자동 접속으로 의심한다. 필요하면 여기에 더한다.
  */
 export const DATACENTER_ORGS = [
+  // 위치는 한국인데 통신사가 해외로 잡히는 우회 접속. 2026-12-26 부터 늘었고 화면·브라우저가 거의 똑같으며 완료·찜을 누른 적이 없다
+  'Sky UK', 'Code200', 'GTT Communications', 'Improvizus', 'Subnet Digital', 'Gameserverkings', 'Wired ISP',
   'google', 'amazon', 'aws', 'microsoft', 'azure', 'digitalocean', 'ovh', 'hetzner', 'alibaba', 'aliyun', 'tencent', 'oracle',
   'linode', 'akamai', 'vultr', 'choopa', 'contabo', 'leaseweb', 'scaleway', 'cloudflare', 'fastly', 'm247', 'datacamp', 'cdn77',
   'hostinger', 'ionos', 'rackspace', 'softlayer', 'huawei cloud', 'baidu', 'upcloud', 'kamatera', 'colocrossing', 'psychz',
