@@ -110,19 +110,28 @@ let toastTimer = 0;
 function hideToast(): void {
   toast?.removeAttribute('data-show');
 }
-function notify(key: string, id: number, on: boolean): void {
+function showToast(words: string, stay: number, ...actions: HTMLElement[]): void {
   if (!toast) {
     toast = document.createElement('div');
     toast.className = 'mark-toast';
     toast.setAttribute('role', 'status');
     document.body.append(toast);
     toast.addEventListener('pointerenter', () => window.clearTimeout(toastTimer));
-    toast.addEventListener('pointerleave', () => (toastTimer = window.setTimeout(hideToast, 2000)));
+    toast.addEventListener('pointerleave', () => {
+      window.clearTimeout(toastTimer);
+      toastTimer = window.setTimeout(hideToast, 2000);
+    });
   }
   const text = document.createElement('span');
+  text.textContent = words;
+  toast.replaceChildren(text, ...actions);
+  window.clearTimeout(toastTimer);
+  requestAnimationFrame(() => toast?.setAttribute('data-show', ''));
+  toastTimer = window.setTimeout(hideToast, stay);
+}
+function notify(key: string, id: number, on: boolean): void {
   const saved = key === SAVED_KEY;
-  text.textContent = saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? '완료했어요' : '완료를 뺐어요';
-  toast.replaceChildren(text);
+  const actions: HTMLElement[] = [];
   if (!(saved && on)) {
     const undo = document.createElement('button');
     undo.type = 'button';
@@ -131,18 +140,48 @@ function notify(key: string, id: number, on: boolean): void {
       if (readSet(key).has(id) === on) toggleIn(key, id);
       hideToast();
     });
-    toast.append(undo);
+    actions.push(undo);
   }
   if (on) {
     const link = document.createElement('a');
     link.href = saved ? '/my/' : '/my/#done';
     link.textContent = '찜·완료 보기';
-    toast.append(link);
+    actions.push(link);
   }
-  window.clearTimeout(toastTimer);
-  requestAnimationFrame(() => toast?.setAttribute('data-show', ''));
-  toastTimer = window.setTimeout(hideToast, 4000);
+  showToast(saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? '완료했어요' : '완료를 뺐어요', 4000, ...actions);
 }
+
+/**
+ * 상세에서 원문을 열고 10초 넘게 있다가 돌아오면 한 번 묻는다 (10초가 안 되면 대개 둘러만 본 것이다).
+ * 누르는 것은 아래의 누름 처리와 방문 기록(track.ts)이 찜·완료 단추와 똑같이 받는다.
+ */
+const asked = { id: 0, at: 0, left: false };
+document.addEventListener('click', (e) => {
+  const link = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-ask-id]');
+  if (link) Object.assign(asked, { id: Number(link.dataset.askId), at: Date.now(), left: false });
+});
+document.addEventListener('visibilitychange', () => {
+  if (!asked.id) return;
+  const gap = Date.now() - asked.at;
+  if (document.visibilityState === 'hidden') {
+    // 원문을 열어서 가려진 때만 센다
+    if (!asked.left && gap > 5000) asked.id = 0;
+    asked.left = true;
+    return;
+  }
+  const { id } = asked;
+  asked.id = 0;
+  if (!asked.left || gap < 10_000 || readSet(DONE_KEY).has(id)) return;
+  const choice = (name: string, key: 'doneFor' | 'saveFor'): HTMLElement => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = name;
+    btn.dataset[key] = String(id);
+    btn.dataset.trackSection = 'return-ask';
+    return btn;
+  };
+  showToast('참여하셨나요?', 10_000, choice('완료', 'doneFor'), ...(readSet(SAVED_KEY).has(id) ? [] : [choice('찜하기', 'saveFor')]));
+});
 function mark(key: string, id: number, btn: HTMLElement): void {
   const on = toggleIn(key, id);
   // 「찜·완료」에서는 누른 줄이 바로 새로 그려진다. 방문 기록(track.ts)이 읽을 상태를 누른 단추에도 남긴다

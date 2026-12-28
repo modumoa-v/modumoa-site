@@ -171,6 +171,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
           <a
             href={item.url}
             target="_blank"
+            data-ask-id={closed ? undefined : item.id}
             rel="noopener noreferrer nofollow"
             class:list={[
               'deal-btn inline-flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-bold shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2',
@@ -188,6 +189,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
                 me.remove();
                 if (!window.staleDay || a.closest('.deal-page').dataset.deadline >= staleDay) return;
                 fixDays();
+                delete a.dataset.askId;
                 a.classList.remove('deal-join', 'bg-emerald-600', 'text-white', 'hover:bg-emerald-700');
                 a.classList.add('bg-white', 'text-slate-600');
                 a.firstElementChild.textContent = '원문 공지 보기';
