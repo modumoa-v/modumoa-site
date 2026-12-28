@@ -134,6 +134,8 @@ export function apptechDays(posts: DailyPost[], key: string, max = 7): { date: s
 /** 이어 보여 줄 지난 캐시워크 문제: date 앞 사흘의 것에 며칠에 나왔는지를 적는다 (scripts/sync_quiz_kv.py 의 load_carry 와 같은 규칙) */
 const CARRY_DAYS = 3;
 export function carriedCashwalk(posts: DailyPost[], date: string): QuizSlot[] {
+  // 그날 글에 진행 목록이 있으면 거기 없는 지난 문제는 끝난 것이다
+  if (apptechDays(posts, 'cashwalk').some((d) => d.date === date)) return [];
   const days = apptechDays(posts, 'cashwalk').filter((d) => d.date < date && Date.parse(date) - Date.parse(d.date) <= CARRY_DAYS * 86400_000);
   return days.flatMap((d) => d.slots.map(({ name, question, answer }) => ({ name, question, answer, note: `${monthDay(d.date)}에 나온 문제` })));
 }

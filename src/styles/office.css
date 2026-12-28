@@ -172,9 +172,6 @@
   html[data-office] .quiz-tabs > a { --c: var(--color-slate-100) !important; --ink: inherit !important; }
   html[data-office] .quiz-tabs > a > span, html[data-office] .quiz-app [data-dot] { display: none; }
   html[data-office] .quiz-one { --card: var(--paper); --tint: transparent; --soft: var(--color-slate-100); }
-  html[data-office] .quiz-one .quiz-body .quiz-app > h2 { height: 40px; padding: 0; border-bottom: 2px solid var(--accent); border-radius: 0; font-size: 18px; }
-  html[data-office] .quiz-one .quiz-body .quiz-app > h2::after { display: none; }
-  html[data-office] .quiz-one .quiz-body [data-count] { min-width: 0; padding: 0; background: none; color: var(--accent); }
   html[data-office] .quiz-one .quiz-past > h2 { border-radius: 0; }
   html[data-office] .quiz-one .quiz-body [data-one] { font-size: 17px; }
   html[data-office] .quiz-one .quiz-past > h2 { min-height: 44px; }

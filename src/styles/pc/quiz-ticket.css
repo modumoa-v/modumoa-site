@@ -2,7 +2,7 @@
 .qb { display: none; }
 @media (width >= 976px) {
   html:not([data-office]) .quiz-body:has(> .qb) > :is(.quiz-all, #quiz-waiting) { display: none; }
-  html:not([data-office]) .qb { --gap: 12px; --stub: 112px; --row: 146px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(var(--row), auto)); gap: var(--gap) 28px; color: var(--ink); letter-spacing: -0.035em; }
+  html:not([data-office]) .qb { --gap: 12px; --stub: 112px; --row: 128px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(var(--row), auto)); gap: var(--gap) 28px; color: var(--ink); letter-spacing: -0.035em; }
   /* 두 칸이 같은 네 줄을 나눠 쓴다 — 어느 한 티켓이 길어져도 양쪽의 위아래가 맞는다 */
   .qb-col { grid-row: 1 / -1; display: grid; grid-template-rows: subgrid; min-width: 0; }
 
@@ -42,7 +42,7 @@
   /* 줄이 많아지면(기타) 두 줄씩 나란히, 이름 아래에 정답 */
   .qb-t:not([data-tall]) > ul:is([data-n='4'], [data-n='5']) :is([data-one]) { font-size: 17px; }
   .qb-t:not([data-tall]) > ul:is([data-n='4'], [data-n='5']) li { padding: 0; }
-  .qb-t:not([data-tall]) > ul:not([data-n='1'], [data-n='2'], [data-n='3'], [data-n='4'], [data-n='5']) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(48px, 1fr); column-gap: 18px; }
+  .qb-t:not([data-tall]) > ul:not([data-n='1'], [data-n='2'], [data-n='3'], [data-n='4'], [data-n='5']) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(43px, 1fr); column-gap: 18px; }
   .qb-t:not([data-tall]) > ul:not([data-n='1'], [data-n='2'], [data-n='3'], [data-n='4'], [data-n='5']) li { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 0; }
   .qb-t:not([data-tall]) > ul:not([data-n='1'], [data-n='2'], [data-n='3'], [data-n='4'], [data-n='5']) li:nth-child(2) { border-top: 0; }
   .qb-t:not([data-tall]) > ul:not([data-n='1'], [data-n='2'], [data-n='3'], [data-n='4'], [data-n='5']) li > span { overflow: hidden; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
@@ -92,7 +92,7 @@
   html:not([data-office]) .quiz-tabs > a > span { width: 12px; height: 12px; border-radius: 3px; background: var(--app); }
   /* 「공유」가 아래 줄에 붙지 않게 */
   html:not([data-office]) .quiz-body > .share-copy { bottom: calc(100% + 30px); height: 30px; }
-  html:not([data-office]) .quiz-one .quiz-body > .share-copy { bottom: calc(100% + 39px); }
+  html:not([data-office]) .quiz-one .quiz-body > .share-copy { bottom: calc(100% + 15px); }
   /* 앱별 화면의 띠도 티켓과 같은 색 */
   html:not([data-office]) .quiz-one:has([data-quiz-group='toss']) { --tint: #a9c9fa; }
   html:not([data-office]) .quiz-one:has([data-quiz-group='cashwalk']) { --tint: #ffdc70; }
