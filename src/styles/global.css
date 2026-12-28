@@ -574,13 +574,11 @@ html[data-sort-wait] #event-grid {
   .mark-btn::before { inset: 0; }
 }
 
-/* 머리글 「찜·완료」. 찜한 것이 있으면 하트가 채워지고 옆에 건수가 나온다. 숫자 자리는 늘 비워 두어 옆의 것이 밀리지 않는다 */
-.my-link { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding-right: 44px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
+/* 머리글 「찜·완료」. 찜한 것이 있으면 하트가 채워진다. 건수는 들어간 화면에 있다 */
+.my-link { position: relative; display: inline-flex; align-items: center; gap: 7px; height: 44px; padding-right: 8px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; white-space: nowrap; }
 .my-link:hover, .my-link[aria-current] { color: var(--brand); }
 .my-link > svg { width: 20px; height: 20px; fill: none; }
-.my-link:has(.my-count:not([hidden])) > svg { fill: currentColor; color: var(--brand); }
-.my-count { position: absolute; left: calc(100% - 39px); color: var(--brand); font-size: 14px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.my-count[hidden] { display: none; }
+.my-link[data-on] > svg { fill: currentColor; color: var(--brand); }
 #head-search { color: var(--color-slate-600); }
 /* 머리글에서 칸은 이것 하나. 누르면 선만 진해지고 크기는 그대로 */
 #head-search input { border: 1px solid var(--color-slate-300); border-radius: 8px; background: var(--paper); color: var(--ink); letter-spacing: -0.03em; }

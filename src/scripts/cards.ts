@@ -2,7 +2,7 @@
  * 모든 페이지 공통: 이벤트 카드·목록의 D-day 보정과 완료/찜 표시.
  * 페이지는 빌드 시점 날짜로 만들어지므로, 방문 시점의 한국 날짜로 D-day 를 다시 계산한다.
  */
-import './mine';
+import { openSaved } from './mine';
 import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, daysBetween, kstToday, readSet, toggleIn } from './store';
 
 const DDAY_COLORS = ['bg-rose-500', 'text-white', 'bg-amber-100', 'text-amber-800', 'bg-slate-100', 'text-slate-600', 'bg-slate-200', 'text-slate-500'];
@@ -57,12 +57,7 @@ export function syncMarks(root: ParentNode = document): void {
     tab.hidden = !saved.size;
     if (tab.lastElementChild) tab.lastElementChild.textContent = saved.size > 99 ? '99+' : String(saved.size);
   }
-  for (const count of document.querySelectorAll<HTMLElement>('[data-my-count]')) {
-    const n = saved.size;
-    count.hidden = !n;
-    count.textContent = n > 99 ? '99+' : String(n);
-    count.setAttribute('aria-label', `찜 ${n}건`);
-  }
+  document.querySelector('.my-link')?.toggleAttribute('data-on', openSaved().size > 0);
 }
 
 export function syncAll(root: ParentNode = document): void {

@@ -324,24 +324,28 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             if (phone.matches) slide(PAGERS[1], 0);
           });
 
+          /** 지금 보이는 찜. 보는 동안 끝나거나 없어져도 줄을 빼지 않는다 */
+          let shown = new Set();
           let back = Array.isArray(history.state && history.state.myAt) ? history.state.myAt : null;
           /** list 가 없으면 개수만 적고 목록 자리에 안내(text)를 둔다 */
           const draw = (list, text) => {
             const done = ids('modumoa:done:v1');
             const saved = ids('modumoa:saved:v1');
-            root.toggleAttribute('data-empty', !saved.size && !done.size);
-            put('n-saved', saved.size);
+            const pick = (set) => (list || []).filter((it) => set.has(it.id));
+            // 찜: 아직 참여할 것(마감 빠른 순) → 참여를 마친 것. 참여하지 못하고 끝난 것은 보이지 않는다 (기록은 scripts/mine.ts 가 푼다)
+            const rank = (it) => (done.has(it.id) ? 1 : 0);
+            const mine = pick(saved).filter((it) => rank(it) || shown.has(it.id) || (!it.gone && it.deadline >= today)).sort((a, b) => rank(a) - rank(b) || a.deadline.localeCompare(b.deadline));
+            shown = new Set(mine.map((it) => it.id));
+            const nSaved = list ? mine.length : saved.size;
+            root.toggleAttribute('data-empty', !nSaved && !done.size);
+            put('n-saved', nSaved);
             put('n-done', done.size);
             // 처음 열 때: 찜한 것이 없고 완료한 것만 있으면 「완료」부터
-            if (!tab) open(location.hash === '#done' || (!saved.size && done.size) ? 'done' : 'saved');
-            const pick = (set) => (list || []).filter((it) => set.has(it.id));
+            if (!tab) open(location.hash === '#done' || (!nSaved && done.size) ? 'done' : 'saved');
             // 완료: 기다릴 발표가 있는 것(발표 빠른 순) → 나머지(최근 마감 순)
             const mineDone = pick(done);
             const wait = mineDone.filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
             const rest = mineDone.filter((it) => !it.announce || it.announce < today).sort((a, b) => b.deadline.localeCompare(a.deadline));
-            // 찜: 아직 참여할 것(마감 빠른 순) → 참여를 마친 것 → 참여하지 못하고 끝난 것
-            const rank = (it) => (done.has(it.id) ? 1 : it.deadline < today ? 2 : 0);
-            const mine = pick(saved).sort((a, b) => rank(a) - rank(b) || a.deadline.localeCompare(b.deadline));
             const now = tab === 'done' ? 1 : 0;
             const seen = mind(PAGERS[now]);
             const rows = (items, inDone) => items.map((it) => row(it, saved.has(it.id), done.has(it.id), inDone));

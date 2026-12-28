@@ -64,11 +64,8 @@ function punch(btn: HTMLElement, first: boolean): void {
   }
   run(flying, path, 560, HIT + 130);
   run(box, [{ transform: 'none' }, { transform: 'scale(1.09)' }, { transform: 'scale(.98)' }, { transform: 'none' }], 260, HIT + 680, 'ease-out');
-  // 첫 찜이면 숫자는 하트가 들어갈 때 나타난다
-  if (first) {
-    run(box.querySelector('[data-my-count]'), [{ opacity: 0 }, { opacity: 0 }], HIT + 690);
-    run(box.querySelector('svg'), [empty, empty], HIT + 690);
-  }
+  // 첫 찜이면 머리글의 하트는 날아온 하트가 들어갈 때 채워진다
+  if (first) run(box.querySelector('svg'), [empty, empty], HIT + 690);
 
   const stop = () => {
     if (running.get(btn) === stop) running.delete(btn);
@@ -85,7 +82,7 @@ document.addEventListener('click', (e) => {
   if (!btn) return;
   running.get(btn)?.();
   // 저장(cards.ts)보다 먼저 받는다(맨 아래 true). 지금 눌려 있으면 찜을 빼는 것이라 움직이지 않는다. 사무용(흑백) 화면도 움직이지 않는다
-  if (btn.getAttribute('aria-pressed') !== 'true' && !document.documentElement.dataset.office) punch(btn, !!document.querySelector<HTMLElement>('[data-my-count]')?.hidden);
+  if (btn.getAttribute('aria-pressed') !== 'true' && !document.documentElement.dataset.office) punch(btn, !document.querySelector('.my-link[data-on]'));
 }, true);
 // 화면이 움직이면 자리가 어긋나므로 바로 치운다
 window.addEventListener('scroll', stopAll, { passive: true });

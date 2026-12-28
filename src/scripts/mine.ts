@@ -2,7 +2,7 @@
  * 「찜·완료」를 열자마자 그리기 위해, 완료·찜한 이벤트의 제목·경품·날짜를 이 브라우저에 함께 저장해 둔다.
  * 서버로 보내는 것은 없다. 원본은 /data/events-lite.json 이고, 여기에는 내가 표시한 이벤트만 남긴다.
  */
-import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, readSet, readText, writeText } from './store';
+import { CHANGE_EVENT, DONE_KEY, SAVED_KEY, kstToday, readSet, readText, writeSet, writeText } from './store';
 
 export interface Lite {
   id: number;
@@ -47,6 +47,36 @@ export function cachedMine(): Lite[] | null {
   return [...mine].every((id) => known.has(id)) ? c.items : null;
 }
 
+/** 저장해 둔 내용으로 보아 끝난 찜: 마감이 지났거나 목록에서 내려갔는데 참여하지 못한 것 */
+function overSaved(): Set<number> {
+  const today = kstToday().iso;
+  const done = readSet(DONE_KEY);
+  const saved = readSet(SAVED_KEY);
+  return new Set((readCache()?.items ?? []).filter((it) => saved.has(it.id) && !done.has(it.id) && (it.gone || it.deadline < today)).map((it) => it.id));
+}
+/** 끝난 것을 뺀 찜 */
+export function openSaved(): Set<number> {
+  const saved = readSet(SAVED_KEY);
+  if (saved.size) for (const id of overSaved()) saved.delete(id);
+  return saved;
+}
+/**
+ * 끝났는데 참여하지 못한 찜을 푼다. 완료한 것은 그대로 둔다.
+ * 마감이 늘어난 것까지 풀지 않도록 방금 받은 목록으로만 정한다. 목록보다 새 이벤트(번호가 더 큰 것)는 건드리지 않는다.
+ */
+function dropOver(all: Lite[]): void {
+  const today = kstToday().iso;
+  const done = readSet(DONE_KEY);
+  const saved = readSet(SAVED_KEY);
+  const now = new Map(all.map((it) => [it.id, it]));
+  const newest = all.reduce((n, it) => Math.max(n, it.id), 0);
+  const left = [...saved].filter((id) => {
+    const it = now.get(id);
+    return done.has(id) || (it ? it.deadline >= today : id > newest);
+  });
+  if (left.length !== saved.size) writeSet(SAVED_KEY, new Set(left));
+}
+
 let list: Promise<Lite[]> | null = null;
 /** 이벤트 목록을 받아 내가 표시한 것에 해당하는 것만 저장하고 돌려준다. 파일은 한 화면에서 한 번만 받는다 (이미 받고 있으면 started 로 넘긴다) */
 export async function refreshMine(started: Promise<Lite[]> | null = null): Promise<Lite[]> {
@@ -57,6 +87,10 @@ export async function refreshMine(started: Promise<Lite[]> | null = null): Promi
   try {
     const all = await list;
     storeMine(all);
+    // 「찜·완료」를 보는 동안에는 줄이 눈앞에서 사라지지 않게 떠날 때 푼다
+    if (document.getElementById('my-root')) window.addEventListener('pagehide', () => dropOver(all), { once: true });
+    else dropOver(all);
+    document.querySelector('.my-link')?.toggleAttribute('data-on', openSaved().size > 0);
     return cachedMine() ?? all;
   } catch (e) {
     list = null;
@@ -89,9 +123,9 @@ document.addEventListener(CHANGE_EVENT, (e) => {
   }, 150);
 });
 
-// 이 기능이 생기기 전부터 기록이 있던 브라우저: 한가할 때 한 번만 받아 둔다
+// 이 기능이 생기기 전부터 기록이 있던 브라우저이거나 끝난 찜이 있으면 한가할 때 한 번 받아 맞춘다
 window.addEventListener('load', () => {
   window.setTimeout(() => {
-    if (!cachedMine()) refreshMine().catch(() => {});
+    if (!cachedMine() || overSaved().size) refreshMine().catch(() => {});
   }, 1500);
 });
