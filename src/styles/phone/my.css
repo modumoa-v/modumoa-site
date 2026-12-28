@@ -13,7 +13,8 @@
   #page-scroll:has(.index-pair) { touch-action: pan-y pinch-zoom; }
   .index-pair > section, .index-pair > section[data-off] { display: block; flex: none; min-width: 100cqw; margin: 0; padding: 0 14px 3px; }
   .index-mine { display: grid; grid-template-rows: repeat(var(--per, 1), auto); grid-auto-flow: column; grid-auto-columns: calc(100cqw - 28px); gap: 10px 5px; border: 0; border-radius: 0; background: none; }
-  .index-blank { display: grid; align-content: center; height: var(--row, 98px); padding: 0 12px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; white-space: pre-line; } /* 티켓 한 장과 같은 높이 */
+  /* 비었을 때는 머리글과 아래 그림 사이의 한가운데 (머리글 52 + 여백 24 + 그림과 메뉴 168) */
+  .index-blank { display: grid; align-content: center; height: calc(100dvh - 244px - env(safe-area-inset-bottom)); min-height: 98px; padding: 0 12px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; white-space: pre-line; }
 
   .index-mine > [data-top] { scroll-margin-left: 14px; scroll-snap-align: start; scroll-snap-stop: always; }
   .index-turn:not([hidden]) { position: sticky; left: 14px; width: calc(100cqw - 28px); height: 36px; }
@@ -56,7 +57,7 @@
   /* 설정: 고른 때만 목록 자리에 나온다 (pages/my.astro 의 data-set) */
   #my-root:not([data-set]) > .index-care, #my-root[data-set] > :not(.index-care) { display: none; }
   .index-care { margin-top: 12px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
-  body:has(#my-root[data-set]) #site-footer { display: none; }
+  body:has(#my-root) #site-footer { display: none; }
   .index-care > section { position: relative; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
   .index-care > section + section:not([hidden]) { border-top: 1px solid var(--color-slate-200); }
   .index-care h2 { padding-top: 15px; font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -0.035em; }
