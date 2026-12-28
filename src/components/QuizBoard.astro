@@ -1,0 +1,20 @@
+---
+/** PC 「오늘의 퀴즈 정답」의 티켓판 (글은 lib/quizBoard.ts, 모양은 styles/pc/quiz-ticket.css, 움직임은 scripts/quiz-board.ts). 폰·태블릿·회사 모드에서는 보이지 않는다 */
+import type { QuizSlot } from '../lib/apptech';
+import { BUILD_DATE } from '../lib/events';
+import { boardHtml } from '../lib/quizBoard';
+import { phoneGroups } from '../lib/quizPhone';
+import '../styles/pc/quiz-ticket.css';
+interface Props {
+  items: QuizSlot[];
+  date: string;
+}
+const { items, date } = Astro.props;
+// 앱마다 앞의 그림 넷은 폰의 티켓이 화면에 넣어 두었다 (QuizPhone.astro)
+const pics = new Set(phoneGroups(items, date).flatMap((g) => g.rows.slice(0, 4).map((r) => r.pic)));
+---
+
+<div class="qb" set:html={boardHtml(items, date, date === BUILD_DATE, (pic) => pics.has(pic))} />
+<script>
+  import '../scripts/quiz-board';
+</script>

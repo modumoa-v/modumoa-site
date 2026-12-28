@@ -78,7 +78,7 @@ function answerHtml(answer: string): string {
   return `<button type="button" class="qp-a" data-qp-copy${longOf(answer)} data-label="정답 복사" aria-label="${esc(answer)} 복사">${esc(answer.slice(0, at))}<span>${esc(answer.slice(at))}${COPY}</span></button>`;
 }
 /** 답이 여러 개인 문제(캐시워크)는 낱말마다 따로 복사한다. 다른 앱의 쉼표는 답의 일부다 (PC 는 scripts/quiz-split.ts 의 answersOf) */
-const partsOf = (r: PhoneQuiz) => (r.app === 'cashwalk' ? r.answer.split(', ').map((v) => v.trim()).filter(Boolean) : [r.answer]);
+export const partsOf = (r: PhoneQuiz) => (r.app === 'cashwalk' ? r.answer.split(', ').map((v) => v.trim()).filter(Boolean) : [r.answer]);
 const manyHtml = (parts: string[]) =>
   `<div class="qp-many"${longOf(parts.join(', '))}>${parts.map((v) => `<button type="button" data-qp-one data-label="정답 복사" aria-label="${esc(v)} 복사">${esc(v)}</button>`).join('')}</div>`;
 
@@ -100,7 +100,7 @@ export function ticketHtml(r: PhoneQuiz, local: (pic: string) => boolean): strin
 }
 const ARROW = (d: string) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 /** 날마다 나오는 퀴즈. 석 장이 안 되면 남는 자리에 아직 안 올라온 것의 이름을 적는다 (scripts/sync_quiz_kv.py 와 같은 이름) */
-const DAILY: Record<string, [RegExp, string][]> = {
+export const DAILY: Record<string, [RegExp, string][]> = {
   toss: [[/\(오전\)/, '두근두근 1등 찍기 (오전)'], [/\(오후\)/, '두근두근 1등 찍기 (오후)'], [/행운\s*퀴즈/, '행운퀴즈']],
   shinhan: [[/쏠\s*퀴즈|쏠\s*야구/, '신한 쏠퀴즈'], [/팡팡/, '신한 SOL페이 퀴즈팡팡'], [/출석/, '신한 슈퍼SOL 출석퀴즈']],
   kb: [[/스타\s*퀴즈/, 'KB스타뱅킹 스타퀴즈'], [/한국사/, 'KB스타뱅킹 한국사 매일퀴즈'], [/KB\s*Pay|KB\s*페이/i, 'KB Pay 오늘의 퀴즈']],

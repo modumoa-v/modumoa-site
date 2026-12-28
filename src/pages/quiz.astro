@@ -13,6 +13,7 @@ import ShareButton from '../components/ShareButton.astro';
 import QuizLive from '../components/QuizLive.astro';
 import QuizCard from '../components/QuizCard.astro';
 import QuizPhone from '../components/QuizPhone.astro';
+import QuizBoard from '../components/QuizBoard.astro';
 import QuizHead from '../components/QuizHead.astro';
 import QuizApps from '../components/QuizApps.astro';
 import { breadcrumb, faqPage, webPage } from '../lib/seo';
@@ -100,6 +101,7 @@ const jsonLd = [
     <!-- 앱마다 한 묶음. 여기서는 퀴즈 이름과 정답만 보여 주고, 문제·회차·지난 정답은 앱별 화면에서 보여 준다 -->
     <section id="app-quiz" class="quiz-body mt-3" aria-label="앱별 정답" data-track-section="quiz-apptech">
       <ShareButton />
+      <QuizBoard items={all} date={app?.date ?? ''} />
       <div class="quiz-all grid gap-3">
         <div class="contents">
           {groups.filter((g) => g.app).map((g) => <QuizCard group={g.key} app={g.app} label={g.label} color={g.color} rows={g.rows} total={g.total} empty={g.rows.length === 0} place={places[g.key]} href={`/quiz/${g.key}/`} />)}
