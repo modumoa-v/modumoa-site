@@ -86,7 +86,12 @@
   .board-head .daily-more { justify-content: flex-start; margin-top: 7px; font-size: 15px; }
   .board-art { width: 104px; height: 104px; margin-right: 2px; }
   .board-col li { position: relative; display: grid; grid-template-columns: 46px minmax(0, 1fr) 32px; align-items: center; gap: 15px; height: 80px; border-bottom: 1px solid var(--color-slate-200); }
-  .board-col li[hidden] { display: none; }
+  .board-col ul { display: flex; flex-direction: column; }
+  .board-col li[hidden], .board-did[hidden], .board-col li[data-did] > .board-save { display: none; }
+  /* 완료한 것: 하루 동안 그 자리에 두고 하트 자리에 도장을 찍는다 */
+  .board-col li[data-did] > :not(.board-did) { opacity: 0.5; }
+  .board-did { justify-self: end; margin-right: 2px; }
+  .board-did i { width: 44px; height: 27px; border-color: var(--done); box-shadow: inset 0 0 0 1.5px var(--paper, #fffefa), inset 0 0 0 2.5px var(--done); color: var(--done); font-size: 14.5px; }
   /* 찜: 줄의 오른쪽 끝. 줄 전체를 덮은 링크 위에 둔다 */
   .board-save { position: relative; z-index: 1; display: grid; place-items: center; justify-self: end; width: 44px; height: 44px; margin-right: -8px; color: var(--color-slate-400); }
   .board-save svg { width: 23px; height: 23px; fill: none; }

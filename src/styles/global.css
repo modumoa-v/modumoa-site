@@ -967,7 +967,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 
 /* 이어 보기 추천(NextPicks)의 티켓은 PC 퀴즈 화면에서만 켠다 (pc/quiz.css) */
 .quiz-picks > .coupons { display: none; }
-/* 줄 모양 추천도 섞은 열 건 가운데 앞의 세 건만 (순서는 PicksShuffle.astro) */
+/* 줄 모양 추천도 앞의 세 건만 (순서는 PicksShuffle.astro) */
 .quiz-picks > .pick-lines > li:is(:nth-child(n + 4), [hidden]) { display: none; }
 
 /* 추천 티켓의 찜: 펀치로 뚫는 자리인 오른쪽 위 구석 */
@@ -993,7 +993,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .coupons > .coupon:nth-child(1 of :not([hidden])) { --tint: var(--t1); }
   .coupons > .coupon:nth-child(2 of :not([hidden])) { --tint: var(--t2); }
   .coupons > .coupon:nth-child(3 of :not([hidden])) { --tint: var(--t3); }
-  /* 열 장 가운데 앞의 세 장만 보인다 (순서는 PicksShuffle.astro) */
+  /* 앞의 세 장만 보인다 (순서는 PicksShuffle.astro) */
   .coupons > .coupon:nth-child(n + 4 of :not([hidden])) { display: none; }
 }
 
@@ -1127,10 +1127,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 .article-did { cursor: pointer; }
 .article-did i { border-color: var(--done); box-shadow: inset 0 0 0 1.5px var(--paper, #fffefa), inset 0 0 0 2.5px var(--done); color: var(--done); }
 .article-rank:not([data-did]) > .article-did, .article-rank:not([data-end]) > .article-end:not(.article-did), .article-rank:is([data-did], [data-end]) > :is(.article-save, .article-only-phone:has(.mark-set)), .article-rank[data-did] > .article-end:not(.article-did) { display: none; }
-/* BEST 도장 — 폰은 추천순 맨 위 티켓에만(styles/phone/card.css), PC 는 추천순에서 아직 완료하지 않은 맨 위 세 줄에(완료하면 다음 줄로 옮겨 간다). 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
-.ec-best { display: none; }
+/* NEW 스티커 — PC 추천 티켓과 목록의 줄 (붙일지는 PicksShuffle.astro 의 isNew). BEST 와 같은 모양의 파란 도장이고, BEST 가 찍힌 줄에는 붙이지 않는다. 회사 모드에는 없다
+ * BEST 도장 — 폰은 추천순 맨 위 티켓에만(styles/phone/card.css), PC 는 추천순에서 아직 완료하지 않은 맨 위 세 줄에(완료하면 다음 줄로 옮겨 간다). 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
+.ec-best, .cp-new { display: none; }
 @media (width >= 1024px) {
-  html:not([data-office]) #event-grid[data-ranked] > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)) .ec-best {
+  html:not([data-office]) #event-grid[data-ranked] > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)) .ec-best,
+  html:not([data-office]) #event-grid:not([data-new-only]) > .event-card[data-fresh]:not(.is-done)::before,
+  html:not([data-office]) .coupon[data-fresh] > .cp-new {
     position: absolute;
     top: 7px;
     left: -5px;
@@ -1151,4 +1154,8 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     rotate: -9deg;
     pointer-events: none;
   }
+  html:not([data-office]) #event-grid:not([data-new-only]) > .event-card[data-fresh]:not(.is-done)::before { content: 'NEW'; color: #1d5a91; }
+  html:not([data-office]) #event-grid[data-ranked]:not([data-new-only]) > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)):has(.ec-best)::before { content: none; }
+  html:not([data-office]) .coupon[data-fresh] > .cp-new { top: -6px; color: #1d5a91; }
+  html:not([data-office]) .event-card.is-new .ec-reward::after { content: none; }
 }

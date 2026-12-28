@@ -4,9 +4,8 @@ import { shortReward } from '../lib/picks';
 import { splitReward } from '../lib/prize';
 import { keepDot, phoneName, picOf } from '../lib/prizePic';
 import { BOARD_ART } from '../lib/boardArt';
-import FillThree from './FillThree.astro';
 
-/** PC·태블릿 「오늘의 정리」의 한 칸 — 제목과 그림, 이벤트 셋. 넷째부터는 완료한 것 대신 채운다 (모양은 styles/pc/daily.css). 경품 그림은 PrizePics 가 담는다 */
+/** PC·태블릿 「오늘의 정리」의 한 칸 — 제목과 그림, 이벤트 셋. 보이는 셋은 폰과 같은 것이다: 하루 동안 그대로 두고 완료하면 도장을 찍으며, 셋을 다 하면 다음에 열 때 다음 셋이 나온다 (정하는 것은 DayTickets.astro) (모양은 styles/pc/daily.css). 경품 그림은 PrizePics 가 담는다 */
 interface Props {
   id: string;
   heading: string;
@@ -37,7 +36,7 @@ const rows = items.map((it) => {
         </div>
         <svg class="board-art" viewBox="0 0 120 120" aria-hidden="true" set:html={BOARD_ART[art]} />
       </div>
-      <ul data-wide data-today={next === undefined ? undefined : ''}>
+      <ul data-day-set={id}>
         {rows.map(({ it, name, people, todo }, i) => (
           <li data-id={it.id} data-deadline={it.deadline} hidden={i >= 3}>
             <svg class="board-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg>
@@ -45,11 +44,33 @@ const rows = items.map((it) => {
               <a href={`/deal/${it.id}/`} aria-label={`${name}, ${it.title}`}>{name}</a>
               <p>{people && <b>{people}</b>}{todo && <span>{todo}</span>}{left && <span data-dday="long">{ddayLabel(it.deadline, BUILD_DATE)}</span>}</p>
             </div>
+            <span class="board-did article-end" hidden><i>완료</i></span>
             <button type="button" class="board-save" data-save-for={it.id} data-short aria-pressed="false" aria-label={`찜: ${name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg></button>
           </li>
         ))}
       </ul>
-      <FillThree />
+      <script is:inline>
+        (function () {
+          var me = document.currentScript, list = me.previousElementSibling, all = [].slice.call(list.children);
+          me.remove();
+          var ids = function (k) { try { return JSON.parse(localStorage.getItem('modumoa:' + k + ':v1') || '[]').map(Number); } catch (e) { return []; } };
+          var draw = function () {
+            var set = ((window.daySets || {})[list.dataset.daySet] || []).map(function (row) { return row[0]; }), done = ids('done'), saved = ids('saved');
+            if (!set.length) return;
+            all.forEach(function (li) {
+              var id = Number(li.dataset.id), at = set.indexOf(id), did = done.indexOf(id) >= 0;
+              li.hidden = at < 0;
+              li.style.order = at < 0 ? '' : at;
+              li.toggleAttribute('data-did', did);
+              li.querySelector('.board-did').hidden = !did;
+              li.querySelector('.board-save').setAttribute('aria-pressed', String(saved.indexOf(id) >= 0));
+            });
+          };
+          draw();
+          addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
+          addEventListener('storage', function (e) { if (e.key === 'modumoa:done:v1') draw(); });
+        })();
+      </script>
     </section>
   )
 }

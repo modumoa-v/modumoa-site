@@ -1,36 +1,71 @@
 ---
 /**
- * 추천 티켓(바로 앞의 ol.coupons)을 그리기 전에 정리한다. 갈래마다 좋은 것부터이므로 섞지 않는다 (lib/picks.ts 의 pickBest).
- * 완료했거나 마감이 지난 것은 빼고 그 갈래의 다음 것을 올린다. 이미 찜한 것은 찜하지 않은 것 뒤로 보낸다 (남은 것이 모자랄 때만 나온다).
- * 보이는 것은 언제나 앞의 세 장이다 (global.css, 폰은 styles/phone/home.css). 「오늘·내일·모레 끝나요」는 보는 날에 맞춰 고쳐 쓴다.
+ * 추천 목록(바로 앞의 ol·ul)을 보는 사람에 맞춰 그리기 전에 늘어놓는다. 첫 화면과 퀴즈가 이 한 식(window.pickTurn)을 쓴다 (「오늘의 정리」는 하루 동안 그대로 두므로 DayTickets.astro 가 따로 정한다). 고르는 것은 lib/picks.ts.
+ *   - 완료했거나 마감이 지난 것은 뺀다. 이미 찜한 것은 남은 새 것이 모자랄 때만 나오게 맨 뒤로 보낸다.
+ *   - 지난번 방문에 보여 준 것은 안 본 것 뒤로 보낸다 (3시간 넘게 떠났다 오면 다음 방문으로 친다. 같은 방문에서는 차례가 바뀌지 않는다).
+ *     이 브라우저에만 적는다: modumoa:pickSeen:v1 = { at: 마지막으로 본 때, ids: 지난 방문까지 보여 준 번호(오래된 것부터 60개), now: 이번 방문에 보여 준 번호 }
+ *   - 갈래(data-kind)가 여럿이면 하나씩 번갈아 놓는다. 끝나는 것은 언제나 오늘 것이 먼저다.
+ * 보이는 것은 앞의 셋이다. 넷째부터는 CSS 가 감추고(global.css, 폰은 styles/phone/home.css).
+ * 「오늘·내일·모레 끝나요」는 보는 날에 맞춰 고쳐 쓴다.
+ * window.isNew(번호, 올라온 날): NEW 스티커를 붙일지. 지난번 방문(modumoa:visit:v1) 뒤에 올라왔고 오늘·어제 것. 처음 온 사람에게는 오늘 것
  */
 ---
 
 <script is:inline>
   (function () {
-    var me = document.currentScript;
-    var list = me.previousElementSibling;
+    var me = document.currentScript, list = me.previousElementSibling, w = window;
     me.remove();
-    var gone = [], saved = [], kept = [];
-    // 완료하거나 찜한 추천 대신 남은 것을 앞에 둔다
-    try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); saved = JSON.parse(localStorage.getItem('modumoa:saved:v1') || '[]').map(Number); } catch (e) {}
-    var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
-    var groups = {};
-    [].forEach.call(list.children, function (li) {
-      if (gone.indexOf(Number(li.dataset.pick)) >= 0) li.dataset.gone = '';
-      if (li.dataset.deadline < today || 'gone' in li.dataset) li.hidden = true;
-      var kind = li.dataset.kind;
-      if (/ 끝나요$/.test(kind)) {
-        kind = '끝';
-        var word = ['오늘', '내일', '모레'][(Date.parse(li.dataset.deadline) - Date.parse(today)) / 864e5];
-        if (word) li.querySelector('span').textContent = word + ' 끝나요';
-      }
-      if (!li.hidden && saved.indexOf(Number(li.dataset.pick)) >= 0) kept.push(li);
-      else (groups[kind] = groups[kind] || []).push(li);
-    });
-    var kinds = Object.keys(groups), out = [].filter.call(list.children, function (li) { return li.hidden; });
-    kinds.forEach(function (k) { groups[k] = groups[k].filter(function (li) { return !li.hidden; }); });
-    for (var n = 0; n < list.children.length; n++) kinds.forEach(function (k) { if (groups[k][n]) list.append(groups[k][n]); });
-    kept.concat(out).forEach(function (li) { list.append(li); });
+    if (!w.pickTurn) {
+      var read = function (k) { try { return JSON.parse(localStorage.getItem('modumoa:' + k + ':v1')); } catch (e) { return null; } };
+      var ids = function (k) { return [].concat(read(k) || []).map(Number); };
+      var day = function (n) { return new Date(Date.now() + 324e5 + n * 864e5).toISOString().slice(0, 10); };
+      var visit = read('visit'), from = visit && visit.max ? (Date.now() - visit.at > 18e5 ? visit.max : visit.from) : null;
+      w.isNew = function (id, added) { return !!added && added >= day(-1) && (from == null ? added === day(0) : id > from); };
+      var seen = read('pickSeen'), turned = [];
+      if (!seen || !Array.isArray(seen.ids) || !Array.isArray(seen.now)) seen = { at: 0, ids: [], now: [] };
+      if (Date.now() - seen.at > 108e5) seen = { ids: seen.ids.filter(function (id) { return seen.now.indexOf(id) < 0; }).concat(seen.now).slice(-60), now: [] };
+      w.pickTurn = function (list) {
+        var done = ids('done'), saved = ids('saved'), today = day(0), kinds = {}, kept = [], out = [], ok = [];
+        var idOf = function (li) { return Number(li.dataset.pick || li.dataset.id); };
+        var all = [].slice.call(list.children);
+        (list.pickAll = list.pickAll || all).forEach(function (li) {
+          var id = idOf(li), end = li.dataset.deadline, kind = li.dataset.kind || '', heart = li.querySelector('[data-save-for]');
+          if (heart) heart.setAttribute('aria-pressed', String(saved.indexOf(id) >= 0));
+          li.toggleAttribute('data-gone', done.indexOf(id) >= 0);
+          li.toggleAttribute('data-fresh', w.isNew(id, li.dataset.added));
+          if (/ 끝나요$/.test(kind)) {
+            kind = '끝';
+            var word = ['오늘', '내일', '모레'][(Date.parse(end) - Date.parse(today)) / 864e5];
+            if (word) li.querySelector('span').textContent = word + ' 끝나요';
+          }
+          kinds[kind] = kinds[kind] || [];
+          if ('gone' in li.dataset || end < today) out.push(li);
+          else (saved.indexOf(id) >= 0 ? kept : kinds[kind]).push(li);
+        });
+        Object.keys(kinds).forEach(function (k) {
+          kinds[k].sort(function (a, b) { return (k === '끝' && Date.parse(a.dataset.deadline) - Date.parse(b.dataset.deadline)) || seen.ids.indexOf(idOf(a)) - seen.ids.indexOf(idOf(b)); });
+        });
+        for (var n = 0; n < all.length; n++) for (var k in kinds) if (kinds[k][n]) ok.push(kinds[k][n]);
+        ok = ok.concat(kept);
+        ok.concat(out).forEach(function (li, i) {
+          li.hidden = i >= ok.length;
+          if (list.children[i] !== li) list.insertBefore(li, list.children[i] || null);
+        });
+        if (turned.indexOf(list) < 0) turned.push(list);
+        // 화면에 나오지 않는 목록(접어 둔 추천)은 본 것으로 치지 않는다
+        if (list.id === 'picks-list' && 'picksFold' in document.documentElement.dataset) return;
+        ok.slice(0, 3).forEach(function (li) { if (seen.now.indexOf(idOf(li)) < 0) seen.now.push(idOf(li)); });
+        seen.at = Date.now();
+        try { localStorage.setItem('modumoa:pickSeen:v1', JSON.stringify(seen)); } catch (e) {}
+      };
+      // PC: 브라우저가 보관해 둔 화면으로 돌아왔을 때도 그사이 찜·완료한 것을 뺀다 (폰은 pages/index.astro 와 FillThree 가 한다)
+      var marks = function () { return ids('done') + '|' + ids('saved'); }, had = marks();
+      addEventListener('pageshow', function (e) {
+        if (!e.persisted || had === marks() || !matchMedia('(width >= 640px)').matches) return;
+        had = marks();
+        turned.forEach(w.pickTurn);
+      });
+    }
+    w.pickTurn(list);
   })();
 </script>

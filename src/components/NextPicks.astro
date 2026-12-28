@@ -3,7 +3,7 @@
  * 퀴즈 정답을 보러 온 사람에게 이어서 보여 주는 칸: 홈과 같은 추천 세 가지 + 홈의 「간단」 목록으로 가는 단추.
  * 정답 바로 아래에 놓는다 (정답을 가리거나 다른 화면으로 넘기지 않는다).
  */
-import { ACTIVE_ITEMS, BUILD_DATE, ddayLabel } from '../lib/events';
+import { ACTIVE_ITEMS, BUILD_DATE, addedDate, ddayLabel } from '../lib/events';
 import { homePicks, orgAndTitle, shortReward } from '../lib/picks';
 import PicksShuffle from './PicksShuffle.astro';
 import FillThree from './FillThree.astro';
@@ -42,7 +42,7 @@ const easy = ACTIVE_ITEMS.filter((it) => it.tags.includes('간단')).length;
         {picks.map(({ item, label }) => {
           const { name, people } = splitReward(shortReward(item.reward));
           return (
-            <li class="coupon group relative min-w-0" data-kind={label} data-deadline={item.deadline} data-pick={item.id}>
+            <li class="coupon group relative min-w-0" data-kind={label} data-deadline={item.deadline} data-added={addedDate(item) || undefined} data-pick={item.id}>
               <p class="flex items-center justify-between gap-2">
                 <span class="whitespace-nowrap font-extrabold">{label}</span>
                 <span class="font-bold tabular-nums" data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>
@@ -57,6 +57,7 @@ const easy = ACTIVE_ITEMS.filter((it) => it.tags.includes('간단')).length;
                 <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg>
               </button>
               <p class="cp-stub">{people && <b data-long={people.length > 6 || undefined} data-mid={people.length === 6 || undefined}>{people}</b>}<i aria-hidden="true"></i></p>
+              <span class="cp-new" aria-hidden="true">NEW</span>
             </li>
           );
         })}

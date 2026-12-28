@@ -10,6 +10,7 @@
     document.currentScript.remove();
     var gone = [];
     try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number).filter(Boolean); } catch (e) {}
+    gone = gone.concat(window.savedLast || []); // 첫 화면: 찜해 둔 것은 맨 뒤로 간다 (pages/index.astro)
     if (!gone.length) return;
     var css = document.head.appendChild(document.createElement('style')), cards = ':is(#event-grid, #hub-list) > .event-card';
     css.id = 'done-out';

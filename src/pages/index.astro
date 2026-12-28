@@ -522,6 +522,9 @@ const LEVEL_HELP: Record<string, string> = {
             delete document.documentElement.dataset.filterWait;
           }, phone ? 6000 : 1500); // 폰은 빈 티켓 자리를 깔아 두고(styles/phone/home.css) 한꺼번에 채운다
         }
+        // 조건 없는 추천순에서는 이미 찜해 둔 것을 맨 뒤로 보낸다. BEST 와 윗자리는 다음 것이 받는다 (아래 cardRead 가 미리 빼 두고 apply() 가 끝에 붙인다)
+        if (!document.documentElement.dataset.sortWait && !(history.state && history.state.q) && !['f', 'lv', 'pf', 'rw', 'pz', 'cat', 'q'].some(function (k) { return asked.get(k); }))
+          window.savedLast = JSON.parse(localStorage.getItem('modumoa:saved:v1') || '[]').map(Number).filter(Boolean);
       } catch (e) {}
     </script>
     <div id="home-list">
@@ -544,6 +547,8 @@ const LEVEL_HELP: Record<string, string> = {
             if (!pc || localStorage.getItem('modumoa:hideDone:v1') !== '0') gone = ids('done');
             if (wide && localStorage.getItem('modumoa:hideSaved:v1') === '1') gone = gone.concat(ids('saved'));
           } catch (e) {}
+          gone = gone.concat(window.savedLast || []);
+          if (wide && window.isNew) live.forEach(function (c) { c.toggleAttribute('data-fresh', isNew(Number(c.dataset.id), c.dataset.added)); }); // NEW 스티커 (PicksShuffle.astro)
           live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
           if (pc) live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
           else {
@@ -923,6 +928,8 @@ const LEVEL_HELP: Record<string, string> = {
 
     /** 지난번에 다녀갈 때의 마지막 번호 (다시 온 사람만). 이보다 뒤의 것이 「새 이벤트」다 — 위의 「새 이벤트」 스크립트가 정한다 */
     const freshFrom = (window as unknown as { freshFrom?: number }).freshFrom ?? Infinity;
+    /** NEW 스티커를 붙일지 (PicksShuffle.astro) */
+    const { isNew } = window as unknown as { isNew?: (id: number, added?: string) => boolean };
 
     const textOf = (card: HTMLElement, q: string) => card.querySelector(q)?.textContent || '';
     function prepare(list: HTMLElement[]) {
@@ -948,6 +955,7 @@ const LEVEL_HELP: Record<string, string> = {
           facets: new Set((d.facets || '').split(' ')),
         });
         if (Number(d.id) > freshFrom) card.classList.add('is-new');
+        card.toggleAttribute('data-fresh', Boolean(isNew?.(Number(d.id), d.added)));
       }
     }
     prepare(cards);
@@ -1178,7 +1186,10 @@ const LEVEL_HELP: Record<string, string> = {
       const filtering = picked.length > 0 || terms.length > 0 || hiding();
       const counts = new Map<HTMLButtonElement, number>(chipEls.map((b) => [b, 0]));
 
+      // 조건 없는 추천순: 이미 찜해 둔 것은 맨 뒤에 둔다. 나머지를 다 받기 전에는 빼 둔다 (건수는 그대로)
+      const plain = sortKey === 'best' && !picked.length && !terms.length;
       const matched: HTMLElement[] = [];
+      const late: HTMLElement[] = [];
       let skipped = 0; // 폰: 조건에는 맞지만 완료해서 뺀 수. 건수에는 넣고 「더 보기」에서는 뺀다
       for (const card of cards) {
         const i = info(card);
@@ -1197,7 +1208,7 @@ const LEVEL_HELP: Record<string, string> = {
         }
         if (misses === 0) {
           if (narrow.matches && oldDone.has(i.id)) skipped += 1;
-          else matched.push(card);
+          else (plain && oldSaved.has(i.id) ? late : matched).push(card);
         }
         // 칩 숫자: "다른 줄의 조건은 그대로 두고 이 칩을 누르면" 몇 건인지
         if (misses <= 1) {
@@ -1212,7 +1223,9 @@ const LEVEL_HELP: Record<string, string> = {
       // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
       document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
       // BEST 도장은 조건 없는 추천순의 맨 위 한 장에만 (styles/phone/card.css)
-      grid!.toggleAttribute('data-ranked', sortKey === 'best' && !picked.length && !terms.length);
+      grid!.toggleAttribute('data-ranked', plain);
+      // 새로 온 것만 보는 동안에는 줄마다 NEW 가 붙으므로 감춘다 (global.css)
+      grid!.toggleAttribute('data-new-only', sel.st === 'new' || sel.st === 'fresh');
       // 마감이 지난 추천은 뺀다. 좁은 화면에서는 조건 없이 볼 때만 두고, 완료해서 목록에서 뺀 이벤트의 줄도 뺀다
       if (picksEl) {
         const lines = [...picksEl.querySelectorAll<HTMLElement>('[data-pick]')];
@@ -1242,6 +1255,7 @@ const LEVEL_HELP: Record<string, string> = {
         matched.sort(SORTERS[sortKey] || SORTERS.deadline);
         sortReady();
       }
+      if (loaded || restFailed) matched.push(...late.sort(SORTERS.best));
 
       // 문서에는 지금 보여 주는 카드만 둔다. 나머지 수백 장을 숨긴 채 문서에 두면
       // 조작할 때마다 브라우저가 그 전부를 다시 따져 보게 되어 느려진다.
@@ -1296,7 +1310,7 @@ const LEVEL_HELP: Record<string, string> = {
       const one = loading && picked.length === 1 && !terms.length && !hiding() ? chipEls.filter((b) => b.dataset.facet === picked[0] && b.dataset.value === sel[picked[0]!]).map((b) => b.querySelector('[data-count]')?.textContent || b.dataset.n).find(Boolean) : '';
       const served = one ? Number(one).toLocaleString('ko-KR') : '';
       // 폰: 앞의 것을 거의 다 완료했으면 나머지를 받을 때까지 자리를 잡아 둔다 (cardRead 와 같은 기준)
-      const few = narrow.matches && oldDone.size > 0 && matched.length < 8 && !loaded && !restFailed;
+      const few = narrow.matches && (oldDone.size > 0 || late.length > 0) && matched.length < 8 && !loaded && !restFailed;
       grid!.toggleAttribute('data-loading', loading || few);
       // PC 는 조건이 없을 때의 전체 건수가 제목에 있으므로 비워 둔다. 휴대폰은 여기에만 건수가 나온다
       // PC 는 건수가 제목에 있으므로 화면 낭독기에만 읽어 준다. 다 불러오지 못했을 때만 보인다
@@ -1657,7 +1671,7 @@ const LEVEL_HELP: Record<string, string> = {
       const at = (el: HTMLElement) => el.getBoundingClientRect().top - grid!.getBoundingClientRect().top;
       const from = opened ? all.findIndex((c) => c.dataset.id === opened) : all.findIndex((c) => c.getBoundingClientRect().bottom > 60);
       const was = all[from] ? at(all[from]) : 0;
-      const mark = from < 0 ? undefined : all.slice(from).find((c) => !done.has(info(c).id));
+      const mark = from < 0 ? undefined : all.slice(from).find((c) => !done.has(info(c).id) && !(grid!.hasAttribute('data-ranked') && saved.has(info(c).id)));
       syncChips();
       apply();
       if (narrow.matches) return; // 보던 장에 그대로 있으면 된다
@@ -1748,7 +1762,7 @@ const LEVEL_HELP: Record<string, string> = {
       apply();
       restoreSpot();
     });
-    if (FACETS.some((f) => sel[f]) || query || hiding() || grid.hasAttribute('data-loading') || upTo() > cards.length || sortKey !== SERVER_SORT || kstToday().iso !== newDate) warm();
+    if (FACETS.some((f) => sel[f]) || query || hiding() || grid.hasAttribute('data-loading') || upTo() > cards.length || (!narrow.matches && grid.querySelectorAll('.event-card').length < pageSize) || sortKey !== SERVER_SORT || kstToday().iso !== newDate) warm();
     else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => warm(false), { timeout: 2500 });
     else setTimeout(() => warm(false), 1200);
   }
