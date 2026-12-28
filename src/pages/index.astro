@@ -929,6 +929,8 @@ const LEVEL_HELP: Record<string, string> = {
         // 「설문·퀴즈」 분야 이름은 뺀다 — 넣으면 「설문」으로 찾을 때 퀴즈만 있는 이벤트까지 나온다
         // 검색 대상은 자료(주최사·제목(화면에 줄여 보인 것 + 원래 제목)·분야·경품·태그)만 — 「완료」「상세 보기」「NEW」 같은 화면 글자는 넣지 않는다
         const parts = [textOf(card, '.ec-head > span'), textOf(card, '.event-title'), card.querySelector('.event-title a')?.getAttribute('aria-label') || '', d.category === '설문·퀴즈' ? '' : d.category || '', textOf(card, '.ec-reward'), d.tags || '', answer ? '정답' : ''];
+        // 「서울특별시의회」는 「서울시의회」로도 찾는다
+        parts.push(...parts.filter((x) => /(특별자치|특별|광역)[시도]/.test(x)).map((x) => x.replace(/(특별자치|특별|광역)(?=[시도])/g, '')));
         const hay = parts.join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
         INFO.set(card, {
           id: Number(d.id || 0),
