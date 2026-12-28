@@ -20,7 +20,6 @@ const $ = (q: string, root: ParentNode = document) => root.querySelector<HTMLEle
  * (이름만 다르게 적힌 같은 퀴즈가 두 번 나오지 않게, 같은 앱에 정답까지 같은 것이 있으면 넣지 않는다).
  * 이어 온 지난 문제는 받은 쪽이 더 새것이면 받은 것만 쓴다 — 아직 진행 중인 것을 앞에 둔 차례다.
  */
-const TOSS_MORNING = /두근두근.*\(오전\)/;
 function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, live: QuizFeed): { date: string; items: QuizSlot[] } | null {
   const at = Date.parse(live.updated_at ?? '');
   // 이름 없는 캐시워크와 종료된 문제는 받지 않는다 (scripts/sync_quiz_kv.py 와 같은 규칙)
@@ -325,8 +324,6 @@ if (box?.textContent && tpl) {
       }
       // 오늘 정답이 없는 앱별 화면에는 오늘 받은 것만 넣는다 (지난 정답은 아래에 따로 있다)
       const next = merge({ ...base, date: base.date || kstToday().iso }, { updated_at: live.updated_at, items: mine });
-      // 낮 12시부터는 토스 두근두근의 오후 회차만 보여 준다 (scripts/sync_quiz_kv.py 와 같은 규칙)
-      if (next && base.mode === 'all' && new Date(Date.now() + 9 * 3600_000).getUTCHours() >= 12) next.items = next.items.filter((q) => !TOSS_MORNING.test(q.name));
       if (!next || JSON.stringify(next.items) === drawn) return;
       drawn = JSON.stringify(next.items);
       keepPlace(() => draw(next.date, next.items, live.updated_at!));

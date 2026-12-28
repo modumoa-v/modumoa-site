@@ -105,15 +105,13 @@ export const DAILY: Record<string, [RegExp, string][]> = {
   shinhan: [[/쏠\s*퀴즈|쏠\s*야구/, '신한 쏠퀴즈'], [/팡팡/, '신한 SOL페이 퀴즈팡팡'], [/출석/, '신한 슈퍼SOL 출석퀴즈']],
   kb: [[/스타\s*퀴즈/, 'KB스타뱅킹 스타퀴즈'], [/한국사/, 'KB스타뱅킹 한국사 매일퀴즈'], [/KB\s*Pay|KB\s*페이/i, 'KB Pay 오늘의 퀴즈']],
 };
-/** 지금 기다릴 퀴즈. 낮 12시부터는 토스 두근두근의 오전 회차를 빼 둔다 */
-export const dailyOf = (key: string): [RegExp, string][] => (DAILY[key] ?? []).filter(([, name]) => !name.endsWith('(오전)') || new Date(Date.now() + 9 * 3600_000).getUTCHours() < 12);
 const waitHtml = (key: string, name: string) => {
   return `<div class="qp-t qp-wait" data-app="${key}"><div class="qp-c"><b>아직 없어요</b><p class="qp-n"><span>${name}</span></p></div><div class="qp-s"><svg viewBox="0 0 100 104" aria-hidden="true">${PM_ART}</svg></div></div>`;
 };
 /** 앱 하나의 티켓 묶음. 셋이 넘으면 옆으로 넘기고 아래에 몇째 장인지 적는다(그 줄의 자리는 어느 앱이든 비워 둔다). 석 장이 안 되면 아직 안 올라온 퀴즈로 채운다. */
 export function groupHtml(g: PhoneGroup, local: (pic: string) => boolean): string {
   const n = g.rows.length;
-  const waits = dailyOf(g.key).filter(([re]) => !g.rows.some((r) => re.test(r.name))).slice(0, Math.max(0, PER - n));
+  const waits = (DAILY[g.key] ?? []).filter(([re]) => !g.rows.some((r) => re.test(r.name))).slice(0, Math.max(0, PER - n));
   const body = n + waits.length
     ? g.rows.map((r) => ticketHtml(r, local)).join('') + waits.map(([, name]) => waitHtml(g.key, name)).join('')
     : g.key === 'find'

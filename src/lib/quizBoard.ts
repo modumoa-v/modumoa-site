@@ -4,7 +4,7 @@
  * 모양은 styles/pc/quiz-ticket.css. 태블릿과 회사 모드는 앱별 묶음(QuizCard.astro)을 그대로 쓴다.
  */
 import { APPTECH_APPS, REST, type QuizSlot } from './apptech';
-import { dailyOf, REST_NAME, partsOf, phoneGroups, type PhoneGroup, type PhoneQuiz } from './quizPhone';
+import { DAILY, REST_NAME, partsOf, phoneGroups, type PhoneGroup, type PhoneQuiz } from './quizPhone';
 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** 글자 폭의 어림: 한글 1, 숫자·영문 0.6, 띄어쓰기 0.3. 큰 정답의 글자 크기를 칸에 맞출 때 쓴다 */
@@ -26,7 +26,7 @@ const line = (r: PhoneQuiz) => `<li><span>${esc(nameOf(r))}${r.since ? ` <i>${es
 function fixedRows(g: PhoneGroup, today: boolean): string[] {
   const left = [...g.rows];
   const out: (PhoneQuiz | string)[] = [];
-  for (const [re, name] of dailyOf(g.key)) {
+  for (const [re, name] of DAILY[g.key] ?? []) {
     const mine = left.filter((r) => re.test(r.name));
     for (const r of mine) left.splice(left.indexOf(r), 1);
     out.push(...(mine.length ? mine : today ? [name] : []));

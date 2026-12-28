@@ -83,7 +83,6 @@ KINDS = [
 MAX_PER_KIND = 40  # 한 종류에서 하루에 보태는 최대 문제 수
 CARRY_DAYS = 3  # 지난 캐시워크 정답을 이어 보여 주는 날수
 CARRY_NOTE = "에 나온 문제"  # 이어 온 것의 표시 (src/lib/apptech.ts 의 CARRIED 와 같은 말)
-TOSS_MORNING = re.compile(r"토스\s*두근두근.*\(오전\)")  # 낮 12시부터는 오후 회차만 보여 준다
 AUTO_NOTE = "뉴스 자동 수집"  # 자동으로 모은 것의 표시 — 이것만 나중 기사로 고친다
 
 # 본문을 읽는 언론사의 공개 목록 (앞에 있는 곳을 먼저 믿는다). robots.txt 가 막지 않는 주소만 쓴다
@@ -1019,7 +1018,7 @@ def main(argv: list[str]) -> int:
 
     merged = merge_items(kept_items, seeds, extras)
     carried = load_carry(today, merged, alive)
-    merged = [it for it in [*merged, *carried] if now.hour < 12 or not TOSS_MORNING.search(it["name"])][:MAX_ITEMS]
+    merged = [*merged, *carried][:MAX_ITEMS]
 
     items_changed = merged != (existing_items if same_day else [])
     stale_day = (not same_day) and bool(existing_items)
