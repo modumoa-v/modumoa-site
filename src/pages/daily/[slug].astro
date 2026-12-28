@@ -11,7 +11,7 @@ import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import Faq from '../../components/Faq.astro';
 import { BUILD_DATE, byId, formatDateLong, formatMonthDay, isClosed, parseHint, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, latestApptech, type DailyPost } from '../../lib/content';
+import { dailyPosts, dailyTime, dailyLabel, dailyListTitle, dailyShortTitle, latestApptech, type DailyPost } from '../../lib/content';
 import { entryRows } from '../../lib/apptech';
 import { missingInfo } from '../../lib/participation.mjs';
 import { SITE } from '../../lib/site';
@@ -100,7 +100,7 @@ const trail = [
   { name: '오늘의 정리', path: '/daily/' },
   { name: title, path },
 ];
-const published = kstIso(date, '07:00:00');
+const published = kstIso(date, dailyTime(post));
 // 목록에 정답이 보이는 퀴즈(최대 8건)도 「○○ 퀴즈 정답은?」 질문·답 구조화 데이터로 내보낸다 — 화면에 보이는 내용과 같다
 const quizFaq = events
   .map((it) => ({ it, answer: parseHint(it).answer }))

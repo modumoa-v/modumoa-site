@@ -1,6 +1,6 @@
 import rss from '@astrojs/rss';
 import type { APIRoute } from 'astro';
-import { dailyPosts, dropGone, guidePosts, markGone } from '../lib/content';
+import { dailyPosts, dailyTime, dropGone, guidePosts, markGone } from '../lib/content';
 import { SITE } from '../lib/site';
 import { kstIso } from '../lib/seo';
 
@@ -19,7 +19,7 @@ export const GET: APIRoute = async (context) => {
     description: p.data.description,
     link: `/daily/${p.id}/`,
     content: fullText(p.rendered?.html, context.site!, `/daily/${p.id}/`),
-    pubDate: new Date(kstIso(p.data.date, '07:00:00')),
+    pubDate: new Date(kstIso(p.data.date, dailyTime(p))),
   }));
   const guides = (await guidePosts())
     .filter((g) => !g.data.sample)
