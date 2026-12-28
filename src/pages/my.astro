@@ -380,7 +380,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             const now = tab === 'done' ? 1 : 0;
             const seen = mind(PAGERS[now]);
             const rows = (items, inDone) => items.map((it) => row(it, saved.has(it.id), done.has(it.id), inDone));
-            fill('list-saved', rows(mine, false), text || ([...saved].some((id) => done.has(id)) ? '찜한 이벤트를 모두 완료했어요.\n새로 찜하면 여기에 모여요.' : '아직 찜한 이벤트가 없어요.\n마음에 드는 이벤트의 「찜」을 눌러 보세요.'));
+            fill('list-saved', rows(mine, false), text || ([...saved].some((id) => done.has(id)) ? '찜한 이벤트를 모두 완료했어요.\n이벤트 카드의 찜이나 하트 ♥를 누르면\n여기에 들어와요.' : '아직 찜한 이벤트가 없어요.\n이벤트 카드의 찜이나 하트 ♥를 누르면\n여기에 들어와요.'));
             fill('list-done', rows([...wait, ...rest], true), text || '아직 완료한 이벤트가 없어요.\n참여한 뒤 「완료」를 누르면 발표일과 함께 모여요.');
             const todo = document.getElementById('my-today');
             const due = [['마감', mine.filter((it) => rank(it) === 0 && it.deadline === today).length], ['발표', wait.filter((it) => it.announce === today).length]].filter(([, n]) => n);
