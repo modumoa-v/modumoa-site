@@ -32,8 +32,8 @@ export function steps(it) {
 const VAGUE_REWARD = /^\s*$|공고 참조|확인 필요|^경품 공지에 없음|품목[^,)]*(공지|미표기)|이벤트별 경품|금액[^)]*미표기|소정 상품|^추첨 선물$/;
 /** @param {Item} it */
 export const rewardUnclear = (it) => VAGUE_REWARD.test(String(it.reward ?? ''));
-/** 무엇을 해야 하는지 알 수 없는 것 @param {Item} it */
-export const methodUnclear = (it) => !steps(it).length && /^$|원문 공지에서 확인|^이벤트 참여/.test(methodOf(it.hint));
+/** 무엇을 해야 하는지 알 수 없는 것. 폼에 적는다는 것만 아는 것도 여기에 넣는다 — 강의 수료·사진 공유가 숨어 있던 것이 추천에 올랐다 (2026-12-28) @param {Item} it */
+export const methodUnclear = (it) => steps(it).every((s) => s === '폼 작성') && /^$|원문 공지에서 확인|^이벤트 참여/.test(methodOf(it.hint));
 
 /**
  * 빠진 핵심 정보의 수 — 0 경품·방법 모두 있음 · 1 하나가 불명확 · 2 둘 다 불명확.
@@ -51,7 +51,7 @@ const SNS_PLACE = ['인스타', '유튜브', '네이버블로그', '카페', '�
 const FORMS = ['네이버폼', '구글폼'];
 /** 회원 가입이나 본인 인증을 해야 참여되는 곳 */
 const MEMBER_PLACE = ['모두의광장', '국민생각함'];
-const MEMBER_HOST = /love\.seoul\.go\.kr/;
+const MEMBER_HOST = /love\.seoul\.go\.kr|minsim\.io/;
 /** 태그에는 로그인필요로 되어 있어도 로그인 없이 참여되는 곳 (2026-12-23 원문에서 확인) */
 const OPEN_HOST = /mvoting\.seoul\.go\.kr/;
 /** 고르거나 적어 내면 끝나는 일 */

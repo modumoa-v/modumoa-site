@@ -283,7 +283,7 @@ export function limitsOf(it: EventItem): string {
   return Array.isArray(limits) ? limits.map((s) => String(s).trim()).filter(Boolean).join(', ') : '';
 }
 /** 정해진 사람만 참여하는 것(소상공인·재학생 등). 참여 제한에 적힌 것으로 가려 추천과 BEST 에서 뺀다 */
-export const forSomeOnly = (it: EventItem): boolean => /소상공인|사업자|재학생|교직원|구성원/.test(limitsOf(it));
+export const forSomeOnly = (it: EventItem): boolean => /소상공인|사업자|재학생|교직원|구성원|방문객|미참여자/.test(limitsOf(it));
 /** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
 export function dealNotes(it: EventItem): string[] {
   const t = it.tags;
@@ -507,7 +507,7 @@ export function topScore(it: EventItem): number {
 /**
  * 「추천순」의 순서 — 작을수록 앞. BEST 도장 후보가 맨 앞에, 점수가 높은 것부터 온다(음수). 그다음은 백의 자리가 묶음이고, 묶음 안에서는 점수가 높을수록 앞이다.
  *   0 간단 D-5 이내 → 1 간단 D-10 이내 → 2 쉬움 D-5 이내 → 3 쉬움 D-10 이내 → 4 그 밖 → 5 복잡하거나 AI·자동화를 금지한 것
- * 간단 D-5 가 첫 화면(12~16개)을 못 채우는 날에는 다음 묶음이 저절로 이어서 채운다. 경품·방법이 빠진 것은 0~3 에 넣지 않는다.
+ * 간단 D-5 가 첫 화면(12~16개)을 못 채우는 날에는 다음 묶음이 저절로 이어서 채운다. 경품·방법이 빠진 것과 정해진 사람만 참여하는 것은 0~3 에 넣지 않는다.
  * 점수: 마감 D-2 이내 2 / 당첨 300명 이상 3 · 100명 이상 2 · 30명 이상 1 / 이름을 아는 경품 2 / 빠진 정보마다 -3
  * (2026-12-23 방문 기록에서 많이 눌린 것의 공통점). 날짜는 빌드한 날 기준이다.
  */
@@ -520,7 +520,7 @@ export function bestRank(it: EventItem): number {
   const missing = missingInfo(it);
   const score = (left <= 2 ? 2 : 0) + (n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0) + (KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) ? 2 : 0) - missing * 3;
   const easy = has('간단') ? 0 : has('쉬움') ? 2 : -1;
-  const group = has('복잡') || bansAutomation(it) ? 5 : easy < 0 || missing || left > 10 ? 4 : easy + (left <= 5 ? 0 : 1);
+  const group = has('복잡') || bansAutomation(it) ? 5 : easy < 0 || missing || left > 10 || forSomeOnly(it) ? 4 : easy + (left <= 5 ? 0 : 1);
   return group * 100 + (30 - score);
 }
 

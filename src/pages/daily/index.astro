@@ -5,7 +5,7 @@ import DayTickets from '../../components/DayTickets.astro';
 import DayBoard from '../../components/DayBoard.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed, isLocalVoucher } from '../../lib/events';
+import { ACTIVE_ITEMS, BUILD_DATE, SORTERS, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed, forSomeOnly, isLocalVoucher } from '../../lib/events';
 import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
 import { pickBest } from '../../lib/picks';
 import { entryRows } from '../../lib/apptech';
@@ -72,7 +72,7 @@ const used = new Set([...picksMore, ...freshMore].map((it) => it.id));
 const endingOn = (word: string, days: number) => {
   const easy = of((l) => l === `${word} 끝나요`);
   const ids = new Set(easy.map((it) => it.id));
-  const rest = ACTIVE_ITEMS.filter((it) => it.deadline === addDaysISO(BUILD_DATE, days) && !isClosed(it) && !isLocalVoucher(it) && !used.has(it.id) && !ids.has(it.id));
+  const rest = ACTIVE_ITEMS.filter((it) => it.deadline === addDaysISO(BUILD_DATE, days) && !isClosed(it) && !isLocalVoucher(it) && !forSomeOnly(it) && !used.has(it.id) && !ids.has(it.id));
   return [...easy, ...rest.sort(SORTERS.best)].slice(0, 9);
 };
 const closingMore = [...endingOn('오늘', 0), ...endingOn('내일', 1)];
