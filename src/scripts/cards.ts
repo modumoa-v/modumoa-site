@@ -44,10 +44,10 @@ export function syncMarks(root: ParentNode = document): void {
     const label = btn.querySelector<HTMLElement>('[data-label]');
     if (label) btn.dataset.track = btn.hasAttribute('data-short') ? '완료' : on ? '참여 완료' : '완료 표시'; // 통계에만 쓰는 이름. 화면의 글자는 언제나 「완료」
   });
-  // 정리 글의 줄: 완료하면 도장이 찍히고 링크가 빠진다 (ArticleBody.astro)
+  // 정리 글의 줄: 완료하면 도장이 찍히고 링크가 빠진다 (ArticleBody · DaySheet)
   root.querySelectorAll<HTMLElement>('.article-did').forEach((btn) => {
-    const li = btn.closest<HTMLElement>('.article-rank');
-    const a = li?.querySelector<HTMLAnchorElement>(':scope > a');
+    const li = btn.closest<HTMLElement>('.article-rank, .sheet-item');
+    const a = li?.querySelector('a');
     if (!li || !a) return;
     const on = done.has(Number(btn.dataset.doneFor));
     li.toggleAttribute('data-did', on);

@@ -1,0 +1,101 @@
+---
+/**
+ * 「이벤트 정리」 글의 PC 화면 — 분야마다 티켓 한 장. 대표 하나는 왼쪽에 크게, 나머지는 뜯는 쪽에 줄로 놓는다.
+ * 글(마크다운)의 분야와 줄을 그대로 읽어 만들고, 640~1023 과 폰은 글 화면(ArticleBody)을 그대로 쓴다. 모양은 styles/pc/day-sheet.css
+ */
+import { BUILD_DATE, formatMonthDay } from '../lib/events';
+import type { Sheet } from '../lib/daySheet';
+import { QUIZ_ART } from '../lib/quizArt';
+import '../styles/pc/day-sheet.css';
+
+interface Props {
+  sheet: Sheet;
+  /** 글의 날짜 */
+  date: string;
+}
+const { sheet, date } = Astro.props;
+const items = sheet.groups.flatMap((g) => g.items);
+const current = date === BUILD_DATE;
+const day = formatMonthDay(date);
+const week = '일월화수목금토'[new Date(`${date}T00:00:00Z`).getUTCDay()];
+const ending = items.filter((it) => !it.ended && it.deadline === BUILD_DATE).length;
+const apps = [...new Set(sheet.quiz.map((q) => q.app))].filter((k) => QUIZ_ART[k]);
+---
+
+<section class="day-sheet" data-track-section="day-sheet" data-day={BUILD_DATE}>
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="s-heart" viewBox="0 0 24 24"><path d="M12 20.3S3.6 15.4 3.6 9.3A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8.4 2.6c0 6.1-8.4 11-8.4 11Z" /></symbol>
+    <symbol id="s-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="11.5" height="11.5" rx="2.2" /><path d="M15.5 8.5V6.2A2.2 2.2 0 0 0 13.3 4H6.2A2.2 2.2 0 0 0 4 6.2v7.1a2.2 2.2 0 0 0 2.2 2.2h2.3" /></symbol>
+    {apps.map((k) => <symbol id={`s-${k}`} viewBox="0 0 120 120" set:html={QUIZ_ART[k]} />)}
+  </svg>
+  <header class="sheet-head">
+    <p role="heading" aria-level="1"><span data-sheet-day data-date={day}>{current ? '오늘의' : day}</span> 무료 경품 이벤트 <strong>{items.length}건</strong></p>
+    {ending > 0 && <b data-sheet-today>오늘 마감 {ending}건</b>}
+    <time datetime={date}>{date.slice(0, 4)}년 {day} {week}요일</time>
+    {!current && <a href="/daily/" data-label="지난 글에서 오늘의 정리로">{formatMonthDay(BUILD_DATE)} 정리 보기</a>}
+    {sheet.quiz.length > 0 && <a href="#sheet-quiz" class="sheet-jump">최근 퀴즈 정답<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg></a>}
+  </header>
+  {
+    sheet.groups.map((g) => (
+      <section class="sheet-ticket" data-tone={g.tone} aria-label={g.name}>
+        {g.items.map((it, i) => (
+          <div class:list={['sheet-item', i === 0 && 'sheet-lead']} data-end={it.ended ? '' : undefined} data-due={it.deadline || undefined}>
+            {i === 0 && <p class="sheet-kind">{g.name}{it.due && <span>{it.due}</span>}</p>}
+            <div class="sheet-name"><a href={it.ended ? undefined : it.href} target="_blank" data-label="정리 티켓">{it.name}</a>{it.people && <b>{it.people}</b>}</div>
+            {i === 0 && it.extra && <p class="sheet-extra">{it.extra}</p>}
+            <p class="sheet-how">
+              {it.answer ? <>정답 <button type="button" data-one data-label="정답 복사" aria-label={`${it.answer} 복사`}>{it.answer}<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-copy" /></svg></button></> : <span>{it.how}</span>}
+              <i>{it.org}</i>
+            </p>
+            {i > 0 && it.due && <span class="sheet-due">{it.due}</span>}
+            {i === 0 && <div class="sheet-art" aria-hidden="true" set:html={g.art} />}
+            <span class="article-end sheet-over"><i>종료</i></span>
+            <button type="button" class="article-end article-did" data-done-for={it.id} data-short aria-pressed="false" aria-label={`완료 되돌리기: ${it.name}`}><i>완료</i></button>
+            <button type="button" class="sheet-save" data-save-for={it.id} data-short aria-pressed="false" aria-label={`찜: ${it.name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-heart" /></svg></button>
+          </div>
+        ))}
+      </section>
+    ))
+  }
+  {
+    sheet.quiz.length > 0 && (
+      <section id="sheet-quiz" class="sheet-quiz" aria-labelledby="sheet-quiz-heading">
+        <h2 id="sheet-quiz-heading">최근 퀴즈 정답 <time datetime={sheet.quizDate}>{formatMonthDay(sheet.quizDate)}</time></h2>
+        <ul>
+          {sheet.quiz.map((q) => (
+            <li>
+              <svg viewBox="0 0 120 120" aria-hidden="true"><use href={`#s-${q.app}`} /></svg>
+              <div>
+                <a href={q.href} data-label="정리 글에서 퀴즈로"><b>{q.label}</b> {q.name}</a>
+                <button type="button" data-one data-label="정답 복사" aria-label={`${q.answer} 복사`}>{q.answer}<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#s-copy" /></svg></button>
+              </div>
+            </li>
+          ))}
+        </ul>
+        <a href="#top" class="sheet-top">맨 위로<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-6 6 6-6 6 6" /></svg></a>
+      </section>
+    )
+  }
+  <script is:inline>
+    // 그리기 전에: 완료한 것과 (자정이 지나) 마감된 것은 도장을 찍고 링크를 뗀다. 그 뒤의 완료·찜은 scripts/cards.ts
+    (function () {
+      var box = document.currentScript.parentElement, done = [];
+      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+      try { done = (JSON.parse(localStorage.getItem('modumoa:done:v1')) || []).map(Number); } catch (e) {}
+      box.querySelectorAll('.sheet-item').forEach(function (li) {
+        var a = li.querySelector('a');
+        if (li.dataset.due < today) { li.dataset.end = ''; a.removeAttribute('href'); }
+        if (done.indexOf(Number(li.querySelector('.article-did').dataset.doneFor)) < 0) return;
+        li.dataset.did = '';
+        if (a.hasAttribute('href')) { a.dataset.to = a.getAttribute('href'); a.removeAttribute('href'); }
+      });
+      if (box.dataset.day === today) return;
+      var day = box.querySelector('[data-sheet-day]'), end = box.querySelector('[data-sheet-today]');
+      day.textContent = day.dataset.date;
+      if (end) end.remove();
+    })();
+  </script>
+  <script>
+    import '../scripts/quiz-copy';
+  </script>
+</section>
