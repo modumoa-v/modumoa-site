@@ -90,7 +90,7 @@
   .article-page .article-rank::before { top: -6px; }
   .article-page .article-rank::after { bottom: -6px; }
   /* 없어진 이벤트: 줄은 흐리게, 찜·완료 자리에 「종료」 도장 */
-  .article-rank[data-end] > :not(.article-end) { opacity: 0.5; }
+  .article-rank:is([data-end], [data-did]) > :not(.article-end) { opacity: 0.5; }
   .article-end { position: absolute; inset: 3px 0 3px auto; display: grid; place-items: center; width: var(--stub); }
   .article-end::before { content: ''; position: absolute; inset: 7px auto 7px 0; border-left: 1.5px dashed var(--color-slate-300); }
   .article-end i { width: 44px; height: 27px; font-size: 14.5px; }

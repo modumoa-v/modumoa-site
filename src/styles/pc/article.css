@@ -102,9 +102,10 @@
   /* 줄 전체를 눌러도 이벤트로 간다. 찜 단추만 그 위에 있다 */
   .article-main .article-rank > a::after { content: ''; position: absolute; z-index: 1; inset: 0; }
   /* 없어진 이벤트: 줄은 흐리게, 찜 자리에 「종료」 도장 */
-  .article-main .article-rank[data-end]::before, .article-rank[data-end] > :not(.article-end) { opacity: 0.5; }
+  .article-main .article-rank:is([data-end], [data-did])::before, .article-rank:is([data-end], [data-did]) > :not(.article-end) { opacity: 0.5; }
   .article-end { grid-area: save; justify-self: center; }
   .article-end i { width: 46px; height: 28px; font-size: 15px; }
+  .article-did { position: relative; z-index: 2; display: grid; place-items: center; width: 46px; height: 44px; }
   .article-main .article-rank:hover > a[href] { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .article-main .article-rank > a:focus-visible { outline: none; }
   .article-main .article-rank > a:focus-visible::after { outline: 2px solid var(--brand); outline-offset: -2px; border-radius: 8px; }
@@ -187,6 +188,17 @@
   /* 안내 칸: 제목과 같은 높이에서 시작한다. 칸 안에 스크롤을 만들지 않고, 칸 전체가 따라온다 (아래 950px 이상) */
   .article-aside { display: block; margin-top: 52px; padding-top: 6px; }
   .article-aside > * + * { margin-top: 27px; }
+  /* 퀴즈 정답 네 줄: 앱의 퀴즈 이름 / 정답. 높이가 정해져 있어 글자가 바뀌어도 움직이지 않는다 */
+  .article-answers li { border-bottom: var(--line); }
+  .article-answers li > a { display: grid; align-content: center; height: 62px; }
+  .article-answers a > span { display: flex; gap: 8px; color: var(--color-slate-500); font-size: 13.5px; line-height: 20px; }
+  .article-answers a > span > span, .article-answers b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .article-answers i { display: none; flex: none; margin-left: auto; font-style: normal; }
+  .article-answers [data-old] i { display: inline; }
+  .article-answers b { font-size: 16px; font-weight: 700; line-height: 23px; letter-spacing: -0.03em; }
+  .article-answers li > a:hover b { color: var(--brand); }
+  .article-answers [data-wait] > a { visibility: hidden; }
+  .article-answers > .article-link { margin-top: 14px; }
   .article-side-head { padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); font-size: 19px; font-weight: 800; line-height: 1.4; letter-spacing: -0.04em; }
   .article-toc ol { padding: 9px 0; }
   .article-toc a { display: flex; align-items: center; gap: 10px; min-height: 38px; padding-block: 6px; font-size: 15px; font-weight: 600; }
@@ -259,7 +271,7 @@
   .article-toc ol { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 0; }
   .article-toc a { min-height: 0; padding: 0; font-size: 14px; }
   .article-toc a::after { display: none; }
-  .article-aside > :is(.article-others, .article-short) { order: 1; margin-top: 38px; }
+  .article-aside > :is(.article-others, .article-short, .article-answers) { order: 1; margin-top: 38px; }
   .article-others ul, .article-short { display: grid; grid-template-columns: 1fr 1fr; column-gap: 28px; }
   .article-others ul:has(> li:nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

@@ -122,6 +122,18 @@ export function quizName(app: { label: string; main: string }, slots: QuizSlot[]
 export const basisText = (date: string, today: string) =>
   date === today ? '' : `${monthDay(date)} 정답입니다. 오늘 것은 아직 없습니다.`;
 
+/** 이름이나 메모에 적힌 나온 시각 (「오전 10시 공개」 「오후 회차」 「13:00」). 없으면 0 */
+const hourOf = (q: QuizSlot): number => {
+  const [, half, h] = /(오전|오후)?\s*(\d{1,2})(?:시|:\d{2})/.exec(`${q.name} ${q.note ?? ''}`) ?? [];
+  if (h) return Number(h) + (half === '오후' && Number(h) < 12 ? 12 : 0);
+  return /오후/.test(`${q.name} ${q.note ?? ''}`) ? 12 : 0;
+};
+/** 한 앱의 오늘 정답 가운데 가장 늦게 나온 것. 시각이 같거나 없으면 앞의 것 */
+export const newestOf = <T extends QuizSlot>(slots: T[]): T[] => {
+  const now = todayOnly(slots.filter((q) => q.answer.trim()));
+  return now.length ? [now.reduce((a, b) => (hourOf(b) > hourOf(a) ? b : a))] : [];
+};
+
 /** 「오늘의 정리」의 퀴즈 줄: 앱마다 하나씩, 모자라면 이어서. 누르면 그 앱의 퀴즈 화면으로 간다 (앱별 화면이 없는 퀴즈는 전체 화면) */
 export function entryRows(slots: QuizSlot[], n: number): { name: string; href: string; answer: string }[] {
   const now = todayOnly(slots.filter((q) => q.answer.trim()));

@@ -44,6 +44,22 @@ export function syncMarks(root: ParentNode = document): void {
     const label = btn.querySelector<HTMLElement>('[data-label]');
     if (label) btn.dataset.track = btn.hasAttribute('data-short') ? '완료' : on ? '참여 완료' : '완료 표시'; // 통계에만 쓰는 이름. 화면의 글자는 언제나 「완료」
   });
+  // 정리 글의 줄: 완료하면 도장이 찍히고 링크가 빠진다 (ArticleBody.astro)
+  root.querySelectorAll<HTMLElement>('.article-did').forEach((btn) => {
+    const li = btn.closest<HTMLElement>('.article-rank');
+    const a = li?.querySelector<HTMLAnchorElement>(':scope > a');
+    if (!li || !a) return;
+    const on = done.has(Number(btn.dataset.doneFor));
+    li.toggleAttribute('data-did', on);
+    const to = a.getAttribute('href');
+    if (on && to) {
+      a.dataset.to = to;
+      a.removeAttribute('href');
+    } else if (!on && a.dataset.to) {
+      a.setAttribute('href', a.dataset.to);
+      delete a.dataset.to;
+    }
+  });
   root.querySelectorAll<HTMLElement>('[data-save-for]').forEach((btn) => {
     const on = saved.has(Number(btn.dataset.saveFor));
     btn.setAttribute('aria-pressed', String(on));

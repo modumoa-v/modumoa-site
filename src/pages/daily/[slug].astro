@@ -7,12 +7,12 @@ import GuideThree from '../../components/GuideThree.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import DealRow from '../../components/DealRow.astro';
 import AdSlot from '../../components/AdSlot.astro';
+import QuizSide from '../../components/QuizSide.astro';
 import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import Faq from '../../components/Faq.astro';
 import { BUILD_DATE, byId, formatDateLong, formatMonthDay, isClosed, parseHint, type EventItem } from '../../lib/events';
-import { dailyPosts, dailyTime, dailyLabel, dailyListTitle, dailyShortTitle, latestApptech, type DailyPost } from '../../lib/content';
-import { entryRows } from '../../lib/apptech';
+import { dailyPosts, dailyTime, dailyLabel, dailyListTitle, dailyShortTitle, type DailyPost } from '../../lib/content';
 import { missingInfo } from '../../lib/participation.mjs';
 import { SITE } from '../../lib/site';
 import '../../styles/pc/article.css';
@@ -90,11 +90,6 @@ const recent = await dailyPosts();
 const rest = recent.filter((p) => p.id !== post.id);
 const sameDay = rest.filter((p) => p.data.date === recent[0].data.date);
 const others = sameDay.length ? sameDay : rest.slice(0, 1);
-// 퀴즈 정답이 없는 글(2차·3차)에는 가장 최근 정답을 앱마다 하나씩 보여 주고 그 앱의 퀴즈로 잇는다
-const quizNow = apptech.length ? null : latestApptech(recent);
-const quizRows = quizNow ? entryRows(quizNow.slots, 4) : [];
-const quizHead = quizNow?.date === date ? '오늘의 퀴즈 정답' : `${quizNow ? formatMonthDay(quizNow.date) : ''} 퀴즈 정답`;
-
 const trail = [
   { name: '홈', path: '/' },
   { name: '오늘의 정리', path: '/daily/' },
@@ -200,23 +195,6 @@ const jsonLd = [
       }
 
       {
-        quizRows.length > 0 && (
-          <section id="app-quiz" class="article-quiz scroll-mt-20 max-sm:hidden" aria-labelledby="app-quiz-heading" data-track-section="daily-quiz">
-            <h2 id="app-quiz-heading">{quizHead}</h2>
-            <a href="/quiz/" class="article-all" data-label="정리 글에서 퀴즈로">퀴즈 모두 보기 →</a>
-            <dl>
-              {quizRows.map((q) => (
-                <div class="article-quiz-go">
-                  <dt><a href={q.href} data-label="정리 글에서 앱 퀴즈로">{q.name}</a></dt>
-                  <dd><span class="inline-flex items-baseline gap-x-2"><span>정답</span><strong>{q.answer}</strong></span></dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )
-      }
-
-      {
         rows.length > 0 && (
           <section class:list={['article-deals mt-8 scroll-mt-20', !fresh.length && 'max-sm:hidden']} aria-labelledby="list-heading">
             <h2 id="list-heading" class="text-lg font-extrabold tracking-tight text-slate-900 sm:text-xl">
@@ -267,10 +245,12 @@ const jsonLd = [
     <ArticleAside
       toc={toc.map((h) => ({ ...h, text: h.text.replace(/ TOP \d+$/, '') }))}
       tocExtra={[
-        ...(apptech.length > 0 || quizRows.length > 0 ? [{ href: '#app-quiz', text: quizRows.length ? quizHead : '오늘의 퀴즈 정답' }] : []),
+        ...(apptech.length > 0 ? [{ href: '#app-quiz', text: '앱테크·오늘의 퀴즈 정답' }] : []),
         ...(rows.length > 0 ? [{ href: '#list-heading', text: `${listLabel} ${rows.length}건` }] : []),
       ]}
-    />
+    >
+      <QuizSide />
+    </ArticleAside>
     </div>
 
 

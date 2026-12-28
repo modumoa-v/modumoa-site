@@ -8,6 +8,7 @@
  * - 칸이 둘뿐인 표 (글 오른쪽에 놓는다)
  * - 칸이 넷 넘는 표: 폰에서 한 줄을 「이름 / 칸 제목 | 내용」으로 쌓도록 칸 제목을 적어 둔다
  * 마감이 지났거나 상세 화면이 없어진 이벤트는 링크와 찜·완료 단추를 빼고 그 자리에 「종료」 도장을 찍는다.
+ * 완료한 이벤트는 그 자리에 「완료」 도장이 찍히고 줄이 눌리지 않는다. 도장을 누르면 완료를 되돌린다.
  * 모양이 다르면 손대지 않으므로 보통 목록으로 보인다.
  */
 import { BUILD_DATE, byId, formatMonthDay, isClosed } from '../lib/events';
@@ -50,6 +51,7 @@ function rankItem(li: string): string {
       ? `<button type="button" class="article-save" data-save-for="${id}" data-short aria-pressed="false" aria-label="찜: ${name}"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark"/></svg></button>` +
         `<span class="article-only-phone"><span class="mark-set">${markButton(`data-save-for="${id}"`, 'save-toggle', 'i-bookmark', '찜')}${markButton(`data-done-for="${id}"`, 'done-toggle', 'i-check', '완료')}</span></span>`
       : '<span class="article-end"><i>종료</i></span>') +
+    `<button type="button" class="article-end article-did" data-done-for="${id}" data-short aria-pressed="false" aria-label="완료 되돌리기: ${name}"><i>완료</i></button>` +
     '</li>'
   );
 }
@@ -110,4 +112,20 @@ const body = dropGone(
 ---
 
 <Fragment set:html={body} />
+{pics.length > 0 && (
+  <script is:inline>
+    // 완료한 줄은 그리기 전에 도장을 찍고 링크를 뗀다 (그 뒤의 바뀜은 scripts/cards.ts). 넓은 화면에서는 이벤트를 새 탭으로 열어 글을 읽던 자리를 지킨다
+    (function () {
+      var done = [];
+      try { done = JSON.parse(localStorage.getItem('modumoa:done:v1')) || []; } catch (e) {}
+      document.querySelectorAll('.article-rank').forEach(function (li) {
+        var a = li.querySelector('a'), b = li.querySelector('.article-did');
+        if (innerWidth >= 1024 && a.hasAttribute('href')) a.target = '_blank';
+        if (!b || done.map(Number).indexOf(Number(b.dataset.doneFor)) < 0) return;
+        li.dataset.did = '';
+        if (a.hasAttribute('href')) { a.dataset.to = a.getAttribute('href'); a.removeAttribute('href'); }
+      });
+    })();
+  </script>
+)}
 {pics.length > 0 && <svg class="hidden" aria-hidden="true" set:html={picSprite(pics)} />}

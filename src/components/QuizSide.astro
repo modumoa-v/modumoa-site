@@ -1,0 +1,68 @@
+---
+/**
+ * 정리 글 오른쪽의 「오늘의 퀴즈 정답」 — 토스·캐시워크·신한·KB 의 가장 최근 정답을 하나씩, 늘 네 줄 (넓은 화면에서만).
+ * 화면을 연 뒤에 오늘 들어온 정답이 있으면 그 줄의 글자만 바꾼다. 줄 높이가 정해져 있어 옆이 움직이지 않는다.
+ * 오늘 것이 아직 없는 앱은 지난 정답에 날짜를 붙인다.
+ */
+import { APPTECH_APPS, entryRows, monthDay, newestOf } from '../lib/apptech';
+import { apptechDays, dailyPosts } from '../lib/content';
+
+const posts = await dailyPosts();
+const rows = APPTECH_APPS.flatMap(({ key }) => {
+  const day = apptechDays(posts, key).find((d) => d.slots.some((q) => q.answer.trim()));
+  const row = day && entryRows(newestOf(day.slots), 1)[0];
+  return row ? [{ ...row, key, date: day.date }] : [];
+});
+---
+
+{rows.length > 0 && (
+  <nav class="article-answers" aria-labelledby="answers-heading" data-track-section="daily-quiz-side">
+    <p id="answers-heading" class="article-side-head">오늘의 퀴즈 정답</p>
+    <ul id="quiz-side">
+      {rows.map((q) => (
+        <li data-app={q.key} data-date={q.date}>
+          <a href={q.href} data-label="정리 글에서 퀴즈 정답"><span><span>{q.name}</span><i>{monthDay(q.date)}</i></span><b>{q.answer}</b></a>
+        </li>
+      ))}
+    </ul>
+    <a href="/quiz/" class="article-link" data-label="정리 글에서 퀴즈로">퀴즈 모두 보기</a>
+  </nav>
+  <script is:inline>
+    // 지난 정답에는 날짜를 붙이고, 오늘 것을 받아 볼 때까지 글자만 감춘다 (떴다가 바뀌지 않게). 늦으면 있는 것을 보인다
+    (function () {
+      var box = document.getElementById('quiz-side');
+      if (!box || innerWidth < 640) return;
+      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+      box.querySelectorAll('li').forEach(function (li) {
+        if (li.dataset.date < today) li.dataset.old = li.dataset.wait = '';
+      });
+      setTimeout(function () { box.querySelectorAll('[data-wait]').forEach(function (li) { delete li.dataset.wait; }); }, 1500);
+    })();
+  </script>
+)}
+
+<script>
+  import { appOf, entryRows, newestOf, todayOnly, uniqueQuiz, type QuizFeed } from '../lib/apptech';
+  import { kstToday } from '../scripts/store';
+  const box = document.getElementById('quiz-side');
+  const show = async () => {
+    if (!box || !matchMedia('(width >= 640px)').matches) return;
+    const res = await fetch('/api/quiz', { headers: { Accept: 'application/json' } });
+    const live = res.ok ? ((await res.json()) as QuizFeed) : null;
+    const at = Date.parse(live?.updated_at ?? '');
+    if (!live || !at || !Array.isArray(live.items)) return;
+    const day = new Date(at + 9 * 3600_000).toISOString().slice(0, 10);
+    if (day !== kstToday().iso) return;
+    const items = todayOnly(uniqueQuiz(live.items.filter((q) => q.answer.trim())));
+    box.querySelectorAll<HTMLElement>('li').forEach((li) => {
+      const row = entryRows(newestOf(items.filter((q) => appOf(q) === li.dataset.app)), 1)[0];
+      const a = li.querySelector('a');
+      if (!row || !a) return;
+      a.querySelector('span span')!.textContent = row.name;
+      a.querySelector('b')!.textContent = row.answer;
+      li.dataset.date = day;
+      delete li.dataset.old;
+    });
+  };
+  show().catch(() => {}).finally(() => box?.querySelectorAll<HTMLElement>('[data-wait]').forEach((li) => delete li.dataset.wait));
+</script>
