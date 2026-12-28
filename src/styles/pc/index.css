@@ -215,6 +215,9 @@
 @media (width >= 1024px) {
   .index-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 48px; margin-top: 26px; }
   .index-pair .index-mine { border-top: 0; }
+  /* 두 칸을 나란히 두므로 줄마다 높이가 같아야 한다. 긴 이름은 한 줄에서 줄인다 */
+  .index-pair .index-item > :is(.index-r, .index-t) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .index-pair .index-item > .index-meta { flex-wrap: nowrap; overflow: hidden; white-space: nowrap; }
 }
 @media (640px <= width < 1024px) {
   .index-pair .index-head { display: none; }
