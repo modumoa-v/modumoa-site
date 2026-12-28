@@ -48,6 +48,8 @@ KST = dt.timezone(dt.timedelta(hours=9))
 
 ROOT = Path(__file__).resolve().parent.parent
 DAILY_DIR = ROOT / "src" / "content" / "daily"
+SEEDS_URL = os.environ.get("QUIZ_SEEDS_URL", "").strip()  # 글 파일이 없는 저장소에서 돌 때만 쓴다
+SEEDS_CACHE: list[list[dict]] = []
 
 # worker/index.js 의 QUIZ_LIMITS · QUIZ_MAX_ITEMS 와 맞춘 값 (넘으면 400 이 온다)
 LIMITS = {"name": 120, "question": 400, "answer": 200, "note": 120}
@@ -246,10 +248,26 @@ def parse_apptech(front: str) -> list[dict]:
     return items
 
 
+def remote_seeds() -> list[dict]:
+    """QUIZ_SEEDS_URL 이 있으면 글 파일 대신 사이트가 내놓는 최근 글의 정답을 읽는다 (한 번만 받아 둔다)."""
+    if not SEEDS_CACHE:
+        status, body = http_request(SEEDS_URL)
+        if status != 200:
+            raise RuntimeError(f"글의 정답을 받지 못함(HTTP {status})")
+        SEEDS_CACHE.append(json.loads(body)["files"])
+    return SEEDS_CACHE[0]
+
+
 def load_seeds(today: str) -> tuple[list[dict], list[str]]:
     """오늘 날짜의 event-roundup*.md 에서 apptech 시드(SEED_PREFIXES 로 시작하는 이름만)를 모은다."""
     seeds: list[dict] = []
     used: list[str] = []
+    if SEEDS_URL:
+        for file in remote_seeds():
+            if file["name"].startswith(f"{today}-event-roundup"):
+                used.append(file["name"])
+                seeds += [it for raw in file["apptech"] if (it := normalize_item(raw)) and it["name"].startswith(SEED_PREFIXES)]
+        return seeds, used
     pattern = f"{today}-event-roundup*.md"
     # 1차 → 2차 → 3차 순서로 읽는다 (이름순이면 「-2.md」 가 「.md」 보다 앞이라 1차의 옛 정답이 2차를 덮는다)
     for path in sorted(DAILY_DIR.glob(pattern), key=lambda p: (len(p.name), p.name)):
