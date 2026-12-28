@@ -1,9 +1,9 @@
-/* 폰의 찜·완료 — 이벤트 카드와 같은 티켓(card.css 의 .ec-* 를 그대로 쓴다), 접어 둔 안내 두 줄 */
+/* 폰의 찜·완료 — 이벤트 카드와 같은 티켓(card.css 의 .ec-* 를 그대로 쓴다), 셋째 탭의 설정 */
 @media (width < 640px) {
   /* 기록을 읽는 동안 바닥글이 올라와 있다가 밀리지 않게 */
   #my-root[data-wait] { min-height: 100dvh; }
 
-  /* 고르는 것은 맨 아래 메뉴 위의 그림 둘이다 (frame.css 의 .phone-dock) */
+  /* 고르는 것은 맨 아래 메뉴 위의 그림 셋이다 (frame.css 의 .phone-dock) */
   .index-seg { display: none; }
   /* 찜과 완료를 옆으로 잇는다: 한 장에 셋~다섯(화면 높이에 맞춘다), 찜의 끝에서 더 넘기면 완료. 둘이 같은 높이를 쓰므로 넘겨도 아래가 움직이지 않는다 (움직임은 pages/my.astro) */
   .index-pair { position: relative; display: flex; align-items: flex-start; margin: 12px -14px 0; overflow: auto hidden; container-type: inline-size; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
@@ -49,15 +49,16 @@
   .index-none > p { margin-top: 13px; }
   .index-none .index-main { display: flex; justify-content: center; min-height: 48px; border-radius: 12px; background: var(--brand); font-size: 16px; }
 
-  /* 접어 둔 안내 */
-  .index-care { margin-top: 20px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
+  /* 설정: 고른 때만 목록 자리에 나온다 (pages/my.astro 의 data-set) */
+  #my-root:not([data-set]) > .index-care, #my-root[data-set] > :not(.index-care) { display: none; }
+  .index-care { margin-top: 12px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
   .index-care > section { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
   .index-care > section + section:not([hidden]) { border-top: 1px solid var(--color-slate-200); }
-  .index-care h2 { display: flex; align-items: center; min-height: 52px; background: var(--down) right -2px center / 20px no-repeat; font-size: 16px; font-weight: 700; letter-spacing: -0.035em; }
-  .index-care h2[data-open] { background-image: var(--up); }
-  .index-care section > p { margin: 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
+  .index-care h2 { padding-top: 15px; font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -0.035em; }
+  .index-care section > p { margin: 3px 0 0; font-size: 15px; line-height: 1.55; text-wrap: pretty; }
   .index-care section > p[aria-live] { padding: 8px 0 14px; font-size: 14px; }
   .index-care :is(textarea, input) { margin-top: 10px; border-color: var(--color-slate-300); border-radius: 10px; background: none; font-size: 16px; }
+  .index-care textarea { touch-action: pan-y pinch-zoom; } /* 글 상자를 옆으로 밀어도 이전 화면으로 나가지 않게 */
   .index-care textarea::placeholder, .index-care input::placeholder { font-family: var(--font-sans); font-size: 15px; }
   .index-care section > div { gap: 8px; margin-top: 10px; }
   .index-care .index-btn { flex: auto; min-height: 44px; padding: 0 12px; border-color: var(--color-slate-300); border-radius: 10px; background: none; font-size: 15px; letter-spacing: -0.035em; }

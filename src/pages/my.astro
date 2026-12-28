@@ -18,6 +18,7 @@ const trail = [
 ];
 /** 기록이 없을 때 보여 줄 이벤트 */
 const picks = homePicks().slice(0, 3).map((p) => p.item);
+const NAMES = { saved: '찜', done: '완료', set: '설정' };
 const TAB = 'index-tab min-h-10 flex-1 rounded-full px-6 text-[15px] font-bold text-slate-600 transition aria-selected:bg-white aria-selected:text-emerald-700 aria-selected:shadow-sm sm:min-w-32';
 const HEAD = 'index-head max-lg:hidden';
 const LIST = 'index-mine divide-y divide-slate-100 rounded-2xl border border-slate-200 bg-white';
@@ -49,6 +50,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
       <div class="index-seg mt-5 flex rounded-full bg-slate-100 p-1 max-sm:mt-0 lg:hidden" role="tablist" aria-label="찜·완료">
         <button type="button" role="tab" id="tab-saved" aria-controls="panel-saved" aria-selected="true" class={TAB}>찜 <span id="n-saved" class="tabular-nums">0</span></button>
         <button type="button" role="tab" id="tab-done" aria-controls="panel-done" aria-selected="false" tabindex="-1" class={TAB}>완료 <span id="n-done" class="tabular-nums">0</span></button>
+        <!-- 폰에만 있는 셋째. 넓은 화면은 설정이 목록 아래에 늘 보인다 -->
+        <button type="button" role="tab" id="tab-set" aria-controls="panel-set" aria-selected="false" tabindex="-1" class="sm:hidden">설정</button>
       </div>
 
       <!-- 넓은 화면은 찜과 완료를 나란히, 태블릿은 탭으로 고른 것만 (data-off), 폰은 옆으로 이어 붙여 넘긴다 (phone/my.css) -->
@@ -243,34 +246,38 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           const dock = () => {
             const box = document.getElementById('my-tabs');
             if (!box) return;
-            box.hidden = root.hasAttribute('data-empty');
             box.style.visibility = root.hasAttribute('data-wait') ? 'hidden' : '';
             for (const b of box.querySelectorAll('[data-tab]')) {
               b.setAttribute('aria-pressed', String(b.dataset.tab === tab));
-              b.querySelector('b').textContent = document.getElementById(`n-${b.dataset.tab}`).textContent;
+              const n = b.querySelector('b');
+              if (n) n.textContent = document.getElementById(`n-${b.dataset.tab}`).textContent;
             }
           };
-          const tabs = ['saved', 'done'].map((k) => document.getElementById(`tab-${k}`));
+          const tabs = ['saved', 'done', 'set'].map((k) => document.getElementById(`tab-${k}`));
           let tab = '';
+          /** 설정을 바로 여는 주소 (#owner 는 운영자용 기록 연동) */
+          const SET = ['#set', '#owner'];
           const open = (k) => {
             tab = k;
             for (const t of tabs) {
               const on = t.id === `tab-${k}`;
               t.setAttribute('aria-selected', String(on));
               t.tabIndex = on ? 0 : -1;
-              document.getElementById(t.getAttribute('aria-controls')).toggleAttribute('data-off', !on);
+              // 설정을 보다가 폭이 넓어져도 보던 목록이 남아 있게, 목록의 켜짐은 그대로 둔다
+              if (k !== 'set' && t.id !== 'tab-set') document.getElementById(t.getAttribute('aria-controls')).toggleAttribute('data-off', !on);
             }
+            root.toggleAttribute('data-set', k === 'set');
             PAGERS.forEach(mind);
             dock();
           };
           // 주소도 맞춰 둔다 — 알림의 「찜·완료 보기」(#done)를 다시 눌러도 그 탭이 열리고, 상세에 다녀와도 보던 쪽이 열리게
-          const address = () => history.replaceState(history.state, '', tab === 'done' ? '#done' : location.pathname + location.search);
+          const address = () => history.replaceState(history.state, '', tab === 'saved' ? location.pathname + location.search : `#${tab}`);
           let wait = 0;
           pair.addEventListener('scroll', () => {
             movedAt = performance.now();
             cancelAnimationFrame(wait);
             wait = requestAnimationFrame(() => {
-              if (!phone.matches) return;
+              if (!phone.matches || tab === 'set') return;
               // 첫 장에서 오른쪽으로 밀면 이전 화면으로 나가 버리므로 막는다 (phone/my.css)
               pair.toggleAttribute('data-first', pair.scrollLeft < 4);
               if (going !== null && Math.abs(going - pair.scrollLeft) < 2) going = null;
@@ -283,10 +290,22 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           pair.addEventListener('touchstart', () => (going = null), { passive: true });
           // 목록이 짧으면 그 아래 빈 곳을 밀게 된다. 어디를 밀어도 한 장씩 넘어가게 한다
           const turn = (by) => {
+            // 완료의 마지막 장 다음은 설정이다. 기록이 없으면 안내와 설정 둘뿐이다
+            const none = root.hasAttribute('data-empty');
+            if (tab === 'set') {
+              if (by > 0) return;
+              open(none ? 'saved' : 'done');
+              address();
+              return none ? undefined : slide(PAGERS[1], (Number(PAGERS[1].list.dataset.paged) || 1) - 1);
+            }
             let i = tab === 'done' ? 1 : 0;
             let at = mind(PAGERS[i]) + by;
             if (at >= (Number(PAGERS[i].list.dataset.paged) || 1)) at = 0, i += 1;
             else if (at < 0) i -= 1, at = PAGERS[i] ? (Number(PAGERS[i].list.dataset.paged) || 1) - 1 : 0;
+            if (none || i > 1) {
+              if (by > 0) open('set'), address();
+              return;
+            }
             if (!PAGERS[i]) return;
             open(i ? 'done' : 'saved');
             address();
@@ -294,31 +313,37 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           };
           const view = document.getElementById('page-scroll');
           let from = null;
+          /** 목록 안에서는 브라우저가 넘긴다. 마지막 장에서 더 밀 때만 받아 설정으로 간다 */
+          let inPair = false;
           view.addEventListener('touchstart', (e) => {
-            from = phone.matches && e.touches.length === 1 && !root.hasAttribute('data-empty') && !e.target.closest('.index-pair, input, textarea') ? e.touches[0] : null;
+            from = phone.matches && e.touches.length === 1 && !e.target.closest('input, textarea') && (!e.target.closest('.index-pair') || pair.scrollLeft > pair.scrollWidth - pair.clientWidth - 2) ? e.touches[0] : null;
+            inPair = Boolean(from && e.target.closest('.index-pair'));
           }, { passive: true });
           view.addEventListener('touchend', (e) => {
             if (!from) return;
             const x = e.changedTouches[0].clientX - from.clientX;
             const y = e.changedTouches[0].clientY - from.clientY;
             from = null;
-            if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 2) turn(x < 0 ? 1 : -1);
+            if (Math.abs(x) > 44 && Math.abs(x) > Math.abs(y) * 2 && (!inPair || x < 0)) turn(x < 0 ? 1 : -1);
           }, { passive: true });
           tabs.forEach((t, i) => {
             t.addEventListener('click', () => {
+              const was = tab;
               open(t.id.slice(4));
               address();
-              if (phone.matches) slide(PAGERS[i], 0, true);
+              if (phone.matches && PAGERS[i]) slide(PAGERS[i], 0, was !== 'set');
             });
             t.addEventListener('keydown', (e) => {
               if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
               const next = tabs[1 - i];
+              if (!next) return;
               open(next.id.slice(4));
               if (phone.matches) slide(PAGERS[1 - i], 0, true);
               next.focus();
             });
           });
           addEventListener('hashchange', () => {
+            if (phone.matches && SET.includes(location.hash)) return open('set');
             if (location.hash !== '#done') return;
             open('done');
             if (phone.matches) slide(PAGERS[1], 0);
@@ -341,7 +366,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             put('n-saved', nSaved);
             put('n-done', done.size);
             // 처음 열 때: 찜한 것이 없고 완료한 것만 있으면 「완료」부터
-            if (!tab) open(location.hash === '#done' || (!nSaved && done.size) ? 'done' : 'saved');
+            if (!tab) open(phone.matches && SET.includes(location.hash) ? 'set' : location.hash === '#done' || (!nSaved && done.size) ? 'done' : 'saved');
             // 완료: 기다릴 발표가 있는 것(발표 빠른 순) → 나머지(최근 마감 순)
             const mineDone = pick(done);
             const wait = mineDone.filter((it) => it.announce && it.announce >= today).sort((a, b) => a.announce.localeCompare(b.announce));
@@ -393,7 +418,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
         })();
       </script>
 
-      <div data-folds class="index-care">
+      <!-- 폰은 셋째 탭 「설정」, 넓은 화면은 목록 아래 (phone/my.css) -->
+      <div id="panel-set" class="index-care">
       <section class="mt-10 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="backup-heading">
         <h2 id="backup-heading" class="index-head text-base font-extrabold text-slate-900"><svg class="index-pic" aria-hidden="true"><use href="#index-devices" /></svg>다른 기기로 옮기기</h2>
         <p class="mt-1 text-sm text-slate-600">백업 코드를 복사해 다른 기기의 이 화면에 붙여 넣으면 기록이 합쳐집니다.</p>
@@ -432,12 +458,12 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
     </div>
   </div>
 
-  <!-- 폰: 맨 아래 메뉴 바로 위에서 찜과 완료를 고른다 (styles/phone/frame.css 의 .phone-dock) -->
-  <div id="my-tabs" slot="dock" class="phone-dock sm:hidden" data-two role="group" aria-label="찜·완료" style="visibility:hidden">
-    {(['saved', 'done'] as const).map((k) => (
-      <button type="button" data-tab={k} data-label={k === 'saved' ? '찜' : '완료'} aria-pressed="false" style={`--mark:${DEAL_ART[k].mark}`}>
+  <!-- 폰: 맨 아래 메뉴 바로 위에서 찜·완료·설정을 고른다 (styles/phone/frame.css 의 .phone-dock) -->
+  <div id="my-tabs" slot="dock" class="phone-dock sm:hidden" data-three role="group" aria-label="찜·완료" style="visibility:hidden">
+    {(['saved', 'done', 'set'] as const).map((k) => (
+      <button type="button" data-tab={k} data-label={NAMES[k]} aria-pressed="false" style={`--mark:${DEAL_ART[k].mark}`}>
         <svg viewBox="0 0 80 80" aria-hidden="true" set:html={DEAL_ART[k].art} />
-        <span>{k === 'saved' ? '찜' : '완료'} <b>0</b></span>
+        <span>{NAMES[k]}{k !== 'set' && <> <b>0</b></>}</span>
       </button>
     ))}
     <script is:inline>
@@ -450,7 +476,6 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
 </BaseLayout>
 
 <script>
-  import '../scripts/fold';
   import { CHANGE_EVENT, DONE_KEY, OWNER_KEY, OWNER_SENT_KEY, SAVED_KEY, readSet, readText, writeSet, writeText } from '../scripts/store';
   import { cachedMine, refreshMine, type Lite } from '../scripts/mine';
   import { OWNER_RE, ownerMark, syncMine } from '../scripts/sync';

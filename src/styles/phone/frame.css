@@ -39,7 +39,7 @@
   .phone-dock[hidden] { display: none; }
   .phone-dock > :disabled > svg { opacity: 0.2; }
   /* 둘뿐이면 반반 */
-  .phone-dock[data-two] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .phone-dock[data-three] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
   .mark-toast { bottom: calc(76px + env(safe-area-inset-bottom)); background: #232320; }
   .mark-toast :is(a, button) { color: #ffab92; }
