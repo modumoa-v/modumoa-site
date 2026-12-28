@@ -23,7 +23,8 @@ const $ = (q: string, root: ParentNode = document) => root.querySelector<HTMLEle
 const TOSS_MORNING = /두근두근.*\(오전\)/;
 function merge(base: { date: string; updatedAt: string; items: QuizSlot[] }, live: QuizFeed): { date: string; items: QuizSlot[] } | null {
   const at = Date.parse(live.updated_at ?? '');
-  const fresh = live.items.filter((q) => q.answer.trim());
+  // 이름 없는 캐시워크와 종료된 문제는 받지 않는다 (scripts/sync_quiz_kv.py 와 같은 규칙)
+  const fresh = live.items.filter((q) => q.answer.trim() && !/^캐시워크\s*(?:돈버는\s*)?퀴즈\s*$/.test(q.name) && !/종료된/.test(`${q.question ?? ''} ${q.note ?? ''}`));
   if (!at || !fresh.length) return null;
   const day = kstDay(live.updated_at!);
   if (day < base.date) return null;

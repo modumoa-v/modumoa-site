@@ -110,7 +110,9 @@ export function groupRows(label: string, rows: QuizRow[]): { label: string; rows
   // 문제 칸에 이름만 다시 적은 것(「모나리자 화장지 퀴즈」)은 보여 주지 않는다
   const bare = (v: string) => v.replace(/퀴즈/g, '').replace(/[^\p{L}\p{N}]/gu, '');
   rows = rows.map((r) => (r.question && bare(r.title).endsWith(bare(r.question)) ? { ...r, question: '' } : r));
-  const head = rows[0]?.title.split(' — ')[0];
+  const head = rows.find((r) => r.title.includes(' — '))?.title.split(' — ')[0];
+  // 상품 이름 없이 「돈버는퀴즈」만 적힌 줄이 하나라도 섞이면 모든 줄에 그 말이 붙으므로 뺀다
+  if (head === '돈버는퀴즈' && rows.some((r) => r.title.startsWith(`${head} — `))) rows = rows.filter((r) => r.title !== head);
   if (!head || !rows.every((r) => r.title.startsWith(`${head} — `))) return { label: `${label} 퀴즈`, rows };
   return { label: head.startsWith(label) ? head : `${label} ${head}`, rows: rows.map((r) => ({ ...r, title: r.title.slice(head.length + 3) })) };
 }
