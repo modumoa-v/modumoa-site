@@ -5,6 +5,8 @@
   .quiz-first > :not(.quiz-apps) { margin-inline: 14px; }
   .quiz-head:has([data-quiz-basis]:not(:empty)) ~ .quiz-first { --fold: calc(100svh - 143px - env(safe-area-inset-bottom)); }
   .quiz-head { margin: 0; }
+  /* 앱 고르는 그림이 화면의 끝이다 — 그 밑의 추천·질문·사이트 소개는 폰에서 보이지 않는다 */
+  .quiz-page .quiz-first ~ *, body:has(.quiz-first) #site-footer { display: none; }
   /* 오늘 것이 아닐 때의 한마디 */
   .quiz-head [data-quiz-basis]:not(:empty) { height: 30px; margin-inline: -14px; padding: 9px 16px 0; background: var(--paper); color: var(--color-slate-600); font-size: 14px; line-height: 20px; white-space: nowrap; }
   :is([data-quiz-group='toss'], [data-app='toss']) { --mark: #aaccfa; }
@@ -111,7 +113,6 @@
 
   /* 지난 정답: 제목 한 줄로 접어 두고, 펼치면 날짜마다 한 줄이다 */
   .quiz-past { margin-top: 14px; }
-  .quiz-first + .quiz-picks { margin-top: 14px; }
   .quiz-past > h2 { position: relative; display: flex; align-items: center; min-height: 44px; margin: 0; padding: 0 4px; font-size: 18px; font-weight: 800; letter-spacing: -0.04em; }
   .quiz-past [data-past-toggle] { position: absolute; inset: 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 4px; color: var(--color-slate-500); }
   .quiz-past [data-past-toggle] > svg { width: 20px; height: 20px; }

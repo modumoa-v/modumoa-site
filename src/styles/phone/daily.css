@@ -1,6 +1,8 @@
 /* 폰의 「오늘의 정리」 — 티켓 셋을 옆으로 넘기고, 고르는 그림 셋은 아래 메뉴 바로 위에 있다. PC 의 세 칸과 같은 그림·이름·색 */
 @media (width < 640px) {
   .page-content:has(> .daily-phone) { padding-inline: 0; }
+  /* 고르는 그림이 화면의 끝이다 (퀴즈와 같다) */
+  body:has(.daily-phone) #site-footer { display: none; }
   /* 로고 줄(53)과 아래 메뉴(60)를 뺀 첫 화면을 꽉 채운다 */
   .daily-phone { --picks: clamp(104px, 20.5svh, 174px); display: grid; grid-template-rows: minmax(322px, 1fr) var(--picks); min-height: calc(100svh - 113px - env(safe-area-inset-bottom)); background: var(--paper); color: var(--color-slate-900); letter-spacing: -0.035em; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
   [data-kind='picks'] { --mark: #ffdb70; }
