@@ -27,10 +27,10 @@ export function shortReward(reward: string, max = 24): string {
 }
 
 /**
- * 추천 세 갈래 — 쉬운 것(간단·쉬움)만, 갈래마다 좋은 것부터.
- *   많이 뽑아요  쌓인 것 전체에서 많이 뽑는 것
- *   오늘 끝나요  오늘 마감 가운데 간단한 것 먼저, 그다음 많이 뽑는 것. 자정이 지나면 내일 것이 이 자리에 온다 (말은 PicksShuffle.astro 가 고친다)
- *   새로 왔어요  오늘 올라온 것 가운데 많이 뽑는 것. 모자라면 그 전날 것
+ * 추천 세 갈래 — 쉬운 것(간단·쉬움)만. 어느 갈래든 간단한 것 먼저, 그다음 많이 뽑는 것.
+ *   많이 뽑아요  쌓인 것 전체에서
+ *   오늘 끝나요  오늘 마감 가운데. 자정이 지나면 내일 것이 이 자리에 온다 (말은 PicksShuffle.astro 가 고친다)
+ *   새로 왔어요  오늘 올라온 것 가운데. 모자라면 그 전날 것
  * 한 번씩 돌아가며 고르고, 한 이벤트는 한 번만 나온다. 뒤의 것은 완료한 것 대신 채운다.
  * 그 지역에서만 쓰는 상품권과 어떤 사람 전용인 것은 넣지 않는다. 누구나 바로 쓰는 경품(커피·네이버페이·상품권·간식)이 아니면 인원을 2할로, 좁은 칸에서 두 줄을 넘는 이름은 9할로 친다.
  * 같은 주최사는 한 갈래에 한 번만.
@@ -47,13 +47,14 @@ export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
   const score = (it: EventItem) => people(it) * (usable(it) ? 1 : 0.2) * (fits(it) ? 1 : 0.9);
   const many = (a: EventItem, b: EventItem) => score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
   const simple = (it: EventItem) => Number(it.tags.includes('간단'));
+  const good = (a: EventItem, b: EventItem) => simple(b) - simple(a) || many(a, b);
   const day = (it: EventItem) => addedDate(it) ?? '';
   const later = (a: string, b: string) => (a < b ? 1 : a > b ? -1 : 0);
-  const ending = [0, 1, 2].flatMap((n) => pool.filter((it) => it.deadline === addDaysISO(BUILD_DATE, n)).sort((a, b) => simple(b) - simple(a) || many(a, b)));
+  const ending = [0, 1, 2].flatMap((n) => pool.filter((it) => it.deadline === addDaysISO(BUILD_DATE, n)).sort(good));
   const kinds: [string, EventItem[]][] = [
-    ['많이 뽑아요', [...pool].sort(many)],
+    ['많이 뽑아요', [...pool].sort(good)],
     ['끝나요', ending],
-    ['새로 왔어요', [...pool].sort((a, b) => later(day(a), day(b)) || many(a, b))],
+    ['새로 왔어요', [...pool].sort((a, b) => later(day(a), day(b)) || good(a, b))],
   ];
   const out: Pick[] = [];
   for (let i = 0; i < rounds; i++) {
@@ -70,7 +71,7 @@ export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
       out.push({ item: it, label: kind === '끝나요' ? `${['오늘', '내일', '모레'][left]} 끝나요` : kind });
     }
   }
-  // 고른 것은 적힌 인원이 많은 순서로 보인다 (인원이 안 적힌 것은 뒤). 전날 올라온 것은 오늘 것 뒤에 그대로 둔다
+  // 고른 것은 간단한 것부터, 적힌 인원이 많은 순서로 보인다 (인원이 안 적힌 것은 뒤). 전날 올라온 것은 오늘 것 뒤에 그대로 둔다
   const shown = (it: EventItem) => {
     const part = splitReward(shortReward(it.reward));
     return phoneName(part.name).endsWith(' 등') ? 0 : Number(part.people.replace(/\D/g, ''));
@@ -78,7 +79,7 @@ export function pickBest(rounds: number, skip: EventItem[] = []): Pick[] {
   const group = (p: Pick) => p.label + (p.label === '새로 왔어요' ? day(p.item) : '');
   const sorted = new Map<string, Pick[]>();
   for (const p of out) sorted.set(group(p), [...(sorted.get(group(p)) ?? []), p]);
-  for (const list of sorted.values()) list.sort((a, b) => shown(b.item) - shown(a.item));
+  for (const list of sorted.values()) list.sort((a, b) => simple(b.item) - simple(a.item) || shown(b.item) - shown(a.item));
   return out.map((p) => sorted.get(group(p))!.shift()!);
 }
 
