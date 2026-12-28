@@ -118,6 +118,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${kind === 'save' ? 'bookmark' : 'check'}"></use></svg><span data-label>${kind === 'save' ? '찜' : '완료'}</span>`;
             return b;
           };
+          /** 마감이 지났거나 목록에서 내려간 것 */
+          const ended = (it) => !!it.gone || it.deadline < today;
           /** 폰 티켓의 글과 그림 (이벤트 카드와 같은 모양 — styles/phone/my.css). 완료 목록은 마감 대신 발표일을 적는다 */
           const ticket = (it, d, inDone) => {
             const n = inDone && it.announce ? days(it.announce) : null;
@@ -144,7 +146,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           };
           const row = (it, isSaved, isDone, inDone) => {
             const d = days(it.deadline);
-            const li = el('li', `index-item group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-slate-50${!isDone && d < 0 ? ' opacity-60' : ''}`);
+            const over = !isDone && !inDone && ended(it);
+            const li = el('li', `index-item group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-slate-50${over ? ' my-over' : ''}`);
             const meta = el('p', 'index-meta col-span-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 sm:col-span-1');
             // 제목에 이미 나온 주최사는 PC 에서 되풀이하지 않는다
             meta.append(el('span', `font-semibold text-slate-600${it.org && it.title?.startsWith(it.org) ? ' index-dup' : ''}`, it.org || '주최사 미상'));
@@ -158,8 +161,11 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             if (!it.gone) a.href = `/deal/${it.id}/`;
             const marks = el('span', 'mark-set col-start-2 max-sm:mt-1.5 sm:row-span-3 sm:row-start-1');
             marks.append(mark(it.id, 'save', isSaved), mark(it.id, 'done', isDone));
+            // 끝난 찜은 할 수 있는 일이 없으니 단추 자리에 정리 글과 같은 「종료」 도장을 찍는다
+            const stamp = el('span', 'article-end col-start-2 text-[15px] sm:row-span-3 sm:row-start-1');
+            stamp.append(el('i', '', '종료'));
             li.classList.toggle('my-done', isDone && !inDone);
-            li.append(meta, a, el('p', 'index-r col-start-1 mt-0.5 text-[13px] text-emerald-800 max-sm:mt-1.5', it.reward || ''), marks, ...ticket(it, d, inDone));
+            li.append(meta, a, el('p', 'index-r col-start-1 mt-0.5 text-[13px] text-emerald-800 max-sm:mt-1.5', it.reward || ''), over ? stamp : marks, ...ticket(it, d, inDone));
             return li;
           };
           // 많으면 폰은 화면 높이에 맞춰 셋~다섯, 넓은 화면은 다섯 줄씩 옆으로 넘긴다 (모양은 phone/my.css · pc/index.css 의 data-paged). 넘침을 넘기는 일은 브라우저의 가로 스크롤이 맡는다
@@ -357,12 +363,12 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             const done = ids('modumoa:done:v1');
             const saved = ids('modumoa:saved:v1');
             const pick = (set) => (list || []).filter((it) => set.has(it.id));
-            // 찜: 아직 참여할 것만, 마감 빠른 순. 완료한 것과 끝난 것은 빼되, 보는 동안 누른 것은 다음에 열 때 빠진다 (끝난 찜의 기록은 scripts/mine.ts 가 푼다)
-            const rank = (it) => (done.has(it.id) ? 1 : 0);
-            const mine = pick(saved).filter((it) => shown.has(it.id) || (!rank(it) && !it.gone && it.deadline >= today)).sort((a, b) => rank(a) - rank(b) || a.deadline.localeCompare(b.deadline));
+            // 찜: 참여할 수 있는 것을 마감 빠른 순으로, 못 하고 끝난 것은 그 뒤에 도장을 찍어 최근 것부터 (이레가 지나면 scripts/mine.ts 가 푼다). 완료한 것은 빼되, 보는 동안 누른 것은 다음에 열 때 빠진다
+            const rank = (it) => (done.has(it.id) ? 1 : ended(it) ? 2 : 0);
+            const mine = pick(saved).filter((it) => shown.has(it.id) || !done.has(it.id)).sort((a, b) => rank(a) - rank(b) || (rank(a) === 2 ? -1 : 1) * a.deadline.localeCompare(b.deadline));
             shown = new Set(mine.map((it) => it.id));
             const nSaved = list ? mine.filter((it) => !rank(it)).length : [...saved].filter((id) => !done.has(id)).length;
-            root.toggleAttribute('data-empty', !nSaved && !done.size);
+            root.toggleAttribute('data-empty', !(list ? mine.length : nSaved) && !done.size);
             put('n-saved', nSaved);
             put('n-done', done.size);
             // 처음 열 때: 폰은 늘 「찜」부터. PC 는 찜한 것이 없고 완료한 것만 있으면 「완료」부터

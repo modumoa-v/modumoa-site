@@ -147,6 +147,10 @@
   .index-item > .index-r { grid-area: r; margin: 0; color: var(--color-slate-900); font-size: 17px; font-weight: 800; line-height: 1.4; letter-spacing: -0.035em; }
   .index-item > .index-t { grid-area: t; margin: 3px 0 0; color: var(--color-slate-600); font-size: 14.5px; font-weight: 500; line-height: 1.45; }
   .index-item > .mark-set { grid-area: set; }
+  .index-item.my-over > :not(.article-end) { opacity: 0.5; }
+  .index-item.my-over > .index-r { text-decoration: line-through; }
+  .index-item > .article-end { grid-area: set; justify-self: end; margin-right: 12px; }
+  .index-item > .article-end i { width: 46px; height: 28px; }
   .index-item:has(> .index-r:empty) > .index-t { margin: 0; color: var(--color-slate-900); font-size: 17px; font-weight: 700; }
   .index-item:hover > .index-r { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .index-item > .index-meta { grid-area: m; gap: 0 10px; margin-top: 5px; color: var(--color-slate-500); font-size: 13.5px; line-height: 1.45; }

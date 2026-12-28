@@ -27,7 +27,11 @@
   .index-item > .ec-org { grid-area: org; line-height: 20px; }
   .index-item > .my-past { color: var(--color-slate-500); }
   .index-item.my-done > :not(.mark-set) { opacity: 0.55; }
-  .index-item.my-done > .ec-s { text-decoration: line-through; text-decoration-color: var(--color-slate-400); }
+  .index-item.my-over > :not(.article-end) { opacity: 0.5; }
+  .index-item > .article-end { position: absolute; inset: 3px 0 3px auto; display: grid; place-items: center; width: var(--stub); }
+  .index-item > .article-end::before { content: ''; position: absolute; inset: 7px auto 7px 0; border-left: 1.5px dashed var(--color-slate-300); }
+  .index-item > .article-end i { width: 44px; height: 27px; font-size: 14.5px; }
+  .index-item:is(.my-done, .my-over) > .ec-s { text-decoration: line-through; text-decoration-color: var(--color-slate-400); }
 
   /* 오른쪽 조각 (card.css 와 같다) */
   .index-item > .mark-set { position: absolute; inset: 3px 0 3px auto; flex-direction: column; gap: 0; width: var(--stub); margin: 0; }

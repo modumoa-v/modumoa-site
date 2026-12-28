@@ -47,6 +47,8 @@ export function cachedMine(): Lite[] | null {
   return [...mine].every((id) => known.has(id)) ? c.items : null;
 }
 
+/** 참여하지 못하고 끝난 찜은 이레 동안 「종료」 도장을 찍어 보여 준 뒤 푼다. 이 날보다 먼저 끝난 것이 풀 것 */
+const keepFrom = () => new Date(Date.parse(kstToday().iso) - 7 * 864e5).toISOString().slice(0, 10);
 /** 저장해 둔 내용으로 보아 끝난 찜: 마감이 지났거나 목록에서 내려갔는데 참여하지 못한 것 */
 function overSaved(): Set<number> {
   const today = kstToday().iso;
@@ -61,18 +63,18 @@ export function openSaved(): Set<number> {
   return saved;
 }
 /**
- * 끝났는데 참여하지 못한 찜을 푼다. 완료한 것은 그대로 둔다.
+ * 참여하지 못하고 끝난 지 이레가 지난 찜을 푼다. 완료한 것은 그대로 둔다.
  * 마감이 늘어난 것까지 풀지 않도록 방금 받은 목록으로만 정한다. 목록보다 새 이벤트(번호가 더 큰 것)는 건드리지 않는다.
  */
 function dropOver(all: Lite[]): void {
-  const today = kstToday().iso;
+  const from = keepFrom();
   const done = readSet(DONE_KEY);
   const saved = readSet(SAVED_KEY);
-  const now = new Map(all.map((it) => [it.id, it]));
+  const now = new Map([...(readCache()?.items ?? []), ...all].map((it) => [it.id, it]));
   const newest = all.reduce((n, it) => Math.max(n, it.id), 0);
   const left = [...saved].filter((id) => {
     const it = now.get(id);
-    return done.has(id) || (it ? it.deadline >= today : id > newest);
+    return done.has(id) || (it ? it.deadline >= from : id > newest);
   });
   if (left.length !== saved.size) writeSet(SAVED_KEY, new Set(left));
 }
@@ -126,6 +128,8 @@ document.addEventListener(CHANGE_EVENT, (e) => {
 // 이 기능이 생기기 전부터 기록이 있던 브라우저이거나 끝난 찜이 있으면 한가할 때 한 번 받아 맞춘다
 window.addEventListener('load', () => {
   window.setTimeout(() => {
-    if (!cachedMine() || overSaved().size) refreshMine().catch(() => {});
+    const from = keepFrom();
+    const done = readSet(DONE_KEY);
+    if (!cachedMine() || (readCache()?.items ?? []).some((it) => it.deadline < from && !done.has(it.id))) refreshMine().catch(() => {});
   }, 1500);
 });
