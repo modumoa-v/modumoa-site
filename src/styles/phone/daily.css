@@ -80,9 +80,9 @@
   .dt-album > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   .dt-album > .dt-front { z-index: 4; pointer-events: none; }
   .dt-album > .dt-seal { top: 71%; left: 31.5%; font-size: 7.6cqw; }
-  .dt-bundle { position: absolute; top: 13%; left: 13.7%; z-index: 1; width: 28%; height: 55%; rotate: -13deg; transform-origin: 50% 90%; }
-  .dt-bundle:nth-child(3) { top: 7%; left: 36%; z-index: 2; rotate: 1deg; }
-  .dt-bundle:nth-child(4) { left: 58.5%; z-index: 3; rotate: 13deg; }
+  .dt-bundle { position: absolute; top: 13%; left: 17.3%; z-index: 1; width: 28%; height: 55%; rotate: -13deg; transform-origin: 50% 90%; }
+  .dt-bundle:nth-child(3) { top: 7%; left: 36.8%; z-index: 2; rotate: 1deg; }
+  .dt-bundle:nth-child(4) { left: 58.4%; z-index: 3; rotate: 13deg; }
   .dt-leaf { position: absolute; left: -5%; width: 100%; height: 69%; overflow: hidden; border-radius: 0 3.6cqw 3.6cqw 0; background: var(--mark); box-shadow: inset 0 0 0 1.7px #22231f; transform-origin: bottom; rotate: -4deg; }
   .dt-leaf:nth-child(2) { top: 23%; left: 4%; background: color-mix(in srgb, var(--mark) 60%, var(--paper)); rotate: 3deg; }
   .dt-leaf:nth-child(3) { top: 46%; left: -1%; rotate: -1deg; }
