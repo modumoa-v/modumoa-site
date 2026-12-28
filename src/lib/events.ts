@@ -372,6 +372,8 @@ const lastRound = Object.keys(import.meta.glob('../content/daily/*-event-roundup
   .map((m) => ({ date: m[1]!, round: Number(m[2] ?? 1) }))
   .sort((a, b) => b.date.localeCompare(a.date) || b.round - a.round)[0];
 const waveFrom = lastRound ? (lastRound.round > 1 ? lastRound.date : addDaysISO(lastRound.date, -1)) : BUILD_DATE;
+/** 지금 차수의 이름표 (예: 2026-12-28-2). 폰 봉투가 새 차수를 알아보는 데 쓴다 */
+export const WAVE = lastRound ? `${lastRound.date}-${lastRound.round}` : BUILD_DATE;
 export const isNewWave = (it: EventItem): boolean => addedDate(it) >= waveFrom;
 
 /** 난이도 4단계 (이벤트마다 하나) */
