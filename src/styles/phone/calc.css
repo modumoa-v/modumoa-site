@@ -170,10 +170,12 @@
   .calc-jump > span:first-child > span + span { display: none; }
   .calc-jump > span:last-child { width: 19px; height: 19px; margin-right: -2px; background: var(--brand); font-size: 0; mask: var(--chev) center / contain; }
 
-  /* 계산기 모음: 가이드와 같은 티켓(lists.css 의 .tk). 높이는 파킹통장·카드의 1~3위와 같다 */
-  .calc-index .index-tools { gap: 10px; margin: 0; }
-  .calc-index .index-tools .index-row { gap: 16px; height: 104px; padding: 0 calc(var(--stub) + 8px) 0 18px; }
-  .calc-index .index-row .index-pic { display: block; flex: none; width: 46px; height: 46px; color: var(--color-slate-900); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  /* 계산기 모음: 가이드와 같은 티켓(lists.css 의 .tk). 넷이 로고 줄과 고르는 그림 사이를 꽉 채우고, 화면은 거기서 끝난다 */
+  .calc-index .index-tools { grid-auto-rows: minmax(0, 1fr); gap: 10px; height: calc(100svh - 139px - env(safe-area-inset-bottom) - var(--dock)); min-height: 360px; margin: 0; }
+  .calc-index { padding-bottom: 0; }
+  body:has(.calc-index) #site-footer { display: none; }
+  .calc-index .index-tools .index-row { gap: 16px; height: 100%; padding: 0 calc(var(--stub) + 8px) 0 18px; }
+  .calc-index .index-row .index-pic { display: block; flex: none; width: clamp(44px, 6.9svh, 58px); height: clamp(44px, 6.9svh, 58px); color: var(--color-slate-900); fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
   .calc-index .index-copy { margin-right: auto; font-size: 17.5px; font-weight: 700; line-height: 1.35; letter-spacing: -0.045em; text-wrap: balance; word-break: keep-all; }
 }
 @media (width < 375px) {

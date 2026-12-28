@@ -48,7 +48,7 @@
   #deal-turn:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; margin-top: -3px; touch-action: pan-y pinch-zoom; }
   #deal-turn > p { min-width: 104px; color: var(--color-slate-900); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-align: center; white-space: nowrap; }
   #deal-turn > button { position: relative; display: grid; place-items: center; width: 48px; height: 36px; color: var(--color-slate-900); }
-  #deal-turn > button::after { content: ''; position: absolute; inset: -4px 0; }
+  #deal-turn > button::after { content: ''; position: absolute; inset: -4px 0 0; }
   #deal-turn > button:disabled { color: var(--color-slate-300); }
   #deal-turn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
   #more-wrap { display: none; }
@@ -77,9 +77,6 @@
   #home-picks .pk-name::before { content: attr(data-name); }
   #home-picks .pk-name { display: grid; align-content: center; min-height: 2.5em; margin-top: 0; color: var(--color-slate-900); font-size: clamp(14px, 3.9vw, 15.5px); font-weight: 700; line-height: 1.25; letter-spacing: -0.045em; text-wrap: balance; }
 
-  /* 놓치기 쉬운 생활 혜택 — 제목만 한 판에 줄로 */
-  .home-guides > div + div { gap: 0; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 3px #23232012; }
-  .home-guides > div + div > a { display: flex; align-items: center; min-height: 52px; padding: 8px 0; border: 0; border-radius: 0; background: none; box-shadow: none; }
-  .home-guides > div + div > a + a { border-top: 1px solid var(--color-slate-200); }
-  .home-guides > div + div > a > span:nth-child(2) { margin: 0; font-size: 16px; font-weight: 700; letter-spacing: -0.04em; }
+  /* 고르는 그림이 화면의 끝이다 (퀴즈·정리와 같다). 금융·가이드·사이트 소개는 다른 메뉴에 있다 */
+  :is(.home-money, .home-guides, .home-faq), body:has(#deal-tabs) #site-footer { display: none; }
 }

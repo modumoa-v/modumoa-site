@@ -1,11 +1,13 @@
 /* 폰 「오늘의 퀴즈 정답」(/quiz/) — 첫 화면을 티켓과 앱 고르는 그림 다섯으로 꽉 채운다. 옆으로 넘기면 다음 장, 끝이면 다음 앱 (scripts/quiz-phone.ts) */
 @media (width < 640px) {
-  .quiz-first:has(> .qp) { height: var(--fold); }
+  .quiz-first:has(> .qp) { --count: clamp(28px, 4.4svh, 38px); height: var(--fold); }
   .quiz-first:has(> .qp) > #app-quiz { display: none; }
   /* 어제 만든 화면에서 새 정답을 기다리는 잠깐: 티켓은 제자리에 두고 글만 비운다 */
   [data-quiz-wait] .quiz-first:has(> .qp) { visibility: visible; }
   [data-quiz-wait] :is(.qp-t, .qp-count) > * { visibility: hidden; }
-  .quiz-first > .qp.qp { flex: 1; min-height: 0; margin: 0; position: relative; background: var(--paper); color: var(--color-slate-900); letter-spacing: -0.045em; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
+  /* 몇째 장인지 적는 줄은 고르는 그림 칸의 윗부분에 겹쳐 둔다 — 티켓이 「오늘의 정리」와 같은 크기가 된다 */
+  .quiz-first:has(> .qp) > .quiz-apps { padding-top: calc(var(--count) - 12px); }
+  .quiz-first > .qp.qp { flex: 1; min-height: 0; margin: 0 0 calc(var(--count) * -1); position: relative; z-index: 6; background: linear-gradient(var(--paper) 0 0) 0 0 / 100% calc(100% - var(--count)) no-repeat; color: var(--color-slate-900); letter-spacing: -0.045em; word-break: keep-all; -webkit-tap-highlight-color: transparent; }
   .qp button { touch-action: manipulation; }
   .qp-t[data-app='toss'] { --mark: #aaccfa; }
   .qp-t[data-app='cashwalk'] { --mark: #ffdb70; }
@@ -20,10 +22,10 @@
   .qp-strip[data-first], .qp-strip[data-first] * { touch-action: pan-right pan-y pinch-zoom; }
   .qp-app { flex: none; display: flex; flex-direction: column; min-width: 100cqw; }
   .qp-strip[data-find] > .qp-app:not([data-app='find']) { display: none; }
-  .qp-grid { --fs: clamp(20px, min(6vw, 3.1svh), 23.5px); --low: 0.62fr; --art: min(22vw, 11svh); flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-columns: calc(100cqw - 2 * var(--side)); gap: clamp(8px, 1.4svh, 12px) var(--gap); padding: clamp(11px, 2svh, 17px) var(--side) 4px; }
+  .qp-grid { --fs: clamp(19px, min(5.7vw, 3.1svh), 22.3px); --low: 0.62fr; --art: min(22vw, 11svh); flex: 1; min-height: 0; display: grid; grid-auto-flow: column; grid-template-rows: repeat(3, minmax(0, 1fr)); grid-auto-columns: calc(100cqw - 2 * var(--side)); gap: clamp(9px, 1.65svh, 14px) var(--gap); padding: clamp(11px, 2svh, 17px) var(--side) clamp(12px, 2.35svh, 20px); }
 
   /* 티켓: 왼쪽에 정답과 문제 이름, 뜯는 쪽에 그림과 「문제 보기」 */
-  .qp-t { --stub: clamp(78px, 25.5vw, 100px); --cut: calc(100% - var(--stub)); --notch: clamp(6px, 2.2vw, 9px); --face: 78%; --tail: 100%; --tilt: 5deg; position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--stub); border-radius: clamp(13px, 4.2vw, 18px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; }
+  .qp-t { --stub: clamp(80px, 28.7vw, 112px); --cut: calc(100% - var(--stub)); --notch: clamp(7px, 2.55vw, 10px); --face: 78%; --tail: 100%; --tilt: 5deg; position: relative; min-width: 0; min-height: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--stub); border-radius: clamp(14px, 4.65vw, 19px); background: linear-gradient(90deg, color-mix(in srgb, var(--mark) var(--face), var(--paper)) var(--cut), color-mix(in srgb, var(--mark) var(--tail), var(--paper)) var(--cut)); mask: radial-gradient(circle at var(--cut) 0, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) top / 100% 51% no-repeat, radial-gradient(circle at var(--cut) 100%, transparent calc(var(--notch) - 0.5px), #000 calc(var(--notch) + 0.5px)) bottom / 100% 51% no-repeat; }
   .qp-t::before { content: ''; position: absolute; top: calc(var(--notch) + 3px); bottom: calc(var(--notch) + 3px); left: var(--cut); width: 1px; background: repeating-linear-gradient(#22231f52 0 4px, transparent 4px 8px); }
   .qp-grid > :is(.qp-t, .qp-none) { scroll-margin-left: var(--side); scroll-snap-stop: always; }
   .qp-grid > :nth-child(3n + 1) { scroll-snap-align: start; }
@@ -69,7 +71,7 @@
   .qp-none > svg { overflow: visible; width: 110px; height: 110px; }
 
   /* 몇째 장인지. 옆으로 넘겨도 제자리에 있고, 한 장뿐인 앱에도 같은 높이를 비워 둔다 */
-  .qp-count { position: sticky; left: 0; flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100cqw; height: clamp(28px, 4.4svh, 38px); color: #55524a; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .qp-count { position: sticky; left: 0; flex: none; display: flex; align-items: center; justify-content: center; gap: 4px; width: 100cqw; height: var(--count); color: #55524a; font-size: 14.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .qp-count > button { display: grid; place-items: center; width: 52px; height: 44px; margin-block: -4px; }
   .qp-count svg { width: 19px; height: 19px; }
   .qp-count [disabled] { opacity: 0.22; }
