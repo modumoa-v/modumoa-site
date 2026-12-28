@@ -237,7 +237,7 @@ export function rankParking(amount: number): ParkingRanked[] {
     .sort((a, b) => b.effective - a.effective || b.max_rate - a.max_rate || a.id.localeCompare(b.id));
 }
 
-/** 금액별 랜딩 페이지 — /parking/amount/<slug>/ */
+/** 파킹통장 화면에서 바로 고르는 금액 */
 export const PARKING_AMOUNTS = [
   { slug: '100', amount: 1000000 },
   { slug: '500', amount: 5000000 },
