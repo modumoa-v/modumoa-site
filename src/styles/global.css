@@ -1120,5 +1120,28 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 }
 /* 글 안의 「종료」 도장 — 완료 도장과 같은 모양, 회색 */
 .article-end i { display: inline-flex; align-items: center; justify-content: center; padding-inline: 0.3em; border: 2px solid var(--color-slate-500); border-radius: 6px; box-shadow: inset 0 0 0 1.5px var(--paper, #fffefa), inset 0 0 0 2.5px var(--color-slate-500); color: var(--color-slate-500); font-style: normal; font-weight: 900; line-height: 1.3; letter-spacing: -0.04em; white-space: nowrap; rotate: -9deg; }
-/* BEST 도장은 폰의 추천순 맨 위 티켓에서만 보인다 (styles/phone/card.css) */
+/* BEST 도장 — 폰은 추천순 맨 위 티켓에만(styles/phone/card.css), PC 는 추천순 맨 위 세 줄에. 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
 .ec-best { display: none; }
+@media (width >= 1024px) {
+  html:not([data-office]) #event-grid[data-ranked] > :nth-child(-n + 3 of .event-card:not([hidden])) .ec-best {
+    position: absolute;
+    top: 7px;
+    left: -5px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 21px;
+    border: 2px solid;
+    border-radius: 3px;
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1.5px var(--paper), inset 0 0 0 2.5px;
+    color: var(--brand);
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    rotate: -9deg;
+    pointer-events: none;
+  }
+}
