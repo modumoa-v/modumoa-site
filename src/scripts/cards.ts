@@ -34,6 +34,9 @@ export function syncMarks(root: ParentNode = document): void {
     if (!btn) return;
     btn.setAttribute('aria-pressed', String(isDone));
   });
+  // BEST 도장은 완료하지 않은 위의 세 줄에 찍힌다(global.css). 줄의 모양만 바뀌면 크롬이 다음 줄을 다시 셈하지 않아 목록의 값도 바꾼다
+  const ranked = document.querySelector<HTMLElement>('#event-grid[data-ranked]');
+  if (ranked) ranked.dataset.ranked = String(done.size);
 
   root.querySelectorAll<HTMLElement>('[data-done-for]').forEach((btn) => {
     const on = done.has(Number(btn.dataset.doneFor));

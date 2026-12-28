@@ -20,6 +20,8 @@ export interface EventItem {
   added?: string;
   /** 선택: 원문에 적힌 대상·횟수 제한. 상세 화면은 limits 만 쓴다 (DATA.md) */
   detail?: { limits?: string[] };
+  /** 선택: 같은 이벤트가 두 번 들어왔을 때 남길 쪽의 id. 목록에서는 빠지고 상세 주소는 그대로 열린다 (event-fixes.json) */
+  same?: number;
 }
 
 interface EventsFile {
@@ -80,8 +82,8 @@ export const CLOSED_KEEP_DAYS = 30;
 /** 마감 후 검색 색인을 유지하는 기간(일). 0 = 마감 다음 날부터 noindex (응모할 수 없는 화면이 검색에 나오지 않게). astro.config.mjs 의 값과 같아야 한다 */
 export const CLOSED_INDEX_DAYS = 0;
 
-/** 진행 중(마감일이 빌드 날짜와 같거나 이후)인 항목만 */
-export const ACTIVE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= BUILD_DATE).sort(
+/** 진행 중(마감일이 빌드 날짜와 같거나 이후)인 항목만. 두 번 들어온 것은 하나만 */
+export const ACTIVE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= BUILD_DATE && !it.same).sort(
   (a, b) => a.deadline.localeCompare(b.deadline) || b.id - a.id
 );
 
@@ -495,13 +497,13 @@ export function easyWinners(it: EventItem): number {
 /**
  * BEST 도장 점수 — 0 이면 후보가 아니다. 클수록 앞.
  * 「간단」만 후보다: 로그인이 없거나 네이버·구글 폼이라 새로 가입할 것이 없고, 서술형·8문항 이상이 아닌 것 (participation.mjs 의 levelOf).
- * 여기에 누구나 쓰는 경품 하나를 100명 이상에게 주고 열흘 안에 마감되는 것. 경품이 여럿이면 1등과 나머지를 헷갈리게 되어 뺀다.
+ * 여기에 누구나 쓰는 경품을 100명 이상에게 주고 두 주 안에 마감되는 것. 후보가 모자라도 이 컷은 내리지 않는다 — 다 완료한 사람에게는 도장이 없는 것이 맞다.
  * 점수는 easyWinners.
  */
 export function topScore(it: EventItem): number {
   const ok =
-    it.tags.includes('간단') && !missingInfo(it) && !bansAutomation(it) && !forSomeOnly(it) && daysBetween(BUILD_DATE, it.deadline) <= 10 &&
-    KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) && (it.reward.match(/\d\s*명/g) ?? []).length === 1 && winnersOf(it) >= 100;
+    it.tags.includes('간단') && !missingInfo(it) && !bansAutomation(it) && !forSomeOnly(it) && daysBetween(BUILD_DATE, it.deadline) <= 14 &&
+    KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) && winnersOf(it) >= 100;
   return ok ? easyWinners(it) : 0;
 }
 /**
