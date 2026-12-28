@@ -82,12 +82,12 @@
   .deal-rows .deal-dday { background: none; color: var(--brand); font-weight: 800; letter-spacing: -0.02em; }
   .deal-rows .deal-dday.bg-slate-200 { color: var(--color-slate-500); }
   .deal-cond { color: var(--color-slate-500); font-size: 15px; font-weight: 500; }
-  /* 참여 방법은 언제나 한 줄: 오른쪽 끝에 다 들어가는 꼬리표만 보이고, 남는 것은 아랫줄로 넘어가 가려진다 (앞의 빈 칸이 첫 꼬리표도 넘어가게 한다) */
+  /* 참여 방법은 언제나 한 줄: 오른쪽 끝에 다 들어가는 태그만 보이고, 남는 것은 아랫줄로 넘어가 가려진다 (앞의 빈 칸이 첫 태그도 넘어가게 한다) */
   .deal-rows .deal-v:has(> .deal-tags) { flex-wrap: nowrap; justify-content: space-between; gap: 12px; }
-  .deal-tags { display: flex; flex: 1 1 0; flex-wrap: wrap; justify-content: flex-end; gap: 20px 5px; min-width: 0; height: 23px; overflow: clip; overflow-clip-margin: 8px; }
-  .deal-tags::before { content: ''; width: 0; height: 23px; margin-right: -5px; }
-  .deal-tags > * { padding: 2px 6px; border-radius: 4px; background: var(--color-slate-100); font-size: 13px; font-weight: 600; line-height: 1.45; letter-spacing: -0.025em; white-space: nowrap; }
-  .deal-tags > a:hover { background: var(--brand-soft); color: var(--brand-ink); }
+  .deal-tags { display: flex; flex: 1 1 0; flex-wrap: wrap; justify-content: flex-end; gap: 20px 12px; min-width: 0; height: 23px; overflow: clip; overflow-clip-margin: 8px; }
+  .deal-tags::before { content: ''; width: 0; height: 23px; margin-right: -12px; }
+  .deal-tags > a { color: var(--color-slate-600); font-size: 14px; font-weight: 600; line-height: 23px; letter-spacing: -0.025em; text-decoration: underline; text-decoration-color: var(--color-slate-300); text-underline-offset: 4px; white-space: nowrap; }
+  .deal-tags > a:hover { color: var(--brand); text-decoration-color: currentColor; }
   .deal-notes { grid-column: 1 / -1; order: 2; margin: 0; padding-top: 6px; color: var(--color-slate-500); font-size: 14px; font-weight: 500; line-height: 1.5; }
   .deal-notes > p { margin: 0; }
 

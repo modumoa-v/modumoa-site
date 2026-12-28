@@ -9,7 +9,7 @@ import Faq from '../../components/Faq.astro';
 import SampleNotice from '../../components/SampleNotice.astro';
 import { ACTIVE_ITEMS, formatDateLong } from '../../lib/events';
 import { guideShort, guidesInOrder, type GuidePost } from '../../lib/content';
-import { HUB_COUNTS, TAG_TO_HUB, hubBySlug, hubHref } from '../../lib/hubs';
+import { TOPICS, topicCount, topicHref } from '../../lib/hubs';
 import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import { SITE } from '../../lib/site';
@@ -59,14 +59,14 @@ const CALC = {
 } as const;
 const calcLink = calc ? CALC[calc] : null;
 
-// 한 종류의 이벤트를 설명하는 글이면 글 끝의 이벤트 목록을 그 모아보기로 잇는다
-const topHub = event_tags.length === 1 ? hubBySlug(TAG_TO_HUB[event_tags[0]] ?? '') : undefined;
+// 한 종류의 이벤트를 설명하는 글이면 글 끝의 이벤트 목록을 그 조건의 첫 화면으로 잇는다
+const topic = event_tags.length === 1 ? TOPICS[event_tags[0]] : undefined;
 
 /** 폰의 글 끝: 이어서 볼 가이드 하나, 본문에 없는 계산기, 이벤트로 가는 한 줄 */
 const lastLinks = [
   ...(calcLink && !post.body?.includes(calcLink.href) ? [{ href: calcLink.href, name: calcLink.label }] : []),
-  ...(topHub && HUB_COUNTS[topHub.slug] > 0
-    ? [{ href: hubHref(topHub.slug), name: `지금 참여할 수 있는 ${topHub.label} 이벤트 ${HUB_COUNTS[topHub.slug]}건` }]
+  ...(topic && topicCount(topic) > 0
+    ? [{ href: topicHref(topic), name: `지금 참여할 수 있는 ${topic.label} 이벤트 ${topicCount(topic)}건` }]
     : events.length > 0
       ? [{ href: '/', name: `지금 참여할 수 있는 이벤트 ${ACTIVE_ITEMS.length.toLocaleString('ko-KR')}건` }]
       : []),

@@ -275,7 +275,8 @@ const PLACES: [tag: string, label: string, written: RegExp][] = [
 export function extraNeeds(it: EventItem): string[] {
   const method = methodOf(it.hint);
   return [
-    ...steps(it).filter((s) => !method.includes(s.split(' ')[0])),
+    // 카카오 채널 추가·이웃 추가가 곧 구독이다
+    ...steps(it).filter((s) => !method.includes(s.split(' ')[0]) && !(s === '구독' && /채널 ?추가|이웃 ?추가|친구 ?추가/.test(method))),
     ...PLACES.filter(([tag, , written]) => it.tags.includes(tag) && !written.test(method)).map(([, label]) => label),
   ];
 }
@@ -420,7 +421,7 @@ export const rewardKeys = (it: EventItem): string[] => keysOf(REWARDS, it);
 /** 카드에 심는 분류 표시 — "lv:간단 pf:insta pf:youtube pf:form rw:gift cat:설문·퀴즈" (홈 필터가 읽는다) */
 export function facetTokens(it: EventItem): string {
   return [
-    // 「무로그인」은 고르는 칩이 없지만 모아보기(/events/no-login/)에서 넘어온 주소가 쓴다
+    // 「무로그인」은 고르는 칩이 없지만 상세의 태그와 옛 모아보기 주소에서 넘어온 것이 쓴다
     ...[...LEVELS, '무로그인'].filter((l) => it.tags.includes(l)).map((l) => `lv:${l}`),
     ...platformKeys(it).map((k) => `pf:${k}`),
     ...platformGroupKeys(it).map((k) => `pf:${k}`),

@@ -20,7 +20,6 @@ const title = `전체 이벤트 ${n}/${page.lastPage}쪽`;
 const description = `${formatMonthDay(BUILD_DATE)} 기준 진행 중인 이벤트 ${page.total.toLocaleString('ko-KR')}건을 마감이 가까운 순서로 정리한 목록입니다. ${page.start + 1}~${page.end + 1}번째 이벤트.`;
 const trail = [
   { name: '홈', path: '/' },
-  { name: '모아보기', path: '/events/' },
   { name: `전체 이벤트 ${n}쪽`, path },
 ];
 const jsonLd = [

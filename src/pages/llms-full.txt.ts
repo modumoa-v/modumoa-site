@@ -2,7 +2,6 @@ import type { APIRoute } from 'astro';
 import { groupApptech, todayOnly } from '../lib/apptech';
 import { dailyPosts, latestApptech } from '../lib/content';
 import { ACTIVE_ITEMS, BUILD_DATE, LEVELS, SORTERS, STATS, addDaysISO, categoryCounts, extraNeeds, formatDateLong, formatUpdatedAt, parseHint, type EventItem } from '../lib/events';
-import { HUBS, HUB_COUNTS, hubHref } from '../lib/hubs';
 import { missingInfo } from '../lib/participation.mjs';
 import { homePicks } from '../lib/picks';
 import { SITE } from '../lib/site';
@@ -53,10 +52,6 @@ export const GET: APIRoute = async ({ site }) => {
     '## 종류별 건수',
     '',
     ...categoryCounts(ACTIVE_ITEMS).map((c) => `- ${c.name}: ${c.count}건`),
-    '',
-    '## 조건별 목록',
-    '',
-    ...HUBS.filter((h) => HUB_COUNTS[h.slug] > 0).map((h) => `- [${h.label}](${url(hubHref(h.slug))}): ${HUB_COUNTS[h.slug]}건`),
     '',
     '## 다른 화면',
     '',

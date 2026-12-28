@@ -8,7 +8,6 @@ import self from './ogCard.ts?raw';
 import { dailyLabel, guideShort, hasOwnOg, type DailyPost, type GuidePost } from './content';
 import { PAGE_ITEMS, byId, isClosed, type EventItem } from './events';
 import { guidePic } from './guidePic';
-import { HUBS } from './hubs';
 import { dealShare } from './ogText';
 import { prizeOf } from './prize';
 
@@ -48,26 +47,6 @@ export const PAGE_CARDS: Record<string, Card> = {
   'calc-leave': { title: '육아휴직 급여 계산기', tag: '계산기', pic: 'calendar', color: PINK },
   'calc-childbirth': { title: '출산·육아 지원금 계산기', tag: '계산기', pic: 'baby', color: MINT },
 };
-
-const HUB_LOOK: Record<string, [string, string]> = {
-  today: ['calendar', YELLOW],
-  'this-week': ['calendar', MINT],
-  'no-login': ['ticket', YELLOW],
-  '10sec': ['phone', PEACH],
-  quiz: ['puzzle', MINT],
-  survey: ['stationery', YELLOW],
-  'high-reward': ['gold', LILAC],
-  naverpay: ['pay', MINT],
-  gifticon: ['coupon', LILAC],
-  instagram: ['camera', PINK],
-  youtube: ['monitor', PEACH],
-  contest: ['medal', SKY],
-  vote: ['sticker', BLUE],
-};
-/** 모아보기 — /og/hub/<slug>.png */
-export const HUB_CARDS: Record<string, Card> = Object.fromEntries(
-  HUBS.map((h) => [h.slug, { title: h.heading, tag: '모아보기', pic: HUB_LOOK[h.slug]?.[0] ?? 'giftset', color: HUB_LOOK[h.slug]?.[1] ?? MINT }]),
-);
 
 /** 경품 종류의 색 — global.css 의 --tint 와 같다. 「기타」의 회색은 카드에서 흐려 보여 번호에 따라 네 색에서 고른다 */
 const TINT: Record<string, string> = { coffee: YELLOW, pay: MINT, voucher: LILAC, food: PEACH, tech: BLUE };
@@ -114,7 +93,6 @@ const picSvg = (name: string): string => {
 const src = (path: string, card: Card): string => `${path}?v=${createHash('md5').update(self + picSvg(card.pic) + JSON.stringify(card)).digest('hex').slice(0, 6)}`;
 
 export const pageOg = (key: string): string => src(`/og/page/${key}.png`, PAGE_CARDS[key]);
-export const hubOg = (slug: string): string => src(`/og/hub/${slug}.png`, HUB_CARDS[slug]);
 export function dealOg(it: EventItem): string {
   const file = isClosed(it) ? `closed-${dealShare(it).pic}` : String(it.id);
   return src(`/og/deal/${file}.png`, DEAL_SRC.get(file)!);

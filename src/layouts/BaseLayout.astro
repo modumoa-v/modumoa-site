@@ -30,7 +30,7 @@ export interface Props {
   /** 상단 메뉴에서 강조할 탭 */
   tab?: TabKey;
   ogType?: 'website' | 'article';
-  /** OG 이미지 경로 (기본: /og/default.png). 나머지는 lib/ogCard.ts 의 pageOg·hubOg·dealOg·guideOg·dailyOg 가 만든다 */
+  /** OG 이미지 경로 (기본: /og/default.png). 나머지는 lib/ogCard.ts 의 pageOg·dealOg·guideOg·dailyOg 가 만든다 */
   ogImage?: string;
   noindex?: boolean;
   /** 구글 검색에서만 뺀다 (네이버·Bing 은 그대로) */
@@ -89,7 +89,6 @@ const PAGE_TYPES: [RegExp, string][] = [
   [/^\/$/, 'home'],
   [/^\/deal\//, 'deal'],
   [/^\/events\/all\//, 'event_list'],
-  [/^\/events\//, 'hub'],
   [/^\/quiz\//, 'quiz'],
   [/^\/daily\/$/, 'daily_index'],
   [/^\/daily\//, 'daily_post'],

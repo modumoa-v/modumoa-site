@@ -14,7 +14,7 @@ import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts, guideShort } from '../lib/content';
 import { homePicks } from '../lib/picks';
 import { PRIZES } from '../lib/prize';
-import { HUB_COUNTS } from '../lib/hubs';
+import { WEEK_COUNT } from '../lib/hubs';
 import { webSite, faqPage, itemList } from '../lib/seo';
 
 /** 첫 화면 HTML 에 담는 카드 수 등 목록 기준값은 src/lib/ui.ts 에 있다 */
@@ -344,8 +344,8 @@ const LEVEL_HELP: Record<string, string> = {
           <button type="button" class={FACET_CHIP} data-common data-facet="st" data-value="today" data-label="오늘 마감" data-active="false" aria-pressed="false" disabled={STATS.today === 0}>
             오늘 마감<span class={COUNT} data-count style={cw(STATS.today)}>{STATS.today}</span>
           </button>
-          <button type="button" class={FACET_CHIP} data-facet="st" data-value="week" data-label="이번 주 마감" data-active="false" aria-pressed="false" disabled={HUB_COUNTS['this-week'] === 0}>
-            이번 주 마감<span class={COUNT} data-count style={cw(HUB_COUNTS['this-week'])}>{HUB_COUNTS['this-week']}</span>
+          <button type="button" class={FACET_CHIP} data-facet="st" data-value="week" data-label="이번 주 마감" data-active="false" aria-pressed="false" disabled={WEEK_COUNT === 0}>
+            이번 주 마감<span class={COUNT} data-count style={cw(WEEK_COUNT)}>{WEEK_COUNT}</span>
           </button>
           <button type="button" class={FACET_CHIP} data-facet="st" data-value="answer" data-label="퀴즈 정답" data-active="false" aria-pressed="false" disabled={STATS.answers === 0} title="퀴즈 정답이 확인된 이벤트">
             퀴즈 정답<span class={COUNT} data-count style={cw(STATS.answers)}>{STATS.answers}</span>

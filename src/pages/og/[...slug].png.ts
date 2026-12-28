@@ -4,19 +4,18 @@ import type { APIRoute, GetStaticPaths } from 'astro';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import { dailyPosts, guidePosts, hasOwnOg } from '../../lib/content';
-import { DEAL_CARDS, HUB_CARDS, PAGE_CARDS, cardArt, cardTree, dailyCard, guideCard, type Card } from '../../lib/ogCard';
+import { DEAL_CARDS, PAGE_CARDS, cardArt, cardTree, dailyCard, guideCard, type Card } from '../../lib/ogCard';
 import { homeArt, homeCard } from '../../lib/ogHome';
 
 /**
  * 공유 미리보기(OG) 그림을 빌드 때 PNG 로 만든다 (1200×630, 이벤트 상세는 800×420). 런타임 코드는 없다. 모양과 내용은 lib/ogCard.ts, 메인만 lib/ogHome.ts.
- *   /og/default.png · /og/page/<화면>.png · /og/hub/<slug>.png · /og/deal/<번호>.png (마감되면 closed-<그림>.png)
+ *   /og/default.png · /og/page/<화면>.png · /og/deal/<번호>.png (마감되면 closed-<그림>.png)
  *   /og/daily/<글>.png (최근 글만) · /og/guides/<글>.png
  */
 export const getStaticPaths: GetStaticPaths = async () => {
   const cards: [string, Card | null][] = [
     ['default', null],
     ...Object.entries(PAGE_CARDS).map(([k, card]): [string, Card] => [`page/${k}`, card]),
-    ...Object.entries(HUB_CARDS).map(([k, card]): [string, Card] => [`hub/${k}`, card]),
     ...(await dailyPosts()).filter(hasOwnOg).map((p): [string, Card] => [`daily/${p.id}`, dailyCard(p)]),
     ...(await guidePosts()).map((g): [string, Card] => [`guides/${g.id}`, guideCard(g)]),
     ...DEAL_CARDS.map(([k, card]): [string, Card] => [`deal/${k}`, card]),

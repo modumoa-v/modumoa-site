@@ -6,7 +6,7 @@
 
 ## 주요 화면
 
-- [이벤트 모아보기](https://modumoai.com/events/): 오늘 마감, 무로그인, 설문, 기프티콘처럼 조건별로 나눈 이벤트 목록
+- [진행 중인 이벤트](https://modumoai.com/): 오늘 마감, 간단 참여, 기프티콘처럼 조건을 골라 보는 이벤트 목록
 - [오늘의 정리](https://modumoai.com/daily/): 그날의 새 이벤트, 마감 임박 이벤트, 퀴즈 정답 요약과 날짜별 글
 - [오늘의 퀴즈 정답](https://modumoai.com/quiz/): 토스, 캐시워크, 신한 쏠, KB 등 앱테크 퀴즈 정답
 - [파킹통장 금리 비교](https://modumoai.com/parking/): 맡길 금액에 맞춘 실효 금리와 세후 이자 순위
