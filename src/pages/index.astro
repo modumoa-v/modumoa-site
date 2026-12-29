@@ -8,7 +8,7 @@ import DoneOut from '../components/DoneOut.astro';
 import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
-import { addDaysISO, addedDate, isNewToday, ACTIVE_ITEMS, EXTRA_ITEMS, FIRST_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz, type EventItem } from '../lib/events';
+import { addDaysISO, addedDate, isNewToday, ACTIVE_ITEMS, EXTRA_ITEMS, FIRST_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, levelLabel, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz, type EventItem } from '../lib/events';
 import { DEAL_ART } from '../lib/dealArt';
 import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts, guideShort } from '../lib/content';
@@ -30,7 +30,7 @@ const PLATFORM_EXTRA = PLATFORM_GROUPS.map((o) => ({ ...o, count: STATS.platform
  * 휴대폰은 phone 이 붙은 세 개만, 숫자 없이 보여 준다 (건수는 목록 도구줄에). phoneOnly 는 PC 에 나오지 않는다.
  */
 const QUICK = [
-  { label: '간단', phoneLabel: '간단참여', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
+  { label: '아주 쉬움', phoneLabel: '아주 쉬움', facet: 'lv', value: '간단', count: STATS.levels['간단'], phone: true, color: 'text-emerald-700' },
   { label: '무로그인', facet: 'lv', value: '무로그인', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('무로그인')).length },
   { label: '오늘 마감', phoneLabel: '오늘마감', facet: 'st', value: 'today', count: STATS.today, phone: true, color: 'text-rose-600' },
   { label: '오늘 신규', facet: 'st', value: 'new', count: STATS.newToday },
@@ -41,7 +41,7 @@ const QUICK = [
 const RECENT_FROM = addDaysISO(BUILD_DATE, -3);
 const isRecent = (it: EventItem) => addedDate(it) >= RECENT_FROM;
 /** 휴대폰 목록 위에 늘 보이는 조건 — PC·폰을 합쳐 가장 많이 누른 것. 보이는 말은 네 글자로 맞춘다 */
-const PHONE_QUICK = ([['간단', '간단 참여', 'easy'], ['오늘 마감', '오늘 마감', 'today'], ['오늘 신규', '오늘 신규', 'fresh']] as const).map(([l, text, art]) => ({ ...QUICK.find((t) => t.label === l)!, text, art }));
+const PHONE_QUICK = ([['아주 쉬움', '아주 쉬움', 'easy'], ['오늘 마감', '오늘 마감', 'today'], ['오늘 신규', '오늘 신규', 'fresh']] as const).map(([l, text, art]) => ({ ...QUICK.find((t) => t.label === l)!, text, art }));
 /** PC 왼쪽 칸의 단추 앞 그림 */
 const QUICK_ICON: Record<string, string> = {
   all: 'M4 6h16M4 12h16M4 18h16',
@@ -81,7 +81,7 @@ const FAQ = [
   },
   {
     q: '난이도 4단계는 어떻게 나뉘나요?',
-    a: '간단은 네이버폼·구글폼이나 로그인이 필요 없는 화면에서 설문·투표·정답을 아는 퀴즈만 하면 끝나는 이벤트입니다. 쉬움은 그 밖의 설문·투표, 답을 직접 찾는 퀴즈, 구독이나 팔로우 하나만 하면 되는 이벤트입니다. 보통은 댓글을 쓰거나 할 일이 두 가지인 이벤트, 회원 가입이 필요한 이벤트이고, 복잡은 할 일이 세 가지 이상이거나 캡처·후기·공모·좌담회처럼 손이 많이 가는 이벤트입니다.',
+    a: '아주 쉬움은 네이버폼·구글폼이나 로그인이 필요 없는 화면에서 설문·투표·정답을 아는 퀴즈만 하면 끝나는 이벤트입니다. 쉬움은 그 밖의 설문·투표, 답을 직접 찾는 퀴즈, 구독이나 팔로우 하나만 하면 되는 이벤트입니다. 보통은 댓글을 쓰거나 할 일이 두 가지인 이벤트, 회원 가입이 필요한 이벤트이고, 복잡은 할 일이 세 가지 이상이거나 캡처·후기·공모·좌담회처럼 손이 많이 가는 이벤트입니다.',
   },
   {
     q: '퀴즈 정답은 믿어도 되나요?',
@@ -369,9 +369,9 @@ const LEVEL_HELP: Record<string, string> = {
           <span class={ROW_LABEL}>난이도</span>
           <button type="button" class={FACET_CHIP} data-common data-facet="lv" data-value="무로그인" data-label="무로그인" data-active="false" aria-pressed="false">무로그인<span class:list={[COUNT, 'max-sm:hidden']} data-count style={cw(NO_LOGIN)}>{NO_LOGIN}</span></button>
           {LEVELS.map((lv) => (
-            <button type="button" class={FACET_CHIP} data-common={lv === '간단' || undefined} data-facet="lv" data-value={lv} data-label={lv} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
+            <button type="button" class={FACET_CHIP} data-common={lv === '간단' || undefined} data-facet="lv" data-value={lv} data-label={levelLabel(lv)} data-active="false" aria-pressed="false" title={LEVEL_HELP[lv]}>
               <span class:list={['h-2 w-2 rounded-full', LEVEL_DOT[lv]]} aria-hidden="true" />
-              {lv}<span class={COUNT} data-count style={cw(STATS.levels[lv])}>{STATS.levels[lv]}</span>
+              {levelLabel(lv)}<span class={COUNT} data-count style={cw(STATS.levels[lv])}>{STATS.levels[lv]}</span>
             </button>
           ))}
         </div>

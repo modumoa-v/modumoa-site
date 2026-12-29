@@ -172,6 +172,8 @@ export function askCount(it) {
 export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(비|금)/.test(String(it.reward ?? ''));
 
 export const LEVELS = /** @type {const} */ (['간단', '쉬움', '보통', '복잡']);
+/** 화면에 적는 난이도 이름. 자료의 태그와 주소(?lv=간단)는 「간단」 그대로 두고, 보이는 말만 「아주 쉬움」으로 적는다 (2026-12-30 사용자 결정) @param {string} t */
+export const levelLabel = (t) => (t === '간단' ? '아주 쉬움' : t);
 /**
  * 난이도 — 2026-12-29 확정 4단계(export_events_json.py 의 assign_level 과 같은 규칙).
  *   간단  무로그인(네이버폼·구글폼·웹) 객관식 설문·투표·정답 아는 퀴즈만 끝 (50문항 미만)

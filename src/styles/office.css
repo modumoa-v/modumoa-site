@@ -99,7 +99,7 @@
   html[data-office] .cp-save[aria-pressed='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
 
   /* ── 이벤트 목록 → 표 (경품 | 이벤트명·주최 | 참여 방법 | 마감 | 찜·완료) ── */
-  html[data-office] .event-card:not([hidden]) { grid-template: 'reward title how when foot' auto / 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; column-gap: 0; align-items: center; min-height: 48px; padding: 3px 0; border-color: var(--color-slate-200); }
+  html[data-office] .event-card:not([hidden]) { grid-template: 'reward title how when foot' auto / var(--c-name, 30%) minmax(0, 1fr) var(--c-how, 150px) var(--c-when, 134px) 104px; column-gap: 0; align-items: center; min-height: 48px; padding: 3px 0; border-color: var(--color-slate-200); }
   html[data-office] .cv-auto { contain-intrinsic-size: auto 48px; }
   html[data-office] .event-card:hover { background: var(--color-slate-100); }
   html[data-office] .ec-tile { display: none; }
@@ -112,7 +112,7 @@
   html[data-office] :is(.ec-how, .ec-when) { font-size: 14px; }
   html[data-office] :is(.ec-how, .ec-when) b { font-weight: 500; }
   html[data-office] :is(.ec-how, .ec-when) small { display: inline; margin: 0 0 0 6px; font-size: 14px; }
-  html[data-office] .ec-how em[data-lv] { margin-left: 6px; padding: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 400; }
+  html[data-office] .ec-mk em { padding: 0; background: none; color: var(--color-slate-500); font-size: 14px; font-weight: 400; }
   html[data-office] .ec-when b.bg-rose-500 { color: var(--due); font-weight: 700; }
   html[data-office] .mark-set { gap: 5px; justify-content: center; }
   html[data-office] .event-card .ec-foot { justify-content: center; }
@@ -224,7 +224,7 @@
   html[data-office] .drop-menu > * { color: var(--ink); font-size: 14px; }
   html[data-office] #home-list { --row: 48px; }
   html[data-office] #detail-filters { border-top: 1px solid var(--color-slate-300); }
-  html[data-office] .office-th { display: grid; grid-template-columns: 26% minmax(0, 1fr) var(--c-how, 168px) var(--c-when, 142px) 104px; align-items: center; height: 36px; background: var(--solid); color: var(--on); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
+  html[data-office] .office-th { display: grid; grid-template-columns: var(--c-name, 30%) minmax(0, 1fr) var(--c-how, 150px) var(--c-when, 134px) 104px; align-items: center; height: 36px; background: var(--solid); color: var(--on); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
   html[data-office] .office-th > span { padding: 0 12px; }
   html[data-office] .office-th > span:nth-child(n + 3) { padding: 0; text-align: center; }
 
@@ -249,6 +249,6 @@
 }
 @media (900px <= width < 1320px) {
   html[data-office] #home-board { grid-template-columns: 180px minmax(0, 1fr); column-gap: 18px; }
-  html[data-office] :is(.office-th, .event-card) { --c-how: 112px; --c-when: 92px; }
+  html[data-office] :is(.office-th, .event-card) { --c-name: 32%; --c-how: 92px; --c-when: 88px; }
   html[data-office] :is(.ec-how, .ec-when) small { display: block; margin: 0; }
 }

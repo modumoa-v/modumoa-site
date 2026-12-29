@@ -17,13 +17,15 @@
     translate: none;
   }
   .event-card > * { margin: 0; padding: 0; }
-  .event-card :is(.ec-head, .ec-tile, .ec-meta, .ec-tags, .ec-more, .ec-t, .ec-reward > svg, .ec-n, .ec-when small, .ec-how :is(small, em)) { display: none; }
+  .event-card :is(.ec-head, .ec-tile, .ec-meta, .ec-tags, .ec-more, .ec-t, .ec-reward > svg, .ec-n, .ec-mk, .ec-when small, .ec-how small) { display: none; }
   .event-card :is(.ec-reward, .ec-name) { display: contents; }
   .ec-pic { grid-area: pic; width: 54px; height: 54px; margin-right: 6px; }
   .ec-when { grid-area: when; color: var(--brand); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
   .ec-when b { padding: 0; background: none; color: inherit; font-weight: 800; }
   .ec-how { grid-area: how; min-width: 0; overflow: hidden; color: var(--color-slate-500); font-size: 14px; line-height: 20px; white-space: nowrap; }
   .ec-how b { font-weight: 600; }
+  /* 갖춘 사람만 되는 것: 인원 옆 */
+  .ec-org .ec-cond { display: inline-block; margin-right: 7px; padding: 0 5px; border-radius: 5px; background: #ffe5da; color: #aa3417; font-size: 12px; font-style: normal; font-weight: 700; line-height: 17px; white-space: nowrap; }
   .ec-how b::before { content: ''; display: inline-block; width: 3px; height: 3px; margin-right: 7px; border-radius: 50%; background: var(--color-slate-400); vertical-align: middle; }
   .ec-s { grid-area: name; margin: 2px 0 3px; color: var(--color-slate-900); font-size: 18px; font-weight: 800; line-height: 1.25; letter-spacing: -0.045em; text-wrap: balance; }
   /* 제목은 상세에서 본다. 글자는 화면 낭독과 카드 전체 링크를 위해 남긴다 */

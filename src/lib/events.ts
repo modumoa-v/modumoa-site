@@ -1,7 +1,7 @@
 import raw from '../data/events.json';
 import fixes from '../data/event-fixes.json';
 import { CARD, LIST, RECOMMEND } from './ui';
-import { askCount, burdenOf, LEVELS, answerOf, bansAutomation, hasSubstance, isEasy, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
+import { askCount, burdenOf, LEVELS, levelLabel, answerOf, bansAutomation, hasSubstance, isEasy, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
 import { prizesOf } from './prize';
 
 export interface EventItem {
@@ -316,9 +316,11 @@ export function dealGuideOf(it: EventItem): { steps: string[]; cautions: string[
 /** 공식 출처를 부르는 말 */
 export const sourceName = (url: string): string =>
   /instagram\.com/.test(url) ? '인스타그램 게시글' : /youtu/.test(url) ? '유튜브' : /naver\.me|form\.naver/.test(url) ? '네이버폼' : /forms\.gle|docs\.google/.test(url) ? '구글폼' : /blog\.naver/.test(url) ? '네이버 블로그' : '이벤트 페이지';
-/** 정해진 사람만 참여하는 것(소상공인·재학생·그곳 회원 등). 참여 제한에 적힌 것과 제목에 드러난 대상으로 가려 추천과 BEST 에서 뺀다 */
-export const forSomeOnly = (it: EventItem): boolean =>
-  /이용자 대상|소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|지역주민|전용|회원|계좌|구매자|주문 고객|소속/.test(limitsOf(it)) || /재학생|시민과의|고객 ?만족도/.test(it.title);
+/** 목록의 「조건」 스티커: 회원·학번·사는 곳·구매·계좌처럼 갖춘 사람만 되는 것. 무엇인지는 상세의 참여 제한에 적혀 있으므로, 거기 적힌 것에만 붙인다 (2026-12-30 사용자 결정) */
+export const hasCondition = (it: EventItem): boolean =>
+  /이용자 대상|소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|주민|전용|회원|계좌|구매자|주문 고객|소속|[가-힣](시민|군민|구민|도민)|보유|신규 가입|거주(?!자 제외)/.test(limitsOf(it));
+/** 추천과 BEST 에서 빼는 것: 조건이 있는 것과, 제목에 정해진 대상이 드러난 것 */
+export const forSomeOnly = (it: EventItem): boolean => hasCondition(it) || /재학생|시민과의|고객 ?만족도/.test(it.title);
 /** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
 export function dealNotes(it: EventItem): string[] {
   const t = it.tags;
@@ -411,7 +413,7 @@ const lastPost = Object.keys(import.meta.glob('../content/daily/*-event-roundup*
 export const WAVE = lastPost ? `${lastPost}-1` : BUILD_DATE;
 
 /** 난이도 4단계 (이벤트마다 하나) */
-export { LEVELS };
+export { LEVELS, levelLabel };
 /**
  * 현황판 필터의 분류 기준 — 칩 구성을 바꿀 때는 여기만 고친다.
  * 이벤트 하나에 태그가 여러 개 붙을 수 있으므로(예: 인스타 + 유튜브) 한 이벤트가 여러 칩에 함께 잡힌다.

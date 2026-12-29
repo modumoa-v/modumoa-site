@@ -27,6 +27,7 @@ import {
   similarItems,
   LEVELS,
   type EventItem,
+  levelLabel,
 } from '../../lib/events';
 import { displayTitle, onceTitle } from '../../lib/display';
 import { splitReward } from '../../lib/prize';
@@ -169,7 +170,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
             {item.announce && <><dt>발표</dt><dd><time datetime={item.announce}>{formatDateLong(item.announce)}</time></dd></>}
             {orgRow && <><dt class="deal-org">주최</dt><dd class="deal-org">{item.org || '주최사 미상'}</dd></>}
           </dl>
-          {!closed && <DealInfo item={item} part="how">{tags.length > 0 && <span class="deal-tags">{tags.map((t) => (TOPICS[t] ? <a href={topicHref(TOPICS[t])} data-label={`태그 ${t}`}>{t}</a> : <span>{t}</span>))}</span>}</DealInfo>}
+          {!closed && <DealInfo item={item} part="how">{tags.length > 0 && <span class="deal-tags">{tags.map((t) => (TOPICS[t] ? <a href={topicHref(TOPICS[t])} data-label={`태그 ${t}`}>{levelLabel(t)}</a> : <span>{levelLabel(t)}</span>))}</span>}</DealInfo>}
         </div>
 
         <div class="deal-acts mt-3 flex flex-col gap-2">
@@ -259,7 +260,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
             <div class="deal-head"><h2 id="past-heading" class="text-lg font-extrabold tracking-tight text-slate-900">지난 이벤트 내용</h2></div>
             <div class="deal-main">
               <DealInfo item={item} part="prize" />
-              <div class="deal-side"><div class="deal-rows"><DealInfo item={item} part="how">{tags.length > 0 && <span class="deal-tags">{tags.map((t) => (TOPICS[t] ? <a href={topicHref(TOPICS[t])} data-label={`태그 ${t}`}>{t}</a> : <span>{t}</span>))}</span>}</DealInfo></div></div>
+              <div class="deal-side"><div class="deal-rows"><DealInfo item={item} part="how">{tags.length > 0 && <span class="deal-tags">{tags.map((t) => (TOPICS[t] ? <a href={topicHref(TOPICS[t])} data-label={`태그 ${t}`}>{levelLabel(t)}</a> : <span>{levelLabel(t)}</span>))}</span>}</DealInfo></div></div>
             </div>
           </section>
         )

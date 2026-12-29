@@ -840,9 +840,12 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-when { grid-area: when; }
   :is(.ec-how, .ec-when) b { font-weight: 700; letter-spacing: -0.02em; }
   :is(.ec-how, .ec-when) small { display: block; margin-top: 3px; color: var(--color-slate-500); font-size: 13.5px; }
-  .ec-how em { margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: #f0eee5; color: #5d5b52; font-size: 12px; font-style: normal; font-weight: 700; }
-  .ec-how em[data-lv='간단'] { background: #e1f3e9; color: #2c6b52; }
-  .ec-how em[data-lv='쉬움'] { background: #e3effb; color: #1d5a91; }
+  /* 난이도와 「조건」: 경품과 인원 바로 옆 */
+  .ec-mk { display: flex; align-items: baseline; gap: 4px; flex: none; }
+  .ec-mk em { padding: 0 5px; border-radius: 5px; background: #f3f1ea; color: #69655c; font-size: 12px; font-style: normal; font-weight: 600; line-height: 18px; letter-spacing: -0.01em; }
+  .ec-mk em[data-lv='간단'] { background: #a5ebd0; color: #105442; font-weight: 700; }
+  .ec-mk em[data-lv='쉬움'] { background: #e2d9ff; color: #574184; }
+  .ec-mk .ec-cond { background: #ffe5da; color: #aa3417; font-weight: 700; }
   .ec-when b[data-dday] { background: none; color: var(--color-slate-900); }
   .ec-when b.bg-rose-500 { color: var(--brand-ink); }
   .event-card .ec-foot { grid-area: foot; align-self: center; margin: 0; padding: 0; }

@@ -46,7 +46,7 @@ export const GET: APIRoute = ({ site }) => {
       `DTSTAMP:${stamp}`,
       `DTSTART;VALUE=DATE:${compact(day)}`,
       `DTEND;VALUE=DATE:${compact(addDaysISO(day, 1))}`,
-      fold(`SUMMARY:${esc(`이벤트 마감 ${items.length}건 (간단 ${easy}건)`)}`),
+      fold(`SUMMARY:${esc(`이벤트 마감 ${items.length}건 (아주 쉬움 ${easy}건)`)}`),
       fold(`DESCRIPTION:${esc(`${top.join('\n')}${items.length > 8 ? `\n외 ${items.length - 8}건` : ''}\n\n전체 보기: ${base}/`)}`),
       fold(`URL:${base}/`),
       'TRANSP:TRANSPARENT',

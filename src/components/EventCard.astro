@@ -1,7 +1,7 @@
 ---
 import '../styles/phone/card.css';
 import type { EventItem } from '../lib/events';
-import { addedDate, isEasyNew, isNewToday, winRank, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, shortSteps, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
+import { addedDate, hasCondition, isEasyNew, isNewToday, winRank, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, shortSteps, stepText, daysBetween, hasAnswer, levelLabel, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
 import { fitName, keepDot, phoneOrg, picOf, wideName, widthOf } from '../lib/prizePic';
@@ -78,6 +78,8 @@ const TAG_STYLE: Record<string, string> = {
   현금: 'bg-rose-50 text-rose-700 ring-1 ring-rose-200',
   실물: 'bg-violet-50 text-violet-700 ring-1 ring-violet-200',
 };
+/** 갖춘 사람만 되는 것에 붙는 「조건」. PC 는 난이도와 함께 인원 옆에, 폰은 인원 옆에 */
+const cond = hasCondition(item);
 const tagClass = (t: string) => TAG_STYLE[t] ?? 'bg-slate-100 text-slate-600';
 /** 휴대폰 카드의 칩은 마감 · 난이도 · 참여하는 곳만 (경품 종류는 바로 아래 경품 글과 겹친다) */
 const phoneTag = (t: string) =>
@@ -118,7 +120,7 @@ const phoneTag = (t: string) =>
     <a href={`/deal/${item.id}/`} aria-label={shownTitle !== item.title ? item.title : undefined} class="outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-2 focus-visible:after:ring-emerald-500">
       {shownTitle}
     </a>
-    {(item.org || phonePeople) && <span class:list={['ec-org', !item.org && 'sm:hidden!']}>{phonePeople && <b class="ec-on" aria-hidden="true">{phonePeople}</b>}{phoneOrg(item.org) === item.org ? item.org : <><span class="ec-of">{item.org}</span><span class="ec-os" aria-hidden="true">{phoneOrg(item.org)}</span></>}</span>}
+    {(item.org || phonePeople || cond) && <span class:list={['ec-org', !item.org && 'sm:hidden!']}>{phonePeople && <b class="ec-on" aria-hidden="true">{phonePeople}</b>}{cond && <em class="ec-cond sm:hidden">조건</em>}{phoneOrg(item.org) === item.org ? item.org : <><span class="ec-of">{item.org}</span><span class="ec-os" aria-hidden="true">{phoneOrg(item.org)}</span></>}</span>}
   </h3>
 
   <p class="ec-meta mt-1.5 text-xs text-slate-500 max-sm:mt-1">
@@ -131,18 +133,18 @@ const phoneTag = (t: string) =>
     item.reward && (
       <div class="ec-reward mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 max-sm:mt-2 max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5">
         <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-gift" /></svg>
-        <span class:list={['ec-name max-sm:min-w-0', over]}><span class="ec-t">{split.name}</span>{over && <span class="ec-w">{brief}</span>}{' '}<span class="ec-s">{keepDot(short)}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
+        <span class:list={['ec-name max-sm:min-w-0', over]}><span class="ec-t">{split.name}</span>{over && <span class="ec-w">{brief}</span>}{' '}<span class="ec-s">{keepDot(short)}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}<span class="ec-mk">{level && <em data-lv={level}>{levelLabel(level)}</em>}{cond && <em class="ec-cond">조건</em>}</span></span>
         {isNewToday(item) && <span class="ec-new">NEW</span>}
       </div>
     )
   }
 
-  <div class="ec-how"><b>{how ?? todoRow}</b>{level && <em data-lv={level}>{level}</em>}<small>{where}</small></div>
+  <div class="ec-how"><b>{how ?? todoRow}</b><small>{where}</small></div>
   <div class="ec-when"><b class={ddayClass} data-dday="long">{diff === 0 ? '오늘 마감' : dday}</b><small>{formatDateShort(item.deadline)}</small></div>
   <div class="ec-tags mt-3 flex flex-wrap gap-1.5 max-sm:mt-1.5">
     {
       badges.map((b) => (
-        <span class:list={['whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(b), phoneTag(b)]}>{b}</span>
+        <span class:list={['whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] font-semibold leading-tight', tagClass(b), phoneTag(b)]}>{levelLabel(b)}</span>
       ))
     }
   </div>
