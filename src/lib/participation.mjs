@@ -74,7 +74,7 @@ export function needsSignup(it) {
 /**
  * 사람들이 버거워하는 정도 — 작을수록 먼저 보인다. 오늘의 정리·추천·추천순이 같이 쓴다 (2026-12-29 사용자 결정)
  *   0 간단·쉬움 가운데 답이 있는 퀴즈·무로그인·간단 응모·설문·네이버폼·구글폼  1 같은 종류인데 문항이 많은 것  2 그 밖의 홈페이지
- *   3 카톡 친구 추가  4 유튜브, 댓글  5 인스타 같은 SNS  6 안 쓰던 곳에 가입해야 하는 것  7 복잡한 것(공모·캡처·할 일 셋 이상)
+ *   (답을 직접 찾아 적는 주관식 퀴즈도 2)  3 카톡 친구 추가  4 유튜브, 댓글, 블로그·카페에서 답하는 것  5 인스타 같은 SNS  6 안 쓰던 곳에 가입해야 하는 것  7 복잡한 것(공모·캡처·할 일 셋 이상)
  * @param {Item & { detail?: { limits?: string[] } }} it
  */
 export function burdenOf(it) {
@@ -82,10 +82,20 @@ export function burdenOf(it) {
   if (levelOf(it) === '복잡') return 7;
   if (needsSignup(it)) return 6;
   if (has('팔로우') || (has('인스타', '페이스북', '스레드') && !has('무로그인'))) return 5;
-  if (has('댓글') || (has('유튜브') && !has('무로그인'))) return 4;
+  // 폼도 무로그인도 아닌 블로그·카페는 답을 댓글로 달거나 거기서 활동해야 한다. 정답이 적혀 있어도 쉽지 않다 (2026-12-29 사용자 결정: 네이버 로그인은 쉽고, 캡처와 댓글이 버겁다)
+  if (has('댓글') || (has('유튜브') && !has('무로그인')) || (has('네이버블로그', '카페') && !has('무로그인', ...FORMS))) return 4;
   if (/채널 ?추가|친구 ?추가/.test(methodOf(it.hint)) || (has('카카오') && has('구독'))) return 3;
   if (isEasy(it)) return 0;
+  if (has('퀴즈') && /주관식/.test(methodOf(it.hint)) && !answerOf(it.hint)) return 2;
   return has('무로그인', ...FORMS) || answerOf(it.hint) ? 1 : 2;
+}
+
+/** 물어보는 수 — 답이 적혀 있으면 옮겨 적기만 하므로 절반, 직접 써야 하는 것은 다섯, 긴 글이나 해외 화면은 열을 더한다. 모르면 10 @param {Item} it */
+export function askCount(it) {
+  const m = methodOf(it.hint);
+  const n = Math.max(0, ...[...m.matchAll(/(\d+)\s*(?:여\s*)?문항/g)].map((x) => Number(x[1])));
+  const base = n || (/클릭|이름|이메일/.test(m) ? 3 : 10);
+  return (answerOf(it.hint) ? base / 2 : base) + (/주관식/.test(m) ? 5 : 0) + (/\d{3,}자/.test(m) ? 10 : 0) + (/[가-힣]/.test(String(it.org ?? '')) ? 0 : 10);
 }
 
 /** 신청 → 선발 → 직접 참석을 거쳐 사례비를 받는 것 (좌담회 · 제품 테스트 · 조사 참여자 모집) @param {Item} it */

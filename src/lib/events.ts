@@ -1,7 +1,7 @@
 import raw from '../data/events.json';
 import fixes from '../data/event-fixes.json';
 import { CARD, LIST, RECOMMEND } from './ui';
-import { burdenOf, LEVELS, answerOf, bansAutomation, hasSubstance, isEasy, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
+import { askCount, burdenOf, LEVELS, answerOf, bansAutomation, hasSubstance, isEasy, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
 import { prizesOf } from './prize';
 
 export interface EventItem {
@@ -316,7 +316,7 @@ export const sourceName = (url: string): string =>
   /instagram\.com/.test(url) ? '인스타그램 게시글' : /youtu/.test(url) ? '유튜브' : /naver\.me|form\.naver/.test(url) ? '네이버폼' : /forms\.gle|docs\.google/.test(url) ? '구글폼' : /blog\.naver/.test(url) ? '네이버 블로그' : '이벤트 페이지';
 /** 정해진 사람만 참여하는 것(소상공인·재학생·그곳 회원 등). 참여 제한에 적힌 것과 제목에 드러난 대상으로 가려 추천과 BEST 에서 뺀다 */
 export const forSomeOnly = (it: EventItem): boolean =>
-  /소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|지역주민|전용|회원|계좌|구매자|주문 고객/.test(limitsOf(it)) || /재학생|시민과의|고객 ?만족도/.test(it.title);
+  /이용자 대상|소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|지역주민|전용|회원|계좌|구매자|주문 고객/.test(limitsOf(it)) || /재학생|시민과의|고객 ?만족도/.test(it.title);
 /** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
 export function dealNotes(it: EventItem): string[] {
   const t = it.tags;
@@ -396,7 +396,7 @@ export function addedDate(it: EventItem): string {
 /** 오늘 목록에 들어온 것 — PC 목록의 「NEW」 */
 export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DATE;
 /** 오늘 들어온 것 가운데 쉬운 것(SNS·가입·공모 빼고). PC 첫 세 쪽에 나눠 섞는다 (pages/index.astro 의 mixRows) */
-export const isEasyNew = (it: EventItem): boolean => isNewToday(it) && burdenOf(it) <= 1;
+export const isEasyNew = (it: EventItem): boolean => isNewToday(it) && burdenOf(it) <= 1 && !forSomeOnly(it);
 /**
  * 가장 최근 차수. 정리 글의 파일 이름으로 안다 (1차 00시 무렵, 2차 오후)
  */
@@ -592,11 +592,11 @@ export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = 
 /** 홈 목록에 쓰는 순서 — 기본 정렬(LIST.defaultSort)로 늘어놓은 진행 중 이벤트. ACTIVE_ITEMS(마감일 → id)와는 같은 날 안의 순서가 다르다 */
 export const HOME_ITEMS: EventItem[] = [...ACTIVE_ITEMS].sort(SORTERS[LIST.defaultSort]);
 /**
- * PC 첫 화면의 순서 — 쉬운 것(답 있는 퀴즈·무로그인·간단 응모·설문·폼)을 간단·쉬움이 먼저, 버거운 정도가 낮은 것부터, 그 안에서는 많이 뽑는 순으로. 인원을 모르는 것은 뒤로 (2026-12-29 사용자 결정).
+ * PC 첫 화면의 순서 — 쉬운 것(답 있는 퀴즈·무로그인·간단 응모·설문·폼)을 간단·쉬움이 먼저, 버거운 정도가 낮은 것부터, 그 안에서는 많이 뽑는 순으로(보통인 것은 물어보는 수가 적은 것부터). 인원을 모르는 것은 뒤로 (2026-12-29 사용자 결정).
  * 이것이 끝난 뒤는 HOME_ITEMS 와 같다. 폰·태블릿은 쓰지 않는다
  */
 const EASY_WIN = ACTIVE_ITEMS.filter((it) => burdenOf(it) <= 1 && !missingInfo(it) && !bansAutomation(it) && !forSomeOnly(it) && !isLocalVoucher(it))
-  .sort((a, b) => Number(isEasy(b)) - Number(isEasy(a)) || burdenOf(a) - burdenOf(b) || winnersOf(b) - winnersOf(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id);
+  .sort((a, b) => Number(isEasy(b)) - Number(isEasy(a)) || burdenOf(a) - burdenOf(b) || (isEasy(a) ? 0 : askCount(a) - askCount(b)) || winnersOf(b) - winnersOf(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id);
 const WIN_AT = new Map(EASY_WIN.map((it, i) => [it.id, i + 1]));
 /** 위 순서의 번호 (1부터). 들지 않으면 0 */
 export const winRank = (it: EventItem): number => WIN_AT.get(it.id) ?? 0;
