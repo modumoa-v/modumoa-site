@@ -818,7 +818,6 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-n i { display: none; }
   .ec-pic, .ec-s, .ec-on, .ec-os { display: none; }
   .ec-new { display: block; flex: none; padding: 1px 6px; border-radius: 4px; background: var(--brand-soft); color: var(--brand-ink); font-size: 12px; font-weight: 700; letter-spacing: 0; }
-  #event-grid[data-new-only] .ec-new { display: none; } /* 새로 온 것만 볼 때는 줄마다 붙으므로 뺀다 */
   .event-card .event-title {
     grid-area: title;
     display: flex;
