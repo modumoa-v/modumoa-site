@@ -32,8 +32,15 @@
   /* 이름 | 정답 */
   .qb-t > ul { display: grid; grid-auto-rows: minmax(0, 1fr); min-width: 0; margin: 0; padding: 0 16px; list-style: none; }
   .qb-t li { display: grid; grid-template-columns: 38% minmax(0, 1fr); align-items: center; gap: 8px; min-width: 0; padding: 3px 0; }
-  /* 「카카오뱅크 AI 이모지 퀴즈 (낮 12시)」까지 한 줄에 들어가는 너비 */
-  @media (width >= 1280px) { .qb-t li { grid-template-columns: calc(38% + 12px) minmax(0, 1fr); } }
+  /* 답이 시작하는 자리를 「기타」의 둘째 칸과 한 줄로 맞춘다: (폭 - 18) / 2 + 18, 여기서 칸 사이 8을 뺀 값 */
+  @media (width >= 1280px) {
+    .qb-t li { grid-template-columns: calc(50% + 1px) minmax(0, 1fr); }
+    /* 칸보다 긴 정답은 두 줄로 접지 않고 글자를 조금 줄인다 */
+    .qb-t { --fs: 19px; }
+    .qb-t > ul:not([data-n='1'], [data-n='2'], [data-n='3']) { --fs: 17px; }
+    .qb-t li > .qb-a:not([data-many]) { container-type: inline-size; }
+    .qb-t:not([data-tall]) > ul > li > .qb-a:not([data-many]) > [data-one] { font-size: clamp(14.5px, calc((100cqi - 24px) / var(--w) * 1.05), var(--fs)); }
+  }
   .qb-t li + li { border-top: 1px solid rgb(33 34 31 / 0.11); }
   .qb-t li > span { font-size: 13.5px; font-weight: 500; line-height: 1.25; word-break: keep-all; overflow-wrap: anywhere; }
   .qb-t li i, .qb-hero i { color: var(--color-slate-500); font-size: 12.5px; font-style: normal; font-weight: 500; }
