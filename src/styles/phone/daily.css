@@ -33,8 +33,9 @@
   .ds-cell:active > .ds-spot { scale: 0.94; }
   /* 이름과 인원은 한 덩어리로, 옆의 두 줄짜리와 높이의 가운데를 맞춘다 */
   .ds-text { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; max-width: 100%; }
-  .ds-text > b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; padding-inline: 2px; font-size: clamp(13px, 3.6vw, 14.5px); font-weight: 700; line-height: 1.2; letter-spacing: -0.06em; overflow-wrap: anywhere; text-wrap: balance; }
+  .ds-text > b { display: -webkit-box; margin-block: auto; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; padding-inline: 2px; font-size: clamp(13px, 3.6vw, 14.5px); font-weight: 700; line-height: 1.2; letter-spacing: -0.06em; overflow-wrap: anywhere; text-wrap: balance; }
   .ds-text > .is-long { padding-inline: 0; font-size: clamp(12px, 3.4vw, 14px); }
+  /* 인원·날짜는 이름이 한 줄이든 두 줄이든 같은 줄에 선다. 한 줄 이름은 위 남는 자리의 가운데 */
   .ds-meta { color: #6a675e; font-size: 14px; font-weight: 500; line-height: 1.35; letter-spacing: -0.045em; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ds-meta > i { padding: 0; background: none; color: inherit; font: inherit; font-weight: 700; }
   .ds-cell[data-end] { opacity: 0.4; }
