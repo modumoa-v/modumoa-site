@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumb from '../../components/Breadcrumb.astro';
-import DayTickets from '../../components/DayTickets.astro';
+import DayStamps from '../../components/DayStamps.astro';
 import DayBoard from '../../components/DayBoard.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed } from '../../lib/events';
 import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
-import { NINE_LISTS } from '../../lib/nine';
+import { NINE_BEFORE, NINE_LISTS } from '../../lib/nine';
 import { entryRows } from '../../lib/apptech';
 import { keepDot } from '../../lib/prizePic';
 import { breakLines } from '../../lib/lines';
@@ -21,7 +21,7 @@ import '../../styles/phone/daily.css';
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
  * 맨 위에 그날의 대표 글(「○월 ○일 이벤트 정리」)을 큰 티켓으로 두고,
  * 그 아래에 추천·오늘 끝나는 것·새로 올라온 것을 세 칸에 셋씩, 퀴즈 정답과 날짜별 글을 나란히 둔다(PC). 이벤트 목록은 현황판(메인)이 맡는다.
- * 휴대폰(640px 미만)은 따로 그린다: 추천·오늘 끝나는 것·새로 온 것을 티켓 셋씩, 옆으로 넘기거나 아래 그림을 눌러 바꾼다.
+ * 휴대폰(640px 미만)은 따로 그린다: 티켓 한 장에 그 차수의 아홉 개를 놓고, 완료하면 도장이 찍힌다. 아래 티켓으로 차수를 고른다 (DayStamps.astro).
  */
 const path = '/daily/';
 const dateLabel = formatMonthDay(BUILD_DATE);
@@ -104,12 +104,8 @@ const jsonLd = [
 
     <!-- 휴대폰 화면 -->
     <div class="daily-phone sm:hidden">
-      <PrizePics items={[...picksMore, ...closingMore, ...freshMore]} />
-      <DayTickets groups={[
-        { id: 'picks', heading: '오늘의 추천', art: 'gift', items: picksMore },
-        { id: 'closing', heading: '오늘 끝나요', art: 'clock', items: closingMore, today: true },
-        { id: 'fresh', heading: '새로 왔어요', art: 'mail', items: freshMore },
-      ]} />
+      <PrizePics items={[...picksMore, ...closingMore, ...freshMore, ...NINE_BEFORE.flatMap((b) => Object.values(b.lists).flat())]} />
+      <DayStamps />
     </div>
 
     <!-- 넓은 화면: 오늘 글(큰 티켓) → 추천 셋 → 퀴즈 정답 셋. 목록은 현황판이 맡는다 -->
@@ -185,7 +181,7 @@ const jsonLd = [
       }
 
       <div class="board">
-        <DayBoard id="picks" heading="오늘의 추천" art="gift" items={picksMore} href="/" count={STATS.total} left />
+        <DayBoard id="picks" heading="가장 쉬워요" art="gift" items={picksMore} href="/?lv=간단#filters" count={STATS.levels['간단']} left />
         <DayBoard id="closing" heading="오늘 끝나요" art="clock" items={closingMore} href="/?f=today#filters" count={STATS.today} next={tomorrow} />
         <DayBoard id="fresh" heading="새로 왔어요" art="mail" items={freshMore} href="/?f=new#filters" count={STATS.newToday} left />
       </div>

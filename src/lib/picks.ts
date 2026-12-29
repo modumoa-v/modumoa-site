@@ -31,10 +31,10 @@ const ROOM = { many: 9, today: 8, tomorrow: 6, fresh: 9 };
 
 /**
  * 추천 세 갈래 — 첫 화면·퀴즈·「오늘의 정리」가 모두 여기서 고른 것을 같은 차례로 쓴다.
- *   many      많이 뽑아요: 쌓인 것 전체에서
+ *   many      가장 쉬워요: 쌓인 것 전체에서
  *   today     오늘 끝나요. 자정이 지나면 tomorrow 가 이 자리에 온다
  *   fresh     새로 왔어요: 최근 사흘에 올라온 것 가운데. 바로 쓰는 경품을 20명 이상에게 주는 것이 모자라면 닷새까지 본다
- * 쉬운 것(간단·쉬움)만, 갈래마다 차례는 worth → 바로 쓰는 경품을 50명, 20명 이상에게 주는 것 → 그 밖의 경품을 20명 이상에게 주는 것 → 나머지이고, 그 안에서는 간단한 것 먼저, 그다음 많이 뽑는 것.
+ * 쉬운 것(간단·쉬움)만, 갈래마다 차례는 worth → 바로 쓰는 경품을 50명, 20명 이상에게 주는 것 → 그 밖의 경품을 20명 이상에게 주는 것 → 나머지이고, 그 안에서는 간단한 것, 로그인이 필요 없는 것, 많이 뽑는 것 순서. 인스타·팔로우가 필요한 것은 같은 경품끼리 맨 뒤.
  *   worth     「간단」이고, 누구나 바로 쓰는 경품(커피·네이버페이·상품권·간식)을 20명 이상에게 준다
  * 한 번씩 돌아가며 고르고, 한 이벤트는 한 번만 나온다. 같은 주최사는 되도록 한 갈래에 한 번만.
  * 그 지역에서만 쓰는 상품권과 어떤 사람 전용인 것은 넣지 않는다. 바로 쓰는 경품이 아니면 인원을 2할로, 좁은 칸에서 두 줄을 넘는 이름은 9할로 친다.
@@ -50,7 +50,12 @@ function choose(): Record<keyof typeof ROOM, EventItem[]> {
   const score = (it: EventItem) => people(it) * (usable(it) ? 1 : 0.2) * (fits(it) ? 1 : 0.9);
   const simple = (it: EventItem) => Number(it.tags.includes('간단'));
   const tier = (it: EventItem) => (simple(it) && usable(it) && people(it) > 0 && winnersOf(it) >= 20 ? 0 : usable(it) && people(it) >= 50 ? 1 : usable(it) && people(it) >= 20 ? 2 : people(it) >= 20 ? 3 : 4);
-  const good = (a: EventItem, b: EventItem) => tier(a) - tier(b) || simple(b) - simple(a) || score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
+  // 인스타·팔로우가 필요한 것은 보고도 안 누르는 일이 많아 뒤로 (2026-12 기록: 69%, 63%. 로그인이 필요 없는 것은 42%)
+  const sns = (it: EventItem) => Number(['인스타', '팔로우'].some((t) => it.tags.includes(t)));
+  const free = (it: EventItem) => Number(it.tags.includes('무로그인'));
+  // 바로 쓰는 경품을 20명 이상에게 주는 것 → 그중 인스타·팔로우가 필요한 것 → 나머지
+  const place = (it: EventItem) => (tier(it) > 2 ? 2 + sns(it) : sns(it));
+  const good = (a: EventItem, b: EventItem) => place(a) - place(b) || tier(a) - tier(b) || simple(b) - simple(a) || free(b) - free(a) || score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
   const day = (it: EventItem) => addedDate(it) ?? '';
   const tomorrow = addDaysISO(BUILD_DATE, 1);
   const stage = (it: EventItem) => (tier(it) > 2 ? 2 : Number(day(it) < addDaysISO(BUILD_DATE, -2)));
@@ -58,14 +63,14 @@ function choose(): Record<keyof typeof ROOM, EventItem[]> {
     many: [...pool].sort(good),
     today: pool.filter((it) => it.deadline === BUILD_DATE).sort(good),
     tomorrow: pool.filter((it) => it.deadline === tomorrow).sort(good),
-    fresh: pool.filter((it) => day(it) >= addDaysISO(BUILD_DATE, tier(it) > 2 ? -2 : -4)).sort((a, b) => stage(a) - stage(b) || tier(a) - tier(b) || day(b).localeCompare(day(a)) || good(a, b)),
+    fresh: pool.filter((it) => day(it) >= addDaysISO(BUILD_DATE, tier(it) > 2 ? -2 : -4)).sort((a, b) => place(a) - place(b) || stage(a) - stage(b) || tier(a) - tier(b) || day(b).localeCompare(day(a)) || good(a, b)),
   };
   const used = new Set<number>();
   const out: Record<keyof typeof ROOM, EventItem[]> = { many: [], today: [], tomorrow: [], fresh: [] };
   const take = (kind: keyof typeof ROOM) => {
     if (out[kind].length >= ROOM[kind]) return;
-    const free = from[kind].filter((it) => !used.has(it.id));
-    const next = free.find((it) => !out[kind].some((x) => x.org === it.org)) ?? free[0];
+    const left = from[kind].filter((it) => !used.has(it.id));
+    const next = left.find((it) => !out[kind].some((x) => x.org === it.org)) ?? left[0];
     if (!next) return;
     used.add(next.id);
     out[kind].push(next);
@@ -77,9 +82,9 @@ function choose(): Record<keyof typeof ROOM, EventItem[]> {
     const part = splitReward(shortReward(it.reward));
     return phoneName(part.name).endsWith(' 등') ? 0 : Number(part.people.replace(/\D/g, ''));
   };
-  for (const list of Object.values(out)) list.sort((a, b) => (list === out.fresh ? stage(a) - stage(b) : 0) || tier(a) - tier(b) || simple(b) - simple(a) || shown(b) - shown(a));
+  for (const list of Object.values(out)) list.sort((a, b) => place(a) - place(b) || (list === out.fresh ? stage(a) - stage(b) : 0) || tier(a) - tier(b) || simple(b) - simple(a) || free(b) - free(a) || shown(b) - shown(a));
   for (const [kind, date] of [['today', BUILD_DATE], ['tomorrow', tomorrow]] as const) {
-    const rest = ACTIVE_ITEMS.filter((it) => it.deadline === date && !isClosed(it) && !isLocalVoucher(it) && !forSomeOnly(it) && !used.has(it.id)).sort(SORTERS.best);
+    const rest = ACTIVE_ITEMS.filter((it) => it.deadline === date && !isClosed(it) && !isLocalVoucher(it) && !forSomeOnly(it) && !used.has(it.id)).sort((a, b) => sns(a) - sns(b) || SORTERS.best(a, b));
     for (const it of rest.slice(0, ROOM[kind] - out[kind].length)) {
       used.add(it.id);
       out[kind].push(it);
@@ -94,7 +99,7 @@ export const PICKS = { many: chosen.many, closing: [...chosen.today, ...chosen.t
 
 /** 첫 화면·퀴즈의 추천: 세 갈래에서 한 건씩 번갈아. 첫 화면 목록 맨 앞에 보이는 것은 뒤로 보내 같은 것이 위아래로 겹치지 않게 한다 */
 export function homePicks(): Pick[] {
-  const label = { many: '많이 뽑아요', closing: '오늘 끝나요', fresh: '새로 왔어요' };
+  const label = { many: '가장 쉬워요', closing: '오늘 끝나요', fresh: '새로 왔어요' };
   const top = new Set(HOME_ITEMS.slice(0, 8));
   // 끝나는 것은 날짜가 먼저다 (오늘 것 뒤에 내일 것)
   const back = (list: EventItem[]) => [...list].sort((a, b) => Number(top.has(a)) - Number(top.has(b)));

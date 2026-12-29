@@ -291,8 +291,9 @@ export function limitsOf(it: EventItem): string {
   const limits = it.detail?.limits;
   return Array.isArray(limits) ? limits.map((s) => String(s).trim()).filter(Boolean).join(', ') : '';
 }
-/** 정해진 사람만 참여하는 것(소상공인·재학생 등). 참여 제한에 적힌 것으로 가려 추천과 BEST 에서 뺀다 */
-export const forSomeOnly = (it: EventItem): boolean => /소상공인|사업자|재학생|교직원|구성원|방문객|미참여자/.test(limitsOf(it));
+/** 정해진 사람만 참여하는 것(소상공인·재학생·그곳 회원 등). 참여 제한에 적힌 것과 제목에 드러난 대상으로 가려 추천과 BEST 에서 뺀다 */
+export const forSomeOnly = (it: EventItem): boolean =>
+  /소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|지역주민|전용|회원|계좌|구매자|주문 고객/.test(limitsOf(it)) || /재학생|시민과의|고객 ?만족도/.test(it.title);
 /** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
 export function dealNotes(it: EventItem): string[] {
   const t = it.tags;

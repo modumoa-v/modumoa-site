@@ -91,13 +91,15 @@ export function picOf(reward: string): PicName {
 
 const FILES = import.meta.glob<string>('../assets/prize/*.svg', { query: '?raw', import: 'default', eager: true });
 /** 한 화면에서 쓰는 그림만 모아 <symbol> 로 만든다. 카드는 <use href="#g-이름"> 으로 부른다 */
-export function picSprite(names: Iterable<PicName>): string {
+export function picSprite(names: Iterable<PicName>, ink = false): string {
   return [...new Set(names)]
     .map((n) => {
       const svg = FILES[`../assets/prize/${n}.svg`]?.trim();
       if (!svg) throw new Error(`경품 그림이 없습니다: ${n}`);
       const [, attrs, body] = svg.match(/^<svg([^>]*)>([\s\S]*)<\/svg>$/)!;
-      return `<symbol id="g-${n}"${attrs.replace(/\s(xmlns|width|height|class|role|aria-[a-z]+)="[^"]*"/g, '')}>${body}</symbol>`;
+      const symbol = `<symbol id="${ink ? 'k' : 'g'}-${n}"${attrs.replace(/\s(xmlns|width|height|class|role|aria-[a-z]+)="[^"]*"/g, '')}>${body}</symbol>`;
+      // 도장으로 찍힌 그림(#k-이름): 선과 붉은 면은 잉크 색, 나머지 면은 도장 바탕색(--pad)
+      return ink ? symbol.replace(/"#(?:232320|e74724)"/g, '"currentColor"').replace(/fill="#[0-9a-f]{6}"/g, 'fill="var(--pad)"') : symbol;
     })
     .join('');
 }

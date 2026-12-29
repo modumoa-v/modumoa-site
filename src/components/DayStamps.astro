@@ -1,0 +1,174 @@
+---
+import { BUILD_DATE, WAVE, ddayLabel, type EventItem } from '../lib/events';
+import { NINE_BEFORE, NINE_LISTS } from '../lib/nine';
+import { shortReward } from '../lib/picks';
+import { splitReward } from '../lib/prize';
+import { keepDot, phoneName, picOf, picSprite } from '../lib/prizePic';
+import { STAMPS, STAMP_SPRITE } from '../lib/stamps';
+
+/**
+ * 폰 「오늘의 정리」 — 큰 티켓 한 장이 한 차수이고, 아홉 자리가 이벤트 아홉 개다. 완료하면 그 자리에 경품 도장이 찍힌다.
+ * 아래 그림 줄에서 그날 나온 차수의 티켓을 고른다. 1차만 나온 동안 2차 티켓은 잠겨 있고 눌러도 열리지 않는다.
+ * 아홉 개는 PC 와 같다 (lib/nine.ts). 처음 볼 때 이미 완료한 것만 다음 것으로 바꾸고 그 차수 동안 그대로 둔다. PC 의 세 칸(DayBoard.astro)도 여기서 정한 셋(window.daySets)을 쓴다.
+ * PC 는 셋을 다 하면 다음에 열 때 바로 다음 셋을 고른다.
+ * 모양은 styles/phone/daily.css
+ */
+const KINDS = [
+  { id: 'picks', heading: '가장 쉬워요' },
+  { id: 'closing', heading: '오늘 끝나요' },
+  { id: 'fresh', heading: '새로 왔어요' },
+] as const;
+const cell = (it: EventItem) => {
+  const part = splitReward(shortReward(it.reward));
+  const name = phoneName(part.name);
+  return { it, name: keepDot(name) || it.title, people: name.endsWith(' 등') ? '' : part.people };
+};
+const boards = [...NINE_BEFORE, { wave: WAVE, lists: NINE_LISTS }].map(({ wave, lists }) => {
+  const [, month, day, round] = wave.split('-').map(Number);
+  return { wave, round: round ?? 1, title: `${month}월 ${day}일 ${round ?? 1}차`, now: wave === WAVE, kinds: KINDS.map((k) => ({ ...k, cells: lists[k.id].map(cell) })) };
+});
+/** 2차가 아직 안 나왔다 */
+const waiting = boards.at(-1)!.round === 1;
+const inks = picSprite(boards.flatMap((b) => b.kinds.flatMap((k) => k.cells.map(({ it }) => picOf(it.reward)))), true);
+const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0 0 0 0-14V6q0-4 4-4z';
+---
+
+<div class="ds-boards" data-wave={WAVE}>
+  {boards.map(({ wave, round, title, now, kinds }) => (
+    <section class="ds-board" data-board={wave} aria-label={title} hidden={!now}>
+      <header><h2>{round}차</h2><p class="ds-count"><b>0</b>/<span>9</span></p><p class="ds-over">완료</p></header>
+      <div class="ds-ticket">
+        {kinds.map(({ id, heading, cells }, k) => (
+          <div class="ds-group">
+            <h3>{heading}</h3>
+            <div class="ds-row">
+              {cells.map(({ it, name, people }, i) => (
+                <a href={`/deal/${it.id}/`} class="ds-cell" data-kind={id} data-id={it.id} data-deadline={it.deadline} data-track-section={`daily-fold-${id}`} data-label={name} aria-label={`${heading}, ${name}, ${it.title}`} style={`grid-column:${(i % 3) + 1}`} hidden={i >= 3}>
+                  <span class="ds-spot"><svg class="ds-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg></span>
+                  <span class="ds-text">
+                    <b class:list={[name.length > 13 && 'is-long']}>{name}</b>
+                    <span class="ds-meta">{people && <>{people} · </>}<i data-dday>{ddayLabel(it.deadline, BUILD_DATE)}</i></span>
+                  </span>
+                </a>
+              ))}
+              {[0, 1, 2].map((i) => (
+                <svg class="ds-stamp" viewBox="0 0 100 100" data-n={k * 3 + i} style={`grid-column:${i + 1}`} aria-hidden="true">
+                  <use href={`#st-${STAMPS[k * 3 + i]}`} />
+                  <use class="ds-ink" {...(STAMPS[k * 3 + i] === 'ticket' ? { x: 26, y: 26, width: 48, height: 48 } : { x: 21, y: 21, width: 58, height: 58 })} />
+                  <use href="#st-worn" />
+                </svg>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+<svg style="display:none" aria-hidden="true">
+  <Fragment set:html={STAMP_SPRITE + inks} />
+</svg>
+<div class="phone-dock ds-dock" role="group" aria-label="차수 고르기" style={`--n:${boards.length + Number(waiting)}`}>
+  {boards.map(({ wave, round, now }) => (
+    <button type="button" data-board={wave} aria-pressed={now ? 'true' : 'false'} data-label={`${round}차`}>
+      <svg viewBox="0 0 78 52" aria-hidden="true"><path d={TICKET} />{KINDS.flatMap(({ id }, k) => [0, 1, 2].map((i) => <circle data-kind={id} data-n={k * 3 + i} cx={25 + i * 14} cy={13 + k * 13} r="4.4" />))}</svg>
+      <span>{round}차</span>
+    </button>
+  ))}
+  {waiting && (
+    <button type="button" disabled aria-label="2차, 아직 안 나왔어요">
+      <svg viewBox="0 0 78 52" aria-hidden="true"><path d={TICKET} /><path class="ds-lock" d="M32 24v-4a7 7 0 0 1 14 0v4M31 24h16q2 0 2 2v10q0 2-2 2H31q-2 0-2-2V26q0-2 2-2z" /></svg>
+      <span>2차</span>
+    </button>
+  )}
+</div>
+<script is:inline>
+  (function () {
+    var dock = document.currentScript.previousElementSibling, all = document.querySelector('.ds-boards'), wave = all.dataset.wave;
+    var boards = [].slice.call(all.children), btns = [].slice.call(dock.querySelectorAll('button')), KINDS = ['picks', 'closing', 'fresh'];
+    var read = function (key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+    var KEY = 'modumoa:nine:v1'; // { day, wave, sets: 지금 차수 { 갈래: [[이벤트 번호, 그림, 이름], …] }, before: { 지난 차수: sets }, seen: [도장 찍히는 것을 보여 준 번호] }
+    var rowOf = function (a) { return [Number(a.dataset.id), a.querySelector('.ds-pic use').getAttribute('href').slice(1), a.dataset.label]; };
+
+    // 아홉 개를 정하고 완료한 자리에 도장을 찍는다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다
+    var draw = function () {
+      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), done = (read('modumoa:done:v1') || []).map(Number);
+      var kept = read(KEY) || {}, mine = kept.day === today && kept.wave === wave && kept.sets, seen = (kept.day === today && kept.seen) || [];
+      // 새 차수가 오면 보던 차수의 세트를 지난 것으로 넘긴다
+      var before = Object.assign({}, kept.before);
+      if (kept.wave && kept.wave !== wave && kept.sets) before[kept.wave] = kept.sets;
+      var isDone = function (id) { return done.indexOf(id) >= 0; }, shown = [], closed = '';
+      boards.forEach(function (board, n) {
+        var now = board.dataset.board === wave, old = (now ? mine : before[board.dataset.board]) || {}, known = !!old.picks, sets = {}, taken = [], total = 0, count = 0, fresh = false;
+        var cells = [].slice.call(board.querySelectorAll('.ds-cell'));
+        KINDS.forEach(function (k) { (old[k] || []).forEach(function (row) { taken.push(row[0]); }); });
+        cells.forEach(function (a) { a.hidden = true; });
+        board.querySelectorAll('.ds-stamp').forEach(function (s) { s.removeAttribute('data-on'); });
+        KINDS.forEach(function (kind) {
+          var list = cells.filter(function (a) { return a.dataset.kind === kind; }), was = old[kind] || [];
+          var ok = !now ? list : list.filter(function (a) { return kind === 'closing' ? a.dataset.deadline === today : a.dataset.deadline >= today; });
+          var next = ok.filter(function (a) { return !isDone(Number(a.dataset.id)) && taken.indexOf(Number(a.dataset.id)) < 0; });
+          if (now && innerWidth >= 640 && was.length && was.every(function (row) { return isDone(row[0]); }) && next.length) was = [];
+          sets[kind] = now
+            ? [0, 1, 2].map(function (i) {
+                // 정해 둔 것은 그대로. 목록에서 빠진 것만 다음 것으로 채운다 (완료한 것은 빠졌어도 도장으로 남긴다)
+                if (was[i] && (isDone(was[i][0]) || ok.some(function (a) { return Number(a.dataset.id) === was[i][0]; }))) return was[i];
+                var a = next.shift();
+                if (!a) return null;
+                taken.push(Number(a.dataset.id));
+                return rowOf(a);
+              }).filter(Boolean)
+            : was.length ? was : list.map(rowOf);
+          sets[kind].forEach(function (row, i) {
+            var a = list.filter(function (x) { return Number(x.dataset.id) === row[0]; })[0], on = isDone(row[0]), just = on && known && seen.indexOf(row[0]) < 0; // 처음 보는 판은 이미 찍힌 채로
+            var end = !on && (!a || a.dataset.deadline < today); // 하지 못하고 끝났거나 목록에서 빠진 것은 남은 일로 치지 않는다
+            btns[n].querySelectorAll('circle[data-kind="' + kind + '"]')[i].toggleAttribute('data-done', on);
+            var stamp = board.querySelectorAll('.ds-stamp')[KINDS.indexOf(kind) * 3 + i];
+            stamp.toggleAttribute('data-on', on);
+            stamp.toggleAttribute('data-now', just);
+            if (on) stamp.querySelector('.ds-ink').setAttribute('href', '#k-' + String(row[1]).slice(2));
+            if (!end) total++;
+            if (on) { count++; shown.push(row[0]); fresh = fresh || just; }
+            if (!a) return;
+            a.hidden = false;
+            a.style.gridColumn = i + 1;
+            a.toggleAttribute('data-done', on);
+            a.toggleAttribute('data-end', end);
+            a.setAttribute('aria-label', a.getAttribute('aria-label').replace(/, 완료$/, '') + (on ? ', 완료' : ''));
+            a.toggleAttribute('data-now', just);
+          });
+        });
+        board.toggleAttribute('data-full', total > 0 && count === total);
+        board.querySelector('.ds-count > b').textContent = count;
+        board.querySelector('.ds-count > span').textContent = total;
+        if (fresh) closed = board.dataset.board;
+        if (now) { mine = sets; window.daySets = sets; } else before[board.dataset.board] = sets;
+      });
+      Object.keys(before).forEach(function (w) { if (w.slice(0, 10) !== wave.slice(0, 10)) delete before[w]; });
+      try { localStorage.setItem(KEY, JSON.stringify({ day: today, wave: wave, sets: mine, before: before, seen: shown })); } catch (e) {}
+      window.fixDays && fixDays();
+      return closed;
+    };
+    var show = function (w) {
+      boards.forEach(function (b, i) {
+        var on = b.dataset.board === w;
+        b.hidden = !on;
+        btns[i].setAttribute('aria-pressed', String(on));
+      });
+    };
+    // 방금 완료한 칸이 있는 판부터, 아니면 보던 판
+    var start = function () {
+      var w = draw() || (history.state && history.state.dayWave);
+      show(boards.some(function (b) { return b.dataset.board === w; }) ? w : wave);
+    };
+    start();
+    addEventListener('pageshow', function (e) { if (e.persisted) start(); });
+    addEventListener('storage', function (e) { if (e.key === 'modumoa:done:v1') start(); });
+    dock.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      show(b.dataset.board);
+      history.replaceState(Object.assign({}, history.state, { dayWave: b.dataset.board }), '');
+    });
+  })();
+</script>

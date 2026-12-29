@@ -5,7 +5,7 @@ import { splitReward } from '../lib/prize';
 import { keepDot, phoneName, picOf } from '../lib/prizePic';
 import { BOARD_ART } from '../lib/boardArt';
 
-/** PC·태블릿 「오늘의 정리」의 한 칸 — 제목과 그림, 이벤트 셋. 보이는 셋은 폰과 같은 것이다: 하루 동안 그대로 두고 완료하면 도장을 찍으며, 셋을 다 하면 다음에 열 때 다음 셋이 나온다 (정하는 것은 DayTickets.astro) (모양은 styles/pc/daily.css). 경품 그림은 PrizePics 가 담는다 */
+/** PC·태블릿 「오늘의 정리」의 한 칸 — 제목과 그림, 이벤트 셋. 보이는 셋은 폰과 같은 것이다: 하루 동안 그대로 두고 완료하면 도장을 찍으며, 셋을 다 하면 다음에 열 때 다음 셋이 나온다 (정하는 것은 DayStamps.astro) (모양은 styles/pc/daily.css). 경품 그림은 PrizePics 가 담는다 */
 interface Props {
   id: string;
   heading: string;

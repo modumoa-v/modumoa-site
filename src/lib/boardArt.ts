@@ -17,11 +17,3 @@ export const BOARD_DONE: Record<keyof typeof BOARD_ART, string> = {
   mail:
     '<g stroke="#282723" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"><g transform="rotate(-6 60 64)"><g stroke-width="2.5"><path d="M27 48 20 28q-1-4 3-5l20-5 q4-1 5 3l7 23Z" fill="#ffdb70"/><path d="M44 43 43 17q0-4 4-4h23 q4 0 4 4v27Z" fill="#ffbc9d"/><path d="M67 44 75 22q1-4 5-3l20 7 q4 1 3 5l-8 23Z" fill="#99e5c3"/><path d="m27 28 3 10m20-19v11m30-4-3 10" stroke-dasharray="3 4" stroke-width="1.8"/></g><rect x="9" y="36" width="102" height="66" rx="6" fill="#99e5c3"/><path d="M12 99 49 70 Q60 62 71 70L108 99 Q106 102 101 102H19Q14 102 12 99Z" fill="#c4f2dc"/><path d="M11 39 52 72 Q60 78 68 72L109 39 Q107 36 103 36H17Q13 36 11 39Z" fill="#99e5c3"/><path d="M21 43 53 68q7 5 14 0l31-25" stroke="#62bc95" stroke-width="2.2"/><path d="M60 85 C53 80 45 75 45 68 C45 60 54 57 60 64 C66 57 75 60 75 68 C75 75 67 80 60 85Z" fill="#e8432a" stroke-width="2.7"/><path d="M50 68q1-4 5-3" stroke="#ffbc9d" stroke-width="2.1"/></g></g>',
 };
-
-/** 아홉 장을 다 모았을 때의 봉투 (viewBox 0 0 390 415). 조각은 뒷면과 앞면 사이에 꽂힌다 */
-export const ENVELOPE = {
-  back:
-    '<g stroke="#22231f" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"><path d="M33 196 176 107 Q195 95 214 107L357 196 V357Q357 371 343 371H47 Q33 371 33 357Z" fill="#fffefb"/><path d="M33 196 178 277 Q195 286 212 277L357 196 V352H33Z" fill="#dfd9c9"/></g>',
-  front:
-    '<g stroke="#22231f" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M33 196 195 290 357 196 V357Q357 371 343 371H47 Q33 371 33 357Z" fill="#fffefb"/><path d="M37 366 171 267 Q195 249 219 267L353 366 Q349 371 343 371H47 Q41 371 37 366Z" fill="#fffefb"/><path d="M33 196 156 267M357 196 234 267" fill="none"/><path d="M48 354 132 292M342 354 258 292" stroke="#d9d4c7" stroke-width="2.3" fill="none"/></g>',
-};
