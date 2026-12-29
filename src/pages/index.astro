@@ -909,6 +909,8 @@ const LEVEL_HELP: Record<string, string> = {
     let limit = Math.max(pageSize, spot?.n ?? 0);
     /** PC: 보고 있는 쪽 (0부터). 넓은 화면은 「더 보기」로 잇지 않고 한 쪽씩 넘긴다 */
     let page = spot?.page ?? 0;
+    /** 받아 둔 카드 가운데 지금 조건에 맞는 수 */
+    let ready = 0;
     /** 지금 보여 줄 것의 끝 번호 */
     const upTo = () => (wide.matches ? (page + 1) * pageSize : limit);
     let done = readSet(DONE_KEY);
@@ -1253,6 +1255,7 @@ const LEVEL_HELP: Record<string, string> = {
       }
       if (loaded || restFailed) matched.push(...late.sort(SORTERS.best));
 
+      ready = matched.length;
       // 문서에는 지금 보여 주는 카드만 둔다. 나머지 수백 장을 숨긴 채 문서에 두면
       // 조작할 때마다 브라우저가 그 전부를 다시 따져 보게 되어 느려진다.
       // PC: 줄어든 목록에 없는 쪽을 보고 있었으면 마지막 쪽으로
@@ -1353,11 +1356,12 @@ const LEVEL_HELP: Record<string, string> = {
       if (narrow.matches) mind();
       if (pager && wide.matches && !loading) {
         const pages = Math.max(1, Math.ceil(knownTotal / pageSize));
-        pager.hidden = pages < 2;
+        // 나머지를 못 받았으면 쪽 수를 받은 것만으로 줄이지 않고, 다음을 눌러 다시 받을 수 있게 둔다
+        pager.hidden = pages < 2 && !partial;
         document.getElementById('page-now')!.textContent = String(page + 1);
-        document.getElementById('page-all')!.textContent = String(pages);
+        if (!partial) document.getElementById('page-all')!.textContent = String(pages);
         pagePrev!.disabled = page === 0;
-        pageNext!.disabled = page >= pages - 1;
+        pageNext!.disabled = !partial && page >= pages - 1;
       }
     }
 
@@ -1576,7 +1580,16 @@ const LEVEL_HELP: Record<string, string> = {
     const turn = async (by: number) => {
       if (turning) return;
       turning = true;
-      if ((page + by + 1) * pageSize > cards.length) await ensureAll();
+      // 완료·찜을 숨기면 처음 받은 카드가 줄어든다. 숨기고 남은 수로 따져야 몇 줄만 있는 쪽이 나오지 않는다
+      if (by > 0 && (page + by + 1) * pageSize > ready) {
+        await ensureAll();
+        // 못 받았으면 한 번 더 받아 보고, 그래도 안 되면 지금 쪽에 둔다 (다음에 누를 때 다시 받는다)
+        if (grid!.dataset.restUrl) await ensureAll();
+        if (grid!.dataset.restUrl && (page + by) * pageSize + pageSize > ready) {
+          turning = false;
+          return;
+        }
+      }
       turning = false;
       page += by;
       apply();
@@ -1754,9 +1767,11 @@ const LEVEL_HELP: Record<string, string> = {
     apply();
     document.getElementById('done-out')?.remove();
     restoreSpot();
-    const warm = (now = true) => ensureAll(now).then(() => {
+    const warm = (now = true, again = 3): Promise<void> => ensureAll(now).then(() => {
       apply();
       restoreSpot();
+      // 통신이 잠깐 끊겨 못 받았으면 조금 뒤 알아서 다시 받는다
+      if (grid!.dataset.restUrl && again) setTimeout(() => warm(true, again - 1), (4 - again) * 3000);
     });
     if (FACETS.some((f) => sel[f]) || query || hiding() || grid.hasAttribute('data-loading') || upTo() > cards.length || (!narrow.matches && grid.querySelectorAll('.event-card').length < pageSize) || sortKey !== SERVER_SORT || kstToday().iso !== newDate) warm();
     else if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(() => warm(false), { timeout: 2500 });
