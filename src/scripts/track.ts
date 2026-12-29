@@ -178,13 +178,13 @@ function pageNumber(): number {
 
 /**
  * 전에 와 본 브라우저인지. 「와 본 적 있음」 표시 하나(예/아니오)만 남긴다 — 번호나 날짜는 남기지 않는다.
- * 표시가 없어도 사이트의 다른 저장 기록(완료·찜 등)이 있으면 와 본 것으로 본다.
  */
 const VISITED_KEY = 'modumoa:visited:v1';
 function isReturning(): boolean {
   let seen = false;
   try {
-    for (let i = 0; i < localStorage.length && !seen; i += 1) seen = (localStorage.key(i) || '').startsWith('modumoa:');
+    // 첫 화면은 열리자마자 modumoa:visit:v1 같은 기록을 먼저 남기므로, 아무 기록이나 보면 처음 온 사람도 다시 온 사람이 된다
+    seen = localStorage.getItem(VISITED_KEY) !== null;
     if (enabled) localStorage.setItem(VISITED_KEY, '1');
   } catch {}
   return seen;
