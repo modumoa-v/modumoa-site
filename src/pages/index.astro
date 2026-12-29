@@ -1388,7 +1388,14 @@ const LEVEL_HELP: Record<string, string> = {
       if (!on || !wide.matches || !head) return;
       const gap = 85; // 머리글(73px) 아래로 조금 띄운 자리 — 따라오는 왼쪽 칸의 top 과 같다
       const top = head.getBoundingClientRect().top;
-      if (top < gap - 1) window.scrollTo({ top: window.scrollY + top - gap, behavior: 'instant' });
+      if (top >= gap - 1) return;
+      let shift = top - gap;
+      // 27인치(1920×945쯤)에서는 제목에 맞추면 맨 아래 쪽 넘김 화살표가 잘린다. 제목 줄만큼 더 올려 다 들어오면 목록의 첫 줄에 맞춘다
+      const pagerBox = document.getElementById('pager')?.getBoundingClientRect();
+      const over = pagerBox?.height ? pagerBox.bottom - shift - window.innerHeight : 0;
+      const title = grid!.getBoundingClientRect().top - top;
+      if (over > 0 && over <= title) shift += title;
+      window.scrollTo({ top: window.scrollY + shift, behavior: 'instant' });
     }
 
     /**
