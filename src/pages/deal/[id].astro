@@ -15,6 +15,8 @@ import {
   BUILD_DATE,
   UPDATED_AT,
   daysBetween,
+  dealGuideOf,
+  sourceName,
   ddayLabel,
   isOpenEnded,
   formatDateLong,
@@ -51,6 +53,8 @@ const closed = isClosed(item);
 const diff = daysBetween(BUILD_DATE, item.deadline);
 const dday = ddayLabel(item.deadline, BUILD_DATE);
 const { method, answer } = parseHint(item);
+/** 응모 순서·유의 사항·공식 출처 (구글에 연 상세만) */
+const how = dealGuideOf(item);
 const topic = primaryTopic(item);
 // 정답이 없는 퀴즈의 경로·안내에 「퀴즈 정답」이라고 적지 않는다
 const topicLabel = topic?.label ?? '';
@@ -213,7 +217,20 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
       </header>
 
       {
-        guide && (
+        how ? (
+          <section class="deal-steps" style={`--n:${how.cautions.length > 0 ? 3 : 2}`} aria-label="응모 안내">
+            <div><h2>응모 순서</h2><ol>{how.steps.map((s) => <li>{s}</li>)}</ol></div>
+            {how.cautions.length > 0 && <div><h2>유의 사항</h2><ul>{how.cautions.map((s) => <li>{s}</li>)}</ul></div>}
+            <div>
+              <h2>참고 정보</h2>
+              <dl class="deal-refs">
+                <dt>공식 출처</dt><dd><a href={item.url} target="_blank" rel="noopener noreferrer nofollow">{sourceName(item.url)}</a></dd>
+                {how.checked && <><dt>원문 확인일</dt><dd>{Number(how.checked.slice(5, 7))}월 {Number(how.checked.slice(8, 10))}일</dd></>}
+                {guide && <><dt>가이드</dt><dd data-track-section="guide"><a href={`/guides/${guide.id}/`}>{guideShort(guide)}</a></dd></>}
+              </dl>
+            </div>
+          </section>
+        ) : guide && (
           <p class="deal-guide" data-track-section="guide">
             <a href={`/guides/${guide.id}/`}><b>가이드</b><span>{guideShort(guide)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a>
           </p>

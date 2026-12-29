@@ -113,6 +113,21 @@
   .deal-seal svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
   .deal-main:has([data-done-for][aria-pressed='true']) .deal-seal { display: flex; }
 
+  /* 응모 순서 | 유의 사항 | 참고 정보 (구글에 연 상세만). 유의 사항이 없으면 반반으로 나눈다 */
+  .deal-steps { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 40px; margin-top: 30px; padding-block: 26px; border-block: 1px solid var(--color-slate-200); }
+  .deal-steps h2 { color: var(--color-slate-900); font-size: 18px; font-weight: 800; line-height: 26px; letter-spacing: -0.04em; }
+  .deal-steps :is(ol, ul, dl) { margin-top: 12px; font-size: 16px; font-weight: 500; line-height: 25px; letter-spacing: -0.03em; word-break: keep-all; }
+  .deal-steps :is(ol, ul) { display: grid; gap: 8px; }
+  .deal-steps ul { color: var(--color-slate-600); }
+  .deal-refs { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 8px 0; }
+  .deal-refs dt { color: var(--color-slate-500); }
+  .deal-refs dd { margin: 0; }
+  .deal-refs a { text-decoration: underline; text-decoration-color: var(--color-slate-300); text-underline-offset: 4px; }
+  .deal-refs a:hover { color: var(--brand); }
+  .deal-steps ol { counter-reset: s; }
+  .deal-steps ol > li { position: relative; padding-left: 24px; counter-increment: s; }
+  .deal-steps ol > li::before { content: counter(s); position: absolute; left: 0; color: var(--brand); font-weight: 800; }
+
   /* 가이드 한 줄. 돌아왔을 때의 안내가 같은 칸에 겹쳐 있다 */
   .deal-guide { display: grid; justify-content: start; margin: 18px 0 0; }
   .deal-guide > a { grid-area: 1 / 1; display: flex; align-items: center; gap: 9px; height: 32px; color: var(--color-slate-900); font-size: 15px; font-weight: 600; letter-spacing: -0.03em; }
@@ -123,7 +138,7 @@
 
   /* 묶음 제목: 굵은 밑줄 */
   .deal-sec { margin-top: 42px; }
-  .deal-guide + .deal-sec { margin-top: 26px; }
+  :is(.deal-guide, .deal-steps) + .deal-sec { margin-top: 26px; }
   .deal-head { padding-bottom: 13px; border-bottom: 2px solid var(--color-slate-900); }
   h2.deal-head, .deal-head > h2 { font-size: 23px; font-weight: 800; line-height: 33px; letter-spacing: -0.045em; }
   .deal-head > a { gap: 5px; min-height: 0; color: var(--color-slate-900); font-size: 14px; font-weight: 700; letter-spacing: -0.025em; }
@@ -163,6 +178,7 @@
 }
 /* 태블릿보다 좁으면 쿠폰 아래에 줄과 단추를 놓는다 */
 @media (640px <= width < 740px) {
+  .deal-steps { grid-template-columns: minmax(0, 1fr); gap: 22px; }
   .deal-main { grid-template-columns: minmax(0, 1fr); }
 }
 

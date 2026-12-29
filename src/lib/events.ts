@@ -18,8 +18,8 @@ export interface EventItem {
   hint: string;
   /** 선택: 처음 수집한 날짜 (YYYY-MM-DD). 있으면 「오늘 신규」 판별에 먼저 쓴다 */
   added?: string;
-  /** 선택: 원문에 적힌 대상·횟수 제한. 상세 화면은 limits 만 쓴다 (DATA.md) */
-  detail?: { limits?: string[] };
+  /** 선택: 원문에 적힌 대상·횟수 제한. 응모 순서·유의 사항은 구글에 연 상세에만 보인다 (dealGuideOf · DATA.md) */
+  detail?: { limits?: string[]; steps?: string[]; cautions?: string[]; checked?: string };
   /** 선택: 같은 이벤트가 두 번 들어왔을 때 남길 쪽의 id. 목록에서는 빠지고 상세 주소는 그대로 열린다 (event-fixes.json) */
   same?: number;
 }
@@ -291,6 +291,29 @@ export function limitsOf(it: EventItem): string {
   const limits = it.detail?.limits;
   return Array.isArray(limits) ? limits.map((s) => String(s).trim()).filter(Boolean).join(', ') : '';
 }
+const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map((s) => String(s).trim()).filter(Boolean) : []);
+/**
+ * 유의 사항에는 모르고 하면 참여가 무효가 되거나 경품을 못 받는 것만 남긴다.
+ * 발표·연락 안내, 어디나 있는 동의 문구, 「조건」 줄에 이미 적힌 것(나이·횟수·선착순·비공개 계정)은 뺀다
+ */
+const SAID_IN_LIMITS = [/만 ?\d+세/, /1인 ?(1회|\S*1권)|중복/, /선착순/, /비공개/, /교환 불가/, /[34]종|각각 참여/, /모두/];
+const realCaution = (s: string, limits: string): boolean => {
+  if (/확률|선택 사항|변동될 수|참가자 책임|힌트는|게재됩니다|사칭|DM으로 개인정보/.test(s)) return false;
+  if (/동의|개인정보 항목/.test(s) && /필수|거부|반드시/.test(s)) return false;
+  if (/당첨자|수령자|발표|결과는|당첨 안내|개별/.test(s) && !/취소|제외|유지|부담|미제출|미회신/.test(s)) return false;
+  return !SAID_IN_LIMITS.some((re) => re.test(s) && re.test(limits));
+};
+/** 원문을 읽고 채운 응모 순서·유의 사항. 구글에 연 진행 중인 상세에만 보인다 */
+export function dealGuideOf(it: EventItem): { steps: string[]; cautions: string[]; checked: string } | null {
+  if (!isForGoogle(it) || isClosed(it)) return null;
+  const steps = listOf(it.detail?.steps);
+  if (steps.length < 2) return null;
+  const limits = limitsOf(it);
+  return { steps, cautions: listOf(it.detail?.cautions).filter((s) => realCaution(s, limits)), checked: String(it.detail?.checked ?? '') };
+}
+/** 공식 출처를 부르는 말 */
+export const sourceName = (url: string): string =>
+  /instagram\.com/.test(url) ? '인스타그램 게시글' : /youtu/.test(url) ? '유튜브' : /naver\.me|form\.naver/.test(url) ? '네이버폼' : /forms\.gle|docs\.google/.test(url) ? '구글폼' : /blog\.naver/.test(url) ? '네이버 블로그' : '이벤트 페이지';
 /** 정해진 사람만 참여하는 것(소상공인·재학생·그곳 회원 등). 참여 제한에 적힌 것과 제목에 드러난 대상으로 가려 추천과 BEST 에서 뺀다 */
 export const forSomeOnly = (it: EventItem): boolean =>
   /소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|지역주민|전용|회원|계좌|구매자|주문 고객/.test(limitsOf(it)) || /재학생|시민과의|고객 ?만족도/.test(it.title);

@@ -61,6 +61,18 @@
   .deal-acts [data-save-for][aria-pressed='true'] svg { fill: currentColor; }
 
   /* 가이드 한 줄. 돌아왔을 때의 안내가 같은 칸에 겹쳐 있다 */
+  .deal-steps { display: grid; gap: 18px; margin-top: 20px; padding-inline: 4px; }
+  .deal-steps h2 { color: var(--color-slate-900); font-size: 17px; font-weight: 800; line-height: 24px; letter-spacing: -0.04em; }
+  .deal-steps :is(ol, ul, dl) { margin-top: 8px; font-size: 16px; font-weight: 500; line-height: 23px; letter-spacing: -0.035em; word-break: keep-all; }
+  .deal-steps :is(ol, ul) { display: grid; gap: 7px; }
+  .deal-steps ul { color: var(--color-slate-600); }
+  .deal-refs { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 7px 0; }
+  .deal-refs dt { color: var(--color-slate-500); }
+  .deal-refs dd { margin: 0; }
+  .deal-refs a { text-decoration: underline; text-decoration-color: var(--color-slate-300); text-underline-offset: 4px; }
+  .deal-steps ol { counter-reset: s; }
+  .deal-steps ol > li { position: relative; padding-left: 22px; counter-increment: s; }
+  .deal-steps ol > li::before { content: counter(s); position: absolute; left: 0; color: var(--brand); font-weight: 800; }
   .deal-guide { display: grid; margin: 6px 0 0; }
   .deal-guide > a { grid-area: 1 / 1; display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 4px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; letter-spacing: -0.04em; }
   .deal-guide b { flex: none; color: var(--brand); font-weight: 700; }
@@ -70,7 +82,7 @@
 
   /* 비슷한 이벤트 */
   .deal-page :is(.deal-sec, div:has(> section > .deal-money)) { margin-top: 26px; }
-  .deal-page .deal-guide + .deal-sec { margin-top: 10px; }
+  .deal-page :is(.deal-guide, .deal-steps) + .deal-sec { margin-top: 10px; }
   .deal-page :is(.deal-head > h2, h2.deal-head) { padding-inline: 4px; font-size: 18px; font-weight: 800; letter-spacing: -0.045em; }
   .deal-page .deal-head > a { gap: 2px; min-height: 40px; padding-right: 2px; color: var(--color-slate-500); font-size: 14px; font-weight: 600; }
   .deal-page .deal-arrow { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
