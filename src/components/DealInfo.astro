@@ -1,6 +1,8 @@
 ---
 import { answerLines, dealGuideOf, dealNotes, extraNeeds, limitsOf, parseHint, type EventItem } from '../lib/events';
+import { answersIn, answerTail } from '../lib/answers';
 import { PRIZES, prizeOf, splitReward } from '../lib/prize';
+import { COPY } from '../lib/quizPhone';
 
 /**
  * 상세 화면의 알맹이: 경품 → 정답·참여 방법 → 이 이벤트에만 붙는 조건. 마감된 이벤트에서는 비슷한 이벤트 아래로 내려간다.
@@ -12,6 +14,9 @@ interface Props {
 }
 const { item, part } = Astro.props;
 const { method, answer } = parseHint(item);
+/** 폰: 답이 하나면 복사 단추, 여럿이면 답마다 눌러 복사한다. 문제·보기 번호는 복사하지 않는다 (scripts/answer-copy.ts) */
+const answers = answersIn(answer);
+const tail = answerTail(answer);
 /** 응모 순서가 아래에 따로 있으면 참여 방법 대신 조건만 적는다 (같은 말을 두 번 하지 않게) */
 const guided = dealGuideOf(item) !== null;
 const extra = guided ? [] : extraNeeds(item);
@@ -57,7 +62,20 @@ const conds = cut > 0 ? method.slice(cut + 3).split(' · ').filter((c) => c !== 
         {answer && (
           <p class="deal-answer mt-2 flex flex-wrap items-center gap-2">
             <span class="deal-k rounded-md bg-sky-600 px-2 py-0.5 text-xs font-bold text-white">정답</span>
-            <span class="deal-v text-xl font-extrabold text-sky-950"><span>{answerLines(answer).map((s, i) => <>{i > 0 && <span class="max-sm:hidden">{' / '}</span>}<span class="inline-block max-sm:block">{s}</span></>)}</span></span>
+            <span class="deal-v text-xl font-extrabold text-sky-950"><span class="max-sm:hidden">{answerLines(answer).map((s, i) => <>{i > 0 && <span class="max-sm:hidden">{' / '}</span>}<span class="inline-block max-sm:block">{s}</span></>)}</span>
+              <span class="deal-ans sm:hidden" data-many={answers.length > 1 || undefined}>
+                {answers.map((a, n) => (
+                  <>
+                  {n > 0 && a.no !== '' && !/^\d+$|^[①-⑩]$/.test(a.no) && <b class="deal-br" />}
+                  <span>
+                    {(a.no || a.mark) && <i>{a.no && (/^\d$|^\d\d$/.test(a.no) ? `${a.no}.` : a.no)}{a.no && a.mark && ' '}{a.mark}</i>}
+                    {/\.\.\.$|…$/.test(a.text) ? <span>{a.text}</span> : <button type="button" data-answer={a.text} data-label="정답 복사" aria-label={`${a.text} 복사`}><span>{a.text}</span>{answers.length === 1 && <Fragment set:html={COPY} />}</button>}
+                  </span>
+                  </>
+                ))}
+                {tail && <small>{tail}</small>}
+              </span>
+            </span>
           </p>
         )}
         <p class:list={['deal-v text-lg font-extrabold leading-snug text-sky-950', answer ? 'mt-2' : 'mt-1']}>
@@ -76,3 +94,7 @@ const conds = cut > 0 ? method.slice(cut + 3).split(' · ').filter((c) => c !== 
     </>
   )
 }
+
+<script>
+  import '../scripts/answer-copy';
+</script>

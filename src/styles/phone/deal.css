@@ -38,7 +38,20 @@
   .deal-rows :is(.deal-org, .deal-dday) { display: none; }
   .deal-rows :is(.deal-answer, .deal-wait) > * { order: -1; }
   .deal-rows .deal-answer > .deal-k { line-height: 28px; }
-  .deal-rows .deal-answer > .deal-v { color: var(--brand); font-size: 20px; font-weight: 800; line-height: 28px; user-select: all; }
+  .deal-rows .deal-answer > .deal-v { color: var(--brand); font-size: 20px; font-weight: 800; line-height: 28px; }
+  /* 답이 하나면 옆에 복사 그림, 여럿이면 답마다 점선 밑줄 (폰 퀴즈와 같은 모양) */
+  .deal-ans { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
+  .deal-ans > span { display: flex; align-items: baseline; gap: 5px; max-width: 100%; }
+  .deal-ans i { flex: none; color: var(--color-slate-500); font-size: 15px; font-style: normal; font-weight: 500; }
+  /* 「세로」처럼 이름이 붙은 묶음은 새 줄에서 시작한다 */
+  .deal-br { width: 100%; height: 0; margin-top: -6px; }
+  .deal-rows .deal-ans button { position: relative; min-width: 0; min-height: 0; padding: 0; line-height: 28px; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; overflow-wrap: anywhere; }
+  .deal-ans button::after { content: ''; position: absolute; inset: -5px -8px; }
+  .deal-ans[data-many] button { min-width: 20px; background: repeating-linear-gradient(90deg, color-mix(in srgb, var(--brand) 45%, transparent) 0 3px, transparent 3px 6px) 0 100% / 100% 1.5px no-repeat; }
+  .deal-ans[data-many] button[data-ok] { color: var(--color-slate-900); }
+  .deal-ans svg { display: inline-block; width: 19px; height: 19px; margin-left: 7px; vertical-align: -3px; color: var(--color-slate-500); }
+  .deal-ans [data-ok] svg { color: var(--brand); }
+  .deal-ans small { width: 100%; color: var(--color-slate-500); font-size: 14px; font-weight: 500; line-height: 20px; }
   .deal-rows .deal-wait > .deal-v, .deal-cond { color: var(--color-slate-500); font-weight: 500; }
   /* 뒤에 붙는 조건은 다음 줄에. 구분점은 각 조건의 왼쪽 여백에 그리고 줄 머리의 것은 잘라, 점만 남지 않는다 */
   .deal-cond { display: flex; flex-wrap: wrap; margin-left: -12px; clip-path: inset(0 0 0 12px); }
