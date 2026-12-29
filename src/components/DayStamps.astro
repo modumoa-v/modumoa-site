@@ -1,6 +1,6 @@
 ---
 import { BUILD_DATE, WAVE, ddayLabel, type EventItem } from '../lib/events';
-import { NINE_BEFORE, NINE_LISTS } from '../lib/nine';
+import { NINE_BEFORE, NINE_LISTS, NINE_NOW } from '../lib/nine';
 import { shortReward } from '../lib/picks';
 import { splitReward } from '../lib/prize';
 import { keepDot, phoneName, picOf, picSprite } from '../lib/prizePic';
@@ -23,9 +23,10 @@ const cell = (it: EventItem) => {
   const name = phoneName(part.name);
   return { it, name: keepDot(name) || it.title, people: name.endsWith(' 등') ? '' : part.people };
 };
-const boards = [...NINE_BEFORE, { wave: WAVE, lists: NINE_LISTS }].map(({ wave, lists }) => {
+const now = Object.fromEntries(KINDS.map(({ id }) => [id, [...new Set([...NINE_NOW[id], ...NINE_LISTS[id]])]])) as typeof NINE_LISTS;
+const boards = [...NINE_BEFORE, { wave: WAVE, lists: now }].map(({ wave, lists }) => {
   const [, month, day, round] = wave.split('-').map(Number);
-  return { wave, round: round ?? 1, title: `${month}월 ${day}일 ${round ?? 1}차`, now: wave === WAVE, kinds: KINDS.map((k) => ({ ...k, cells: lists[k.id].map(cell) })) };
+  return { wave, round: round ?? 1, title: `${month}월 ${day}일 ${round ?? 1}차`, now: wave === WAVE, kinds: KINDS.map((k) => ({ ...k, cells: lists[k.id].map((it, i) => ({ ...cell(it), set: wave === WAVE ? NINE_NOW[k.id].includes(it) : i < 3 })) })) };
 });
 /** 2차가 아직 안 나왔다 */
 const waiting = boards.at(-1)!.round === 1;
@@ -42,8 +43,8 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
           <div class="ds-group">
             <h3>{heading}</h3>
             <div class="ds-row">
-              {cells.map(({ it, name, people }, i) => (
-                <a href={`/deal/${it.id}/`} class="ds-cell" data-kind={id} data-id={it.id} data-deadline={it.deadline} data-track-section={`daily-fold-${id}`} data-label={name} aria-label={`${heading}, ${name}, ${it.title}`} style={`grid-column:${(i % 3) + 1}`} hidden={i >= 3}>
+              {cells.map(({ it, name, people, set }, i) => (
+                <a href={`/deal/${it.id}/`} class="ds-cell" data-kind={id} data-id={it.id} data-deadline={it.deadline} data-set={set ? '' : undefined} data-track-section={`daily-fold-${id}`} data-label={name} aria-label={`${heading}, ${name}, ${it.title}`} style={`grid-column:${(i % 3) + 1}`} hidden={i >= 3}>
                   <span class="ds-spot"><svg class="ds-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg></span>
                   <span class="ds-text">
                     <b class:list={[name.length > 13 && 'is-long']}>{name}</b>
@@ -92,13 +93,15 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
 
     // 아홉 개를 정하고 완료한 자리에 도장을 찍는다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다
     var draw = function () {
-      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), done = (read('modumoa:done:v1') || []).map(Number);
-      var kept = read(KEY) || {}, seen = (kept.day === today && kept.seen) || [];
+      var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), phone = innerWidth < 640;
+      var date = phone ? wave.slice(0, 10) : today; // 폰은 자정이 지나도 다음 차수가 올라올 때까지 그 차수의 날짜로 본다
+      var done = (read('modumoa:done:v1') || []).map(Number);
+      var kept = read(KEY) || {}, seen = (kept.day === date && kept.seen) || [];
       // 새 차수가 오면 보던 차수의 세트를 지난 것으로 넘긴다
       var before = Object.assign({}, kept.before);
       if (kept.wave && kept.wave !== wave && kept.sets) before[kept.wave] = kept.sets;
       // 먼저 열어 둔 창이 지난 차수를 다시 적었어도, 이 차수에서 정해 둔 아홉 개는 그대로 쓴다
-      var mine = kept.day === today && (kept.wave === wave ? kept.sets : before[wave]);
+      var mine = kept.day === date && (kept.wave === wave ? kept.sets : before[wave]);
       delete before[wave];
       var isDone = function (id) { return done.indexOf(id) >= 0; }, shown = [], closed = '';
       boards.forEach(function (board, n) {
@@ -112,10 +115,10 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
           var ok = !now ? list : list.filter(function (a) { return kind === 'closing' ? a.dataset.deadline === today : a.dataset.deadline >= today; });
           var next = ok.filter(function (a) { return a.dataset.deadline >= today && !isDone(Number(a.dataset.id)) && taken.indexOf(Number(a.dataset.id)) < 0; });
           if (now && innerWidth >= 640 && was.length && was.every(function (row) { return isDone(row[0]); }) && next.length) was = [];
-          // 폰: 아홉 개는 누구에게나 똑같다. 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (목록에서 빠진 것은 완료했을 때만 제자리에 남긴다)
-          var same = ok.slice(0, 3).map(rowOf);
+          // 폰: 아홉 개는 누구에게나 똑같고 그 차수 동안 바뀌지 않는다. 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (목록에서 빠진 것은 완료했을 때만 제자리에 남긴다)
+          var same = list.filter(function (a) { return 'set' in a.dataset; }).map(rowOf);
           was.forEach(function (row, i) { if (isDone(row[0]) && !list.some(function (a) { return Number(a.dataset.id) === row[0]; })) same.splice(i, 0, row); });
-          sets[kind] = innerWidth < 640 ? same.slice(0, 3) : now || was.length
+          sets[kind] = phone ? same.slice(0, 3) : now || was.length
             ? [0, 1, 2].map(function (i) {
                 // 정해 둔 것은 그대로. 목록에서 빠진 것만 다음 것으로 채운다 (완료한 것은 빠졌어도 도장으로 남긴다)
                 if (was[i] && (isDone(was[i][0]) || ok.some(function (a) { return Number(a.dataset.id) === was[i][0]; }))) return was[i];
@@ -152,7 +155,7 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
         if (now) { mine = sets; window.daySets = sets; } else before[board.dataset.board] = sets;
       });
       Object.keys(before).forEach(function (w) { if (w.slice(0, 10) !== wave.slice(0, 10)) delete before[w]; });
-      try { localStorage.setItem(KEY, JSON.stringify({ day: today, wave: wave, sets: mine, before: before, seen: shown })); } catch (e) {}
+      try { localStorage.setItem(KEY, JSON.stringify({ day: date, wave: wave, sets: mine, before: before, seen: shown })); } catch (e) {}
       window.fixDays && fixDays();
       return closed;
     };
@@ -174,6 +177,8 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
     dock.addEventListener('click', function (e) {
       var b = e.target.closest('button');
       if (!b || b.disabled) return;
+      // 도장은 돌아와서 한 번만 찍힌다. 차수를 바꿔 볼 때마다 다시 움직이지 않게
+      all.querySelectorAll('[data-now]').forEach(function (x) { x.removeAttribute('data-now'); });
       show(b.dataset.board);
       history.replaceState(Object.assign({}, history.state, { dayWave: b.dataset.board }), '');
     });

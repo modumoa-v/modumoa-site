@@ -6,7 +6,8 @@ import { PICKS, allowed, easiest } from './picks';
 /**
  * 「오늘의 정리」의 아홉 개 — 차수마다 한 세트. PC 와 폰, 누가 언제 열어도 같은 아홉 개가 나온다.
  * 이벤트 자료는 한 차수 안에서도 자주 바뀌므로, 지금 운영에 나가 있는 세트(/nine.json)를 읽어 같은 차수면 그대로 쓴다.
- *   같은 차수: 그대로. 끝나거나 빠진 자리만 채운다
+ *   같은 차수: 폰은 한 번 정한 아홉 개를 다음 차수가 올라올 때까지 바꾸지 않는다. 자정이 지나 끝난 것도 그대로 둔다 (NINE_NOW, 2026-12-30 사용자 지적).
+ *              PC 는 끝나거나 빠진 자리를 채운다 (NINE_LISTS)
  *   새 차수: 갈래마다 제일 쉬운 셋 (LISTS 와 participation.mjs 의 burdenOf). 같은 정도면 지난 두 차수에 없던 것이 먼저다
  * 운영 파일을 못 읽으면 지금 자료로 고른다. 폰은 이미 완료한 것도 바꾸지 않고 도장으로 보이고, PC 는 한 갈래를 다 하면 다음 것을 보인다 (components/DayStamps.astro).
  */
@@ -47,6 +48,8 @@ async function live(): Promise<Nine | null> {
   }
 }
 const was = await live();
+// 2026-12-30 00:05 배포가 이 차수의 「오늘 끝나요」를 다음 날 것으로 바꿔 적어 원래 셋으로 되돌린다. 다음 차수부터는 쓰이지 않는다
+if (was?.wave === '2026-12-29-2') was.sets.closing = [2153, 3089, 2509];
 const same = was?.wave === WAVE;
 const past = !was ? [] : same ? was.past : [...KINDS.flatMap((k) => was.sets[k]), ...was.past].slice(0, 18);
 const sameDay = (wave: string) => wave.slice(0, 10) === WAVE.slice(0, 10) && wave !== WAVE;
@@ -85,15 +88,23 @@ for (const kind of ORDER) {
   const later = kind === 'closing' ? PICKS.closing.filter((it) => it.deadline > BUILD_DATE && !firsts.has(it) && !after.has(it)) : [];
   NINE_LISTS[kind] = [...NINE_LISTS[kind].slice(0, 3), ...rest, ...later];
 }
+const every = new Map(ALL_ITEMS.map((it) => [it.id, it]));
+/** 폰: 이 차수의 아홉 개. 처음 정한 그대로이고, 이벤트가 자료에서 아예 없어졌을 때만 그날 안에서 채운다 */
+export const NINE_NOW = Object.fromEntries(
+  KINDS.map((k) => {
+    const set = (same ? was!.sets[k] : []).map((id) => every.get(id)).filter((it): it is EventItem => !!it);
+    const more = same && BUILD_DATE !== WAVE.slice(0, 10) ? [] : NINE_LISTS[k].slice(0, 3).filter((it) => !set.includes(it) && (k !== 'closing' || it.deadline === BUILD_DATE));
+    return [k, [...set, ...more].slice(0, 3)];
+  }),
+) as Record<Kind, EventItem[]>;
 export const NINE: Nine = {
   wave: WAVE,
-  sets: Object.fromEntries(KINDS.map((k) => [k, NINE_LISTS[k].slice(0, 3).filter((it) => k !== 'closing' || it.deadline === BUILD_DATE).map((it) => it.id)])) as Nine['sets'],
+  sets: Object.fromEntries(KINDS.map((k) => [k, NINE_NOW[k].map((it) => it.id)])) as Nine['sets'],
   past,
   before,
   more: Object.fromEntries(KINDS.map((k) => [k, NINE_LISTS[k].slice(3).map((it) => it.id)])) as Nine['sets'],
 };
 /** 폰: 그날 지난 차수. 앞의 셋이 세트이고 뒤는 완료한 것 대신 받았을 후보다 */
-const every = new Map(ALL_ITEMS.map((it) => [it.id, it]));
 export const NINE_BEFORE = before.map(({ wave, sets, more }) => ({
   wave,
   lists: Object.fromEntries(KINDS.map((k) => [k, [...new Set([...sets[k], ...(more?.[k] ?? NINE_LISTS[k].map((it) => it.id))])].map((id) => every.get(id)).filter((it): it is EventItem => !!it)])) as Record<Kind, EventItem[]>,

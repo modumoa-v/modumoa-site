@@ -7,7 +7,7 @@ import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
 import { ACTIVE_ITEMS, BUILD_DATE, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed } from '../../lib/events';
 import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
-import { NINE_BEFORE, NINE_LISTS } from '../../lib/nine';
+import { NINE_BEFORE, NINE_LISTS, NINE_NOW } from '../../lib/nine';
 import { entryRows } from '../../lib/apptech';
 import { keepDot } from '../../lib/prizePic';
 import { breakLines } from '../../lib/lines';
@@ -104,7 +104,7 @@ const jsonLd = [
 
     <!-- 휴대폰 화면 -->
     <div class="daily-phone sm:hidden">
-      <PrizePics items={[...picksMore, ...closingMore, ...freshMore, ...NINE_BEFORE.flatMap((b) => Object.values(b.lists).flat())]} />
+      <PrizePics items={[...picksMore, ...closingMore, ...freshMore, ...Object.values(NINE_NOW).flat(), ...NINE_BEFORE.flatMap((b) => Object.values(b.lists).flat())]} />
       <DayStamps />
     </div>
 
