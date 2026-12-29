@@ -63,9 +63,9 @@
   @keyframes ds-under { from, to { visibility: visible; } }
 
   /* 차수의 티켓: 찍은 도장이 작게 보인다. 아직 안 나온 2차는 잠겨 있다 */
-  .ds-dock { position: sticky; bottom: 0; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); --mark: #ffdb70; }
+  .ds-dock { position: sticky; bottom: 0; grid-template-columns: repeat(var(--n), calc(var(--h) + 20px)); justify-content: center; --mark: #ffdb70; }
   .ds-dock > button { touch-action: manipulation; }
-  .ds-dock svg { width: calc(var(--h) * 0.69); height: calc(var(--h) * 0.46); }
+  .ds-dock svg { width: calc(var(--h) - 23px); height: calc((var(--h) - 23px) * 2 / 3); }
   .ds-dock path { fill: var(--paper); stroke: var(--color-slate-900); stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
   .ds-dock circle { fill: #e2dccf; }
   .ds-dock circle[data-done] { fill: currentColor; }
