@@ -138,9 +138,11 @@ function notify(key: string, id: number, on: boolean, returned = false): void {
     undo.textContent = '되돌리기';
     undo.addEventListener('click', () => {
       if (readSet(key).has(id) === on) toggleIn(key, id);
-      // 상세에서 돌아온 목록은 완료한 줄을 이미 뺐다. 다른 탭에서 바꿨을 때처럼 다시 그려 그 줄을 되살린다
-      if (returned) window.dispatchEvent(new StorageEvent('storage', { key }));
       hideToast();
+      if (!returned) return;
+      // 상세에서 돌아온 화면이면 방금 완료를 누른 상세로 다시 간다
+      history.forward();
+      returnTimer = window.setTimeout(() => location.assign(`/deal/${id}/`), 800);
     });
     actions.push(undo);
   }
@@ -195,7 +197,10 @@ window.addEventListener('pagehide', () => {
   window.clearTimeout(returnTimer);
   leaving = false;
 });
-window.addEventListener('pageshow', arrive);
+window.addEventListener('pageshow', (e) => {
+  if (e.persisted) syncMarks(); // 되돌리기로 다시 온 상세는 완료가 눌린 채로 보관돼 있다
+  arrive();
+});
 
 /**
  * 상세에서 원문을 열고 10초 넘게 있다가 돌아오면 한 번 묻는다 (10초가 안 되면 대개 둘러만 본 것이다).
