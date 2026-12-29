@@ -77,6 +77,20 @@ const LEVEL_SNS_TASKS = ['팔로우', '구독', '이웃추가', '좋아요', '�
 const LEVEL_REVIEW_CREATIVE = /블로그\s*(?:후기|리뷰|기고|작성|포스팅)|블로그\s*글|후기\s*(?:작성|남기|등록|포스팅)|리뷰\s*작성|체험단|포스팅\s*작성|사연|에세이|수필|시나리오|소설|가사|포스터\s*(?:제작|공모|디자인)|카드뉴스|웹툰|일러스트|영상\s*(?:제작|편집|업로드)|작품\s*제출|리메이크|창작/;
 const LEVEL_LETTER_SUB = /웹진|뉴스레터|소식지|자동\s*신청|전화|상담/;
 const LEVEL_VISIT = /좌담회|대면\s*(?:조사|참석|품평|테스트|상담)|품평회|맛테스트|시식\s*(?:단|평)|FGI|방문\s*(?:테스트|참석|품평|촬영|인증)|매장\s*방문|ZOOM\s*(?:조사|참석)|줌\s*(?:조사|참석)/;
+/** 다회성 미션(2026-12-30 추가) — 「15일 출석」·「연속 출석」·「매일 책 읽고」처럼 여러 날에 걸쳐 반복해야 끝난다 → 최소 보통. 「매일 낮 12시 선착순 퀴즈」 같은 1회 참여는 잡지 않는다 */
+const LEVEL_MULTIDAY = /(?:\d+|여러|몇)\s*일\s*(?:이상\s*)?출석|연속\s*(?:\d+\s*일\s*)?(?:출석|참여|인증|미션|도전)|매일\s*(?:책\s*읽고|출석|퀴즈|미션|참여)/;
+
+/** 다회성 미션 표현이 실제 요구로 나오면 걸린 글자, 아니면 빈 문자열 @param {string} text */
+function levelMultiday(text) {
+  const g = new RegExp(LEVEL_MULTIDAY.source, 'g');
+  const s = String(text || '');
+  for (const m of s.matchAll(g)) {
+    const around = s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 20);
+    if (LEVEL_NOT_DEMANDED.test(around)) continue;
+    return m[0];
+  }
+  return '';
+}
 
 /** 정규식이 실제 참여 요구로 등장하는지 — 부정·선택 문맥은 건너뛴다 @param {RegExp} pattern @param {string} text */
 function levelMentioned(pattern, text) {
@@ -185,7 +199,8 @@ export function levelOf(it) {
   if (LEVEL_VISIT.test(mission)) return '복잡';
   if (taskList.length >= 3 && !tapOnly) return '복잡';
 
-  // 보통 — 댓글, 할 일 2개, 네이버 외 회원가입·본인인증, 주관식·서술형, 50문항+, 미확인
+  // 보통 — 댓글, 할 일 2개, 네이버 외 회원가입·본인인증, 주관식·서술형, 50문항+, 미확인, 다회성 미션
+  if (levelMultiday(mission)) return '보통';
   if (tasks.has('댓글')) return '보통';
   if (!tapOnly && taskList.length >= 2) return '보통';
   if (DEMANDING.test(mission)) return '보통';

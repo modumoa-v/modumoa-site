@@ -45,6 +45,8 @@ const LETTER_SUB = /웹진|뉴스레터|소식지|메일|자동\s*신청/;
 const COMMENT_MISSION = /대?댓글/g;
 const CAPTURE_MISSION = /캡처|인증샷|스크린샷/g;
 const ATTACH_MISSION = /첨부|업로드|제출/g;
+/** 다회성 미션(2026-12-30 추가) — 「15일 출석」·「연속 출석」·「매일 책 읽고」처럼 여러 날에 걸쳐 반복해야 끝난다. 「매일 낮 12시 선착순 퀴즈」 같은 1회 참여는 잡지 않는다 */
+const MULTIDAY_MISSION = /(?:\d+|여러|몇)\s*일\s*(?:이상\s*)?출석|연속\s*(?:\d+\s*일\s*)?(?:출석|참여|인증|미션|도전)|매일\s*(?:책\s*읽고|출석|퀴즈|미션|참여)/g;
 
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
 const data = JSON.parse(readFileSync(file, 'utf8'));
@@ -91,6 +93,18 @@ function demanded(re, text) {
     return true;
   }
   return false;
+}
+
+/** 다회성 미션 표현이 실제 요구로 나오면 걸린 글자, 아니면 빈 문자열 */
+function multidayMission(text) {
+  const re = new RegExp(MULTIDAY_MISSION.source, 'g');
+  const s = String(text || '');
+  for (const m of s.matchAll(re)) {
+    const around = s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 20);
+    if (NOT_DEMANDED.test(around)) continue;
+    return m[0];
+  }
+  return '';
 }
 
 /** 로그인이 필요한 SNS 활동을 요구하는지 — 걸린 단어를 돌려주고, 없으면 빈 문자열 */
@@ -176,6 +190,8 @@ for (const it of active) {
   const sns = snsActivity(mission);
   if (tags.includes('무로그인') && sns) err(`SNS 참여(${sns})인데 무로그인 — 로그인필요로`, it);
   if (demanded(COMMENT_MISSION, mission) && !levels.some((l) => l === '보통' || l === '복잡')) err('댓글 참여인데 난이도가 보통 미만 — 보통 이상으로', it, levels.join(', ') || '무로그인');
+  const multiday = multidayMission(mission);
+  if (multiday && !levels.some((l) => l === '보통' || l === '복잡')) err('다회성 미션(N일·연속 출석·매일 반복)인데 난이도가 보통 미만 — 보통 이상으로', it, `${multiday} · ${levels.join(', ') || '무로그인'}`);
   if (demanded(CAPTURE_MISSION, mission) && demanded(ATTACH_MISSION, mission) && !levels.includes('복잡')) err('캡처 첨부인데 복잡이 아님 — 복잡으로', it, levels.join(', ') || '무로그인');
 
   const key = sourceKey(it.url);
