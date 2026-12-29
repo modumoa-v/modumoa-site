@@ -8,7 +8,7 @@ import DoneOut from '../components/DoneOut.astro';
 import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
-import { isNewToday, ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz, type EventItem } from '../lib/events';
+import { addDaysISO, addedDate, isNewToday, ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz, type EventItem } from '../lib/events';
 import { DEAL_ART } from '../lib/dealArt';
 import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts, guideShort } from '../lib/content';
@@ -38,6 +38,15 @@ const QUICK = [
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
+/**
+ * PC·태블릿의 「오늘 신규」: 오늘 온 쉬운 것이 한 쪽(10건)을 못 채우는 날에는 최근 나흘로 넓히고 이름도 「최근 신규」로 바꾼다.
+ * 연말처럼 새것이 마른 날에 눌러 보고 그냥 나가지 않게. 쉬운 것이 앞에 오는 것은 아래 apply() 의 easyFirst
+ */
+const easy = (it: EventItem) => it.tags.includes('간단') || it.tags.includes('쉬움');
+const RECENT_FROM = addDaysISO(BUILD_DATE, -3);
+const isRecent = (it: EventItem) => addedDate(it) >= RECENT_FROM;
+const THIN = ACTIVE_ITEMS.filter((it) => isNewToday(it) && easy(it)).length < 10;
+const QUICK_WIDE = QUICK.map((t) => (THIN && t.value === 'new' ? { ...t, label: '최근 신규', value: 'recent', count: ACTIVE_ITEMS.filter(isRecent).length } : t));
 /** 휴대폰 목록 위에 늘 보이는 조건 — PC·폰을 합쳐 가장 많이 누른 것. 보이는 말은 네 글자로 맞춘다 */
 const PHONE_QUICK = ([['간단', '간단 참여', 'easy'], ['오늘 마감', '오늘 마감', 'today'], ['오늘 신규', '오늘 신규', 'fresh']] as const).map(([l, text, art]) => ({ ...QUICK.find((t) => t.label === l)!, text, art }));
 /** PC 왼쪽 칸의 단추 앞 그림 */
@@ -45,6 +54,7 @@ const QUICK_ICON: Record<string, string> = {
   all: 'M4 6h16M4 12h16M4 18h16',
   today: 'M20.5 13a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0ZM12 8v5l3 1.5M2 5l3-3m14 0 3 3M6.5 20 5 22m12.5-2 1.5 2',
   new: 'M10 4Q9 12 2 13q7 1 8 9 1-8 8-9-7-1-8-9ZM18 1v7m-3.5-3.5h7',
+  get recent() { return this.new!; },
   간단: 'M14 2 3.8 13H11l-1 9 10.2-12H13z',
   무로그인: 'M5 11h14v10H5zM8 11V7a4 4 0 0 1 7.8-1.2M12 15v2',
   high: 'M2 5h20v14H2zM15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM5.5 12h.25M18 12h.25',
@@ -122,7 +132,7 @@ const COUNT = 'inline-block text-center text-[11px] font-bold tabular-nums opaci
 /** 칩 숫자 칸의 폭을 전체 기준 자릿수로 고정한다 — 조건을 눌러 숫자가 줄어도 칩 폭이 변하지 않아 줄이 흔들리지 않는다 */
 const cw = (n: number | undefined) => `min-width:${String(n ?? 0).length}ch`;
 /** 진행 중인 이벤트의 번호와 마감일 — 다시 온 사람의 「새 이벤트」 수를 그리기 전에 센다. 「앞 번호와의 차이.빌드한 날부터 남은 날(36진수).종류」를 큰 번호부터. 완료·찜해서 숨길 것을 뺀 건수도 이것으로 센다 */
-const bits = (it: EventItem) => (it.tags.includes('간단') ? 1 : 0) + (it.tags.includes('고보상') ? 2 : 0) + (isNewToday(it) ? 4 : 0) + (it.tags.includes('무로그인') ? 8 : 0);
+const bits = (it: EventItem) => (it.tags.includes('간단') ? 1 : 0) + (it.tags.includes('고보상') ? 2 : 0) + (isNewToday(it) ? 4 : 0) + (it.tags.includes('무로그인') ? 8 : 0) + (isRecent(it) ? 16 : 0);
 const FRESH = [...ACTIVE_ITEMS]
   .sort((a, b) => b.id - a.id)
   .map((it, i, l) => `${(i ? l[i - 1]!.id : STATS.maxId) - it.id}.${Math.round((Date.parse(it.deadline) - Date.parse(BUILD_DATE)) / 864e5).toString(36)}${bits(it) ? `.${bits(it)}` : ''}`)
@@ -205,7 +215,7 @@ const LEVEL_HELP: Record<string, string> = {
           <h2 class="max-lg:hidden">골라 보기</h2>
           <div id="quick-chips" class="py-0.5" role="group" aria-label="빠른 필터">
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true"><svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON.all} /></svg>전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}</span></button>
-            {QUICK.map((t) => (
+            {QUICK_WIDE.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden', t.phoneOnly && 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value] ?? (t.value === 'high' ? '경품 표기 금액 5만 원 이상' : undefined)}>
                 {QUICK_ICON[t.value] && <svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON[t.value]} /></svg>}{t.phoneLabel ? <><i class="not-italic max-sm:hidden">{t.label}</i><i class="not-italic sm:hidden">{t.phoneLabel}</i></> : t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
               </button>
@@ -274,7 +284,7 @@ const LEVEL_HELP: Record<string, string> = {
                   var gone = localStorage.getItem('modumoa:hideDone:v1') !== '0' ? ids('done') : [];
                   if (localStorage.getItem('modumoa:hideSaved:v1') === '1' && matchMedia('(width >= 1024px)').matches) gone = gone.concat(ids('saved'));
                   var past = Math.round((Date.parse(new Date(Date.now() + 324e5).toISOString().slice(0, 10)) - Date.parse(day)) / 864e5), id = top;
-                  var n = { all: 0, today: 0, new: 0, 간단: 0, 무로그인: 0, high: 0 };
+                  var n = { all: 0, today: 0, new: 0, recent: 0, 간단: 0, 무로그인: 0, high: 0 };
                   window.dealList.split(',').forEach(function (x) {
                     x = x.split('.');
                     id -= x[0];
@@ -286,6 +296,7 @@ const LEVEL_HELP: Record<string, string> = {
                     if (bit & 2) n.high++;
                     if (bit & 4) n.new++;
                     if (bit & 8) n['무로그인']++;
+                    if (bit & 16) n.recent++;
                   });
                   window.dealCount = n;
                   document.querySelectorAll('#quick-chips [data-value]').forEach(function (b) {
@@ -530,7 +541,7 @@ const LEVEL_HELP: Record<string, string> = {
     <div id="home-list">
     <div class="office-th" aria-hidden="true"><span>경품·보상</span><span>이벤트명 · 주최</span><span>참여 방법</span><span>마감</span><span>찜·완료</span></div>
     <DoneOut />
-    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-ranked={LIST.defaultSort === 'best' ? '' : undefined} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-wide-size={LIST.widePageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
+    <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-recent-from={RECENT_FROM} data-ranked={LIST.defaultSort === 'best' ? '' : undefined} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-wide-size={LIST.widePageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       <script is:inline define:vars={{ mid: LIST.pageSize, big: LIST.widePageSize }}>
         // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 둘째 장의 가운데로 (옮기기 전에는 global.css 가 감춰 둔다).
         // PC: 앞의 10개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
@@ -796,6 +807,7 @@ const LEVEL_HELP: Record<string, string> = {
     const clearBtn = document.getElementById('clear-filters') as HTMLButtonElement | null;
     /** 「오늘 신규」 기준일 = 사이트를 마지막으로 만든 날 */
     const newDate = grid.dataset.buildDate || '';
+    const recentFrom = grid.dataset.recentFrom || '';
     /** 「완료 숨김」 단추 — 넓은 화면은 빠른 줄, 휴대폰은 상세필터 상태 줄 */
     const hideDoneBtns = [...document.querySelectorAll<HTMLButtonElement>('[data-hide-done]')];
     /** PC 의 「숨기기」 메뉴 */
@@ -1086,6 +1098,7 @@ const LEVEL_HELP: Record<string, string> = {
       const i = info(card);
       if (f === 'st') {
         if (v === 'new') return i.added === newDate;
+        if (v === 'recent') return i.added >= recentFrom;
         if (v === 'fresh') return i.id > freshFrom;
         if (v === 'today') return i.deadline === today;
         if (v === 'week') return i.deadline <= weekEnd; // 이번 주 일요일까지
@@ -1261,6 +1274,11 @@ const LEVEL_HELP: Record<string, string> = {
       const canSort = sortKey === SERVER_SORT || loaded || restFailed;
       if (canSort) {
         matched.sort(SORTERS[sortKey] || SORTERS.deadline);
+        // 새로 온 것을 고르면 쉬운 것부터 (정렬은 그 안에서 그대로)
+        if (sortKey === 'best' && ['new', 'fresh', 'recent'].includes(sel.st || '')) {
+          const easyFirst = (c: HTMLElement) => Number(!info(c).facets.has('lv:간단') && !info(c).facets.has('lv:쉬움'));
+          matched.sort((a, b) => easyFirst(a) - easyFirst(b));
+        }
         sortReady();
       }
       if (loaded || restFailed) matched.push(...late.sort(SORTERS.best));
