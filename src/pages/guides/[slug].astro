@@ -17,7 +17,7 @@ import '../../styles/pc/article.css';
 import '../../styles/phone/lists.css';
 import '../../styles/phone/read.css';
 import { guidePic } from '../../lib/guidePic';
-import { picSprite } from '../../lib/prizePic';
+import { keepDot, picSprite } from '../../lib/prizePic';
 import { article, breadcrumb, faqPage, kstIso } from '../../lib/seo';
 import { guideOg } from '../../lib/ogCard';
 
@@ -103,7 +103,7 @@ const jsonLd = [
     <article class="article-main min-w-0">
       <Breadcrumb trail={trail} phone="read" />
       <header class="article-head article-head-guide mt-4">
-        <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{h1Note ? h1Main.slice(0, -h1Note.length) : h1Main}{h1Note && <span class="article-cut">{h1Note}</span>}{h1Tail && <><span class="article-dash"> — </span><span class="article-tail">{h1Tail}</span></>}</h1>
+        <h1 class="text-2xl font-extrabold leading-snug tracking-tight text-slate-900 sm:text-[30px]">{keepDot(h1Note ? h1Main.slice(0, -h1Note.length) : h1Main)}{h1Note && <span class="article-cut">{h1Note}</span>}{h1Tail && <><span class="article-dash"> — </span><span class="article-tail">{h1Tail}</span></>}</h1>
         <TitleFit />
         <svg class="article-only-phone article-face" viewBox="0 0 64 64" aria-hidden="true"><Fragment set:html={picSprite([guidePic(post.id), ...others.slice(0, 1).map((g) => guidePic(g.id))])} /><use href={`#g-${guidePic(post.id)}`} /></svg>
         <p class="article-kind mt-2 text-xs font-bold text-emerald-700">{category}</p>
