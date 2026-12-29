@@ -18,5 +18,6 @@ const PICS: Record<string, string> = {
   'year-end-expiring-points': 'point',
   'year-end-tax-checklist': 'tax',
   '2027-changes': 'calendar',
+  'credit-debit-card-ratio': 'pay',
 };
 export const guidePic = (id: string): string => PICS[id] ?? 'book';
