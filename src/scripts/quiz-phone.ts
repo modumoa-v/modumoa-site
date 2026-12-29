@@ -156,10 +156,10 @@ if (root && nav && base) {
     close.querySelector('b')!.textContent = '닫기';
     strip.append(big);
     wide = big;
-    // 제 칸부터 재어 보고, 글이 안 들어가면 옆 칸까지 쓴다
+    // 짧은 문제도 옆 칸까지 커진다. 제 칸 안에서 글만 바뀌면 안 펼쳐진 것처럼 보인다. 글이 안 들어가면 석 칸을 다 쓴다
     text.style.alignSelf = 'start';
     let fits = false;
-    for (let span = 1; span <= PER && !fits; span++) {
+    for (let span = 2; span <= PER && !fits; span++) {
       const from = Math.max(0, Math.min(row, PER - span));
       const height = span * box.height + (span - 1) * gap;
       big.style.top = `${top + from * (box.height + gap)}px`;

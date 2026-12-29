@@ -76,7 +76,7 @@
   .qp-count svg { width: 19px; height: 19px; }
   .qp-count [disabled] { opacity: 0.22; }
 
-  /* 문제 보기: 누른 티켓이 그 자리에서 커진다 (짧은 문제는 제 칸 안에서) */
+  /* 문제 보기: 누른 티켓이 그 자리에서 커진다 */
   .qp-strip > .qp-wide { position: absolute; z-index: 2; margin: 0; }
   .qp-wide[data-grow] { animation: qp-grow 0.18s ease-out; transform-origin: 50% var(--from); }
   .qp-wide .qp-c { gap: clamp(3px, 0.8svh, 8px); padding-block: 10px; }
