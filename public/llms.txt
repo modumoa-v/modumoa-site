@@ -17,4 +17,5 @@
 ## 더 자세한 내용
 
 - [진행 중인 이벤트 전체 목록](https://modumoai.com/llms-full.txt): 진행 중인 모든 이벤트의 경품·마감일·발표일·참여 방법과 앱테크 퀴즈 정답. 하루에 여러 번 갱신
+- [쉬운 이벤트 목록(JSON)](https://modumoai.com/events-easy.json): 간단·쉬움, 로그인 없는 응모, 정답이 있는 퀴즈만 추린 목록. 경품·마감일·참여 방법·정답·원문 주소
 - [사이트 소개](https://modumoai.com/about/): 정보를 모으고 고치는 방법

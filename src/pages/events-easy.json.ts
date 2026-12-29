@@ -1,10 +1,10 @@
 import type { APIRoute } from 'astro';
-import { ACTIVE_ITEMS, UPDATED_AT, isOpenEnded, parseHint } from '../lib/events';
+import { ACTIVE_ITEMS, UPDATED_AT, forSomeOnly, isOpenEnded, parseHint } from '../lib/events';
 import { LEVELS, bansAutomation, burdenOf } from '../lib/participation.mjs';
 
-/** AI 도구가 읽는 쉬운 이벤트 목록: 간단·쉬움, 무로그인, 네이버폼·구글폼, 정답이 있는 퀴즈. 주최사가 AI·자동화 참여를 금지한 것은 뺀다 */
+/** AI 도구가 읽는 쉬운 이벤트 목록: 간단·쉬움, 무로그인, 네이버폼·구글폼, 정답이 있는 퀴즈. 주최사가 AI·자동화 참여를 금지한 것과 정해진 사람만 되는 것은 뺀다 */
 export const GET: APIRoute = ({ site }) => {
-  const items = ACTIVE_ITEMS.filter((it) => burdenOf(it) <= 1 && !bansAutomation(it)).map((it) => {
+  const items = ACTIVE_ITEMS.filter((it) => burdenOf(it) <= 1 && !bansAutomation(it) && !forSomeOnly(it)).map((it) => {
     const { method, answer } = parseHint(it);
     return {
       id: it.id, title: it.title, org: it.org, reward: it.reward,

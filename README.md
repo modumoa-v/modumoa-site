@@ -7,21 +7,22 @@ Astro(정적 출력) + Tailwind CSS 로 빌드하고 Cloudflare Workers Static A
 
 | 주소 | 내용 |
 | --- | --- |
-| `/` | 현황판. 처음 60건만 HTML 에 담고 나머지는 `/partials/deals-rest/` 에서 불러온다 |
+| `/` | 이벤트 목록. 앞부분만 HTML 에 담고 나머지는 `/partials/deals-rest/` 에서 불러온다 |
 | `/deal/<id>/` | 이벤트 상세. 정답 → 참여 버튼 → 조건 순. 마감 후 30일 동안 「마감」 표시로 유지 |
-| `/events/<모아보기>/` | 오늘 마감·무로그인·퀴즈 정답 등 검색 유입용 모아보기 13종 |
 | `/events/all/` | 전체 목록 (60건씩 페이지 나눔) |
 | `/daily/`, `/daily/<글>/` | 오늘의 정리와 날짜별 글 |
 | `/quiz/` | 오늘의 퀴즈 정답 — 앱테크 퀴즈(토스·캐시워크·신한 쏠·KB 등, 데일리 글의 `apptech`)를 앱별로. 이벤트 퀴즈 정답은 홈 「정답 확인」에 그대로 둔다 (`src/pages/quiz.astro`) |
-| `/parking/`, `/parking/amount/<만원>/` | 파킹통장 실효 금리 순위, 금액별 랜딩 |
+| `/parking/` | 파킹통장 실효 금리 순위 |
 | `/cards/` | 신용카드 신규 캐시백 비교 |
 | `/calc/interest/`, `/calc/childbirth/` | 세후 이자 계산기, 출산·육아 지원금 계산기 |
-| `/calc/salary/`, `/calc/salary/<만원>/` | 연봉 실수령액 계산기, 연봉별 랜딩 (`src/lib/salary.ts` 의 `SALARY_PRESETS`) |
+| `/calc/salary/` | 연봉 실수령액 계산기 |
 | `/calc/parental-leave/` | 육아휴직 급여 계산기 |
 | `/guides/`, `/guides/<글>/` | 생활 혜택 가이드 |
 | `/my/` | 찜·참여 완료·발표일 기록 (브라우저 저장, 색인 제외) |
 | `/about/` `/contact/` `/terms/` `/privacy/` | 안내 문서 |
 | `/rss.xml` `/calendar.ics` `/ads.txt` `/robots.txt` `/sitemap-index.xml` | 구독·검색엔진용 |
+| `/nine.json` | 오늘의 추천 아홉 개. 아침 글을 쓰는 쪽이 `next` 를 읽는다 (DATA.md) |
+| `/events-easy.json` `/llms.txt` `/llms-full.txt` | AI 도구가 읽는 목록 |
 | `/og/…png` | 공유 미리보기 이미지 (빌드 때 생성) |
 
 ## 시작하기
@@ -41,8 +42,7 @@ Node.js 22 이상 (`.node-version` 은 22.24.0).
 
 ```bash
 npm run sync-events            # ../events.json → src/data/events.json
-npm run new-daily              # 오늘 날짜의 데일리 글 2편 생성
-npm run new-daily -- 2026-12-22 --force
+npm run check:data             # 푸시 전 점검 (DATA.md)
 ```
 
 날짜 계산(D-day, 오늘 마감, 마감 처리)은 **빌드 시점의 한국 날짜**를 기준으로 합니다.
@@ -161,7 +161,7 @@ scripts/        sync-events · new-daily · gen-icons · indexnow
 
 ## 배포 (Cloudflare Workers Static Assets)
 
-`wrangler.jsonc` 가 `./dist` 를 정적 자산으로 올리고, 없는 주소는 `404.html` 로 응답합니다. 런타임 코드는 없습니다.
+`wrangler.jsonc` 가 `./dist` 를 정적 자산으로 올리고, 없는 주소는 `404.html` 로 응답합니다. 방문 로그·퀴즈 정답·많이 본 순서는 `worker/index.js` 가 맡습니다.
 
 | 설정 | 값 |
 | --- | --- |

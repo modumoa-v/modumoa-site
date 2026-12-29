@@ -4,25 +4,28 @@
  *
  *   node scripts/check-events.mjs            # 형식·분류 점검 (네트워크 안 씀)
  *   node scripts/check-events.mjs --links    # + 진행 중 이벤트의 원문 주소가 열리는지 (인스타·유튜브 제외)
+ *   node scripts/check-events.mjs --all      # 줄이지 않고 모두 보여 준다
  *   node scripts/check-events.mjs path.json  # 다른 파일 점검 (내보내기 직후, 복사하기 전)
  *
  * 「오류」가 하나라도 있으면 종료 코드 1 — 고친 뒤 푸시한다.
  * 「확인」은 막지 않는다. 원문을 열어 보고 채울 수 있으면 채운다.
  * 규칙 설명은 DATA.md 의 「푸시 전 점검」.
  */
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { RETIRED_TAGS, answerOf, methodUnclear, rawAnswer, rewardUnclear } from '../src/lib/participation.mjs';
+import { LEVELS, RETIRED_TAGS, answerOf, levelOf, methodUnclear, rawAnswer, rewardUnclear } from '../src/lib/participation.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
 const withLinks = args.includes('--links');
 const file = resolve(process.cwd(), args.find((a) => !a.startsWith('--')) || resolve(root, 'src/data/events.json'));
 
-const LEVELS = ['간단', '쉬움', '보통', '복잡'];
 /** 남의 이벤트를 모아 둔 사이트 — 원문이 아니므로 주소로 쓰지 않는다 */
 const AGGREGATORS = ['ddalkak.work', 'yuvent.co.kr', 'hanpun.xyz'];
+/** 모음 사이트이지만 마감된 옛 항목에 남아 있어, 진행 중인 것만 막는다 */
+const AGGREGATORS_OPEN = ['eventhouse.kr', 'eventmoa.net', 'minmax10.com'];
 /** 만료된 도메인이 넘어가는 곳 (도메인 판매·주차 페이지) */
 const PARKED = /hugedomains\.com|sedo\.com|dan\.com|afternic\.com|godaddy\.com|parkingcrew|bodis\.com|domainmarket|gabia\.com\/(parking|expire)/;
 /** 줄인 주소 — 다른 사이트로 넘어가는 것이 정상 */
@@ -109,6 +112,22 @@ function snsActivity(text) {
 
 if (data.total !== items.length) errors.push({ rule: 'total 이 실제 건수와 다름', detail: `${data.total} ≠ ${items.length}` });
 
+if (!Number.isInteger(data.excluded) || data.excluded < 0) errors.push({ rule: '걸러낸 건수(excluded)가 없음', detail: String(data.excluded) });
+
+// 처음 등록한 날짜는 고치지 않는다 — 이미 올라가 있는 것(origin/main)과 견준다. 기록을 못 읽으면 건너뛴다
+const before = (() => {
+  for (const at of ['origin/main', 'HEAD']) {
+    try {
+      const text = execFileSync('git', ['show', `${at}:src/data/events.json`], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+      return new Map(JSON.parse(text).items.map((it) => [it.id, it.added || '']));
+    } catch {
+      /* 다음 것으로 */
+    }
+  }
+  return new Map();
+})();
+for (const it of items) if (before.get(it.id) && before.get(it.id) !== it.added) err('등록일(added)이 바뀜 (처음 값 그대로 둘 것)', it, `${before.get(it.id)} → ${it.added || '(빈칸)'}`);
+
 const seenId = new Set();
 for (const it of items) {
   if (!Number.isInteger(it.id)) err('id 가 정수가 아님', it);
@@ -125,6 +144,7 @@ for (const it of items) {
   }
   if (/[\s가-힣()<>"']/.test(String(it.url))) err('주소 칸에 공백·한글·괄호가 섞임', it, String(it.url).slice(0, 110));
   if (AGGREGATORS.some((h) => host === h || host.endsWith(`.${h}`))) err('모음 사이트 주소 (공식 원문으로 바꿀 것)', it, host);
+  if (AGGREGATORS_OPEN.some((h) => host === h || host.endsWith(`.${h}`))) (it.deadline >= today ? err : note)('모음 사이트 주소 (공식 원문을 못 찾으면 싣지 않기)', it, host);
 
   if (!ISO.test(it.deadline || '')) err('마감일 형식 (YYYY-MM-DD)', it, String(it.deadline));
   if (it.announce && !ISO.test(it.announce)) err('발표일 칸에 날짜가 아닌 글자 (비우고 hint 에 적을 것)', it, it.announce);
@@ -143,11 +163,13 @@ if (retired) notes.push({ rule: `더는 쓰지 않는 태그(${RETIRED_TAGS.join
 const bySource = new Map();
 for (const it of active) {
   const tags = Array.isArray(it.tags) ? it.tags : [];
-  // 난이도는 「간단·쉬움·보통·복잡」 중 하나. 「무로그인」은 로그인이 필요 없다는 표시이고, 난이도가 없으면 무로그인으로 본다
+  // 난이도는 「간단·쉬움·보통·복잡」 중 하나. 「무로그인」은 로그인이 필요 없다는 표시이고, 난이도와 따로 붙인다
   const levels = LEVELS.filter((l) => tags.includes(l));
   if (levels.length > 1) err('난이도 태그가 두 개 이상', it, levels.join(', '));
-  if (!levels.length && !tags.includes('무로그인')) err('난이도 태그가 없음 (간단·쉬움·보통·복잡 중 하나)', it);
+  if (!levels.length) err('난이도 태그가 없음 (간단·쉬움·보통·복잡 중 하나)', it);
   if (tags.includes('무로그인') && tags.includes('로그인필요')) err('무로그인 + 로그인필요', it);
+
+  if (levels.length === 1 && levels[0] !== levelOf(it)) note('난이도가 화면과 다름 (화면에는 화살표 뒤로 나옴 — participation.mjs 의 levelOf)', it, `${levels[0]} → ${levelOf(it)}`);
 
   // 참여 방법(hint·detail.steps)과 태그의 정합성
   const mission = missionText(it);
@@ -162,6 +184,7 @@ for (const it of active) {
 
   if (methodUnclear(it) && rewardUnclear(it)) note('경품과 참여 방법이 모두 불명확 — 먼저 확인할 것', it);
   if (rawAnswer(it.hint) && !answerOf(it.hint)) note('정답 칸에 정답이 아닌 글자 (화면에는 정답으로 나오지 않음)', it, rawAnswer(it.hint));
+  if (/…\s*$/.test(String(it.reward)) && !it.reward_override) note('경품 글자가 잘림 (reward_override 에 전체를 적을 것)', it, String(it.reward).slice(-30));
   if (rewardUnclear(it) || VAGUE_REWARD.test(String(it.reward ?? ''))) note('경품이 비었거나 모호', it, String(it.reward || '(빈칸)'));
   const hint = String(it.hint || '').replace(/ · (네이버 )?로그인 필요$/, '').trim();
   if (tags.includes('무로그인') && GENERIC_HINT.test(hint)) note('무로그인인데 참여 방법이 한 줄 (원문을 열어 확인했는지)', it, hint);
@@ -213,13 +236,14 @@ if (withLinks) {
   console.log(`원문 주소 ${targets.length}건 확인 (인스타·유튜브 ${active.length - targets.length}건은 자동 접속이 막혀 제외)`);
 }
 
+const most = args.includes('--all') ? Infinity : 30;
 function print(label, list) {
   const groups = new Map();
   for (const x of list) groups.set(x.rule, [...(groups.get(x.rule) || []), x]);
   for (const [rule, rows] of groups) {
     console.log(`[${label}] ${rule} — ${rows.length}건`);
-    for (const r of rows.slice(0, 30)) console.log(`   ${r.id === undefined ? '' : `#${r.id} `}${r.detail}`);
-    if (rows.length > 30) console.log(`   … 외 ${rows.length - 30}건`);
+    for (const r of rows.slice(0, most)) console.log(`   ${r.id === undefined ? '' : `#${r.id} `}${r.detail}`);
+    if (rows.length > most) console.log(`   … 외 ${rows.length - most}건 (모두 보기: --all)`);
   }
 }
 
