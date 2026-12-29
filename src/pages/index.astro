@@ -441,10 +441,23 @@ const LEVEL_HELP: Record<string, string> = {
   </div>
 
   <script is:inline>
-    // PC: 목록의 첫 쪽을 새로고침할 때마다 다음 차례로 (첫 방문은 아무 차례부터, 상세를 보고 돌아왔으면 그대로)
+    // PC: 목록의 첫 쪽과 추천 세 칸은 들어올 때마다, 새로고침할 때마다 다음 차례로 (첫 방문은 아무 차례부터).
+    // 들어와 있는 동안은 다른 글을 보고 와도, 새 탭에서 열어도 보던 그대로다. 3시간 넘게 떠났다 오면 새로 들어온 것으로 친다 (2026-12-30 사용자 지적).
+    // modumoa:shown:v1 = { at: 첫 화면을 마지막으로 본 때, rows: 첫 세 쪽의 번호, picks: 추천 세 칸 }
     (function () {
       var come = performance.getEntriesByType('navigation')[0];
       window.mixBack = !!come && come.type === 'back_forward';
+      if (matchMedia('(width >= 1024px)').matches) try {
+        var visit = !window.mixBack && !(come && come.type === 'reload') && JSON.parse(localStorage.getItem('modumoa:shown:v1'));
+        if (visit && Date.now() - visit.at < 108e5 && visit.rows && visit.picks) {
+          sessionStorage.setItem('modumoa:rows:v1', visit.rows);
+          sessionStorage.setItem('modumoa:picks:v1', visit.picks);
+          window.mixBack = true;
+        }
+        document.addEventListener('DOMContentLoaded', function () {
+          try { localStorage.setItem('modumoa:shown:v1', JSON.stringify({ at: Date.now(), rows: sessionStorage.getItem('modumoa:rows:v1'), picks: sessionStorage.getItem('modumoa:picks:v1') })); } catch (e) {}
+        });
+      } catch (e) {}
       window.mixTurn = Math.floor(Math.random() * 3);
       try {
         var was = localStorage.getItem('modumoa:turn:v1');
@@ -553,7 +566,7 @@ const LEVEL_HELP: Record<string, string> = {
         // PC: 앞의 8개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
         /**
          * PC 첫 세 쪽 (2026-12-29 사용자 결정). list 는 완료·찜한 것을 뺀 순서 — 쉬운 것부터, 그 안에서는 많이 뽑는 순(data-win), 그 뒤는 추천순.
-         * 맨 앞의 24개를 좋은 것과 오늘 들어온 것(셋에서 여섯)이 고르게 가도록 여덟씩 세 쪽으로 나누고, 새로고침할 때마다 다음 쪽이 첫 쪽이 된다 (첫 방문은 아무 쪽부터).
+         * 맨 앞의 24개를 좋은 것과 오늘 들어온 것(셋에서 여섯)이 고르게 가도록 여덟씩 세 쪽으로 나누고, 들어올 때마다 다음 쪽이 첫 쪽이 된다 (첫 방문은 아무 쪽부터).
          * have 는 이미 보이고 있는 줄의 번호로, 그대로 두고 뒤만 채운다
          */
         window.mixRows = function (list, have) {
@@ -598,7 +611,7 @@ const LEVEL_HELP: Record<string, string> = {
             var winOf = function (c) { return Number(c.dataset.win) || 9999; };
             live.sort(function (a, b) { return winOf(a) - winOf(b); });
             try {
-              // 상세를 보고 돌아왔으면 보던 줄 그대로
+              // 다른 글을 보고 돌아왔으면 보던 줄 그대로
               if (window.mixBack) had = JSON.parse(sessionStorage.getItem('modumoa:rows:v1') || '[]').filter(function (n) { return gone.indexOf(n) < 0; });
             } catch (e) {}
             window.firstRows = mixRows(live, had);
