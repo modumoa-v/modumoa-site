@@ -1,7 +1,7 @@
 import { ACTIVE_ITEMS, BUILD_DATE, HOME_ITEMS, SORTERS, addDaysISO, addedDate, easyWinners, forSomeOnly, isClosed, isLocalVoucher, parseHint, winnersOf, type EventItem } from './events';
 import { prizeOf, splitReward } from './prize';
 import { phoneName } from './prizePic';
-import { bansAutomation, isEasy, missingInfo } from './participation.mjs';
+import { bansAutomation, burdenOf, isEasy, missingInfo } from './participation.mjs';
 
 /** 추천 하나와, 고른 이유를 다섯 글자로 적은 말 */
 export interface Pick {
@@ -26,6 +26,24 @@ export function shortReward(reward: string, max = 24): string {
   return cut ? `${reward.slice(0, cut)} 등` : reward;
 }
 
+const usable = (it: EventItem) => ['coffee', 'pay', 'voucher', 'food'].includes(prizeOf(it.reward));
+const fits = (it: EventItem) => phoneName(splitReward(shortReward(it.reward)).name).length <= 15;
+// 이름 옆에 적히는 인원이 있을 때만 센다 (상이 여럿이면 뒤의 인원이 앞에 적힌 경품의 것처럼 보인다)
+const people = (it: EventItem) => (splitReward(shortReward(it.reward)).people ? easyWinners(it) : 0);
+const score = (it: EventItem) => people(it) * (usable(it) ? 1 : 0.2) * (fits(it) ? 1 : 0.9);
+const simple = (it: EventItem) => Number(it.tags.includes('간단'));
+const tier = (it: EventItem) => (simple(it) && usable(it) && people(it) > 0 && winnersOf(it) >= 20 ? 0 : usable(it) && people(it) >= 50 ? 1 : usable(it) && people(it) >= 20 ? 2 : people(it) >= 20 ? 3 : 4);
+// 유튜브·인스타와 새로 가입해야 하는 것은 버거워하므로 뒤로 (participation.mjs 의 burdenOf. 2026-12 기록: 인스타·팔로우는 보고도 안 누르는 일이 69%, 63%, 로그인이 필요 없는 것은 42%)
+const sns = (it: EventItem) => Math.max(0, burdenOf(it) - 2);
+const free = (it: EventItem) => Number(it.tags.includes('무로그인'));
+// 덜 버거운 것이 먼저이고, 그 안에서 바로 쓰는 경품을 20명 이상에게 주는 것이 먼저
+const place = (it: EventItem) => sns(it) * 2 + Number(tier(it) > 2);
+const good = (a: EventItem, b: EventItem) => place(a) - place(b) || tier(a) - tier(b) || simple(b) - simple(a) || free(b) - free(a) || score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
+/** 추천에 올리지 않는 것: 그 지역에서만 쓰는 상품권, 정해진 사람만 되는 것, 경품·방법을 모르는 것, AI·자동화를 금지한 것 */
+export const allowed = (it: EventItem) => !isClosed(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !forSomeOnly(it) && !missingInfo(it) && !bansAutomation(it);
+/** 버거운 정도가 낮은 것부터, 그 안에서는 추천과 같은 순서로. 추천에 못 올리는 것은 맨 뒤 */
+export const easiest = (list: EventItem[]): EventItem[] => [...list].sort((a, b) => Number(!allowed(a)) - Number(!allowed(b)) || burdenOf(a) - burdenOf(b) || good(a, b));
+
 /** 갈래마다 담아 두는 수. 앞의 셋을 보이고, 나머지는 찜·완료한 것과 지난번에 보여 준 것 대신 올라온다 */
 const ROOM = { many: 9, today: 8, tomorrow: 6, fresh: 9 };
 
@@ -42,20 +60,7 @@ const ROOM = { many: 9, today: 8, tomorrow: 6, fresh: 9 };
  * 보는 사람에 따라 빼고 돌리는 일(찜·완료·지난번에 본 것)은 components/PicksShuffle.astro 의 window.pickTurn 한곳에서 한다.
  */
 function choose(): Record<keyof typeof ROOM, EventItem[]> {
-  const pool = ACTIVE_ITEMS.filter((it) => !isClosed(it) && isEasy(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !forSomeOnly(it) && !missingInfo(it) && !bansAutomation(it));
-  const usable = (it: EventItem) => ['coffee', 'pay', 'voucher', 'food'].includes(prizeOf(it.reward));
-  const fits = (it: EventItem) => phoneName(splitReward(shortReward(it.reward)).name).length <= 15;
-  // 이름 옆에 적히는 인원이 있을 때만 센다 (상이 여럿이면 뒤의 인원이 앞에 적힌 경품의 것처럼 보인다)
-  const people = (it: EventItem) => (splitReward(shortReward(it.reward)).people ? easyWinners(it) : 0);
-  const score = (it: EventItem) => people(it) * (usable(it) ? 1 : 0.2) * (fits(it) ? 1 : 0.9);
-  const simple = (it: EventItem) => Number(it.tags.includes('간단'));
-  const tier = (it: EventItem) => (simple(it) && usable(it) && people(it) > 0 && winnersOf(it) >= 20 ? 0 : usable(it) && people(it) >= 50 ? 1 : usable(it) && people(it) >= 20 ? 2 : people(it) >= 20 ? 3 : 4);
-  // 인스타·팔로우가 필요한 것은 보고도 안 누르는 일이 많아 뒤로 (2026-12 기록: 69%, 63%. 로그인이 필요 없는 것은 42%)
-  const sns = (it: EventItem) => Number(['인스타', '팔로우'].some((t) => it.tags.includes(t)));
-  const free = (it: EventItem) => Number(it.tags.includes('무로그인'));
-  // 바로 쓰는 경품을 20명 이상에게 주는 것 → 그중 인스타·팔로우가 필요한 것 → 나머지
-  const place = (it: EventItem) => (tier(it) > 2 ? 2 + sns(it) : sns(it));
-  const good = (a: EventItem, b: EventItem) => place(a) - place(b) || tier(a) - tier(b) || simple(b) - simple(a) || free(b) - free(a) || score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
+  const pool = ACTIVE_ITEMS.filter((it) => isEasy(it) && allowed(it));
   const day = (it: EventItem) => addedDate(it) ?? '';
   const tomorrow = addDaysISO(BUILD_DATE, 1);
   const stage = (it: EventItem) => (tier(it) > 2 ? 2 : Number(day(it) < addDaysISO(BUILD_DATE, -2)));

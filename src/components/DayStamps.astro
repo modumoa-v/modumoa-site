@@ -9,8 +9,8 @@ import { STAMPS, STAMP_SPRITE } from '../lib/stamps';
 /**
  * 폰 「오늘의 정리」 — 큰 티켓 한 장이 한 차수이고, 아홉 자리가 이벤트 아홉 개다. 완료하면 그 자리에 경품 도장이 찍힌다.
  * 아래 그림 줄에서 그날 나온 차수의 티켓을 고른다. 1차만 나온 동안 2차 티켓은 잠겨 있고 눌러도 열리지 않는다.
- * 아홉 개는 PC 와 같다 (lib/nine.ts). 처음 볼 때 이미 완료한 것만 다음 것으로 바꾸고 그 차수 동안 그대로 둔다. PC 의 세 칸(DayBoard.astro)도 여기서 정한 셋(window.daySets)을 쓴다.
- * PC 는 셋을 다 하면 다음에 열 때 바로 다음 셋을 고른다.
+ * 아홉 개는 누가 언제 열어도 같다 (lib/nine.ts). 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (2026-12-29 사용자 결정). PC 의 세 칸(DayBoard.astro)도 여기서 정한 셋(window.daySets)을 쓴다.
+ * PC 는 처음 볼 때 이미 완료한 것을 다음 것으로 바꾸고, 셋을 다 하면 다음에 열 때 바로 다음 셋을 고른다.
  * 모양은 styles/phone/daily.css
  */
 const KINDS = [
@@ -112,7 +112,10 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
           var ok = !now ? list : list.filter(function (a) { return kind === 'closing' ? a.dataset.deadline === today : a.dataset.deadline >= today; });
           var next = ok.filter(function (a) { return a.dataset.deadline >= today && !isDone(Number(a.dataset.id)) && taken.indexOf(Number(a.dataset.id)) < 0; });
           if (now && innerWidth >= 640 && was.length && was.every(function (row) { return isDone(row[0]); }) && next.length) was = [];
-          sets[kind] = now || was.length
+          // 폰: 아홉 개는 누구에게나 똑같다. 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (목록에서 빠진 것은 완료했을 때만 제자리에 남긴다)
+          var same = ok.slice(0, 3).map(rowOf);
+          was.forEach(function (row, i) { if (isDone(row[0]) && !list.some(function (a) { return Number(a.dataset.id) === row[0]; })) same.splice(i, 0, row); });
+          sets[kind] = innerWidth < 640 ? same.slice(0, 3) : now || was.length
             ? [0, 1, 2].map(function (i) {
                 // 정해 둔 것은 그대로. 목록에서 빠진 것만 다음 것으로 채운다 (완료한 것은 빠졌어도 도장으로 남긴다)
                 if (was[i] && (isDone(was[i][0]) || ok.some(function (a) { return Number(a.dataset.id) === was[i][0]; }))) return was[i];

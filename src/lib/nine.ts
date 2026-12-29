@@ -1,12 +1,14 @@
+import { getCollection } from 'astro:content';
 import { ACTIVE_ITEMS, ALL_ITEMS, BUILD_DATE, WAVE, isClosed, type EventItem } from './events';
-import { PICKS } from './picks';
+import { burdenOf } from './participation.mjs';
+import { PICKS, allowed, easiest } from './picks';
 
 /**
  * 「오늘의 정리」의 아홉 개 — 차수마다 한 세트. PC 와 폰, 누가 언제 열어도 같은 아홉 개가 나온다.
  * 이벤트 자료는 한 차수 안에서도 자주 바뀌므로, 지금 운영에 나가 있는 세트(/nine.json)를 읽어 같은 차수면 그대로 쓴다.
  *   같은 차수: 그대로. 끝나거나 빠진 자리만 채운다
- *   새 차수: 지난 두 차수의 세트에 있던 것을 빼고 새로 고른다 (모자라면 다시 쓴다)
- * 운영 파일을 못 읽으면 지금 자료로 고른다. 사람마다 다른 것(이미 완료한 것 대신 다음 것)은 components/DayStamps.astro 가 한다.
+ *   새 차수: 갈래마다 제일 쉬운 셋 (LISTS 와 participation.mjs 의 burdenOf). 같은 정도면 지난 두 차수에 없던 것이 먼저다
+ * 운영 파일을 못 읽으면 지금 자료로 고른다. 폰은 이미 완료한 것도 바꾸지 않고 도장으로 보이고, PC 는 한 갈래를 다 하면 다음 것을 보인다 (components/DayStamps.astro).
  */
 type Kind = 'picks' | 'closing' | 'fresh';
 interface Nine {
@@ -18,8 +20,18 @@ interface Nine {
   /** 세트 다음의 후보. 완료한 것 대신 받은 사람이 지난 차수를 열어도 그 칸이 비지 않게 함께 남긴다 */
   more?: Record<Kind, number[]>;
 }
-const LISTS: Record<Kind, EventItem[]> = { picks: PICKS.many, closing: PICKS.closing, fresh: PICKS.fresh };
+/** 이 차수의 「오늘의 정리」 글에 실린 것 */
+const post = (await getCollection('daily')).find((p) => WAVE === `${p.id.slice(0, 10)}-${p.id.match(/-event-roundup(?:-(\d+))?$/)?.[1] ?? 1}` && p.id.includes('-event-roundup'));
+const inPost = (post?.data.event_ids ?? []) as number[];
+/** 가장 쉬워요·오늘 끝나요는 목록 전체에서, 새로 왔어요는 이 차수의 글에서 쉬운 것부터. 뒤에 붙인 것은 모자랄 때만 쓴다 (2026-12-29 사용자 결정) */
+const LISTS: Record<Kind, EventItem[]> = {
+  picks: [...new Set([...easiest(ACTIVE_ITEMS).slice(0, 60), ...PICKS.many])],
+  closing: easiest(ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE)),
+  fresh: [...new Set([...easiest(ACTIVE_ITEMS.filter((it) => inPost.includes(it.id))), ...PICKS.fresh])],
+};
 const KINDS = Object.keys(LISTS) as Kind[];
+/** 고르는 차례. 고를 것이 적은 갈래가 먼저 집고, 한 이벤트는 한 번만 나온다 */
+const ORDER: Kind[] = ['closing', 'fresh', 'picks'];
 
 async function live(): Promise<Nine | null> {
   try {
@@ -40,15 +52,35 @@ const before = !was ? [] : [...(was.before ?? []), ...(same ? [] : [{ wave: was.
 /** 갈래마다 맨 앞의 셋이 이 차수의 세트이고, 뒤는 완료한 것 대신 채울 것이다 */
 export const NINE_LISTS = {} as Record<Kind, EventItem[]>;
 const byId = new Map(ACTIVE_ITEMS.map((it) => [it.id, it]));
-const kept = new Set(same ? KINDS.flatMap((k) => was!.sets[k]) : []);
-for (const kind of KINDS) {
+const used = new Set(same ? KINDS.flatMap((k) => was!.sets[k]) : []);
+const ROOM = 12; // 갈래마다 남기는 수. 넷째부터는 PC 에서 완료한 것 대신 채운다
+for (const kind of ORDER) {
   // 끝나는 것은 오늘 끝나는 것만 세트에 든다 (내일 것은 자정이 지난 뒤에)
   const fits = (it: EventItem) => !isClosed(it) && it.deadline >= BUILD_DATE && (kind !== 'closing' || it.deadline === BUILD_DATE);
   const set = (same ? was!.sets[kind] : []).map((id) => byId.get(id)).filter((it): it is EventItem => !!it && fits(it));
-  const free = LISTS[kind].filter((it) => !kept.has(it.id));
-  const order = [...free.filter((it) => !past.includes(it.id)), ...free.filter((it) => past.includes(it.id))];
-  for (const it of order) if (set.length < 3 && fits(it)) set.push(it);
-  NINE_LISTS[kind] = [...set, ...order.filter((it) => !set.includes(it))];
+  const seen = (it: EventItem) => Number(past.includes(it.id));
+  // 글에 실린 것은 글에 실린 것끼리 먼저. 같은 정도로 쉬우면 지난 두 차수에 없던 것이 먼저다
+  const own = (it: EventItem) => Number(kind === 'fresh' && !inPost.includes(it.id));
+  const order = LISTS[kind].filter((it) => fits(it) && !used.has(it.id)).sort((a, b) => own(a) - own(b) || Number(!allowed(a)) - Number(!allowed(b)) || burdenOf(a) - burdenOf(b) || seen(a) - seen(b));
+  while (set.length < 3) {
+    const left = order.filter((it) => !set.includes(it));
+    // 같은 주최사는 되도록 한 갈래에 한 번만 (버거운 정도가 같을 때)
+    const next = left.find((it) => burdenOf(it) === burdenOf(left[0]!) && own(it) === own(left[0]!) && !set.some((x) => x.org === it.org)) ?? left[0];
+    if (!next) break;
+    set.push(next);
+  }
+  for (const it of set) used.add(it.id);
+  NINE_LISTS[kind] = [...set, ...order.filter((it) => !set.includes(it))].slice(0, ROOM);
+}
+// 남은 후보도 갈래끼리 겹치지 않게
+const firsts = new Set(KINDS.flatMap((k) => NINE_LISTS[k].slice(0, 3)));
+const after = new Set<EventItem>();
+for (const kind of ORDER) {
+  const rest = NINE_LISTS[kind].slice(3).filter((it) => !firsts.has(it) && !after.has(it));
+  for (const it of rest) after.add(it);
+  // 끝나는 것 뒤에는 자정이 지난 뒤에 쓸 내일 것을 붙인다
+  const later = kind === 'closing' ? PICKS.closing.filter((it) => it.deadline > BUILD_DATE && !firsts.has(it) && !after.has(it)) : [];
+  NINE_LISTS[kind] = [...NINE_LISTS[kind].slice(0, 3), ...rest, ...later];
 }
 export const NINE: Nine = {
   wave: WAVE,

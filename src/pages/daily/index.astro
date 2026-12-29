@@ -72,7 +72,7 @@ const app = [...new Set(posts.map((p) => p.data.date))].slice(0, 14).map((date) 
 const answered = answeredOf(app);
 const topQuiz = entryRows(answered, 4);
 
-// 추천 · 오늘 끝나는 것 · 새로 올라온 것. 앞의 셋씩 아홉 개가 이 차수의 세트다 (lib/nine.ts). 넷째부터는 완료한 것 대신 채우고, 내일 끝나는 것은 자정이 지난 뒤에 나온다
+// 추천 · 오늘 끝나는 것 · 새로 올라온 것. 앞의 셋씩 아홉 개가 이 차수의 세트다 (lib/nine.ts). 넷째부터는 PC 에서 완료한 것 대신 채우고, 내일 끝나는 것은 자정이 지난 뒤에 나온다
 const { picks: picksMore, closing: closingMore, fresh: freshMore } = NINE_LISTS;
 const tomorrow = ACTIVE_ITEMS.filter((it) => it.deadline === addDaysISO(BUILD_DATE, 1)).length;
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;

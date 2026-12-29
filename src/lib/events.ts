@@ -1,7 +1,7 @@
 import raw from '../data/events.json';
 import fixes from '../data/event-fixes.json';
 import { CARD, LIST, RECOMMEND } from './ui';
-import { LEVELS, answerOf, bansAutomation, hasSubstance, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
+import { burdenOf, LEVELS, answerOf, bansAutomation, hasSubstance, methodOf, missingInfo, steps, tagsOf } from './participation.mjs';
 import { prizesOf } from './prize';
 
 export interface EventItem {
@@ -552,8 +552,9 @@ export function topScore(it: EventItem): number {
 }
 /**
  * 「추천순」의 순서 — 작을수록 앞. BEST 도장 후보가 맨 앞에, 점수가 높은 것부터 온다(음수). 그다음은 백의 자리가 묶음이고, 묶음 안에서는 점수가 높을수록 앞이다.
- *   0 간단 D-5 이내 → 1 간단 D-10 이내 → 2 쉬움 D-5 이내 → 3 쉬움 D-10 이내 → 4 그 밖 → 5 복잡하거나 AI·자동화를 금지한 것
- * 간단 D-5 가 첫 화면(12~16개)을 못 채우는 날에는 다음 묶음이 저절로 이어서 채운다. 경품·방법이 빠진 것과 정해진 사람만 참여하는 것은 0~3 에 넣지 않는다.
+ *   0 간단 D-5 이내 → 1 간단 D-10 이내 → 2 쉬움 D-5 이내 → 3 쉬움 D-10 이내 → 4 더 남은 간단·쉬움 → 5~10 버거운 순서(participation.mjs 의 burdenOf) → 12~18 정보가 빠졌거나 정해진 사람만 → 20 복잡하거나 AI·자동화를 금지한 것
+ * 쉬움이라도 인스타 팔로우나 새로 가입해야 하는 것은 burdenOf 를 따라 뒤로 간다. 폼·퀴즈를 다 한 사람에게 인스타가 먼저 뜨던 것을 고쳤다 (2026-12-29).
+ * 간단 D-5 가 첫 화면(12~16개)을 못 채우는 날에는 다음 묶음이 저절로 이어서 채운다. 경품·방법이 빠진 것과 정해진 사람만 참여하는 것은 0~6 에 넣지 않는다.
  * 점수: 마감 D-2 이내 2 / 당첨 300명 이상 3 · 100명 이상 2 · 30명 이상 1 / 이름을 아는 경품 2 / 빠진 정보마다 -3
  * (2026-12-23 방문 기록에서 많이 눌린 것의 공통점). 날짜는 빌드한 날 기준이다.
  */
@@ -566,7 +567,12 @@ export function bestRank(it: EventItem): number {
   const missing = missingInfo(it);
   const score = (left <= 2 ? 2 : 0) + (n >= 300 ? 3 : n >= 100 ? 2 : n >= 30 ? 1 : 0) + (KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) ? 2 : 0) - missing * 3;
   const easy = has('간단') ? 0 : has('쉬움') ? 2 : -1;
-  const group = has('복잡') || bansAutomation(it) ? 5 : easy < 0 || missing || left > 10 || forSomeOnly(it) ? 4 : easy + (left <= 5 ? 0 : 1);
+  const burden = burdenOf(it);
+  const group =
+    has('복잡') || bansAutomation(it) ? 20
+    : missing || forSomeOnly(it) ? 12 + burden
+    : burden > 0 ? 4 + burden
+    : left > 10 ? 4 : easy + (left <= 5 ? 0 : 1);
   return group * 100 + (30 - score);
 }
 
