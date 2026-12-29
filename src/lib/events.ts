@@ -393,6 +393,8 @@ export function addedDate(it: EventItem): string {
 }
 /** 오늘 목록에 들어온 것 — PC 목록의 「NEW」 */
 export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DATE;
+/** 오늘 들어온 것 가운데 쉬운 것(SNS·가입·공모 빼고). PC 첫 세 쪽에 나눠 섞는다 (pages/index.astro 의 mixRows) */
+export const isEasyNew = (it: EventItem): boolean => isNewToday(it) && burdenOf(it) <= 1;
 /**
  * 가장 최근 차수. 정리 글의 파일 이름으로 안다 (1차 00시 무렵, 2차 오후)
  */
@@ -587,6 +589,20 @@ export const SORTERS: Record<SortKey, (a: EventItem, b: EventItem) => number> = 
 };
 /** 홈 목록에 쓰는 순서 — 기본 정렬(LIST.defaultSort)로 늘어놓은 진행 중 이벤트. ACTIVE_ITEMS(마감일 → id)와는 같은 날 안의 순서가 다르다 */
 export const HOME_ITEMS: EventItem[] = [...ACTIVE_ITEMS].sort(SORTERS[LIST.defaultSort]);
+/**
+ * PC 첫 화면의 순서 — 쉬운 것(답 있는 퀴즈·무로그인·간단 응모·설문·폼)을 버거운 정도가 낮은 것부터, 그 안에서는 많이 뽑는 순으로. 인원을 모르는 것은 뒤로 (2026-12-29 사용자 결정).
+ * 이것이 끝난 뒤는 HOME_ITEMS 와 같다. 폰·태블릿은 쓰지 않는다
+ */
+const EASY_WIN = ACTIVE_ITEMS.filter((it) => burdenOf(it) <= 1 && !missingInfo(it) && !bansAutomation(it) && !forSomeOnly(it) && !isLocalVoucher(it))
+  .sort((a, b) => burdenOf(a) - burdenOf(b) || winnersOf(b) - winnersOf(a) || a.deadline.localeCompare(b.deadline) || b.id - a.id);
+const WIN_AT = new Map(EASY_WIN.map((it, i) => [it.id, i + 1]));
+/** 위 순서의 번호 (1부터). 들지 않으면 0 */
+export const winRank = (it: EventItem): number => WIN_AT.get(it.id) ?? 0;
+/** 첫 화면 HTML 에 담는 것: 앞부분 + PC 첫 세 쪽에 쓸 것(EXTRA). 나머지는 partials/deals-rest 가 이어 준다 */
+const EASY_NEW = HOME_ITEMS.filter(isEasyNew).slice(0, 6);
+const LEAD = HOME_ITEMS.slice(0, LIST.firstPaint);
+export const EXTRA_ITEMS = HOME_ITEMS.filter((it) => !LEAD.includes(it) && ((winRank(it) > 0 && winRank(it) <= 30) || EASY_NEW.includes(it)));
+export const FIRST_ITEMS = [...LEAD, ...EXTRA_ITEMS];
 
 const countBy = (opts: FacetOption[], keys: (it: EventItem) => string[]) =>
   Object.fromEntries(opts.map((o) => [o.key, ACTIVE_ITEMS.filter((it) => keys(it).includes(o.key)).length])) as Record<string, number>;

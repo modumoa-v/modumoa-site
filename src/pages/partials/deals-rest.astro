@@ -1,15 +1,14 @@
 ---
-import { LIST } from '../../lib/ui';
 /**
  * 홈 목록의 61번째 이후 카드 조각 (레이아웃 없는 HTML).
  * 홈이 첫 화면을 그린 뒤 가져와 목록에 붙인다. 검색 색인 대상이 아니다 (public/_headers).
  */
 import EventCard from '../../components/EventCard.astro';
-import { HOME_ITEMS } from '../../lib/events';
+import { FIRST_ITEMS, HOME_ITEMS } from '../../lib/events';
 
 export const partial = true;
 // 홈의 첫 화면과 같은 순서(기본 정렬)로 이어 붙인다
-const rest = HOME_ITEMS.slice(LIST.firstPaint);
+const rest = HOME_ITEMS.filter((it) => !FIRST_ITEMS.includes(it));
 ---
 
 {rest.map((item) => <EventCard item={item} hidden />)}

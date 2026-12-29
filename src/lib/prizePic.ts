@@ -130,8 +130,22 @@ export function phoneName(name: string): string {
   const more = /[가-힣A-Za-z\d]/.test(flat.slice(cut).replace(/\d[\d,]*\s?분께[^·,+]*|\d[\d,]*\s?명씩?|총|추첨|증정|선착순|수량 미기재/g, ''));
   return more ? `${first} 등` : first;
 }
+/**
+ * PC 한 줄에 다 못 적을 때의 경품 이름 — 첫 경품 뒤에 「외 2종」. 몇 가지인지 셀 수 없으면 「등」, 하나뿐이면 괄호만 뗀다.
+ * 「, 」「 · 」처럼 띄어 쓴 구분이 있으면 그것만 센다 (「뿌링클+콜라 (5명), 커피 (30명)」 → 「뿌링클+콜라 외 1종」)
+ */
+export function wideName(name: string): string {
+  const flat = name.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim().replace(LEAD, '').replace(/^\d등\s+/, '').replace(/\s(?:각\s)?\d[\d,]*\s?명씩?(?=\s*(?:[·,+/]|$))/g, '');
+  if (/→|: /.test(flat)) return flat;
+  const major = /\s*,\s+(?=\S)|\s+[·/+]\s+/;
+  const parts = (major.test(flat) ? flat.split(major) : flat.split(/\s?[+,/·](?!\d)\s?/)).map((s) => s.trim()).filter((s) => /[가-힣A-Za-z]/.test(s) && !/^(?:총|추첨|증정|선착순)/.test(s));
+  if (SHOP_ONLY.test(parts[0] ?? '') && parts.length > 1) parts.splice(0, 2, `${parts[0]}·${parts[1]}`);
+  const first = (parts[0] ?? flat).replace(/\s*[×x]$/, '');
+  if (parts.length < 2) return first;
+  return flat.includes('…') || / 등$/.test(flat) ? `${first} 등` : `${first} 외 ${parts.length - 1}종`;
+}
 /** 18px 굵은 글씨의 폭 어림 (실제 폭에 맞춰 둔 값) */
-const widthOf = (s: string): number => [...s].reduce((w, c) => w + (/[가-힣]/.test(c) ? 14.6 : /\d/.test(c) ? 10.5 : /[a-z]/.test(c) ? 8.4 : /\s/.test(c) ? 3.5 : /[A-Z&+×%]/.test(c) ? 10.9 : 5.3), 0);
+export const widthOf = (s: string): number => [...s].reduce((w, c) => w + (/[가-힣]/.test(c) ? 14.6 : /\d/.test(c) ? 10.5 : /[a-z]/.test(c) ? 8.4 : /\s/.test(c) ? 3.5 : /[A-Z&+×%]/.test(c) ? 10.9 : 5.3), 0);
 /**
  * 두 줄까지 적을 수 있는 자리의 경품 이름 — 다 들어가면 줄이지 않고, 넘칠 때만 첫 경품 뒤에 「등」을 붙인다.
  * room 은 18px 글씨로 잰 폭이고, 336 이면 360px 폰의 카드에서 두 줄에 들어간다. 자료에서 이미 잘린 문구(…)는 전부가 아니므로 줄인다.

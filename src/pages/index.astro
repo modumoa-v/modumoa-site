@@ -8,7 +8,7 @@ import DoneOut from '../components/DoneOut.astro';
 import AdSlot from '../components/AdSlot.astro';
 import MoneyLinks from '../components/MoneyLinks.astro';
 import Faq from '../components/Faq.astro';
-import { addDaysISO, addedDate, isNewToday, ACTIVE_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz, type EventItem } from '../lib/events';
+import { addDaysISO, addedDate, isNewToday, ACTIVE_ITEMS, EXTRA_ITEMS, FIRST_ITEMS, HOME_ITEMS, STATS, BUILD_DATE, UPDATED_AT, LEVELS, PLATFORMS, PLATFORM_GROUPS, REWARDS, CATEGORY_HIDDEN, categoryCounts, formatMonthDay, formatUpdatedAt, isQuiz, type EventItem } from '../lib/events';
 import { DEAL_ART } from '../lib/dealArt';
 import { HOME, LIST } from '../lib/ui';
 import { dailyPosts, guidePosts, guideShort } from '../lib/content';
@@ -18,7 +18,6 @@ import { WEEK_COUNT } from '../lib/hubs';
 import { webSite, faqPage, itemList } from '../lib/seo';
 
 /** 첫 화면 HTML 에 담는 카드 수 등 목록 기준값은 src/lib/ui.ts 에 있다 */
-const PAGE_SIZE = LIST.firstPaint;
 const cats = categoryCounts(ACTIVE_ITEMS).filter((c) => !CATEGORY_HIDDEN.includes(c.name));
 const platforms = PLATFORMS.filter((o) => STATS.platforms[o.key] > 0);
 const rewards = REWARDS.filter((o) => STATS.rewards[o.key] > 0);
@@ -57,7 +56,7 @@ const QUICK_ICON: Record<string, string> = {
 const COMMON = ['youtube', 'form', 'site'];
 const COMMON_CATS = ['설문·퀴즈'];
 // 목록은 기본 정렬(LIST.defaultSort — 추천순: 쉽고 마감이 가까운 것 먼저)로 만든다. 방문자가 다른 정렬을 고르면 스크립트가 다시 늘어놓는다
-const firstItems = HOME_ITEMS.slice(0, PAGE_SIZE);
+const firstItems = FIRST_ITEMS;
 const defaultSortLabel = LIST.sorts.find((o) => o.key === LIST.defaultSort)?.label ?? '';
 const quizTotal = ACTIVE_ITEMS.filter(isQuiz).length;
 /** 목록 위의 추천 세 줄 — 목록 앞쪽 여덟 장과 겹치지 않게 고른다 */
@@ -483,11 +482,20 @@ const LEVEL_HELP: Record<string, string> = {
           <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
           <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
+        <!-- PC: 쪽 넘기기. 목록 아래에 두면 창이 낮을 때 잘려서 제목 줄에 둔다. 단추와 숫자의 자리는 늘 같다 -->
+        <nav id="pager" class="max-lg:hidden" aria-label="목록 쪽 넘기기" data-off={ACTIVE_ITEMS.length <= LIST.widePageSize ? '' : undefined}>
+          <button type="button" id="page-prev" data-label="이전 쪽" aria-label="이전 쪽" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+          <p aria-live="polite"><b id="page-now">1</b><span>/</span><span id="page-all">{Math.ceil(ACTIVE_ITEMS.length / LIST.widePageSize)}</span></p>
+          <button type="button" id="page-next" data-label="다음 쪽" aria-label="다음 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+        </nav>
+        <script is:inline define:vars={{ wide: LIST.widePageSize }}>
+          if (window.dealCount) document.getElementById('page-all').textContent = Math.max(1, Math.ceil(dealCount.all / wide));
+        </script>
       </div>
     </div>
 
     <!-- 폰의 상세필터 자리와 저장해 둔 정렬을 첫 화면부터 맞춘다 (깜빡임 방지) -->
-    <script is:inline define:vars={{ firstPaint: firstItems.length, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
+    <script is:inline define:vars={{ firstPaint: LIST.firstPaint, defaultSort: LIST.defaultSort, sortKeys: LIST.sorts.map((o) => o.key) }}>
       var phone = window.matchMedia('(max-width: 639.98px)').matches;
       // 휴대폰: 건수·정렬·필터는 로고 줄 안에 넣고(줄을 하나 줄인다), 필터의 펼침 상자는 목록 맨 위에 둔다
       if (phone) {
@@ -538,7 +546,29 @@ const LEVEL_HELP: Record<string, string> = {
     <div id="event-grid" class="card-grid mt-2.5 grid gap-4 sm:mt-3" data-phone-size={LIST.phonePageSize} data-total={ACTIVE_ITEMS.length} data-today={STATS.today} data-sort={LIST.defaultSort} data-recent-from={RECENT_FROM} data-ranked={LIST.defaultSort === 'best' ? '' : undefined} data-sorts={LIST.sorts.map((o) => o.key).join(",")} data-max-id={STATS.maxId} data-build-date={BUILD_DATE} data-page-size={LIST.pageSize} data-wide-size={LIST.widePageSize} data-default-view={LIST.defaultView} data-ad-after={LIST.adAfter} data-rest-url={restCount > 0 ? '/partials/deals-rest/' : undefined}>
       <script is:inline define:vars={{ mid: LIST.pageSize, big: LIST.widePageSize }}>
         // 카드를 읽는 대로 자리를 맞춘다 (그리기 전). 휴대폰: 추천을 둘째 장의 가운데로 (옮기기 전에는 global.css 가 감춰 둔다).
-        // PC: 앞의 10개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
+        // PC: 앞의 8개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
+        /**
+         * PC 첫 세 쪽 (2026-12-29 사용자 결정). list 는 완료·찜한 것을 뺀 순서 — 쉬운 것부터, 그 안에서는 많이 뽑는 순(data-win), 그 뒤는 추천순.
+         * 맨 앞의 24개를 좋은 것과 오늘 들어온 것(셋에서 여섯)이 고르게 가도록 여덟씩 세 쪽으로 나누고, 새로고침할 때마다 다음 쪽이 첫 쪽이 된다 (첫 방문은 아무 쪽부터).
+         * have 는 이미 보이고 있는 줄의 번호로, 그대로 두고 뒤만 채운다
+         */
+        window.mixRows = function (list, have) {
+          var isNew = function (c) { return c.dataset.mix === 'new'; }, all = list.filter(isNew);
+          var fresh = all.slice(0, Math.min(6, Math.max(3, list.slice(0, big * 3).filter(isNew).length)));
+          var sets = [[], [], []];
+          fresh.forEach(function (c, i) { sets[i % 3].push(c); });
+          list.filter(function (c) { return !isNew(c); }).slice(0, big * 3 - fresh.length).forEach(function (c) {
+            sets.reduce(function (a, b) { return b.length < a.length ? b : a; }).push(c);
+          });
+          var ids = [];
+          for (var k = 0; k < 3; k++) {
+            var set = sets[(window.mixTurn + k) % 3], rows = set.filter(function (c) { return !isNew(c); });
+            set.filter(isNew).forEach(function (c, i) { rows.splice(4 + i * 3, 0, c); }); // NEW 는 다섯째·여덟째 줄에
+            rows.forEach(function (c) { ids.push(Number(c.dataset.id)); });
+          }
+          return have.concat(ids.filter(function (n) { return have.indexOf(n) < 0; })).slice(0, big * 3);
+        };
+        if (window.savedLast && matchMedia('(width >= 1024px)').matches) document.documentElement.dataset.mixWait = '1';
         window.cardRead = function (last) {
           var me = document.currentScript, grid = me.parentNode, picks = document.getElementById('home-picks');
           var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
@@ -546,6 +576,8 @@ const LEVEL_HELP: Record<string, string> = {
           if (window.fixDays) fixDays();
           var pc = matchMedia('(width >= 640px)').matches, per = Number(getComputedStyle(document.documentElement).getPropertyValue('--per')) || 5, wide = matchMedia('(width >= 1024px)').matches, size = wide ? big : mid, gone = [];
           if (pc && !last) return me.remove();
+          delete document.documentElement.dataset.mixWait;
+          if (!wide) live = live.filter(function (c) { return !('extra' in c.dataset) || !(c.hidden = true); });
           // 폰과, PC 에서 「숨기기」를 켜 둔 방문자: 숨길 줄이 잠깐 보였다 빠지지 않게 여기서 미리 뺀다
           var ids = function (k) { return JSON.parse(localStorage.getItem('modumoa:' + k + ':v1') || '[]').map(Number); };
           try {
@@ -554,6 +586,24 @@ const LEVEL_HELP: Record<string, string> = {
           } catch (e) {}
           gone = gone.concat(window.savedLast || []);
           live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
+          if (wide && window.savedLast) {
+            var come = performance.getEntriesByType('navigation')[0], had = [];
+            var winOf = function (c) { return Number(c.dataset.win) || 9999; };
+            live.sort(function (a, b) { return winOf(a) - winOf(b); });
+            window.mixTurn = Math.floor(Math.random() * 3);
+            try {
+              var was = localStorage.getItem('modumoa:turn:v1'), same = come && come.type === 'back_forward';
+              if (was) window.mixTurn = (Number(was) + (same ? 0 : 1)) % 3;
+              localStorage.setItem('modumoa:turn:v1', window.mixTurn);
+              // 상세를 보고 돌아왔으면 보던 줄 그대로
+              if (same) had = JSON.parse(sessionStorage.getItem('modumoa:rows:v1') || '[]').filter(function (n) { return gone.indexOf(n) < 0; });
+            } catch (e) {}
+            window.firstRows = mixRows(live, had);
+            try { sessionStorage.setItem('modumoa:rows:v1', JSON.stringify(window.firstRows)); } catch (e) {}
+            var top = window.firstRows.map(function (n) { return live.find(function (c) { return Number(c.dataset.id) === n; }); }).filter(Boolean), head = grid.firstChild;
+            top.forEach(function (c) { if (c === head) head = c.nextSibling; else grid.insertBefore(c, head); });
+            live = top.concat(live.filter(function (c) { return top.indexOf(c) < 0; }));
+          }
           if (pc) live.forEach(function (c, i) { if (i >= size) c.hidden = true; });
           else {
             if (picks && picks.parentNode !== grid && (live.length >= per + ((per - 1) >> 1) || last)) me.before(picks);
@@ -569,7 +619,7 @@ const LEVEL_HELP: Record<string, string> = {
       </script>
       {firstItems.map((item, i) => (
         <>
-          <EventCard item={item} />
+          <EventCard item={item} extra={EXTRA_ITEMS.includes(item)} />
           {i >= 3 && <script is:inline set:html={`cardRead(${i === firstItems.length - 1})`} />}
         </>
       ))}
@@ -600,17 +650,8 @@ const LEVEL_HELP: Record<string, string> = {
         <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
       </button>
     </div>
-    <!-- PC: 쪽 넘기기. 단추와 숫자의 자리는 늘 같다 -->
     <script is:inline>
       if (window.dealCount) document.getElementById('more-count').textContent = Math.max(0, dealCount.all - document.getElementById('event-grid').dataset.pageSize).toLocaleString('ko-KR');
-    </script>
-    <nav id="pager" class="max-lg:hidden" aria-label="목록 쪽 넘기기" hidden={ACTIVE_ITEMS.length <= LIST.widePageSize || undefined}>
-      <button type="button" id="page-prev" data-label="이전 쪽" aria-label="이전 쪽" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
-      <p aria-live="polite"><b id="page-now">1</b><span>/</span><span id="page-all">{Math.ceil(ACTIVE_ITEMS.length / LIST.widePageSize)}</span></p>
-      <button type="button" id="page-next" data-label="다음 쪽" aria-label="다음 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
-    </nav>
-    <script is:inline>
-      if (window.dealCount) document.getElementById('page-all').textContent = Math.max(1, Math.ceil(dealCount.all / document.getElementById('event-grid').dataset.wideSize));
     </script>
     <noscript>
       <p class="mt-4 text-center text-sm text-slate-600"><a class="font-semibold text-emerald-700 underline" href="/events/all/">전체 이벤트 목록 보기</a></p>
@@ -1204,6 +1245,7 @@ const LEVEL_HELP: Record<string, string> = {
       for (const card of cards) {
         const i = info(card);
         if (i.deadline < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
+        if ('extra' in card.dataset && !wide.matches && !loaded && !restFailed) continue; // PC 첫 세 쪽에 쓰려고 미리 담은 것
         if ((noDone() && oldDone.has(i.id)) || (noSaved() && oldSaved.has(i.id))) continue;
         if (terms.length && !(loose ? i.tight.includes(packed) : found(i))) continue;
         // 고른 조건 중 이 카드가 못 맞춘 줄
@@ -1274,6 +1316,20 @@ const LEVEL_HELP: Record<string, string> = {
           matched.sort((a, b) => easyFirst(a) - easyFirst(b));
         }
         sortReady();
+        // PC: 조건 없는 추천순은 첫 세 쪽이 열 때 정한 줄(위의 mixRows), 그다음은 남은 쉬운 것, 그 뒤가 추천순.
+        // 많이 완료한 사람은 나머지를 받은 뒤에 마저 채운다
+        if (plain && wide.matches) {
+          const w = window as unknown as { firstRows?: number[]; mixRows: (list: HTMLElement[], have: number[]) => number[] };
+          const win = (c: HTMLElement) => Number(c.dataset.win) || 9999;
+          matched.sort((a, b) => win(a) - win(b));
+          if (loaded && w.firstRows && w.firstRows.length < pageSize * 3) {
+            w.firstRows = w.mixRows(matched, w.firstRows.slice(0, pageSize));
+            try { sessionStorage.setItem('modumoa:rows:v1', JSON.stringify(w.firstRows)); } catch {}
+          }
+          const at = new Map((w.firstRows ?? []).map((id, i) => [id, i]));
+          const place = (c: HTMLElement) => at.get(info(c).id) ?? 99;
+          matched.sort((a, b) => place(a) - place(b));
+        }
       }
       if (loaded || restFailed) matched.push(...late.sort(SORTERS.best));
 
@@ -1379,7 +1435,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (pager && wide.matches && !loading) {
         const pages = Math.max(1, Math.ceil(knownTotal / pageSize));
         // 나머지를 못 받았으면 쪽 수를 받은 것만으로 줄이지 않고, 다음을 눌러 다시 받을 수 있게 둔다
-        pager.hidden = pages < 2 && !partial;
+        pager.toggleAttribute('data-off', pages < 2 && !partial);
         document.getElementById('page-now')!.textContent = String(page + 1);
         if (!partial) document.getElementById('page-all')!.textContent = String(pages);
         pagePrev!.disabled = page === 0;

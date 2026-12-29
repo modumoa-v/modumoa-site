@@ -1,10 +1,10 @@
 ---
 import '../styles/phone/card.css';
 import type { EventItem } from '../lib/events';
-import { addedDate, isNewToday, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, shortSteps, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
+import { addedDate, isEasyNew, isNewToday, winRank, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, shortSteps, stepText, daysBetween, hasAnswer, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
-import { fitName, keepDot, phoneOrg, picOf } from '../lib/prizePic';
+import { fitName, keepDot, phoneOrg, picOf, wideName, widthOf } from '../lib/prizePic';
 
 interface Props {
   item: EventItem;
@@ -12,8 +12,10 @@ interface Props {
   hidden?: boolean;
   /** 폰 티켓의 할 일 자리에 대신 적을 말 (「오늘의 정리」의 고른 이유) */
   how?: string;
+  /** PC 첫 세 쪽에만 쓰려고 미리 담은 것 (lib/events.ts 의 EXTRA_ITEMS). 폰·태블릿은 나머지를 다 받을 때까지 모른 체한다 */
+  extra?: boolean;
 }
-const { item, hidden = false, how } = Astro.props;
+const { item, hidden = false, how, extra = false } = Astro.props;
 
 const dday = ddayLabel(item.deadline, BUILD_DATE);
 const diff = daysBetween(BUILD_DATE, item.deadline);
@@ -45,6 +47,10 @@ const shownTitle = displayTitle(item.title, item.org);
 const prize = prizeOf(item.reward);
 const split = splitReward(item.reward);
 const short = fitName(split.name);
+/** PC 에서 경품 이름이 자리를 넘칠 때 대신 적는 것. 넘치는 자리(보통·좁은 PC·회사 모드)마다 폭이 달라 따로 표시한다 */
+const brief = wideName(split.name);
+const long = widthOf(split.name) + (split.people ? 62 : 0);
+const over = brief === split.name ? '' : [long > 505 && 'over-l', long > 330 && 'over-m', long > 235 && 'over-o'].filter(Boolean).join(' ');
 /** 상이 여럿이면 뒤에 적힌 인원은 마지막 상의 것이다 (「대상 300만·…·입선 100명」) — 폰의 짧은 이름 옆에는 적지 않는다 */
 const phonePeople = / 등$|[·,+]/.test(short) && /대상|최우수|우수|장려|입선|금상|은상/.test(split.name) ? '' : split.people;
 const todoRow = shortSteps(item);
@@ -90,6 +96,9 @@ const phoneTag = (t: string) =>
   data-tags={item.tags.join(' ')}
   data-answer={answer ? '1' : undefined}
   data-added={addedDate(item) || undefined}
+  data-win={winRank(item) || undefined}
+  data-mix={isEasyNew(item) ? 'new' : undefined}
+  data-extra={extra ? '' : undefined}
   data-facets={facetTokens(item)}
   hidden={hidden || undefined}
 >
@@ -122,7 +131,7 @@ const phoneTag = (t: string) =>
     item.reward && (
       <div class="ec-reward mt-3 flex items-start gap-1.5 rounded-xl bg-emerald-50/80 px-3 py-2 text-[13px] font-semibold leading-snug text-emerald-900 max-sm:mt-2 max-sm:rounded-lg max-sm:px-2 max-sm:py-1.5">
         <svg viewBox="0 0 24 24" class="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true"><use href="#i-gift" /></svg>
-        <span class="ec-name max-sm:min-w-0"><span class="ec-t">{split.name}</span>{' '}<span class="ec-s">{keepDot(short)}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
+        <span class:list={['ec-name max-sm:min-w-0', over]}><span class="ec-t">{split.name}</span>{over && <span class="ec-w">{brief}</span>}{' '}<span class="ec-s">{keepDot(short)}</span>{split.people && <span class="ec-n"><i>{split.open}</i>{split.people}<i>{split.close}</i></span>}</span>
         {isNewToday(item) && <span class="ec-new">NEW</span>}
       </div>
     )

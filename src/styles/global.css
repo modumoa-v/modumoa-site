@@ -336,6 +336,7 @@ details[open] .faq-chevron {
   transform: rotate(180deg);
 }
 
+html[data-mix-wait] #event-grid > .event-card { visibility: hidden; } /* PC 첫 쪽의 열 줄을 고르는 동안 (pages/index.astro 의 mixRows) */
 .ec-new { display: none; } /* 오늘 들어온 것 (lib/events.ts 의 isNewToday). PC 목록에서만 */
 /* 「지난 방문 이후 새로 올라온 이벤트」 표시 */
 .event-card.is-new .new-badge {
@@ -866,12 +867,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 
   /* 목록 아래: 더 보기, 결과 없음, 생활 혜택 */
   /* PC 의 쪽 넘기기: 단추 사이의 너비를 정해 두어 숫자 자릿수가 달라도 단추가 움직이지 않는다 */
-  #pager:not([hidden]) { display: grid; grid-template-columns: 48px 104px 48px; justify-content: center; align-items: center; height: 48px; }
-  #pager button { display: grid; place-items: center; height: 48px; color: var(--color-slate-900); }
+  #pager { display: grid; grid-template-columns: 36px auto 36px; align-items: center; height: 38px; margin-right: -9px; }
+  #pager[data-off] { visibility: hidden; }
+  #pager button { display: grid; place-items: center; height: 38px; color: var(--color-slate-900); }
   #pager button:disabled { color: var(--color-slate-300); }
   #pager button:not(:disabled):hover { color: var(--brand); }
   #pager svg { width: 24px; height: 24px; }
-  #pager p { display: grid; grid-template-columns: 1fr auto 1fr; gap: 7px; color: var(--color-slate-500); font-size: 16px; font-variant-numeric: tabular-nums; }
+  #pager p { display: grid; grid-template-columns: 1.75rem auto 1.75rem; gap: 5px; color: var(--color-slate-500); font-size: 15px; font-variant-numeric: tabular-nums; }
   #pager b { color: var(--color-slate-900); font-weight: 700; text-align: right; }
   #more-btn { height: 46px; padding-inline: 26px; border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; font-size: 15px; }
   #empty-state { margin-top: 0; border: 0; border-radius: 0; background: none; padding-block: 64px; }
@@ -1004,7 +1006,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #top-panel > div:first-child, #top-intro { display: none; }
   #title-line a { padding-inline: 14px; border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; }
   #detail-filters { padding-bottom: 14px; }
-  #pager:not([hidden]) { display: none; }
+  #pager { display: none; }
   :is(#sort-select, #page-size) { border-color: var(--color-slate-300); border-radius: 8px; background: none; box-shadow: none; }
   #result-bar { margin-top: 26px; padding-bottom: 12px; border-bottom: 2px solid var(--color-slate-900); }
   .coupon:not([hidden]) { --stub: 27%; }
@@ -1064,7 +1066,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #home-side { grid-area: side; align-self: start; }
   #more-wrap { display: none; }
   /* 쪽이 여럿이면 줄이 모자란 마지막 쪽도 같은 높이 */
-  #home-list:has(#pager:not([hidden])) > #event-grid { align-content: start; min-height: calc(10 * var(--row, 76px)); }
+  #home-board:has(#pager:not([data-off])) #event-grid { align-content: start; min-height: calc(8 * var(--row, 76px)); }
   #home-side h2 { height: 52px; border-bottom: 2px solid var(--color-slate-900); font-size: 19px; font-weight: 800; line-height: 38px; }
   #home-side h3 { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--color-slate-200); font-size: 17px; font-weight: 800; }
   :is(#quick-chips, #prize-chips) { display: grid; padding: 9px 0 0; }
@@ -1128,10 +1130,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 .article-did { cursor: pointer; }
 .article-did i { border-color: var(--done); box-shadow: inset 0 0 0 1.5px var(--paper, #fffefa), inset 0 0 0 2.5px var(--done); color: var(--done); }
 .article-rank:not([data-did]) > .article-did, .article-rank:not([data-end]) > .article-end:not(.article-did), .article-rank:is([data-did], [data-end]) > :is(.article-save, .article-only-phone:has(.mark-set)), .article-rank[data-did] > .article-end:not(.article-did) { display: none; }
-/* BEST 도장 — 폰은 추천순 맨 위 티켓에만(styles/phone/card.css), PC 는 추천순에서 아직 완료하지 않은 맨 위 세 줄에(완료하면 다음 줄로 옮겨 간다). 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
-.ec-best { display: none; }
+/* 도장 — 폰의 BEST 는 추천순 맨 위 티켓에만(styles/phone/card.css). PC 는 추천순 첫 쪽에서 아직 완료하지 않은 맨 위 세 줄에 늘 BEST(완료하면 다음 줄로 옮겨 간다),
+   그 밖에 오늘 들어온 줄에는 같은 자리에 NEW. 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
+.ec-best, .ec-w { display: none; }
 @media (width >= 1024px) {
-  html:not([data-office]) #event-grid[data-ranked] > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)) .ec-best {
+  html:not([data-office]) #event-grid[data-ranked]:not([data-from]:not([data-from='0'])) > :nth-child(-n + 3 of .event-card:not([hidden], .is-done))::before,
+  html:not([data-office]) .event-card .ec-new {
+    content: 'BEST';
     position: absolute;
     top: 7px;
     left: -5px;
@@ -1140,6 +1145,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     place-items: center;
     width: 44px;
     height: 21px;
+    padding: 0;
     border: 2px solid;
     border-radius: 3px;
     background: var(--paper);
@@ -1152,4 +1158,13 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
     rotate: -9deg;
     pointer-events: none;
   }
+  html:not([data-office]) .event-card .ec-new { color: #1d5a91; }
+  html:not([data-office]) #event-grid[data-ranked]:not([data-from]:not([data-from='0'])) > :nth-child(-n + 3 of .event-card:not([hidden], .is-done)) .ec-new { display: none; }
+  /* 경품 이름이 자리를 넘치면 「외 2종」으로 적는다 (lib/prizePic.ts 의 wideName) */
+  html:not([data-office]) .over-l > .ec-t, html[data-office] .over-o > .ec-t { display: none; }
+  html:not([data-office]) .over-l > .ec-w, html[data-office] .over-o > .ec-w { display: block; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (1024px <= width < 1200px) {
+  html:not([data-office]) .over-m > .ec-t { display: none; }
+  html:not([data-office]) .over-m > .ec-w { display: block; overflow: hidden; text-overflow: ellipsis; }
 }
