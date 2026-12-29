@@ -1,5 +1,5 @@
 import { getCollection } from 'astro:content';
-import { ACTIVE_ITEMS, ALL_ITEMS, BUILD_DATE, WAVE, isClosed, type EventItem } from './events';
+import { ACTIVE_ITEMS, ALL_ITEMS, BUILD_DATE, WAVE, isClosed, isNewToday, type EventItem } from './events';
 import { burdenOf } from './participation.mjs';
 import { PICKS, allowed, easiest } from './picks';
 
@@ -23,11 +23,14 @@ interface Nine {
 /** 이 차수의 「오늘의 정리」 글에 실린 것 */
 const post = (await getCollection('daily')).find((p) => WAVE === `${p.id.slice(0, 10)}-${p.id.match(/-event-roundup(?:-(\d+))?$/)?.[1] ?? 1}` && p.id.includes('-event-roundup'));
 const inPost = (post?.data.event_ids ?? []) as number[];
-/** 가장 쉬워요·오늘 끝나요는 목록 전체에서, 새로 왔어요는 이 차수의 글에서 쉬운 것부터. 뒤에 붙인 것은 모자랄 때만 쓴다 (2026-12-29 사용자 결정) */
+/** 인스타·가입처럼 버거운 것(burdenOf 5 이상)은 아홉 개에 넣지 않는다. 정말 하나도 없을 때만 (2026-12-29 사용자 결정) */
+const tooHard = (it: EventItem) => burdenOf(it) >= 5;
+const isFresh = (it: EventItem) => inPost.includes(it.id) || isNewToday(it);
+/** 가장 쉬워요·오늘 끝나요는 목록 전체에서, 새로 왔어요는 이 차수의 글과 오늘 들어온 것에서 쉬운 것부터. 뒤에 붙인 것은 모자랄 때만 쓴다 (2026-12-29 사용자 결정) */
 const LISTS: Record<Kind, EventItem[]> = {
   picks: [...new Set([...easiest(ACTIVE_ITEMS).slice(0, 60), ...PICKS.many])],
   closing: easiest(ACTIVE_ITEMS.filter((it) => it.deadline === BUILD_DATE)),
-  fresh: [...new Set([...easiest(ACTIVE_ITEMS.filter((it) => inPost.includes(it.id))), ...PICKS.fresh])],
+  fresh: [...new Set([...easiest(ACTIVE_ITEMS.filter(isFresh)), ...PICKS.fresh])],
 };
 const KINDS = Object.keys(LISTS) as Kind[];
 /** 고르는 차례. 고를 것이 적은 갈래가 먼저 집고, 한 이벤트는 한 번만 나온다 */
@@ -57,10 +60,10 @@ const ROOM = 12; // 갈래마다 남기는 수. 넷째부터는 PC 에서 완료
 for (const kind of ORDER) {
   // 끝나는 것은 오늘 끝나는 것만 세트에 든다 (내일 것은 자정이 지난 뒤에)
   const fits = (it: EventItem) => !isClosed(it) && it.deadline >= BUILD_DATE && (kind !== 'closing' || it.deadline === BUILD_DATE);
-  const set = (same ? was!.sets[kind] : []).map((id) => byId.get(id)).filter((it): it is EventItem => !!it && fits(it));
+  const set = (same ? was!.sets[kind] : []).map((id) => byId.get(id)).filter((it): it is EventItem => !!it && fits(it) && !tooHard(it));
   const seen = (it: EventItem) => Number(past.includes(it.id));
-  // 글에 실린 것은 글에 실린 것끼리 먼저. 같은 정도로 쉬우면 지난 두 차수에 없던 것이 먼저다
-  const own = (it: EventItem) => Number(kind === 'fresh' && !inPost.includes(it.id));
+  // 새로 왔어요는 새로 온 것끼리 먼저, 버거운 것은 맨 뒤. 같은 정도로 쉬우면 지난 두 차수에 없던 것이 먼저다
+  const own = (it: EventItem) => (tooHard(it) ? 2 : Number(kind === 'fresh' && !isFresh(it)));
   const order = LISTS[kind].filter((it) => fits(it) && !used.has(it.id)).sort((a, b) => own(a) - own(b) || Number(!allowed(a)) - Number(!allowed(b)) || burdenOf(a) - burdenOf(b) || seen(a) - seen(b));
   while (set.length < 3) {
     const left = order.filter((it) => !set.includes(it));
