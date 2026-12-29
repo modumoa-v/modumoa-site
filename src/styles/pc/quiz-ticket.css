@@ -110,6 +110,9 @@
   html:not([data-office]) .quiz-one:has([data-quiz-group='cashwalk']) { --tint: #ffdc70; }
   html:not([data-office]) .quiz-one:has([data-quiz-group='shinhan']) { --tint: #cbbdfb; --soft: #efeaff; }
   html:not([data-office]) .quiz-one:has([data-quiz-group='kb']) { --tint: #ffb99a; --soft: #ffeadf; }
+  /* 캐시워크도 다른 앱처럼 퀴즈 이름에 앱 색을 깐다 */
+  html:not([data-office]) .quiz-one:has([data-quiz-group='cashwalk']) { --soft: #ffefae; }
+  html:not([data-office]) .quiz-one .quiz-view b { padding: 3px 8px; border-radius: 5px; background: var(--soft); color: var(--ink); font-size: 12px; font-weight: 800; line-height: 17px; }
   .quiz-tabs > a[href*='toss'] { --app: #a9c9fa; }
   .quiz-tabs > a[href*='cashwalk'] { --app: #ffdc70; }
   .quiz-tabs > a[href*='shinhan'] { --app: #cbbdfb; }
