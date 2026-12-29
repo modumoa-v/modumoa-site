@@ -48,7 +48,7 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
                   <span class="ds-spot"><svg class="ds-pic" viewBox="0 0 64 64" aria-hidden="true"><use href={`#g-${picOf(it.reward)}`} /></svg></span>
                   <span class="ds-text">
                     <b class:list={[name.length > 13 && 'is-long']}>{name}</b>
-                    <span class="ds-meta">{people && <>{people} · </>}<i data-dday>{ddayLabel(it.deadline, BUILD_DATE)}</i></span>
+                    <span class="ds-meta"><span>{people && <>{people} · </>}<i data-dday>{ddayLabel(it.deadline, BUILD_DATE)}</i></span></span>
                   </span>
                 </a>
               ))}
