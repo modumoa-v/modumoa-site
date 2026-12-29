@@ -159,6 +159,7 @@ function notify(key: string, id: number, on: boolean, returned = false): void {
  */
 const RETURN_KEY = 'modumoa:return:v1';
 let returnTimer = 0;
+let leaving = false;
 function returnFrom(id: number): boolean {
   if (!matchMedia('(width < 640px)').matches || !location.pathname.startsWith(`/deal/${id}/`)) return false;
   if (history.length < 2 || !document.referrer || new URL(document.referrer).origin !== location.origin) return false;
@@ -168,12 +169,17 @@ function returnFrom(id: number): boolean {
     return false;
   }
   hideToast();
+  leaving = true;
   // 단추가 눌린 것이 보일 만큼만 두었다가 돌아간다. 돌아가지 못했으면 여기서 알린다
   window.setTimeout(() => history.back(), 120);
-  returnTimer = window.setTimeout(arrive, 1500);
+  returnTimer = window.setTimeout(() => {
+    leaving = false;
+    arrive();
+  }, 1500);
   return true;
 }
 function arrive(): void {
+  if (leaving) return; // 상세가 다 열리기 전에 눌렀으면 떠나기 직전에 pageshow 가 온다. 알림은 돌아간 화면의 몫이다
   let id = 0;
   try {
     id = Number(sessionStorage.getItem(RETURN_KEY));
@@ -185,7 +191,10 @@ function arrive(): void {
   syncMarks();
   notify(DONE_KEY, id, true, true);
 }
-window.addEventListener('pagehide', () => window.clearTimeout(returnTimer));
+window.addEventListener('pagehide', () => {
+  window.clearTimeout(returnTimer);
+  leaving = false;
+});
 window.addEventListener('pageshow', arrive);
 
 /**
