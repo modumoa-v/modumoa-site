@@ -29,13 +29,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 65
     steps:
-      - name: Checkout (스크립트와 데일리 글만)
+      - name: Checkout (스크립트, 데일리 글, 퀴즈 시드만)
         uses: actions/checkout@v4
         with:
           fetch-depth: 1
           sparse-checkout: |
             scripts
             src/content/daily
+            src/data/quiz-seed.json
 
       - name: Sync quiz answers to KV (약 50분, 10분마다)
         env:

@@ -5,7 +5,7 @@ GitHub Actions(cron)에서 돈다. 외부 패키지 없이 표준 라이브러�
 
   1. GET  /api/quiz   현재 KV 에 저장된 목록을 읽는다. 같은 날(KST) 것이면 이어 쓰고, 날짜가 바뀌었으면 비운다.
   2. src/content/daily/YYYY-MM-DD-event-roundup*.md 의 frontmatter `apptech` 를 시드로 합친다
-     (SEED_PREFIXES 에 있는 앱 이름으로 시작하는 것만).
+     (SEED_PREFIXES 에 있는 앱 이름으로 시작하는 것만). src/data/quiz-seed.json 의 날짜가 오늘이면 그 items 도 함께 시드로 쓴다.
   3. 언론사가 공개한 목록(SOURCES)에서 오늘 나온 퀴즈 기사를 찾아 본문의 정답을 읽고, 그래도 비는 퀴즈는
      Google 뉴스 제목에서 찾는다. 시드에 있는 퀴즈는 「종류」로 가려 건너뛴다 (토스 두근두근이 있어도 행운퀴즈는 따로 모은다).
      실패하거나 쓸 만한 기사가 없으면 그냥 건너뛴다 (전체 실패 아님).
@@ -48,6 +48,7 @@ KST = dt.timezone(dt.timedelta(hours=9))
 
 ROOT = Path(__file__).resolve().parent.parent
 DAILY_DIR = ROOT / "src" / "content" / "daily"
+SEED_FILE = ROOT / "src" / "data" / "quiz-seed.json"  # {"date": "YYYY-MM-DD", "items": [{name, question, answer, note}, …]}
 SEEDS_URL = os.environ.get("QUIZ_SEEDS_URL", "").strip()  # 글 파일이 없는 저장소에서 돌 때만 쓴다
 SEEDS_CACHE: list[list[dict]] = []
 
@@ -258,8 +259,22 @@ def remote_seeds() -> list[dict]:
     return SEEDS_CACHE[0]
 
 
+def load_seed_file(today: str) -> list[dict]:
+    """quiz-seed.json 의 date 가 today 일 때만 그 items. 파일이 없거나 깨졌으면 빈 목록 (동기화는 그대로 이어진다)."""
+    try:
+        data = json.loads(SEED_FILE.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return []
+    except (OSError, ValueError) as exc:
+        warn(f"{SEED_FILE.name} 읽기 실패({type(exc).__name__}) — 건너뜀")
+        return []
+    if not isinstance(data, dict) or data.get("date") != today or not isinstance(data.get("items"), list):
+        return []
+    return [it for raw in data["items"] if (it := normalize_item(raw)) and it["name"].startswith(SEED_PREFIXES)]
+
+
 def load_seeds(today: str) -> tuple[list[dict], list[str]]:
-    """오늘 날짜의 event-roundup*.md 에서 apptech 시드(SEED_PREFIXES 로 시작하는 이름만)를 모은다."""
+    """오늘 날짜의 event-roundup*.md 의 apptech 와 quiz-seed.json 에서 시드(SEED_PREFIXES 로 시작하는 이름만)를 모은다."""
     seeds: list[dict] = []
     used: list[str] = []
     if SEEDS_URL:
@@ -287,6 +302,12 @@ def load_seeds(today: str) -> tuple[list[dict], list[str]]:
             if not item["name"].startswith(SEED_PREFIXES):
                 continue
             seeds.append(item)
+    extra = load_seed_file(today)
+    if extra:
+        # 같은 이름이 글에도 있으면 글의 것을 쓴다
+        names = {it["name"] for it in seeds}
+        seeds += [it for it in extra if it["name"] not in names]
+        used.append(SEED_FILE.name)
     return seeds, used
 
 
