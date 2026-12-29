@@ -38,15 +38,9 @@ const QUICK = [
   { label: '고보상', facet: 'rw', value: 'high', count: STATS.highReward },
   { label: '기프티콘', facet: 'rw', value: 'gift', count: ACTIVE_ITEMS.filter((it) => it.tags.includes('기프티콘')).length, phone: true, phoneOnly: true },
 ];
-/**
- * PC·태블릿의 「오늘 신규」: 오늘 온 쉬운 것이 한 쪽(10건)을 못 채우는 날에는 최근 나흘로 넓히고 이름도 「최근 신규」로 바꾼다.
- * 연말처럼 새것이 마른 날에 눌러 보고 그냥 나가지 않게. 쉬운 것이 앞에 오는 것은 아래 apply() 의 easyFirst
- */
-const easy = (it: EventItem) => it.tags.includes('간단') || it.tags.includes('쉬움');
+/** 최근 나흘에 온 것. 단추는 없고, 전에 열어 둔 주소(?f=recent)를 위해 남긴다 */
 const RECENT_FROM = addDaysISO(BUILD_DATE, -3);
 const isRecent = (it: EventItem) => addedDate(it) >= RECENT_FROM;
-const THIN = ACTIVE_ITEMS.filter((it) => isNewToday(it) && easy(it)).length < 10;
-const QUICK_WIDE = QUICK.map((t) => (THIN && t.value === 'new' ? { ...t, label: '최근 신규', value: 'recent', count: ACTIVE_ITEMS.filter(isRecent).length } : t));
 /** 휴대폰 목록 위에 늘 보이는 조건 — PC·폰을 합쳐 가장 많이 누른 것. 보이는 말은 네 글자로 맞춘다 */
 const PHONE_QUICK = ([['간단', '간단 참여', 'easy'], ['오늘 마감', '오늘 마감', 'today'], ['오늘 신규', '오늘 신규', 'fresh']] as const).map(([l, text, art]) => ({ ...QUICK.find((t) => t.label === l)!, text, art }));
 /** PC 왼쪽 칸의 단추 앞 그림 */
@@ -215,7 +209,7 @@ const LEVEL_HELP: Record<string, string> = {
           <h2 class="max-lg:hidden">골라 보기</h2>
           <div id="quick-chips" class="py-0.5" role="group" aria-label="빠른 필터">
             <button type="button" class={QUICK_CHIP} id="filter-all" data-clear-all data-active="true" aria-pressed="true"><svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON.all} /></svg>전체<span data-live-total class:list={[COUNT, 'sm:hidden']}>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}</span></button>
-            {QUICK_WIDE.map((t) => (
+            {QUICK.map((t) => (
               <button type="button" class:list={[QUICK_CHIP, !t.phone && 'max-sm:hidden', t.phoneOnly && 'sm:hidden']} data-facet={t.facet} data-value={t.value} data-label={t.label} data-active="false" aria-pressed="false" disabled={t.count === 0} title={LEVEL_HELP[t.value] ?? (t.value === 'high' ? '경품 표기 금액 5만 원 이상' : undefined)}>
                 {QUICK_ICON[t.value] && <svg viewBox="0 0 24 24" class="size-[19px] shrink-0 max-lg:hidden" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={QUICK_ICON[t.value]} /></svg>}{t.phoneLabel ? <><i class="not-italic max-sm:hidden">{t.label}</i><i class="not-italic sm:hidden">{t.phoneLabel}</i></> : t.label}<span class:list={[COUNT, t.color]} data-count style={cw(t.count)}>{t.count}</span>
               </button>
