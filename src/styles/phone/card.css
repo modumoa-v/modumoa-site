@@ -17,7 +17,7 @@
     translate: none;
   }
   .event-card > * { margin: 0; padding: 0; }
-  .event-card :is(.ec-head, .ec-tile, .ec-meta, .ec-tags, .ec-more, .ec-ok, .ec-t, .ec-reward > svg, .ec-n, .ec-when small, .ec-how :is(small, em)) { display: none; }
+  .event-card :is(.ec-head, .ec-tile, .ec-meta, .ec-tags, .ec-more, .ec-t, .ec-reward > svg, .ec-n, .ec-when small, .ec-how :is(small, em)) { display: none; }
   .event-card :is(.ec-reward, .ec-name) { display: contents; }
   .ec-pic { grid-area: pic; width: 54px; height: 54px; margin-right: 6px; }
   .ec-when { grid-area: when; color: var(--brand); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }

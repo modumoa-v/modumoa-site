@@ -391,20 +391,18 @@ export function addedDate(it: EventItem): string {
   if (it.added && /^\d{4}-\d{2}-\d{2}$/.test(it.added)) return it.added;
   return generated?.date && GENERATED_IDS.has(it.id) ? generated.date : '';
 }
+/** 오늘 목록에 들어온 것 — PC 목록의 「NEW」 */
 export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DATE;
 /**
- * 가장 최근 차수에 들어온 것 — PC 목록의 「NEW」. 정리 글의 파일 이름으로 차수를 안다.
- *   1차(00시 무렵): 전날부터 올라온 것. 2차(오후): 그날 올라온 것만 남아 1차 때의 것에서는 빠진다
+ * 가장 최근 차수. 정리 글의 파일 이름으로 안다 (1차 00시 무렵, 2차 오후)
  */
 const lastRound = Object.keys(import.meta.glob('../content/daily/*-event-roundup*.md'))
   .map((path) => path.match(/(\d{4}-\d{2}-\d{2})-event-roundup(?:-(\d+))?\.md$/))
   .filter((m) => m !== null)
   .map((m) => ({ date: m[1]!, round: Number(m[2] ?? 1) }))
   .sort((a, b) => b.date.localeCompare(a.date) || b.round - a.round)[0];
-const waveFrom = lastRound ? (lastRound.round > 1 ? lastRound.date : addDaysISO(lastRound.date, -1)) : BUILD_DATE;
 /** 지금 차수의 이름표 (예: 2026-12-28-2). 「오늘의 정리」의 아홉 개가 차수마다 바뀐다 (lib/nine.ts) */
 export const WAVE = lastRound ? `${lastRound.date}-${lastRound.round}` : BUILD_DATE;
-export const isNewWave = (it: EventItem): boolean => addedDate(it) >= waveFrom;
 
 /** 난이도 4단계 (이벤트마다 하나) */
 export { LEVELS };

@@ -336,7 +336,7 @@ details[open] .faq-chevron {
   transform: rotate(180deg);
 }
 
-.ec-new { display: none; } /* 가장 최근 차수에 들어온 것 (lib/events.ts 의 isNewWave). PC 목록에서만 */
+.ec-new { display: none; } /* 오늘 들어온 것 (lib/events.ts 의 isNewToday). PC 목록에서만 */
 /* 「지난 방문 이후 새로 올라온 이벤트」 표시 */
 .event-card.is-new .new-badge {
   display: inline-flex;
@@ -816,8 +816,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-n { flex: none; color: var(--color-slate-500); font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
   .ec-n i { display: none; }
   .ec-pic, .ec-s, .ec-on, .ec-os { display: none; }
-  .ec-ok, .ec-new { flex: none; padding: 1px 6px; border-radius: 4px; background: #e3effb; color: #1d5a91; font-size: 12px; font-weight: 700; letter-spacing: 0; }
-  .ec-new { display: block; background: var(--brand-soft); color: var(--brand-ink); }
+  .ec-new { display: block; flex: none; padding: 1px 6px; border-radius: 4px; background: var(--brand-soft); color: var(--brand-ink); font-size: 12px; font-weight: 700; letter-spacing: 0; }
   #event-grid[data-new-only] .ec-new { display: none; } /* 새로 온 것만 볼 때는 줄마다 붙으므로 뺀다 */
   .event-card .event-title {
     grid-area: title;
