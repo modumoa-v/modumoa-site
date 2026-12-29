@@ -129,7 +129,7 @@ function showToast(words: string, stay: number, ...actions: HTMLElement[]): void
   requestAnimationFrame(() => toast?.setAttribute('data-show', ''));
   toastTimer = window.setTimeout(hideToast, stay);
 }
-function notify(key: string, id: number, on: boolean): void {
+function notify(key: string, id: number, on: boolean, returned = false): void {
   const saved = key === SAVED_KEY;
   const actions: HTMLElement[] = [];
   if (!(saved && on)) {
@@ -138,6 +138,8 @@ function notify(key: string, id: number, on: boolean): void {
     undo.textContent = '되돌리기';
     undo.addEventListener('click', () => {
       if (readSet(key).has(id) === on) toggleIn(key, id);
+      // 상세에서 돌아온 목록은 완료한 줄을 이미 뺐다. 다른 탭에서 바꿨을 때처럼 다시 그려 그 줄을 되살린다
+      if (returned) window.dispatchEvent(new StorageEvent('storage', { key }));
       hideToast();
     });
     actions.push(undo);
@@ -150,6 +152,41 @@ function notify(key: string, id: number, on: boolean): void {
   }
   showToast(saved ? (on ? '찜했어요' : '찜을 뺐어요') : on ? '완료했어요' : '완료를 뺐어요', 4000, ...actions);
 }
+
+/**
+ * 폰: 상세에서 완료하면 방금 보던 화면(목록·오늘의 정리 등)으로 돌아가고, 알림과 되돌리기는 돌아간 화면에 띄운다.
+ * 검색이나 공유 링크로 바로 들어와 우리 화면이 앞에 없으면 상세에 그대로 있는다.
+ */
+const RETURN_KEY = 'modumoa:return:v1';
+let returnTimer = 0;
+function returnFrom(id: number): boolean {
+  if (!matchMedia('(width < 640px)').matches || !location.pathname.startsWith(`/deal/${id}/`)) return false;
+  if (history.length < 2 || !document.referrer || new URL(document.referrer).origin !== location.origin) return false;
+  try {
+    sessionStorage.setItem(RETURN_KEY, String(id));
+  } catch {
+    return false;
+  }
+  hideToast();
+  // 단추가 눌린 것이 보일 만큼만 두었다가 돌아간다. 돌아가지 못했으면 여기서 알린다
+  window.setTimeout(() => history.back(), 120);
+  returnTimer = window.setTimeout(arrive, 1500);
+  return true;
+}
+function arrive(): void {
+  let id = 0;
+  try {
+    id = Number(sessionStorage.getItem(RETURN_KEY));
+    sessionStorage.removeItem(RETURN_KEY);
+  } catch {
+    /* 저장소를 막아 둔 브라우저 */
+  }
+  if (!id || !readSet(DONE_KEY).has(id)) return;
+  syncMarks();
+  notify(DONE_KEY, id, true, true);
+}
+window.addEventListener('pagehide', () => window.clearTimeout(returnTimer));
+window.addEventListener('pageshow', arrive);
 
 /**
  * 상세에서 원문을 열고 10초 넘게 있다가 돌아오면 한 번 묻는다 (10초가 안 되면 대개 둘러만 본 것이다).
@@ -186,6 +223,7 @@ function mark(key: string, id: number, btn: HTMLElement): void {
   const on = toggleIn(key, id);
   // 「찜·완료」에서는 누른 줄이 바로 새로 그려진다. 방문 기록(track.ts)이 읽을 상태를 누른 단추에도 남긴다
   btn.setAttribute('aria-pressed', String(on));
+  if (key === DONE_KEY && on && returnFrom(id)) return;
   notify(key, id, on);
 }
 
