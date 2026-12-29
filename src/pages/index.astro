@@ -482,15 +482,6 @@ const LEVEL_HELP: Record<string, string> = {
           <span id="filters-toggle-count-m" hidden class="rounded-full bg-emerald-600 px-1.5 py-0.5 text-[11px] font-bold leading-none tabular-nums text-white"></span>
           <svg viewBox="0 0 24 24" class="size-4 text-slate-400 transition-transform group-aria-expanded:rotate-180" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
-        <!-- PC: 쪽 넘기기. 목록 아래에 두면 창이 낮을 때 잘려서 제목 줄에 둔다. 단추와 숫자의 자리는 늘 같다 -->
-        <nav id="pager" class="max-lg:hidden" aria-label="목록 쪽 넘기기" data-off={ACTIVE_ITEMS.length <= LIST.widePageSize ? '' : undefined}>
-          <button type="button" id="page-prev" data-label="이전 쪽" aria-label="이전 쪽" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
-          <p aria-live="polite"><b id="page-now">1</b><span>/</span><span id="page-all">{Math.ceil(ACTIVE_ITEMS.length / LIST.widePageSize)}</span></p>
-          <button type="button" id="page-next" data-label="다음 쪽" aria-label="다음 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
-        </nav>
-        <script is:inline define:vars={{ wide: LIST.widePageSize }}>
-          if (window.dealCount) document.getElementById('page-all').textContent = Math.max(1, Math.ceil(dealCount.all / wide));
-        </script>
       </div>
     </div>
 
@@ -652,6 +643,15 @@ const LEVEL_HELP: Record<string, string> = {
     </div>
     <script is:inline>
       if (window.dealCount) document.getElementById('more-count').textContent = Math.max(0, dealCount.all - document.getElementById('event-grid').dataset.pageSize).toLocaleString('ko-KR');
+    </script>
+    <!-- PC: 쪽 넘기기. 여덟째 줄 바로 밑. 단추와 숫자의 자리는 늘 같다 -->
+    <nav id="pager" class="max-lg:hidden" aria-label="목록 쪽 넘기기" data-off={ACTIVE_ITEMS.length <= LIST.widePageSize ? '' : undefined}>
+      <button type="button" id="page-prev" data-label="이전 쪽" aria-label="이전 쪽" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg></button>
+      <p aria-live="polite"><b id="page-now">1</b><span>/</span><span id="page-all">{Math.ceil(ACTIVE_ITEMS.length / LIST.widePageSize)}</span></p>
+      <button type="button" id="page-next" data-label="다음 쪽" aria-label="다음 쪽"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
+    </nav>
+    <script is:inline define:vars={{ wide: LIST.widePageSize }}>
+      if (window.dealCount) document.getElementById('page-all').textContent = Math.max(1, Math.ceil(dealCount.all / wide));
     </script>
     <noscript>
       <p class="mt-4 text-center text-sm text-slate-600"><a class="font-semibold text-emerald-700 underline" href="/events/all/">전체 이벤트 목록 보기</a></p>
