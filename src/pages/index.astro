@@ -1401,7 +1401,7 @@ const LEVEL_HELP: Record<string, string> = {
       const gap = 85; // 머리글(73px) 아래로 조금 띄운 자리 — 따라오는 왼쪽 칸의 top 과 같다
       const top = head.getBoundingClientRect().top;
       if (top >= gap - 1) return;
-      // 제목 줄은 가리지 않는다. 쪽 넘김 화살표는 화면 아래에 붙어 있어 늘 보인다 (global.css 의 #pager)
+      // 제목 줄은 가리지 않는다. 27인치(높이 945)에서는 제목부터 쪽 넘김 화살표까지 딱 들어온다
       window.scrollTo({ top: window.scrollY + top - gap, behavior: 'instant' });
     }
 
