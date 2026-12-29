@@ -303,9 +303,9 @@ const realCaution = (s: string, limits: string): boolean => {
   if (/당첨자|수령자|발표|결과는|당첨 안내|개별/.test(s) && !/취소|제외|유지|부담|미제출|미회신/.test(s)) return false;
   return !SAID_IN_LIMITS.some((re) => re.test(s) && re.test(limits));
 };
-/** 원문을 읽고 채운 응모 순서·유의 사항. 구글에 연 진행 중인 상세에만 보인다 */
+/** 원문을 읽고 채운 응모 순서·유의 사항. 진행 중이고, 구글에 연 상세이거나 로그인 없이 참여하는 것에만 보인다 */
 export function dealGuideOf(it: EventItem): { steps: string[]; cautions: string[]; checked: string } | null {
-  if (!isForGoogle(it) || isClosed(it)) return null;
+  if (isClosed(it) || !(isForGoogle(it) || it.tags.includes('무로그인'))) return null;
   const steps = listOf(it.detail?.steps);
   if (steps.length < 2) return null;
   const limits = limitsOf(it);
