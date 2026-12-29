@@ -20,7 +20,7 @@ const args = process.argv.slice(2);
 const withLinks = args.includes('--links');
 const file = resolve(process.cwd(), args.find((a) => !a.startsWith('--')) || resolve(root, 'src/data/events.json'));
 
-const LEVELS = ['무로그인', '간단', '보통', '복잡'];
+const LEVELS = ['간단', '쉬움', '보통', '복잡'];
 /** 남의 이벤트를 모아 둔 사이트 — 원문이 아니므로 주소로 쓰지 않는다 */
 const AGGREGATORS = ['ddalkak.work', 'yuvent.co.kr', 'hanpun.xyz'];
 /** 만료된 도메인이 넘어가는 곳 (도메인 판매·주차 페이지) */
@@ -30,6 +30,18 @@ const SHORTENERS = ['naver.me', 'forms.gle', 'bit.ly', 'me2.do', 'url.kr', 'han.
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const VAGUE_REWARD = /^\s*$|공고 참조|확인 필요|공지 확인|공지에 없음|이벤트별 경품|미표기/;
 const GENERIC_HINT = /^(참여 방법·조건은 원문 공지에서 확인하세요|(설문|투표|퀴즈|이벤트) 참여)$/;
+/** 참여 요구가 아닌 부정·선택 문맥 — 「팔로우 불필요」 「댓글 없음」 「확률 UP」 등 */
+const NOT_DEMANDED = /안\s*함|안함|선택|확률\s*UP|필수\s*아님|필수가\s*아님|제외|미실시|미실행|불필요|하지\s*않|없음|없이|말고/;
+/** 로그인이 필요한 SNS 활동 */
+const SNS_ACTION = /팔로우|구독|이웃\s*추가|댓글|좋아요|공감/g;
+const SNS_PLACE = /인스타(?:그램)?|블로그|유튜브/g;
+/** 플랫폼 이름이 활동이 아니라 링크·영상·아이디 입력을 가리킬 때 */
+const PLACE_MENTION = /링크|영상|아이디|\bID\b|주소/i;
+/** 웹진·뉴스레터 구독은 SNS 구독이 아니다 */
+const LETTER_SUB = /웹진|뉴스레터|소식지|메일|자동\s*신청/;
+const COMMENT_MISSION = /대?댓글/g;
+const CAPTURE_MISSION = /캡처|인증샷|스크린샷/g;
+const ATTACH_MISSION = /첨부|업로드|제출/g;
 
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
 const data = JSON.parse(readFileSync(file, 'utf8'));
@@ -58,6 +70,41 @@ function sourceKey(url) {
   } catch {
     return url;
   }
+}
+
+/** hint 에서 「 · 정답: …」 꼬리를 뺀 참여 방법 + detail.steps */
+function missionText(it) {
+  const hint = String(it.hint || '').replace(/\s*·?\s*정답\s*:[\s\S]*$/, '');
+  const steps = Array.isArray(it.detail?.steps) ? it.detail.steps.join(' ') : '';
+  return `${hint} ${steps}`;
+}
+
+/** 정규식이 실제 참여 요구로 등장하는지 — 부정·선택 문맥은 건너뛴다 */
+function demanded(re, text) {
+  const s = String(text || '');
+  for (const m of s.matchAll(re)) {
+    const around = s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 20);
+    if (NOT_DEMANDED.test(around)) continue;
+    return true;
+  }
+  return false;
+}
+
+/** 로그인이 필요한 SNS 활동을 요구하는지 — 걸린 단어를 돌려주고, 없으면 빈 문자열 */
+function snsActivity(text) {
+  const s = String(text || '');
+  for (const m of s.matchAll(SNS_ACTION)) {
+    const around = s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 20);
+    if (NOT_DEMANDED.test(around)) continue;
+    if (m[0] === '구독' && LETTER_SUB.test(around)) continue;
+    return m[0];
+  }
+  for (const m of s.matchAll(SNS_PLACE)) {
+    const around = s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 20);
+    if (NOT_DEMANDED.test(around) || PLACE_MENTION.test(around)) continue;
+    return m[0];
+  }
+  return '';
 }
 
 if (data.total !== items.length) errors.push({ rule: 'total 이 실제 건수와 다름', detail: `${data.total} ≠ ${items.length}` });
@@ -96,9 +143,18 @@ if (retired) notes.push({ rule: `더는 쓰지 않는 태그(${RETIRED_TAGS.join
 const bySource = new Map();
 for (const it of active) {
   const tags = Array.isArray(it.tags) ? it.tags : [];
+  // 난이도는 「간단·쉬움·보통·복잡」 중 하나. 「무로그인」은 로그인이 필요 없다는 표시이고, 난이도가 없으면 무로그인으로 본다
   const levels = LEVELS.filter((l) => tags.includes(l));
-  if (levels.length !== 1) err('난이도 태그가 하나가 아님', it, levels.join(',') || '없음');
+  if (levels.length > 1) err('난이도 태그가 두 개 이상', it, levels.join(', '));
+  if (!levels.length && !tags.includes('무로그인')) err('난이도 태그가 없음 (간단·쉬움·보통·복잡 중 하나)', it);
   if (tags.includes('무로그인') && tags.includes('로그인필요')) err('무로그인 + 로그인필요', it);
+
+  // 참여 방법(hint·detail.steps)과 태그의 정합성
+  const mission = missionText(it);
+  const sns = snsActivity(mission);
+  if (tags.includes('무로그인') && sns) err(`SNS 참여(${sns})인데 무로그인 — 로그인필요로`, it);
+  if (demanded(COMMENT_MISSION, mission) && !levels.some((l) => l === '보통' || l === '복잡')) err('댓글 참여인데 난이도가 보통 미만 — 보통 이상으로', it, levels.join(', ') || '무로그인');
+  if (demanded(CAPTURE_MISSION, mission) && demanded(ATTACH_MISSION, mission) && !levels.includes('복잡')) err('캡처 첨부인데 복잡이 아님 — 복잡으로', it, levels.join(', ') || '무로그인');
 
   const key = sourceKey(it.url);
   if (bySource.has(key)) err('같은 원문을 가리키는 이벤트가 둘', it, `#${bySource.get(key)} 과 같음`);

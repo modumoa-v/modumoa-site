@@ -45,10 +45,10 @@ export const missingInfo = (it) => Number(rewardUnclear(it)) + Number(methodUncl
 /** 무엇을 하는지 원문을 읽지 못한 것 — 쉽다고 부르지 않는다. 응모 순서를 채우면 풀린다 (2026-12-29) @param {Item & { detail?: { steps?: string[] } }} it */
 const unread = (it) => /원문 공지에서 확인/.test(methodOf(it.hint)) && !((it.detail?.steps ?? []).length > 1);
 
-/** 태그에는 없지만 참여 방법에 적힌 손이 가는 조건 */
-const DEMANDING = /서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|후기|셋 다|모두 해야/;
-/** @param {string} hint */
-const manyQuestions = (hint) => [...methodOf(hint).matchAll(/(\d+)\s*문항/g)].some((m) => Number(m[1]) >= 8);
+/** 태그에는 없지만 참여 방법에 적힌 손이 가는 조건 (2026-12-29 확정: 소감·주관식·회원가입·본인인증 등 → 보통) */
+const DEMANDING = /소감|서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|간편 ?인증|카톡 ?인증|PASS ?인증|SMS ?인증|문자 ?인증|휴대폰 ?인증|실명 ?인증|NICE ?인증|후기|셋 다|모두 해야/;
+/** 50문항 이상은 보통 — 2026-12-29 확정: 객관식 무로그인 설문은 50문항 미만까지 간단 */
+const manyQuestions = (hint) => [...methodOf(hint).matchAll(/(\d+)\s*(?:여\s*)?문항/g)].some((m) => Number(m[1]) >= 50);
 /** 답을 댓글로 남기는 곳 */
 const SNS_PLACE = ['인스타', '유튜브', '네이버블로그', '카페', '페이스북'];
 const FORMS = ['네이버폼', '구글폼'];
@@ -63,6 +63,61 @@ const TAP_STEPS = ['설문', '퀴즈', '투표'];
 const ONE_TAP = ['팔로우', '구독', '이웃추가', '출석 체크', '폼 작성'];
 /** 할 일 태그가 하나뿐이어도 제목에 다른 일이 드러나는 것 */
 const MORE_TO_DO = /맞히기|챌린지|인증|퀴즈|숨은|숨겨진|걷기/;
+
+// ---- 난이도 4단계 (2026-12-29 확정) — export_events_json.py 의 assign_level 과 같은 규칙 ----
+const LEVEL_NOT_DEMANDED = /안\s*함|안함|선택|확률\s*UP|필수\s*아님|필수가\s*아님|제외|미실시|미실행|불필요|하지\s*않|없음|없이|말고/;
+const LEVEL_SNS_PLACE_TAGS = ['인스타', '유튜브', '네이버블로그', '카페', '페이스북', '스레드'];
+const LEVEL_FORM_TAGS = ['네이버폼', '구글폼'];
+const LEVEL_OPEN_HOST = /mvoting\.seoul\.go\.kr/;
+const LEVEL_MEMBER_PLACE = ['모두의광장', '국민생각함'];
+const LEVEL_MEMBER_HOST = /love\.seoul\.go\.kr|minsim\.io/;
+const LEVEL_ONE_TAP = ['팔로우', '구독', '이웃추가', '좋아요', '공감', '출석', '폼제출', '채널추가'];
+const LEVEL_TAP_TASKS = ['설문', '퀴즈', '투표'];
+const LEVEL_SNS_TASKS = ['팔로우', '구독', '이웃추가', '좋아요', '공감', '댓글', '캡처', '채널추가'];
+const LEVEL_REVIEW_CREATIVE = /블로그\s*(?:후기|리뷰|기고|작성|포스팅)|블로그\s*글|후기\s*(?:작성|남기|등록|포스팅)|리뷰\s*작성|체험단|포스팅\s*작성|사연|에세이|수필|시나리오|소설|가사|포스터\s*(?:제작|공모|디자인)|카드뉴스|웹툰|일러스트|영상\s*(?:제작|편집|업로드)|작품\s*제출|리메이크|창작/;
+const LEVEL_LETTER_SUB = /웹진|뉴스레터|소식지|자동\s*신청|전화|상담/;
+const LEVEL_VISIT = /좌담회|대면\s*(?:조사|참석|품평|테스트|상담)|품평회|맛테스트|시식\s*(?:단|평)|FGI|방문\s*(?:테스트|참석|품평|촬영|인증)|매장\s*방문|ZOOM\s*(?:조사|참석)|줌\s*(?:조사|참석)/;
+
+/** 정규식이 실제 참여 요구로 등장하는지 — 부정·선택 문맥은 건너뛴다 @param {RegExp} pattern @param {string} text */
+function levelMentioned(pattern, text) {
+  const g = new RegExp(pattern.source, pattern.flags.replace(/g/g, '') + 'g');
+  const s = String(text || '');
+  for (const m of s.matchAll(g)) {
+    const around = s.slice(Math.max(0, m.index - 12), m.index + m[0].length + 20);
+    if (LEVEL_NOT_DEMANDED.test(around)) continue;
+    if (m[0] === '구독' && LEVEL_LETTER_SUB.test(around)) continue;
+    return true;
+  }
+  return false;
+}
+
+/** 참여 방법 + 태그에서 실제로 해야 하는 일 @param {string[]} tags @param {string} mission @returns {Set<string>} */
+function levelTasks(tags, mission) {
+  const t = new Set();
+  const has = (/** @type {string} */ x) => tags.includes(x);
+  if (has('댓글') || levelMentioned(/대?댓글/, mission)) t.add('댓글');
+  if (has('팔로우') || levelMentioned(/팔로우/, mission)) t.add('팔로우');
+  if (has('좋아요') || levelMentioned(/좋아요/, mission)) t.add('좋아요');
+  if (has('구독') || levelMentioned(/구독/, mission)) t.add('구독');
+  if (has('이웃추가') || levelMentioned(/이웃\s*추가/, mission)) t.add('이웃추가');
+  if (levelMentioned(/공감/, mission)) t.add('공감');
+  if (levelMentioned(/(?:채널|친구)\s*추가|친구\s*맺기/, mission)) t.add('채널추가');
+  if (levelMentioned(/리포스트|리그램|리트윗|스토리\s*(?:공유|업로드|게시)|공유하기|게시물\s*공유|피드\s*공유|공유\s*(?:하기|필수)|스토리에/, mission)) t.add('공유');
+  if (levelMentioned(/친구\s*태그|지인\s*태그|@\s*태그|소환/, mission)) t.add('친구태그');
+  if (levelMentioned(/(?<!게시)게시(?!물)|업로드/, mission)) t.add('업로드');
+  if (has('캡처') || (levelMentioned(/캡처|인증샷|스크린샷/, mission) && levelMentioned(/첨부|업로드|제출/, mission))) t.add('캡처');
+  if (has('설문')) t.add('설문');
+  if (has('퀴즈')) t.add('퀴즈');
+  if (has('투표')) t.add('투표');
+  if (has('출석')) t.add('출석');
+  if (has('공모')) t.add('공모');
+  if (has('이메일')) t.add('이메일');
+  if (has('폼제출')) {
+    const others = [...t].filter((x) => x !== '공모');
+    if (!others.length || others.every((x) => LEVEL_SNS_TASKS.includes(x))) t.add('폼제출');
+  }
+  return t;
+}
 
 /** 안 쓰던 곳에 새로 가입하거나 앱을 깔거나 본인 인증을 해야 하는 것. 네이버·카카오·인스타·유튜브 로그인은 대개 이미 있어 넣지 않는다 @param {Item & { detail?: { limits?: string[] } }} it */
 export function needsSignup(it) {
@@ -103,27 +158,60 @@ export const isRecruit = (it) => it.category === '좌담회·실물' || /사례(
 
 export const LEVELS = /** @type {const} */ (['간단', '쉬움', '보통', '복잡']);
 /**
- * 난이도 — 할 일의 개수만이 아니라 사람이 귀찮아하는 정도로 나눈다. 원본의 난이도 태그는 「복잡」만 그대로 믿는다.
- *   간단  폼(네이버폼·구글폼)이나 로그인 없는 화면에서 설문·투표·정답을 아는 퀴즈로 끝나는 것, 로그인 없이 이름·연락처만 적는 것
- *   쉬움  그 밖의 설문·투표, 답을 직접 찾는 퀴즈, 팔로우만·카카오 채널 추가만처럼 한 번 누르면 끝나는 것
- *   보통  댓글, 유튜브 구독자 이벤트(구독이라고만 적혀 있어도 댓글까지 달아야 한다), 할 일 두 가지, 댓글로 답하는 SNS 퀴즈, 회원 가입·본인 인증이 필요한 곳, 서술형·8문항 이상, 무엇을 하는지 모르는 것
- *   복잡  할 일 세 가지 이상, 캡처 첨부, 후기·공모·창작, 뽑힌 뒤 직접 참석하는 좌담회·제품 테스트
- * @param {Item} it @returns {'간단' | '쉬움' | '보통' | '복잡'}
+ * 난이도 — 2026-12-29 확정 4단계(export_events_json.py 의 assign_level 과 같은 규칙).
+ *   간단  무로그인(네이버폼·구글폼·웹) 객관식 설문·투표·정답 아는 퀴즈만 끝 (50문항 미만)
+ *   쉬움  할 일 1개뿐·바로 끝남 (팔로우만·채널 추가만·홈페이지 설문·답 직접 찾는 퀴즈·네이버 로그인만 추가로 필요한 건)
+ *   보통  댓글 달기, 할 일 2개, 네이버 외 회원가입·본인인증, 주관식·서술형, 50문항+, 미확인
+ *   복잡  할 일 3개 이상, 캡처 인증/첨부, 후기·공모·창작, 직접 참석
+ * @param {Item & { detail?: { steps?: string[] } }} it @returns {'간단' | '쉬움' | '보통' | '복잡'}
  */
 export function levelOf(it) {
-  const has = (/** @type {string} */ t) => it.tags.includes(t);
-  const list = steps(it);
-  const tapOnly = list.length > 0 && list.every((s) => TAP_STEPS.includes(s));
-  if (has('복잡') || isRecruit(it) || has('공모') || has('캡처') || (list.length >= 3 && !tapOnly)) return '복잡';
+  const tags = Array.isArray(it.tags) ? it.tags : [];
+  const has = (/** @type {string} */ t) => tags.includes(t);
+  const detail = it.detail && typeof it.detail === 'object' ? it.detail : {};
+  const stepsList = Array.isArray(detail.steps) ? detail.steps : [];
   const method = methodOf(it.hint);
-  const url = String(it.url ?? '');
-  if (unread(it) || MEMBER_PLACE.some(has) || MEMBER_HOST.test(url) || DEMANDING.test(method) || manyQuestions(it.hint)) return '보통';
-  const sns = SNS_PLACE.some(has);
-  const open = has('무로그인') || OPEN_HOST.test(url) || (FORMS.some(has) && !sns);
-  if (!list.length) return !has('무로그인') ? '보통' : /작성|서명/.test(method) ? '쉬움' : /이름|성명|연락처/.test(method) ? '간단' : '보통';
-  if (!tapOnly) return list.length === 1 && ONE_TAP.includes(list[0]) && !has('유튜브') && (open || !MORE_TO_DO.test(String(it.title ?? ''))) ? '쉬움' : '보통';
-  if (list.includes('퀴즈') && !(open && answerOf(it.hint))) return sns && !FORMS.some(has) ? '보통' : '쉬움';
-  return open ? '간단' : '쉬움';
+  const mission = `${method} ${stepsList.join(' ')}`;
+  const tasks = levelTasks(tags, mission);
+  const taskList = [...tasks];
+  const tapOnly = taskList.length > 0 && taskList.every((t) => LEVEL_TAP_TASKS.includes(t));
+
+  // 복잡 — 할 일 3개 이상, 캡처 인증/첨부, 후기·공모·창작, 직접 참석
+  if (has('공모') || it.category === '공모전') return '복잡';
+  if (has('캡처') || tasks.has('캡처')) return '복잡';
+  if (it.category === '좌담회·실물' || /사례(비|금)/.test(String(it.reward ?? ''))) return '복잡';
+  if (LEVEL_REVIEW_CREATIVE.test(mission)) return '복잡';
+  if (LEVEL_VISIT.test(mission)) return '복잡';
+  if (taskList.length >= 3 && !tapOnly) return '복잡';
+
+  // 보통 — 댓글, 할 일 2개, 네이버 외 회원가입·본인인증, 주관식·서술형, 50문항+, 미확인
+  if (tasks.has('댓글')) return '보통';
+  if (!tapOnly && taskList.length >= 2) return '보통';
+  if (DEMANDING.test(mission)) return '보통';
+  if (manyQuestions(it.hint)) return '보통';
+  if (LEVEL_MEMBER_PLACE.some(has) || LEVEL_MEMBER_HOST.test(String(it.url ?? ''))) return '보통';
+  if (/원문\s*공지에서\s*확인/.test(method) && stepsList.length <= 1) return '보통';
+
+  // 간단 / 쉬움
+  const sns = LEVEL_SNS_PLACE_TAGS.some(has);
+  const forms = LEVEL_FORM_TAGS.some(has);
+  const openNoLogin = has('무로그인') || LEVEL_OPEN_HOST.test(String(it.url ?? '')) || (forms && !sns && !has('로그인필요'));
+  if (!taskList.length) {
+    if (has('무로그인')) {
+      if (/이름|성명|연락처/.test(mission)) return '간단';
+      if (/작성|서명/.test(mission)) return '쉬움';
+    }
+    return '보통';
+  }
+  if (tapOnly) {
+    if (tasks.has('퀴즈') && !(openNoLogin && /정답\s*:/.test(String(it.hint ?? '')))) return sns && !forms ? '보통' : '쉬움';
+    return openNoLogin ? '간단' : '쉬움';
+  }
+  if (taskList.length === 1 && LEVEL_ONE_TAP.includes(taskList[0]) && !has('유튜브')) {
+    const t = taskList[0];
+    if (t === '폼제출' || t === '출석' || t === '채널추가' || openNoLogin || !MORE_TO_DO.test(String(it.title ?? ''))) return '쉬움';
+  }
+  return '보통';
 }
 /** 간단·쉬움 (첫 화면과 추천에 먼저 올리는 것) @param {Item} it */
 export const isEasy = (it) => ['간단', '쉬움'].includes(levelOf(it));
