@@ -4,7 +4,7 @@
  *   POST /api/log    방문 로그 수신 (src/scripts/track.ts 가 보낸다)
  *   GET  /api/pull   쌓인 로그 내려받기 (운영자 전용 — tools/logs.mjs 가 쓴다)
  *   POST /api/completions  운영자의 완료 행사 번호 합치기
- *   GET  /api/popular  많이 본 이벤트 번호만 순서대로 (사람 수·접속 정보는 내보내지 않는다 — 사이트를 만들 때 src/lib/popular.ts 가 읽는다)
+ *   GET  /api/popular  많이 본 이벤트(ids)와 많이 참여한 이벤트(joined)의 번호만 순서대로 (사람 수·접속 정보는 내보내지 않는다 — 사이트를 만들 때 src/lib/nine.ts 가 joined 를 읽는다)
  *   GET  /api/quiz   그날 올라온 앱 퀴즈 정답 (KV) — 퀴즈 화면이 빌드 없이 새 정답을 합치는 데 쓴다
  *   POST /api/quiz   퀴즈 정답 올리기 (QUIZ_PUSH_TOKEN 필요. 보낸 목록으로 통째로 바뀐다)
  *   그 외            정적 파일 그대로 (없는 주소는 404 페이지)
@@ -45,7 +45,8 @@ const MIN_PASSWORD = 12;
 const POPULAR_DAYS = 7; // 많이 본 이벤트를 고르는 기간
 const POPULAR_MIN = 3; // 서로 다른 접속이 이만큼은 있어야 「많이 본 것」으로 친다
 const POPULAR_LIMIT = 60;
-const POPULAR_FORM = 2; // seen 표에 적는 모양. 바뀌면 며칠 치를 한 번만 다시 센다
+const JOINED_LIMIT = 1500;
+const POPULAR_FORM = 3; // seen 표에 적는 모양. 바뀌면 며칠 치를 한 번만 다시 센다
 const POPULAR_CACHE_S = 60 * 60; // 같은 답을 돌려주는 시간 — 누가 자주 불러도 기록을 다시 세지 않게
 const POPULAR_COUNT_MS = 60 * 60 * 1000; // 새로 쌓인 기록을 세는 간격. 한 번 센 기록은 다시 읽지 않는다 (seen 표)
 const POPULAR_KEY = 'POPULAR_IDS'; // 많이 본 이벤트를 담는 KV 이름 (QUIZ_KV 를 같이 쓴다)
@@ -400,19 +401,19 @@ async function handleQuiz(request, env) {
  */
 async function handlePopular(env) {
   const kept = await env.QUIZ_KV?.get(POPULAR_KEY, { type: 'json', cacheTtl: 60 }).catch(() => null);
-  const saved = Array.isArray(kept?.ids) ? kept : null;
-  const reply = (ids, cache) =>
-    new Response(JSON.stringify({ ids }), {
+  const saved = Array.isArray(kept?.ids) && Array.isArray(kept.joined) ? kept : null;
+  const reply = ({ ids, joined }, cache) =>
+    new Response(JSON.stringify({ ids, joined }), {
       headers: { 'Content-Type': 'application/json', 'Cache-Control': cache, 'X-Robots-Tag': 'noindex' },
     });
   const fresh = `public, max-age=${POPULAR_CACHE_S}`;
-  if (saved && Date.parse(saved.updated_at) > Date.now() - POPULAR_CACHE_S * 1000) return reply(saved.ids, fresh);
+  if (saved && Date.parse(saved.updated_at) > Date.now() - POPULAR_CACHE_S * 1000) return reply(saved, fresh);
   try {
-    const { at, ids } = await store(env).popular();
-    await env.QUIZ_KV?.put(POPULAR_KEY, JSON.stringify({ updated_at: new Date(at).toISOString(), ids })).catch(() => {});
-    return reply(ids, fresh);
+    const { at, ids, joined } = await store(env).popular();
+    await env.QUIZ_KV?.put(POPULAR_KEY, JSON.stringify({ updated_at: new Date(at).toISOString(), ids, joined })).catch(() => {});
+    return reply({ ids, joined }, fresh);
   } catch (e) {
-    const res = reply(saved?.ids ?? [], 'no-store');
+    const res = reply(saved ?? { ids: [], joined: [] }, 'no-store');
     res.headers.set('X-Store', storeTrouble(e));
     return res;
   }
@@ -600,12 +601,13 @@ export class LogStore extends DurableObject {
    * 적게 본 것이 우연히 앞서지 않게 「여섯 명 가운데 두 명이 갔다」를 모두에게 더해 셈한다.
    * 조회 수가 아니라 서로 다른 접속 수로 세어, 한 사람이 여러 번 열어도 한 번이다.
    * 자동 접속은 대부분 해외·영어 설정이라 한국에서 한국어로 연 것만 센다.
+   * joined 는 원문으로 갔거나 완료를 누른 사람이 많은 순서다. 둘 다 한 사람은 한 번으로 친다.
    */
   popular() {
     const now = Date.now();
     try {
       const kept = JSON.parse(this.kvGet('popular') ?? 'null');
-      if (Array.isArray(kept?.ids) && kept.at > now - POPULAR_COUNT_MS) return kept;
+      if (Array.isArray(kept?.ids) && Array.isArray(kept.joined) && kept.at > now - POPULAR_COUNT_MS) return kept;
     } catch {}
     const old = addDays(kstDay(now), -POPULAR_DAYS);
     if (this.kvGet('seen_form') !== POPULAR_FORM) {
@@ -643,18 +645,29 @@ export class LogStore extends DurableObject {
       .sort(([a, x], [b, y]) => rate(y) - rate(x) || y.who.size - x.who.size || y.n - x.n || (a < b ? -1 : 1))
       .slice(0, POPULAR_LIMIT)
       .map(([id]) => Number(id));
-    const out = { at: now, ids };
+    const joined = [...total]
+      .filter(([, t]) => t.went.size)
+      .sort(([a, x], [b, y]) => y.went.size - x.went.size || Number(a) - Number(b))
+      .slice(0, JOINED_LIMIT)
+      .map(([id]) => Number(id));
+    const out = { at: now, ids, joined };
     this.kvSet('popular', JSON.stringify(out));
     return out;
   }
 
-  /** a 번부터 z 번 앞까지의 로그에서 이벤트 상세를 본 접속을 모은다 */
+  /** a 번부터 z 번 앞까지의 로그에서 이벤트 상세를 본 접속과, 원문으로 갔거나 완료를 누른 접속을 모은다 */
   countSeen(a, z) {
     const found = new Map();
+    const korean = new Set(); // 지역과 언어는 화면을 연 기록에만 있다. 누른 기록은 같은 접속이 연 화면을 보고 가린다
     const add = (n, p, ip, d) => {
-      const go = n === 'outbound_click';
-      const id = !ip ? '' : go ? String(d?.item_id ?? '') : n === 'page_view' ? /^\/deal\/([1-9]\d*)\/$/.exec(p)?.[1] : '';
-      if (!/^[1-9]\d*$/.test(id ?? '') || !Number.isSafeInteger(Number(id)) || !/^KR/i.test(d?._area ?? '') || !/^ko/i.test(d?.lang ?? '')) return;
+      const go = n === 'outbound_click' || (n === 'done_toggle' && d?.state !== 'off');
+      if (!ip || (!go && n !== 'page_view')) return;
+      if (!go) {
+        if (!/^KR/i.test(d?._area ?? '') || !/^ko/i.test(d?.lang ?? '')) return;
+        korean.add(shortMark(ip));
+      }
+      const id = go ? String(d?.item_id ?? '') : /^\/deal\/([1-9]\d*)\/$/.exec(p)?.[1];
+      if (!/^[1-9]\d*$/.test(id ?? '') || !Number.isSafeInteger(Number(id))) return;
       const t = found.get(id) ?? { n: 0, who: new Set(), went: new Set() };
       if (!go) t.n += 1;
       (go ? t.went : t.who).add(shortMark(ip));
@@ -670,7 +683,7 @@ export class LogStore extends DurableObject {
         for (const [, n, p, , , d] of JSON.parse(lot.b)) add(n, p, lot.ip, d);
       } catch {}
     }
-    return Object.fromEntries([...found].map(([id, t]) => [id, [t.n, [...t.who], [...t.went]]]));
+    return Object.fromEntries([...found].map(([id, t]) => [id, [t.n, [...t.who], [...t.went].filter((m) => korean.has(m))]]).filter(([, [n, , went]]) => n || went.length));
   }
 
   /** after 번 다음 로그부터 limit 건 (번호 오름차순) */

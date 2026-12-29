@@ -140,7 +140,8 @@ export function burdenOf(it) {
   // 폼도 무로그인도 아닌 블로그·카페는 답을 댓글로 달거나 거기서 활동해야 한다. 정답이 적혀 있어도 쉽지 않다 (2026-12-29 사용자 결정: 네이버 로그인은 쉽고, 캡처와 댓글이 버겁다)
   if (has('댓글') || (has('유튜브') && !has('무로그인')) || (has('네이버블로그', '카페') && !has('무로그인', ...FORMS))) return 4;
   if (/채널 ?추가|친구 ?추가/.test(methodOf(it.hint)) || (has('카카오') && has('구독'))) return 3;
-  if (isEasy(it)) return 0;
+  // 난이도는 간단이어도 8문항부터는(답이 있으면 절반으로 센다) 그 뒤에 둔다
+  if (isEasy(it)) return Number(Math.max(0, ...[...methodOf(it.hint).matchAll(/(\d+)\s*(?:여\s*)?문항/g)].map((x) => Number(x[1]))) / (answerOf(it.hint) ? 2 : 1) >= 8);
   if (has('퀴즈') && /주관식/.test(methodOf(it.hint)) && !answerOf(it.hint)) return 2;
   return has('무로그인', ...FORMS) || answerOf(it.hint) ? 1 : 2;
 }

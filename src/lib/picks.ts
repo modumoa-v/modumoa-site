@@ -36,8 +36,10 @@ const tier = (it: EventItem) => (simple(it) && usable(it) && people(it) > 0 && w
 // 유튜브·인스타와 새로 가입해야 하는 것은 버거워하므로 뒤로 (participation.mjs 의 burdenOf. 2026-12 기록: 인스타·팔로우는 보고도 안 누르는 일이 69%, 63%, 로그인이 필요 없는 것은 42%)
 const sns = (it: EventItem) => Math.max(0, burdenOf(it) - 2);
 const free = (it: EventItem) => Number(it.tags.includes('무로그인'));
+/** 바로 쓰는 경품을 20명 이상에게 주는 것이 아니다 */
+export const weakPrize = (it: EventItem) => Number(tier(it) > 2);
 // 덜 버거운 것이 먼저이고, 그 안에서 바로 쓰는 경품을 20명 이상에게 주는 것이 먼저
-const place = (it: EventItem) => sns(it) * 2 + Number(tier(it) > 2);
+const place = (it: EventItem) => sns(it) * 2 + weakPrize(it);
 const good = (a: EventItem, b: EventItem) => place(a) - place(b) || tier(a) - tier(b) || simple(b) - simple(a) || free(b) - free(a) || score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
 /** 추천에 올리지 않는 것: 그 지역에서만 쓰는 상품권, 정해진 사람만 되는 것, 경품·방법을 모르는 것, AI·자동화를 금지한 것 */
 export const allowed = (it: EventItem) => !isClosed(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !forSomeOnly(it) && !missingInfo(it) && !bansAutomation(it);

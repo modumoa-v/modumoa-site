@@ -1,14 +1,13 @@
 ---
-import { BUILD_DATE, WAVE, ddayLabel, type EventItem } from '../lib/events';
-import { NINE_BEFORE, NINE_LISTS, NINE_NOW } from '../lib/nine';
+import { BUILD_DATE, WAVE, ddayLabel, formatMonthDay, type EventItem } from '../lib/events';
+import { NINE_LISTS, NINE_NOW } from '../lib/nine';
 import { shortReward } from '../lib/picks';
 import { splitReward } from '../lib/prize';
 import { keepDot, phoneName, picOf, picSprite } from '../lib/prizePic';
 import { STAMPS, STAMP_SPRITE } from '../lib/stamps';
 
 /**
- * 폰 「오늘의 정리」 — 큰 티켓 한 장이 한 차수이고, 아홉 자리가 이벤트 아홉 개다. 완료하면 그 자리에 경품 도장이 찍힌다.
- * 아래 그림 줄에서 그날 나온 차수의 티켓을 고른다. 1차만 나온 동안 2차 티켓은 잠겨 있고 눌러도 열리지 않는다.
+ * 폰 「오늘의 정리」 — 하루에 큰 티켓 한 장, 아홉 자리가 이벤트 아홉 개다. 완료하면 그 자리에 경품 도장이 찍힌다. 아침 글이 올라올 때 하루 한 번 바뀐다 (2026-12-30 사용자 결정).
  * 아홉 개는 누가 언제 열어도 같다 (lib/nine.ts). 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (2026-12-29 사용자 결정). PC 의 세 칸(DayBoard.astro)도 여기서 정한 셋(window.daySets)을 쓴다.
  * PC 는 처음 볼 때 이미 완료한 것을 다음 것으로 바꾸고, 셋을 다 하면 다음에 열 때 바로 다음 셋을 고른다.
  * 모양은 styles/phone/daily.css
@@ -23,21 +22,13 @@ const cell = (it: EventItem) => {
   const name = phoneName(part.name);
   return { it, name: keepDot(name) || it.title, people: name.endsWith(' 등') ? '' : part.people };
 };
-const now = Object.fromEntries(KINDS.map(({ id }) => [id, [...new Set([...NINE_NOW[id], ...NINE_LISTS[id]])]])) as typeof NINE_LISTS;
-const boards = [...NINE_BEFORE, { wave: WAVE, lists: now }].map(({ wave, lists }) => {
-  const [, month, day, round] = wave.split('-').map(Number);
-  return { wave, round: round ?? 1, title: `${month}월 ${day}일 ${round ?? 1}차`, now: wave === WAVE, kinds: KINDS.map((k) => ({ ...k, cells: lists[k.id].map((it, i) => ({ ...cell(it), set: wave === WAVE ? NINE_NOW[k.id].includes(it) : i < 3 })) })) };
-});
-/** 2차가 아직 안 나왔다 */
-const waiting = boards.at(-1)!.round === 1;
-const inks = picSprite(boards.flatMap((b) => b.kinds.flatMap((k) => k.cells.map(({ it }) => picOf(it.reward)))), true);
-const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0 0 0 0-14V6q0-4 4-4z';
+const kinds = KINDS.map((k) => ({ ...k, cells: [...new Set([...NINE_NOW[k.id], ...NINE_LISTS[k.id]])].map((it) => ({ ...cell(it), set: NINE_NOW[k.id].includes(it) })) }));
+const inks = picSprite(kinds.flatMap((k) => k.cells.map(({ it }) => picOf(it.reward))), true);
 ---
 
 <div class="ds-boards" data-wave={WAVE}>
-  {boards.map(({ wave, round, title, now, kinds }) => (
-    <section class="ds-board" data-board={wave} aria-label={title} hidden={!now}>
-      <header><h2>{round}차</h2><p class="ds-count"><b>0</b>/<span>9</span></p><p class="ds-over">완료</p></header>
+    <section class="ds-board" aria-labelledby="ds-day">
+      <header><h2 id="ds-day">{formatMonthDay(WAVE.slice(0, 10))}</h2><p class="ds-count"><b>0</b>/<span>9</span></p><p class="ds-over">완료</p></header>
       <div class="ds-ticket">
         {kinds.map(({ id, heading, cells }, k) => (
           <div class="ds-group">
@@ -64,123 +55,71 @@ const TICKET = 'M6 2h66q4 0 4 4v13a7 7 0 0 0 0 14v13q0 4-4 4H6q-4 0-4-4V33a7 7 0
         ))}
       </div>
     </section>
-  ))}
 </div>
 <svg style="display:none" aria-hidden="true">
   <Fragment set:html={STAMP_SPRITE + inks} />
 </svg>
-<div class="phone-dock ds-dock" role="group" aria-label="차수 고르기" style={`--n:${boards.length + Number(waiting)}`}>
-  {boards.map(({ wave, round, now }) => (
-    <button type="button" data-board={wave} aria-pressed={now ? 'true' : 'false'} data-label={`${round}차`}>
-      <svg viewBox="0 0 78 52" aria-hidden="true"><path d={TICKET} />{KINDS.flatMap(({ id }, k) => [0, 1, 2].map((i) => <circle data-kind={id} data-n={k * 3 + i} cx={25 + i * 14} cy={13 + k * 13} r="4.4" />))}</svg>
-      <span>{round}차</span>
-    </button>
-  ))}
-  {waiting && (
-    <button type="button" disabled aria-label="2차, 아직 안 나왔어요">
-      <svg viewBox="0 0 78 52" aria-hidden="true"><path d={TICKET} /><path class="ds-lock" d="M32 24v-4a7 7 0 0 1 14 0v4M31 24h16q2 0 2 2v10q0 2-2 2H31q-2 0-2-2V26q0-2 2-2z" /></svg>
-      <span>2차</span>
-    </button>
-  )}
-</div>
 <script is:inline>
   (function () {
-    var dock = document.currentScript.previousElementSibling, all = document.querySelector('.ds-boards'), wave = all.dataset.wave;
-    var boards = [].slice.call(all.children), btns = [].slice.call(dock.querySelectorAll('button')), KINDS = ['picks', 'closing', 'fresh'];
+    var all = document.querySelector('.ds-boards'), board = all.firstElementChild, wave = all.dataset.wave, KINDS = ['picks', 'closing', 'fresh'];
     var read = function (key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
-    var KEY = 'modumoa:nine:v1'; // { day, wave, sets: 지금 차수 { 갈래: [[이벤트 번호, 그림, 이름], …] }, before: { 지난 차수: sets }, seen: [도장 찍히는 것을 보여 준 번호] }
+    var KEY = 'modumoa:nine:v1'; // { day, wave, sets: { 갈래: [[이벤트 번호, 그림, 이름], …] }, seen: [도장 찍히는 것을 보여 준 번호] }
     var rowOf = function (a) { return [Number(a.dataset.id), a.querySelector('.ds-pic use').getAttribute('href').slice(1), a.dataset.label]; };
 
     // 아홉 개를 정하고 완료한 자리에 도장을 찍는다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다
     var draw = function () {
       var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), phone = innerWidth < 640;
-      var date = phone ? wave.slice(0, 10) : today; // 폰은 자정이 지나도 다음 차수가 올라올 때까지 그 차수의 날짜로 본다
-      var done = (read('modumoa:done:v1') || []).map(Number);
-      var kept = read(KEY) || {}, seen = (kept.day === date && kept.seen) || [];
-      // 새 차수가 오면 보던 차수의 세트를 지난 것으로 넘긴다
-      var before = Object.assign({}, kept.before);
-      if (kept.wave && kept.wave !== wave && kept.sets) before[kept.wave] = kept.sets;
-      // 먼저 열어 둔 창이 지난 차수를 다시 적었어도, 이 차수에서 정해 둔 아홉 개는 그대로 쓴다
-      var mine = kept.day === date && (kept.wave === wave ? kept.sets : before[wave]);
-      delete before[wave];
-      var isDone = function (id) { return done.indexOf(id) >= 0; }, shown = [], closed = '';
-      boards.forEach(function (board, n) {
-        var now = board.dataset.board === wave, old = (now ? mine : before[board.dataset.board]) || {}, known = !!old.picks, sets = {}, taken = [], total = 0, count = 0, fresh = false;
-        var cells = [].slice.call(board.querySelectorAll('.ds-cell'));
-        KINDS.forEach(function (k) { (old[k] || []).forEach(function (row) { taken.push(row[0]); }); });
-        cells.forEach(function (a) { a.hidden = true; });
-        board.querySelectorAll('.ds-stamp').forEach(function (s) { s.removeAttribute('data-on'); });
-        KINDS.forEach(function (kind) {
-          var list = cells.filter(function (a) { return a.dataset.kind === kind; }), was = old[kind] || [];
-          var ok = !now ? list : list.filter(function (a) { return kind === 'closing' ? a.dataset.deadline === today : a.dataset.deadline >= today; });
-          var next = ok.filter(function (a) { return a.dataset.deadline >= today && !isDone(Number(a.dataset.id)) && taken.indexOf(Number(a.dataset.id)) < 0; });
-          if (now && innerWidth >= 640 && was.length && was.every(function (row) { return isDone(row[0]); }) && next.length) was = [];
-          // 폰: 아홉 개는 누구에게나 똑같고 그 차수 동안 바뀌지 않는다. 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (목록에서 빠진 것은 완료했을 때만 제자리에 남긴다)
-          var same = list.filter(function (a) { return 'set' in a.dataset; }).map(rowOf);
-          was.forEach(function (row, i) { if (isDone(row[0]) && !list.some(function (a) { return Number(a.dataset.id) === row[0]; })) same.splice(i, 0, row); });
-          sets[kind] = phone ? same.slice(0, 3) : now || was.length
-            ? [0, 1, 2].map(function (i) {
-                // 정해 둔 것은 그대로. 목록에서 빠진 것만 다음 것으로 채운다 (완료한 것은 빠졌어도 도장으로 남긴다)
-                if (was[i] && (isDone(was[i][0]) || ok.some(function (a) { return Number(a.dataset.id) === was[i][0]; }))) return was[i];
-                if (!now && !was[i]) return null;
-                var a = next.shift();
-                if (!a) return null;
-                taken.push(Number(a.dataset.id));
-                return rowOf(a);
-              }).filter(Boolean)
-            : list.slice(0, 3).map(rowOf);
-          sets[kind].forEach(function (row, i) {
-            var a = list.filter(function (x) { return Number(x.dataset.id) === row[0]; })[0], on = isDone(row[0]), just = on && known && seen.indexOf(row[0]) < 0; // 처음 보는 판은 이미 찍힌 채로
-            var end = !on && (!a || a.dataset.deadline < today); // 하지 못하고 끝났거나 목록에서 빠진 것은 남은 일로 치지 않는다
-            btns[n].querySelectorAll('circle[data-kind="' + kind + '"]')[i].toggleAttribute('data-done', on);
-            var stamp = board.querySelectorAll('.ds-stamp')[KINDS.indexOf(kind) * 3 + i];
-            stamp.toggleAttribute('data-on', on);
-            stamp.toggleAttribute('data-now', just);
-            if (on) stamp.querySelector('.ds-ink').setAttribute('href', '#k-' + String(row[1]).slice(2));
-            if (!end) total++;
-            if (on) { count++; shown.push(row[0]); fresh = fresh || just; }
-            if (!a) return;
-            a.hidden = false;
-            a.style.gridColumn = i + 1;
-            a.toggleAttribute('data-done', on);
-            a.toggleAttribute('data-end', end);
-            a.setAttribute('aria-label', a.getAttribute('aria-label').replace(/, 완료$/, '') + (on ? ', 완료' : ''));
-            a.toggleAttribute('data-now', just);
-          });
+      var date = phone ? wave.slice(0, 10) : today; // 폰은 자정이 지나도 다음 아침 글이 올라올 때까지 그날의 날짜로 본다
+      var done = (read('modumoa:done:v1') || []).map(Number), isDone = function (id) { return done.indexOf(id) >= 0; };
+      var kept = read(KEY) || {}, mineDay = kept.day === date, seen = (mineDay && kept.seen) || [], old = (mineDay && kept.wave === wave && kept.sets) || {}, known = !!old.picks;
+      var sets = {}, taken = [], shown = [], total = 0, count = 0;
+      var cells = [].slice.call(board.querySelectorAll('.ds-cell')), stamps = board.querySelectorAll('.ds-stamp');
+      KINDS.forEach(function (k) { (old[k] || []).forEach(function (row) { taken.push(row[0]); }); });
+      cells.forEach(function (a) { a.hidden = true; });
+      stamps.forEach(function (s) { s.removeAttribute('data-on'); });
+      KINDS.forEach(function (kind, k) {
+        var list = cells.filter(function (a) { return a.dataset.kind === kind; }), was = old[kind] || [];
+        var ok = list.filter(function (a) { return kind === 'closing' ? a.dataset.deadline === today : a.dataset.deadline >= today; });
+        var next = ok.filter(function (a) { return !isDone(Number(a.dataset.id)) && taken.indexOf(Number(a.dataset.id)) < 0; });
+        if (!phone && was.length && was.every(function (row) { return isDone(row[0]); }) && next.length) was = [];
+        // 폰: 아홉 개는 누구에게나 똑같고 그날은 바뀌지 않는다. 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (목록에서 빠진 것은 완료했을 때만 제자리에 남긴다)
+        var same = list.filter(function (a) { return 'set' in a.dataset; }).map(rowOf);
+        was.forEach(function (row, i) { if (isDone(row[0]) && !list.some(function (a) { return Number(a.dataset.id) === row[0]; })) same.splice(i, 0, row); });
+        sets[kind] = phone ? same.slice(0, 3) : [0, 1, 2].map(function (i) {
+          // 정해 둔 것은 그대로. 목록에서 빠진 것만 다음 것으로 채운다 (완료한 것은 빠졌어도 도장으로 남긴다)
+          if (was[i] && (isDone(was[i][0]) || ok.some(function (a) { return Number(a.dataset.id) === was[i][0]; }))) return was[i];
+          var a = next.shift();
+          if (!a) return null;
+          taken.push(Number(a.dataset.id));
+          return rowOf(a);
+        }).filter(Boolean);
+        sets[kind].forEach(function (row, i) {
+          var a = list.filter(function (x) { return Number(x.dataset.id) === row[0]; })[0], on = isDone(row[0]), just = on && known && seen.indexOf(row[0]) < 0; // 처음 보는 판은 이미 찍힌 채로
+          var end = !on && (!a || a.dataset.deadline < today); // 하지 못하고 끝났거나 목록에서 빠진 것은 남은 일로 치지 않는다
+          var stamp = stamps[k * 3 + i];
+          stamp.toggleAttribute('data-on', on);
+          stamp.toggleAttribute('data-now', just);
+          if (on) stamp.querySelector('.ds-ink').setAttribute('href', '#k-' + String(row[1]).slice(2));
+          if (!end) total++;
+          if (on) { count++; shown.push(row[0]); }
+          if (!a) return;
+          a.hidden = false;
+          a.style.gridColumn = i + 1;
+          a.toggleAttribute('data-done', on);
+          a.toggleAttribute('data-end', end);
+          a.setAttribute('aria-label', a.getAttribute('aria-label').replace(/, 완료$/, '') + (on ? ', 완료' : ''));
+          a.toggleAttribute('data-now', just);
         });
-        board.toggleAttribute('data-full', total > 0 && count === total);
-        board.querySelector('.ds-count > b').textContent = count;
-        board.querySelector('.ds-count > span').textContent = total;
-        if (fresh) closed = board.dataset.board;
-        if (now) { mine = sets; window.daySets = sets; } else before[board.dataset.board] = sets;
       });
-      Object.keys(before).forEach(function (w) { if (w.slice(0, 10) !== wave.slice(0, 10)) delete before[w]; });
-      try { localStorage.setItem(KEY, JSON.stringify({ day: date, wave: wave, sets: mine, before: before, seen: shown })); } catch (e) {}
+      board.toggleAttribute('data-full', total > 0 && count === total);
+      board.querySelector('.ds-count > b').textContent = count;
+      board.querySelector('.ds-count > span').textContent = total;
+      window.daySets = sets;
+      try { localStorage.setItem(KEY, JSON.stringify({ day: date, wave: wave, sets: sets, seen: shown })); } catch (e) {}
       window.fixDays && fixDays();
-      return closed;
     };
-    var show = function (w) {
-      boards.forEach(function (b, i) {
-        var on = b.dataset.board === w;
-        b.hidden = !on;
-        btns[i].setAttribute('aria-pressed', String(on));
-      });
-    };
-    // 방금 완료한 칸이 있는 판부터, 아니면 보던 판
-    var start = function () {
-      var w = draw() || (history.state && history.state.dayWave);
-      show(boards.some(function (b) { return b.dataset.board === w; }) ? w : wave);
-    };
-    start();
-    addEventListener('pageshow', function (e) { if (e.persisted) start(); });
-    addEventListener('storage', function (e) { if (e.key === 'modumoa:done:v1') start(); });
-    dock.addEventListener('click', function (e) {
-      var b = e.target.closest('button');
-      if (!b || b.disabled) return;
-      // 도장은 돌아와서 한 번만 찍힌다. 차수를 바꿔 볼 때마다 다시 움직이지 않게
-      all.querySelectorAll('[data-now]').forEach(function (x) { x.removeAttribute('data-now'); });
-      show(b.dataset.board);
-      history.replaceState(Object.assign({}, history.state, { dayWave: b.dataset.board }), '');
-    });
+    draw();
+    addEventListener('pageshow', function (e) { if (e.persisted) draw(); });
+    addEventListener('storage', function (e) { if (e.key === 'modumoa:done:v1') draw(); });
   })();
 </script>

@@ -22,6 +22,8 @@ export interface EventItem {
   detail?: { limits?: string[]; steps?: string[]; cautions?: string[]; checked?: string };
   /** 선택: 같은 이벤트가 두 번 들어왔을 때 남길 쪽의 id. 목록에서는 빠지고 상세 주소는 그대로 열린다 (event-fixes.json) */
   same?: number;
+  /** 선택: 80자를 넘어 reward 가 잘린 경품의 전체 글자. 있으면 화면은 이것을 쓴다 */
+  reward_override?: string;
 }
 
 interface EventsFile {
@@ -65,7 +67,7 @@ const FIXES = fixes as unknown as Record<string, Partial<EventItem>>;
  * 발표일 칸에 날짜가 아닌 글자("개별 안내" 등)가 오면 비워 둔다 — 발표 D-day·달력 계산이 깨지지 않게.
  * 더는 쓰지 않는 태그(10초컷)를 버리고 난이도를 다시 정한다(participation.mjs 의 tagsOf) — 원본은 이 저장소 밖에서 만들어져 다시 들어올 수 있다.
  */
-export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) => ({ ...it, ...FIXES[it.id] })).map((it) => ({
+export const ALL_ITEMS: EventItem[] = (Array.isArray(data.items) ? data.items : []).map((it) => ({ ...it, reward: it.reward_override || it.reward, ...FIXES[it.id] })).map((it) => ({
   ...it,
   announce: /^\d{4}-\d{2}-\d{2}$/.test(it.announce || '') ? it.announce : '',
   tags: tagsOf(it),
@@ -316,7 +318,7 @@ export const sourceName = (url: string): string =>
   /instagram\.com/.test(url) ? '인스타그램 게시글' : /youtu/.test(url) ? '유튜브' : /naver\.me|form\.naver/.test(url) ? '네이버폼' : /forms\.gle|docs\.google/.test(url) ? '구글폼' : /blog\.naver/.test(url) ? '네이버 블로그' : '이벤트 페이지';
 /** 정해진 사람만 참여하는 것(소상공인·재학생·그곳 회원 등). 참여 제한에 적힌 것과 제목에 드러난 대상으로 가려 추천과 BEST 에서 뺀다 */
 export const forSomeOnly = (it: EventItem): boolean =>
-  /이용자 대상|소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|지역주민|전용|회원|계좌|구매자|주문 고객/.test(limitsOf(it)) || /재학생|시민과의|고객 ?만족도/.test(it.title);
+  /이용자 대상|소상공인|사업자|재학생|대학원생|교직원|구성원|방문객|미참여자|지역주민|전용|회원|계좌|구매자|주문 고객|소속/.test(limitsOf(it)) || /재학생|시민과의|고객 ?만족도/.test(it.title);
 /** 상세 화면: 이 이벤트에만 해당하는 주의할 점. 모든 이벤트에 같은 말은 넣지 않는다 */
 export function dealNotes(it: EventItem): string[] {
   const t = it.tags;
@@ -398,15 +400,15 @@ export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DA
 /** 오늘 들어온 것 가운데 쉬운 것(SNS·가입·공모 빼고). PC 첫 세 쪽에 나눠 섞는다 (pages/index.astro 의 mixRows) */
 export const isEasyNew = (it: EventItem): boolean => isNewToday(it) && burdenOf(it) <= 1 && !forSomeOnly(it);
 /**
- * 가장 최근 차수. 정리 글의 파일 이름으로 안다 (1차 00시 무렵, 2차 오후)
+ * 가장 최근 정리 글의 날짜. 파일 이름으로 안다. 아홉 개는 그날 첫 글(아침)이 올라올 때 한 번만 바뀌고, 오후 글이 올라와도 그대로다 (2026-12-30 사용자 결정)
  */
-const lastRound = Object.keys(import.meta.glob('../content/daily/*-event-roundup*.md'))
-  .map((path) => path.match(/(\d{4}-\d{2}-\d{2})-event-roundup(?:-(\d+))?\.md$/))
-  .filter((m) => m !== null)
-  .map((m) => ({ date: m[1]!, round: Number(m[2] ?? 1) }))
-  .sort((a, b) => b.date.localeCompare(a.date) || b.round - a.round)[0];
-/** 지금 차수의 이름표 (예: 2026-12-28-2). 「오늘의 정리」의 아홉 개가 차수마다 바뀐다 (lib/nine.ts) */
-export const WAVE = lastRound ? `${lastRound.date}-${lastRound.round}` : BUILD_DATE;
+const lastPost = Object.keys(import.meta.glob('../content/daily/*-event-roundup*.md'))
+  .map((path) => path.match(/(\d{4}-\d{2}-\d{2})-event-roundup(?:-\d+)?\.md$/)?.[1])
+  .filter((d) => d !== undefined)
+  .sort()
+  .at(-1);
+/** 지금 아홉 개의 이름표 (예: 2026-12-30-1). 「오늘의 정리」의 아홉 개가 하루에 한 번 이것과 함께 바뀐다 (lib/nine.ts) */
+export const WAVE = lastPost ? `${lastPost}-1` : BUILD_DATE;
 
 /** 난이도 4단계 (이벤트마다 하나) */
 export { LEVELS };
