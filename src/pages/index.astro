@@ -1382,6 +1382,7 @@ const LEVEL_HELP: Record<string, string> = {
     }
 
     /** 넓은 화면: 목록을 내려 보다 왼쪽 칸이나 검색으로 조건을 바꾸면 결과의 첫 줄부터 보인다 */
+    let listTall = 0; // 목록의 첫 줄에서 쪽 넘김 끝까지. 결과가 적어 쪽 넘김이 없을 때도 같은 자리에 서게 적어 둔다
     function toFirst(on: boolean) {
       if (on && narrow.matches) toTop();
       const head = document.getElementById('title-line')?.querySelector('h1');
@@ -1392,8 +1393,10 @@ const LEVEL_HELP: Record<string, string> = {
       let shift = top - gap;
       // 27인치(1920×945쯤)에서는 제목에 맞추면 맨 아래 쪽 넘김 화살표가 잘린다. 제목 줄만큼 더 올려 다 들어오면 목록의 첫 줄에 맞춘다
       const pagerBox = document.getElementById('pager')?.getBoundingClientRect();
-      const over = pagerBox?.height ? pagerBox.bottom - shift - window.innerHeight : 0;
-      const title = grid!.getBoundingClientRect().top - top;
+      const first = grid!.getBoundingClientRect().top;
+      const title = first - top;
+      if (pagerBox?.height) listTall = pagerBox.bottom - first;
+      const over = listTall ? first + listTall - shift - window.innerHeight : 0;
       if (over > 0 && over <= title) shift += title;
       window.scrollTo({ top: window.scrollY + shift, behavior: 'instant' });
     }
