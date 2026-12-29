@@ -1,6 +1,7 @@
 ---
 import { shortReward, type Pick } from '../lib/picks';
 import { BUILD_DATE, ddayLabel } from '../lib/events';
+import { NINE_LISTS } from '../lib/nine';
 import PicksShuffle from './PicksShuffle.astro';
 import { prizeOf, splitReward, type PrizeKey } from '../lib/prize';
 import { fitName, keepDot, phoneName, picOf } from '../lib/prizePic';
@@ -13,7 +14,14 @@ import { fitName, keepDot, phoneName, picOf } from '../lib/prizePic';
 interface Props {
   picks: Pick[];
 }
-const { picks } = Astro.props;
+/**
+ * PC 의 세 칸은 폰 「오늘의 정리」와 같은 아홉 개가 돈다 — 새로고침할 때마다 갈래마다 셋 중 하나를, 자리도 섞어서 (2026-12-29 사용자 결정. 돌리는 일은 PicksShuffle.astro).
+ * nine: 0~2 가장 쉬워요, 3~5 오늘 끝나요, 6~8 새로 왔어요
+ */
+const nine = [NINE_LISTS.picks, NINE_LISTS.closing, NINE_LISTS.fresh].flatMap((l, k) => l.slice(0, 3).map((item, i) => ({ item, at: k * 3 + i, label: ['가장 쉬워요', '오늘 끝나요', '새로 왔어요'][k]! })));
+const nineAt = new Map(nine.map(({ item, at }) => [item.id, at]));
+const own = new Set(Astro.props.picks.map(({ item }) => item.id));
+const picks: Pick[] = [...Astro.props.picks, ...nine.filter(({ item }) => !own.has(item.id))];
 /** PC 의 쿠폰 색은 경품 종류를 따르고, 세 장 가운데 같은 색이 있으면 남는 색으로 바꾼다 */
 const tints: PrizeKey[] = [];
 for (const { item } of picks.slice(0, 3)) {
@@ -48,7 +56,7 @@ const parts = picks.map(({ item }) => ({ full: shortReward(item.reward), ...spli
       </script>
       <ol id="picks-list" class="coupons">
         {picks.map(({ item, label }, i) => (
-          <li class="coupon group relative min-w-0" data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-pick={item.id}>
+          <li class="coupon group relative min-w-0" data-kind={label} data-tint={tints[i]} data-deadline={item.deadline} data-pick={item.id} data-nine={nineAt.get(item.id)} data-nine-only={!own.has(item.id) || undefined}>
             <p class="flex items-center justify-between gap-2">
               <span class="whitespace-nowrap text-[13px] font-extrabold text-emerald-800 sm:text-sm">{label}</span>
               <span class:list={['rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums max-sm:hidden', item.deadline === BUILD_DATE ? 'bg-rose-500 text-white' : 'bg-slate-200/70 text-slate-700']} data-dday>{ddayLabel(item.deadline, BUILD_DATE)}</span>

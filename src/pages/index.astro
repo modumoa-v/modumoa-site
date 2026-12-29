@@ -440,6 +440,19 @@ const LEVEL_HELP: Record<string, string> = {
 
   </div>
 
+  <script is:inline>
+    // PC: 목록의 첫 쪽을 새로고침할 때마다 다음 차례로 (첫 방문은 아무 차례부터, 상세를 보고 돌아왔으면 그대로)
+    (function () {
+      var come = performance.getEntriesByType('navigation')[0];
+      window.mixBack = !!come && come.type === 'back_forward';
+      window.mixTurn = Math.floor(Math.random() * 3);
+      try {
+        var was = localStorage.getItem('modumoa:turn:v1');
+        if (was) window.mixTurn = (Number(was) + (window.mixBack ? 0 : 1)) % 3;
+        localStorage.setItem('modumoa:turn:v1', window.mixTurn);
+      } catch (e) {}
+    })();
+  </script>
   <HomePicks picks={picks} />
 
   <!-- 목록 -->
@@ -544,6 +557,9 @@ const LEVEL_HELP: Record<string, string> = {
          * have 는 이미 보이고 있는 줄의 번호로, 그대로 두고 뒤만 채운다
          */
         window.mixRows = function (list, have) {
+          // 위의 오늘의 추천에서 도는 아홉 개는 뺀다 (접어 두었으면 목록에 나온다)
+          var above = 'picksFold' in document.documentElement.dataset ? [] : [].map.call(document.querySelectorAll('#picks-list [data-nine]'), function (li) { return li.dataset.pick; });
+          list = list.filter(function (c) { return above.indexOf(c.dataset.id) < 0; });
           var isNew = function (c) { return c.dataset.mix === 'new'; }, all = list.filter(isNew);
           var fresh = all.slice(0, Math.min(6, Math.max(3, list.slice(0, big * 3).filter(isNew).length)));
           var sets = [[], [], []];
@@ -578,16 +594,12 @@ const LEVEL_HELP: Record<string, string> = {
           gone = gone.concat(window.savedLast || []);
           live = live.filter(function (c) { return gone.indexOf(Number(c.dataset.id)) < 0 || !(c.hidden = true); });
           if (wide && window.savedLast) {
-            var come = performance.getEntriesByType('navigation')[0], had = [];
+            var had = [];
             var winOf = function (c) { return Number(c.dataset.win) || 9999; };
             live.sort(function (a, b) { return winOf(a) - winOf(b); });
-            window.mixTurn = Math.floor(Math.random() * 3);
             try {
-              var was = localStorage.getItem('modumoa:turn:v1'), same = come && come.type === 'back_forward';
-              if (was) window.mixTurn = (Number(was) + (same ? 0 : 1)) % 3;
-              localStorage.setItem('modumoa:turn:v1', window.mixTurn);
               // 상세를 보고 돌아왔으면 보던 줄 그대로
-              if (same) had = JSON.parse(sessionStorage.getItem('modumoa:rows:v1') || '[]').filter(function (n) { return gone.indexOf(n) < 0; });
+              if (window.mixBack) had = JSON.parse(sessionStorage.getItem('modumoa:rows:v1') || '[]').filter(function (n) { return gone.indexOf(n) < 0; });
             } catch (e) {}
             window.firstRows = mixRows(live, had);
             try { sessionStorage.setItem('modumoa:rows:v1', JSON.stringify(window.firstRows)); } catch (e) {}
