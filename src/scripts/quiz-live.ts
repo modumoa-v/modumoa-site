@@ -179,7 +179,12 @@ function choose(row: HTMLElement) {
 const nameOf = (e: Event) => (e.target as Element | null)?.closest<HTMLElement>('.quiz-app[data-board] dt')?.parentElement;
 document.addEventListener('click', (e) => {
   const row = phone.matches ? null : nameOf(e);
-  if (row) choose(row);
+  if (!row || getSelection()?.toString()) return; // 이름을 복사하려고 끌어서 고른 것은 누른 것이 아니다
+  choose(row);
+});
+// 그냥 누른 이름에는 글자 커서를 남기지 않는다
+document.addEventListener('pointerup', (e) => {
+  if (nameOf(e) && getSelection()?.type === 'Caret') getSelection()!.removeAllRanges();
 });
 document.addEventListener('keydown', (e) => {
   const row = e.key === 'Enter' || e.key === ' ' ? nameOf(e) : null;

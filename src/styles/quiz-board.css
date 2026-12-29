@@ -30,7 +30,7 @@
   .quiz-page .quiz-body .quiz-app[data-board] [data-quiz-row] { display: block !important; grid-column: auto !important; min-height: 0; margin: 0; padding: 0; border: 0; border-bottom: 1px solid var(--color-slate-200); background: none; }
   .quiz-page .quiz-body .quiz-app[data-board] [data-quiz-row]::before, .quiz-page .quiz-body .quiz-app[data-board] [data-quiz-row]::after { display: none; }
   .quiz-page .quiz-body .quiz-app[data-board] [data-quiz-row] > dd { display: none; }
-  .quiz-page .quiz-body .quiz-app[data-board] dt { display: flex; align-items: center; height: 100%; min-height: 46px; cursor: pointer; user-select: none; } /* 고르는 단추라서 누를 때 글자에 커서가 서지 않게 한다 */
+  .quiz-page .quiz-body .quiz-app[data-board] dt { display: flex; align-items: center; height: 100%; min-height: 46px; cursor: pointer; }
   .quiz-page .quiz-body .quiz-app[data-board] dt > :not(:first-child), .quiz-page .quiz-body .quiz-app[data-board] dt :is([data-s], [data-p]) { display: none; }
   .quiz-page .quiz-body .quiz-app[data-board] dt > span:first-child { display: block; margin: 0; padding: 0; background: none; line-height: 18px; }
   .quiz-page .quiz-body .quiz-app[data-board] dt [data-t] { display: inline; margin: 0; color: var(--color-slate-800); font-size: 14.5px; font-weight: 500; line-height: 18px; letter-spacing: -0.04em; }
