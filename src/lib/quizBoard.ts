@@ -12,7 +12,7 @@ const widthOf = (v: string) => [...v].reduce((n, c) => n + (c === ' ' ? 0.3 : c 
 const one = (v: string) => `<button type="button" data-one data-label="정답 복사">${esc(v)}</button>`;
 const answers = (r: PhoneQuiz) => {
   const parts = partsOf(r);
-  return `<div class="qb-a"${parts.length > 1 ? ' data-many' : r.answer.length > 18 ? ' data-long' : ''} style="--w:${Math.max(...parts.map(widthOf)).toFixed(1)}">${parts.map(one).join('')}</div>`;
+  return `<div class="qb-a"${parts.length > 1 ? ` data-many${parts.length % 3 === 1 || parts.length === 2 ? ' data-two' : ''}` : r.answer.length > 18 ? ' data-long' : ''} style="--w:${Math.max(...parts.map(widthOf)).toFixed(1)}">${parts.map(one).join('')}</div>`;
 };
 /** 앱 이름은 티켓 왼쪽에 있으므로 줄에서는 뗀다. 폰처럼 「행운퀴즈 — 」까지 떼면 다른 줄과 구별되지 않아 원래 이름에서 앱 이름만 뗀다 */
 const nameOf = (r: PhoneQuiz) => {

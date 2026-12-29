@@ -66,7 +66,10 @@
   .qb-hero i { flex: none; }
   .qb-hero [data-one] { font-size: clamp(19px, calc((100cqi - 32px) / var(--w)), 32px); }
   .qb-hero [data-one]::after { width: 20px; height: 20px; margin-left: 11px; }
-  .qb-hero [data-many] { display: flex; flex-wrap: wrap; gap: 3px 16px; }
+  /* 답이 여러 개: 세 칸(둘·넷이면 두 칸)씩 줄을 맞춘다. 긴 낱말도 한 줄에 들어가게 오른쪽 그림은 뺀다 */
+  .qb-hero:has([data-many]) > svg { display: none; }
+  .qb-hero [data-many] { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px 8px; }
+  .qb-hero [data-many][data-two] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .qb-hero [data-many] > [data-one] { font-size: 20px; line-height: 27px; }
   .qb-hero [data-many] > [data-one]::after { width: 14px; height: 14px; margin-left: 5px; }
   /* 이름을 모두 깔아 두고 고른다 */
@@ -124,7 +127,7 @@
   .qb-t li > span { font-size: 12.5px; }
   .qb-t:not([data-tall]) [data-one] { font-size: 17px; }
   .qb-t:not([data-tall]) [data-long] > [data-one] { font-size: 14.5px; }
-  .qb-hero [data-many] { gap: 1px 12px; }
+  .qb-hero [data-many] { gap: 1px 6px; }
   .qb-hero [data-many] > [data-one] { font-size: 17px; line-height: 24px; }
   .qb-hero:not(:has([data-many])) [data-one] { font-size: clamp(17px, calc((100cqi - 32px) / var(--w)), 27px); }
   .qb-names { column-gap: 12px; }
