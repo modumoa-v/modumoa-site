@@ -30,8 +30,8 @@ export async function dailyPosts(): Promise<DailyPost[]> {
   return all.sort((a, b) => b.data.date.localeCompare(a.data.date) || rank(a) - rank(b) || roundOf(b) - roundOf(a) || a.id.localeCompare(b.id));
 }
 
-/** 글이 나온 시각. 12월 29일부터 1차 글은 0시에 올린다 (아직 오지 않은 시각을 적지 않게) */
-export const dailyTime = (p: DailyPost) => (p.data.date >= '2026-12-29' && roundOf(p) <= 1 ? '00:00:00' : '07:00:00');
+/** 글이 나온 시각. 12월 29일부터 1차 글은 아침 6시 30분에 올린다 (아직 오지 않은 시각을 적지 않게) */
+export const dailyTime = (p: DailyPost) => (p.data.date >= '2026-12-29' && roundOf(p) <= 1 ? '06:30:00' : '07:00:00');
 
 /** 가이드 — 최근 수정순 (draft 제외) */
 export async function guidePosts(): Promise<GuidePost[]> {
