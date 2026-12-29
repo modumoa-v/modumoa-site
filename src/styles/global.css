@@ -1010,7 +1010,9 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 @media (width >= 1024px) {
   #home-board {
     display: grid;
-    grid-template: 'picks picks' auto 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 214px minmax(0, 1fr);
+    grid-template: 'picks picks' auto 'side head' 52px 'side filt' auto 'side act' auto 'side list' 1fr / 214px minmax(0, 1fr);
+    --side-h: 617px; /* 왼쪽 칸의 높이. 두 제목이 목록 끝에서 같이 올라가게 하는 데 쓴다 */
+    --more: 0px;
     column-gap: 44px;
     max-width: var(--container-site);
     margin: 28px auto 0;
@@ -1023,9 +1025,14 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #top-intro { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #stamp { grid-area: picks; align-self: start; justify-self: end; z-index: 1; min-height: 33px; margin: 0; }
   #home-picks { grid-area: picks; margin: 0 0 34px; padding: 0; }
-  #title-line h1 { grid-area: head; height: 52px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; line-height: 38px; }
+  #list-top { grid-area: head; align-self: start; height: 0; }
+  #home-board:has(#more-wrap:not([hidden])) { --more: 74px; }
+  /* 목록을 내려도 왼쪽 「골라 보기」와 나란히 붙어 있다. 뒤에 까는 종이(::before)는 머리글과의 틈으로 줄이, 왼쪽으로 BEST 도장이 비치거나 눌리는 것을 막는다 */
+  :is(#title-line h1, #result-bar) { position: sticky; top: 85px; align-self: start; }
+  #title-line h1 { grid-area: head; grid-row-end: list-end; z-index: 15; margin-bottom: calc(var(--side-h) - 52px + var(--more)); height: 52px; border-bottom: 2px solid var(--color-slate-900); font-size: 23px; line-height: 38px; }
+  #title-line h1::before { content: ''; position: absolute; z-index: -1; inset: -12px 0 0 -12px; background: var(--paper); }
   #title-line h1 > span:first-child { display: none; }
-  #result-bar { grid-area: head; z-index: 2; align-self: start; justify-self: end; height: 38px; gap: 18px; }
+  #result-bar { grid-area: head; grid-row-end: list-end; z-index: 16; justify-self: end; height: 38px; margin-bottom: calc(var(--side-h) - 38px + var(--more)); gap: 18px; }
   #result-bar > p { order: 0; margin: 0; }
   #result-bar > div { display: flex; gap: 16px; }
   #result-bar :is(label, button) { order: 0; }
@@ -1053,9 +1060,7 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #home-list { grid-area: list; min-width: 0; }
   #event-grid { margin: 0; }
   /* 목록을 내려도 따라온다 */
-  #home-side { grid-area: side; align-self: start; position: sticky; top: 85px; }
-  /* 목록의 마지막 줄에서 멈춘다 (「더 보기」 높이만큼 덜 내려간다) */
-  #home-board:has(#more-wrap:not([hidden])) > #top-panel #home-side { margin-bottom: 74px; }
+  #home-side { grid-area: side; align-self: start; position: sticky; top: 85px; margin-bottom: var(--more); } /* 목록의 마지막 줄에서 멈춘다 */
   #home-side h2 { height: 52px; border-bottom: 2px solid var(--color-slate-900); font-size: 19px; font-weight: 800; line-height: 38px; }
   #home-side h3 { margin-top: 10px; padding-top: 18px; border-top: 1px solid var(--color-slate-200); font-size: 17px; font-weight: 800; }
   :is(#quick-chips, #prize-chips) { display: grid; padding: 9px 0 0; }
@@ -1084,6 +1089,11 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   #quick-chips button[data-active='true'] > span { color: inherit; }
   #prize-chips i { width: 19px; height: 14px; border-radius: 3px; background: var(--tint); mask: radial-gradient(circle at left, transparent 2px, #000 2.5px) left / 52% 100% no-repeat, radial-gradient(circle at right, transparent 2px, #000 2.5px) right / 52% 100% no-repeat; }
   :is(#quick-chips, #prize-chips) button.sm\:hidden { display: none; }
+}
+/* 낮은 창(작은 노트북): 줄 사이를 줄여 왼쪽 칸의 맨 아래까지 보이게 한다 */
+@media (width >= 1024px) and (height < 716px) {
+  html:not([data-office]) #home-board { --side-h: 545px; }
+  html:not([data-office]) :is(#quick-chips, #prize-chips) button { height: 35px; }
 }
 @media (1024px <= width < 1200px) {
   #home-board { grid-template-columns: 190px minmax(0, 1fr); column-gap: 28px; }

@@ -207,15 +207,17 @@
   html[data-office] body > header > div > div:first-child { gap: 24px; }
   html[data-office] body > header nav { gap: 26px; }
   html[data-office] body > header nav a { font-size: 15px; font-weight: 600; }
-  html[data-office] #home-board { grid-template: 'picks picks' auto 'side head' auto 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 16px; }
+  html[data-office] #home-board { --side-h: 520px; grid-template: 'picks picks' auto 'side head' 44px 'side filt' auto 'side act' auto 'side list' 1fr / 206px minmax(0, 1fr); column-gap: 26px; margin-top: 16px; }
   /* 추천이 읽히기 전에 비워 두는 자리 */
   html[data-office] #home-board::before { height: 121px; }
   html[data-office][data-picks-fold] #home-board::before { height: 54px; }
   /* 제목 · 갱신 시각 | 정렬·필터 한 줄. 왼쪽 「빠른 고르기」와 같은 높이(36px)로 시작한다 */
-  html[data-office] #title-line { grid-area: head; display: flex; align-items: center; gap: 12px; height: 36px; margin: 0; padding: 0; }
-  html[data-office] #title-line h1 { height: auto; border: 0; font-size: 19px; font-weight: 700; line-height: 36px; white-space: nowrap; }
+  html[data-office] #title-line { grid-area: head; grid-row-end: list-end; position: sticky; top: 85px; z-index: 15; align-self: start; display: flex; align-items: center; gap: 12px; height: 36px; margin: 0 0 calc(var(--side-h) - 36px + var(--more)); padding: 0; }
+  html[data-office] #title-line::before { content: ''; position: absolute; z-index: -1; inset: -12px 0 -8px; background: var(--paper); }
+  html[data-office] #title-line h1::before { content: none; }
+  html[data-office] #title-line h1 { position: static; height: auto; margin: 0; border: 0; font-size: 19px; font-weight: 700; line-height: 36px; white-space: nowrap; }
   html[data-office] #stamp { display: flex; flex-wrap: nowrap; align-self: center; min-height: 0; margin: 0; color: var(--color-slate-500); }
-  html[data-office] #result-bar { height: 44px; padding-bottom: 8px; }
+  html[data-office] #result-bar { height: 44px; margin-bottom: calc(var(--side-h) - 44px + var(--more)); padding-bottom: 8px; }
   html[data-office] #result-bar > div { gap: 8px; }
   html[data-office] #result-bar :is(#sort-toggle, #hide-toggle, #filters-toggle-m) { height: 32px; padding: 0 8px 0 11px; border: 1px solid var(--color-slate-400); background: var(--paper); color: var(--ink); font-size: 14px; font-weight: 500; }
   html[data-office] #result-bar #filters-toggle-m[data-active='true'] { border-color: var(--solid); background: var(--solid); color: var(--on); }
@@ -228,7 +230,6 @@
   html[data-office] .office-th > span { padding: 0 12px; }
   html[data-office] .office-th > span:nth-child(n + 3) { padding: 0; text-align: center; }
 
-  html[data-office] #home-side { position: static; }
   html[data-office] :is(#home-side h2, #home-side h3) { display: flex; align-items: center; height: 36px; margin: 0; padding: 0 12px; border: 0; border-top: 2px solid var(--accent); background: var(--color-slate-100); font-size: 14px; font-weight: 700; line-height: 1.4; }
   html[data-office] :is(#quick-chips, #prize-chips) { padding: 4px 0 16px; }
   html[data-office] :is(#quick-chips, #prize-chips) button { height: 34px; margin: 0; padding: 0 12px; font-size: 14px; font-weight: 500; transition: none; }

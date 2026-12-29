@@ -154,6 +154,7 @@ const LEVEL_HELP: Record<string, string> = {
     try { if (localStorage.getItem('modumoa:picksFold:v1') === '1') document.documentElement.dataset.picksFold = ''; } catch (e) {}
   </script>
   <div id="home-board">
+  <i id="list-top" class="max-lg:hidden" aria-hidden="true"></i>
   <PrizePics items={ACTIVE_ITEMS} />
   <div id="top-panel" class="relative overflow-hidden border border-slate-200 sm:mx-auto sm:mt-5 sm:w-[calc(100%-3rem)] sm:max-w-[calc(var(--container-site)-3rem)] sm:rounded-3xl sm:shadow-sm bg-gradient-to-b from-emerald-50/80 via-white to-white max-sm:overflow-visible max-sm:border-0 max-sm:bg-none max-sm:bg-white">
   <div class="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-emerald-200/40 blur-3xl max-sm:hidden" aria-hidden="true"></div>
@@ -1279,7 +1280,7 @@ const LEVEL_HELP: Record<string, string> = {
       let ref = grid!.firstElementChild;
       for (const card of shownCards) {
         while (ref && !ref.classList.contains('event-card')) ref = ref.nextElementSibling; // 광고 자리는 건너뛴다
-        if (card.hidden) card.hidden = false; // PC 의 11번째(태블릿은 21번째)부터는 숨겨 둔 채 그려져 있다 (cardRead)
+        if (card.hidden) card.hidden = false; // PC 의 31번째(태블릿은 21번째)부터는 숨겨 둔 채 그려져 있다 (cardRead)
         if (ref === card) {
           ref = ref.nextElementSibling;
           continue;
@@ -1369,14 +1370,13 @@ const LEVEL_HELP: Record<string, string> = {
     }
 
     /** 넓은 화면: 목록을 내려 보다 왼쪽 칸이나 검색으로 조건을 바꾸면 결과의 첫 줄부터 보인다 */
-    function toFirst(on: boolean) {
+    const GAP = 85; // 머리글(73px) 아래로 조금 띄운 자리 — 따라오는 왼쪽 칸의 top 과 같다
+    /** 제목 줄은 붙어 다녀서, 처음 자리를 표시해 둔 것(#list-top)으로 잰다 */
+    const listTop = () => document.getElementById('list-top')!.getBoundingClientRect().top;
+    const isBelow = () => wide.matches && listTop() < GAP - 1;
+    function toFirst(on: boolean, below = isBelow()) {
       if (on && narrow.matches) toTop();
-      const head = document.getElementById('title-line')?.querySelector('h1');
-      if (!on || !wide.matches || !head) return;
-      const gap = 85; // 머리글(73px) 아래로 조금 띄운 자리 — 따라오는 왼쪽 칸의 top 과 같다
-      const top = head.getBoundingClientRect().top;
-      if (top >= gap - 1) return;
-      window.scrollTo({ top: window.scrollY + top - gap, behavior: 'instant' });
+      if (on && below) window.scrollTo({ top: window.scrollY + listTop() - GAP, behavior: 'instant' });
     }
 
     /**
@@ -1390,8 +1390,9 @@ const LEVEL_HELP: Record<string, string> = {
       }
       syncChips();
       syncUrl();
+      const below = isBelow(); // 줄이 모두 바뀌면 화면이 잠깐 짧아져 맨 위로 가므로 먼저 잰다
       apply();
-      toFirst(resetLimit && !stay);
+      toFirst(resetLimit && !stay, below);
       if (cards.length < total && grid!.dataset.restUrl) {
         await ensureAll();
         apply();
@@ -1451,7 +1452,7 @@ const LEVEL_HELP: Record<string, string> = {
       const open = detailBox.dataset.open !== 'true';
       detailBox.dataset.open = String(open);
       document.documentElement.toggleAttribute('data-filters-open', open);
-      if (open && narrow.matches) toTop(); // 펼치는 자리는 목록 맨 위다
+      if (open) toFirst(true); // 펼치는 자리는 목록 맨 위다
       detailToggle.setAttribute('aria-expanded', String(open));
       const t = detailToggle.querySelector('[data-toggle-text]');
       if (t) t.textContent = open ? '접기' : '펼치기';
