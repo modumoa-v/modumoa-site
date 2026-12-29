@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-30T04:42:22+09:00",
-  "total": 1962,
-  "excluded": 1114,
+  "updated_at": "2026-12-30T04:43:24+09:00",
+  "total": 1961,
+  "excluded": 1115,
   "items": [
     {
       "id": 684,
@@ -33198,29 +33198,6 @@
       ],
       "hint": "정답: 굴착기",
       "added": "2026-12-26"
-    },
-    {
-      "id": 2940,
-      "org": "리스너즈(Flashh)",
-      "title": "리스너즈(Flashh) 「Flashh 오늘 한 줄 올리면 메가커피 아아 추첨」",
-      "category": "SNS이벤트",
-      "reward": "메가MGC커피 아이스 아메리카노 모바일 쿠폰 (310명)",
-      "won_amount": 0,
-      "deadline": "2026-12-31",
-      "announce": "",
-      "url": "https://flashh.lysners.com/coffee",
-      "tags": [
-        "보통",
-        "기프티콘"
-      ],
-      "hint": "원문 공지에서 확인 — 원문 페이지 502 오류로 접속 불가",
-      "added": "2026-12-26",
-      "detail": {
-        "limits": [
-          "하루 1회"
-        ],
-        "checked": "2026-12-26"
-      }
     },
     {
       "id": 2939,
