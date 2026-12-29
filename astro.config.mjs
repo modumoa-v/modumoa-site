@@ -51,6 +51,10 @@ function frontmatter(dir) {
 }
 const daily = frontmatter('./src/content/daily/');
 const guides = frontmatter('./src/content/guides/');
+/* 정리 글은 최근 3일치만 사이트맵에 둔다 (2026-12-29 사용자 결정). 지난 글의 화면과 주소는 그대로. 가장 새 글의 날짜에서 센다 */
+const dayOf = (/** @type {string} */ slug) => slug.slice(0, 10);
+const newestDaily = [...daily.keys()].map(dayOf).filter((d) => /^\d{4}-\d\d-\d\d$/.test(d)).sort().at(-1);
+const dailyFrom = newestDaily ? new Date(Date.parse(newestDaily) - 2 * 864e5).toISOString().slice(0, 10) : '';
 
 /** @param {string} pathname */
 function isExcluded(pathname) {
@@ -61,6 +65,8 @@ function isExcluded(pathname) {
   if (parking.is_sample && pathname.startsWith('/parking/')) return true;
   if (cards.is_sample && pathname.startsWith('/cards/')) return true;
   if (benefits.is_sample && pathname.startsWith('/calc/childbirth/')) return true;
+  const d = pathname.match(/^\/daily\/([^/]+)\/$/);
+  if (d && dayOf(d[1]) < dailyFrom) return true;
   const g = pathname.match(/^\/guides\/([^/]+)\/$/);
   if (g && guides.get(g[1])?.sample) return true;
   // 실제 가이드가 한 편도 없으면 목록 페이지도 뺀다
