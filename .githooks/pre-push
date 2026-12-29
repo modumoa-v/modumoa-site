@@ -1,0 +1,6 @@
+#!/bin/sh
+# events.json 이 바뀐 푸시만 점검한다. 오류가 있으면 푸시를 막는다 (켜는 법: DATA.md 의 「푸시 전 점검」)
+while read -r _ local _ remote; do
+  case "$local" in *[!0]*) ;; *) continue ;; esac
+  git diff --quiet "$remote" "$local" -- src/data/events.json 2>/dev/null || exec node scripts/check-events.mjs
+done
