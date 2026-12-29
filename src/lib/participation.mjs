@@ -42,6 +42,9 @@ export const methodUnclear = (it) => steps(it).every((s) => s === '폼 작성') 
  */
 export const missingInfo = (it) => Number(rewardUnclear(it)) + Number(methodUnclear(it));
 
+/** 무엇을 하는지 원문을 읽지 못한 것 — 쉽다고 부르지 않는다. 응모 순서를 채우면 풀린다 (2026-12-29) @param {Item & { detail?: { steps?: string[] } }} it */
+const unread = (it) => /원문 공지에서 확인/.test(methodOf(it.hint)) && !((it.detail?.steps ?? []).length > 1);
+
 /** 태그에는 없지만 참여 방법에 적힌 손이 가는 조건 */
 const DEMANDING = /서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|후기|셋 다|모두 해야/;
 /** @param {string} hint */
@@ -80,7 +83,7 @@ export function levelOf(it) {
   if (has('복잡') || isRecruit(it) || has('공모') || has('캡처') || (list.length >= 3 && !tapOnly)) return '복잡';
   const method = methodOf(it.hint);
   const url = String(it.url ?? '');
-  if (MEMBER_PLACE.some(has) || MEMBER_HOST.test(url) || DEMANDING.test(method) || manyQuestions(it.hint)) return '보통';
+  if (unread(it) || MEMBER_PLACE.some(has) || MEMBER_HOST.test(url) || DEMANDING.test(method) || manyQuestions(it.hint)) return '보통';
   const sns = SNS_PLACE.some(has);
   const open = has('무로그인') || OPEN_HOST.test(url) || (FORMS.some(has) && !sns);
   if (!list.length) return !has('무로그인') ? '보통' : /작성|서명/.test(method) ? '쉬움' : /이름|성명|연락처/.test(method) ? '간단' : '보통';
