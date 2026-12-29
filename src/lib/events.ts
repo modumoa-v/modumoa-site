@@ -541,13 +541,13 @@ export function easyWinners(it: EventItem): number {
 /**
  * BEST 도장 점수 — 0 이면 후보가 아니다. 클수록 앞.
  * 「간단」만 후보다: 로그인이 없거나 네이버·구글 폼이라 새로 가입할 것이 없고, 서술형·8문항 이상이 아닌 것 (participation.mjs 의 levelOf).
- * 여기에 누구나 쓰는 경품을 100명 이상에게 주고 두 주 안에 마감되는 것. 후보가 모자라도 이 컷은 내리지 않는다 — 다 완료한 사람에게는 도장이 없는 것이 맞다.
+ * 여기에 누구나 쓰는 경품을 20명 이상에게 주고 두 주 안에 마감되는 것. 100명이던 때는 후보가 3건뿐이라 다 완료하면 도장이 사라졌다 (2026-12-29 사용자 결정).
  * 점수는 easyWinners.
  */
 export function topScore(it: EventItem): number {
   const ok =
     it.tags.includes('간단') && !missingInfo(it) && !bansAutomation(it) && !forSomeOnly(it) && daysBetween(BUILD_DATE, it.deadline) <= 14 &&
-    KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) && winnersOf(it) >= 100;
+    KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) && winnersOf(it) >= 20;
   return ok ? easyWinners(it) : 0;
 }
 /**
