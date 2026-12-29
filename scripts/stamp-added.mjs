@@ -9,6 +9,7 @@
  *   node scripts/stamp-added.mjs --since <커밋>  # 기준 커밋을 직접 지정 (확인용)
  *
  * - 이벤트에 "added": "YYYY-MM-DD" 필드가 있으면 사이트는 그 값을 먼저 쓴다. 이 파일은 그 값이 없을 때의 보조 수단이다.
+ * - 다만 어제도 있던 이벤트의 added 가 오늘로 바뀌어 있으면 어제 적혀 있던 날짜를 was 에 적고, 사이트는 그것을 쓴다.
  * - git 기록을 못 읽으면(얕은 복제 등) 빈 목록을 쓰고 끝낸다. 어떤 경우에도 빌드를 막지 않는다.
  */
 import { execFileSync } from 'node:child_process';
@@ -21,8 +22,8 @@ const FILE = 'src/data/events.json';
 const out = resolve(root, 'src/data/added.generated.json');
 const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
 const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 25000, maxBuffer: 64 * 1024 * 1024 }).trim();
-const write = (ids, base, note) => {
-  writeFileSync(out, JSON.stringify({ date: today, base, ids }) + '\n');
+const write = (ids, base, note, was = {}) => {
+  writeFileSync(out, JSON.stringify({ date: today, base, ids, was }) + '\n');
   console.log(`[stamp-added] ${today} 신규 ${ids.length}건${base ? ` (기준 ${base.slice(0, 7)})` : ''}${note ? ` — ${note}` : ''}`);
 };
 
@@ -54,9 +55,11 @@ try {
   if (!base) {
     write([], '', '기록이 없어 판별하지 않음');
   } else {
-    const before = new Set(JSON.parse(git('show', `${base}:${FILE}`)).items.map((it) => it.id));
+    const before = new Map(JSON.parse(git('show', `${base}:${FILE}`)).items.map((it) => [it.id, it.added]));
     const now = JSON.parse(readFileSync(resolve(root, FILE), 'utf8')).items;
-    write(now.filter((it) => !before.has(it.id)).map((it) => it.id), base, note);
+    // 어제도 있던 이벤트를 고치면서 added 가 오늘로 바뀐 것은 어제 적혀 있던 날짜로 되돌린다 (2026-12-29 열두 건)
+    const was = Object.fromEntries(now.filter((it) => it.added === today && before.has(it.id) && before.get(it.id) !== today).map((it) => [it.id, before.get(it.id) || '']));
+    write(now.filter((it) => !before.has(it.id)).map((it) => it.id), base, note, was);
   }
 } catch (err) {
   try {

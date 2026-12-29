@@ -35,7 +35,7 @@ interface EventsFile {
 const data = raw as unknown as EventsFile;
 
 /** scripts/stamp-added.mjs 가 빌드 전에 만드는 「오늘 신규」 id 목록 (파일이 없어도 빌드는 된다) */
-const generated = Object.values(import.meta.glob('../data/added.generated.json', { eager: true, import: 'default' }))[0] as { date?: string; ids?: number[] } | undefined;
+const generated = Object.values(import.meta.glob('../data/added.generated.json', { eager: true, import: 'default' }))[0] as { date?: string; ids?: number[]; was?: Record<string, string> } | undefined;
 
 /** 한국 시간(Asia/Seoul) 기준 YYYY-MM-DD */
 export function kstDateString(d: Date = new Date()): string {
@@ -385,9 +385,11 @@ export function formatMonthDay(iso: string): string {
   return `${m}월 ${d}일`;
 }
 
-/** 처음 수집한 날짜. added 필드 → 빌드 때 git 기록으로 뽑은 목록 순으로 찾고, 모르면 '' */
+/** 처음 수집한 날짜. 어제도 있었는데 added 만 오늘로 바뀐 것은 어제 날짜(was) → added 필드 → 빌드 때 git 기록으로 뽑은 목록 순으로 찾고, 모르면 '' */
 const GENERATED_IDS = new Set(generated?.ids ?? []);
 export function addedDate(it: EventItem): string {
+  const was = generated?.was?.[it.id];
+  if (was !== undefined) return was;
   if (it.added && /^\d{4}-\d{2}-\d{2}$/.test(it.added)) return it.added;
   return generated?.date && GENERATED_IDS.has(it.id) ? generated.date : '';
 }
