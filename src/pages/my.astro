@@ -123,7 +123,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
           /** 폰 티켓의 글과 그림 (이벤트 카드와 같은 모양 — styles/phone/my.css). 완료 목록은 마감 대신 발표일을 적는다 */
           const ticket = (it, d, inDone) => {
             const n = inDone && it.announce ? days(it.announce) : null;
-            const when = n === null ? (d < 0 ? `마감 ${fmt(it.deadline)}` : d === 0 ? '오늘 마감' : `D-${d}`) : n < 0 ? `발표 ${fmt(it.announce)}` : n === 0 ? '오늘 발표' : `발표 D-${n}`;
+            const when = n === null ? (d < 0 ? `마감 ${fmt(it.deadline)}` : d === 0 ? '오늘 마감' : it.deadline >= '2090' ? '선착순' : `D-${d}`) : n < 0 ? `발표 ${fmt(it.announce)}` : n === 0 ? '오늘 발표' : `발표 D-${n}`;
             const pic = document.getElementById(`g-${it.pic}`) ? it.pic : 'giftset';
             const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
             svg.setAttribute('class', 'ec-pic sm:hidden');
@@ -151,7 +151,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             const meta = el('p', 'index-meta col-span-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 sm:col-span-1');
             // 제목에 이미 나온 주최사는 PC 에서 되풀이하지 않는다
             meta.append(el('span', `font-semibold text-slate-600${it.org && it.title?.startsWith(it.org) ? ' index-dup' : ''}`, it.org || '주최사 미상'));
-            meta.append(el('span', d === 0 && !isDone ? 'index-now font-bold text-rose-600' : '', d < 0 ? `마감 ${fmt(it.deadline)} (종료)` : d === 0 ? '오늘 마감' : `마감 ${fmt(it.deadline)} (D-${d})`));
+            meta.append(el('span', d === 0 && !isDone ? 'index-now font-bold text-rose-600' : '', d < 0 ? `마감 ${fmt(it.deadline)} (종료)` : d === 0 ? '오늘 마감' : it.deadline >= '2090' ? '선착순 · 소진 시까지' : `마감 ${fmt(it.deadline)} (D-${d})`));
             if (it.announce) {
               const n = days(it.announce);
               meta.append(el('span', 'index-ann font-semibold text-sky-700', n < 0 ? `발표 ${fmt(it.announce)} (지남)` : n === 0 ? '오늘 발표' : `발표 ${fmt(it.announce)} (D-${n})`));

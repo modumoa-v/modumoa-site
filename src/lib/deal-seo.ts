@@ -9,7 +9,7 @@
  * 제목이 겹치는 이벤트끼리만 뒤에 마감일을, 그래도 겹치면 경품을 붙여 구분한다.
  */
 import { dropOrg, orgForms } from './display';
-import { PAGE_ITEMS, PLATFORMS, hasAnswer, isClosed, isQuiz, platformKeys, type EventItem } from './events';
+import { PAGE_ITEMS, PLATFORMS, hasAnswer, isClosed, isOpenEnded, isQuiz, platformKeys, type EventItem } from './events';
 
 /** 제목 본문(뒤에 붙는 사이트 이름 제외)의 최대 길이 */
 const MAX_TITLE = 36;
@@ -63,7 +63,7 @@ function buildTitle(it: EventItem): string {
 
 // 모든 상세 페이지의 제목을 한 번에 만든다. 겹치는 것끼리만 마감일 → 경품 → 번호 순으로 붙여 구분한다
 const TITLES = new Map<number, string>(PAGE_ITEMS.map((it) => [it.id, buildTitle(it)]));
-for (const more of [(it: EventItem) => `${monthDay(it.deadline)} 마감`, (it: EventItem) => words(it.reward, 16), (it: EventItem) => String(it.id)]) {
+for (const more of [(it: EventItem) => isOpenEnded(it.deadline) ? '선착순' : `${monthDay(it.deadline)} 마감`, (it: EventItem) => words(it.reward, 16), (it: EventItem) => String(it.id)]) {
   const seen = new Map<string, number>();
   for (const t of TITLES.values()) seen.set(t, (seen.get(t) ?? 0) + 1);
   for (const it of PAGE_ITEMS) {
@@ -85,7 +85,7 @@ export function dealDescription(it: EventItem, o: { answer?: string; method?: st
     o.answer ? `정답 ${cut(o.answer, 30)}` : '',
     it.reward ? `${cut(it.reward, 56)} 증정` : '',
     where,
-    `마감 ${monthDay(it.deadline)}${isClosed(it) ? ' (종료)' : ''}`,
+    isOpenEnded(it.deadline) ? '선착순 마감' : `마감 ${monthDay(it.deadline)}${isClosed(it) ? ' (종료)' : ''}`,
   ]
     .filter(Boolean)
     .join(' · ');

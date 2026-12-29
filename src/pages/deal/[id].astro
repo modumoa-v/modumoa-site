@@ -16,6 +16,7 @@ import {
   UPDATED_AT,
   daysBetween,
   ddayLabel,
+  isOpenEnded,
   formatDateLong,
   formatDateShort,
   isClosed,
@@ -149,7 +150,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
           closed ? (
             <p class="deal-coupon mt-3 rounded-xl bg-slate-100 px-4 py-3 text-[15px] leading-relaxed text-slate-700" data-tint="other" role="note">
               <span class="deal-copy"><strong class="font-bold text-slate-900">마감된 이벤트입니다.</strong> <span>당첨 결과는 원문 공지에서 확인하세요.</span></span>
-              <span class="deal-stub" aria-hidden="true"><small>마감</small><b>{formatDateShort(item.deadline).split(' ')[0]}</b><i></i></span>
+              <span class="deal-stub" aria-hidden="true"><small>마감</small><b>{isOpenEnded(item.deadline) ? '선착순' : formatDateShort(item.deadline).split(' ')[0]}</b><i></i></span>
             </p>
           ) : (
             <DealInfo item={item} part="prize" />
@@ -160,7 +161,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
           <dl>
             {many && <><dt class="deal-all">경품</dt><dd class="deal-all"><span>{prizeLines(item.reward).map((l) => <span>{l}</span>)}</span></dd></>}
             <dt>마감</dt>
-            <dd><time datetime={item.deadline}>{formatDateLong(item.deadline)}</time>{!closed && <strong class="deal-dday" data-dday="long">{diff === 0 ? '오늘 마감' : dday}</strong>}</dd>
+            <dd><time datetime={isOpenEnded(item.deadline) ? undefined : item.deadline}>{formatDateLong(item.deadline)}</time>{!closed && <strong class="deal-dday" data-dday="long">{diff === 0 ? '오늘 마감' : dday}</strong>}</dd>
             {item.announce && <><dt>발표</dt><dd><time datetime={item.announce}>{formatDateLong(item.announce)}</time></dd></>}
             {orgRow && <><dt class="deal-org">주최</dt><dd class="deal-org">{item.org || '주최사 미상'}</dd></>}
           </dl>

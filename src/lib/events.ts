@@ -136,8 +136,12 @@ export function daysBetween(fromISO: string, toISO: string): number {
   return Math.round((b - a) / 86400000);
 }
 
+/** 마감일이 따로 없고 물량이 떨어지면 끝나는 선착순 이벤트. 자료에는 마감이 2099-12-31 로 들어온다 (화면에서 다시 셈하는 곳: BaseLayout.astro · scripts/cards.ts · pages/my.astro) */
+export const isOpenEnded = (iso: string): boolean => iso >= '2090';
+
 /** D-day 라벨 */
 export function ddayLabel(deadline: string, today: string = BUILD_DATE): string {
+  if (isOpenEnded(deadline)) return '선착순';
   const diff = daysBetween(today, deadline);
   if (diff < 0) return '마감';
   if (diff === 0) return 'D-DAY';
@@ -149,6 +153,7 @@ const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
 
 /** YYYY-MM-DD → "12.24 (목)" */
 export function formatDateShort(iso: string): string {
+  if (isOpenEnded(iso)) return '소진 시';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
   const [y, m, d] = iso.split('-').map(Number);
   const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
@@ -157,6 +162,7 @@ export function formatDateShort(iso: string): string {
 
 /** YYYY-MM-DD → "2026년 12월 24일 (목)" */
 export function formatDateLong(iso: string): string {
+  if (isOpenEnded(iso)) return '소진 시까지';
   if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso || '';
   const [y, m, d] = iso.split('-').map(Number);
   const wd = WEEKDAYS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];

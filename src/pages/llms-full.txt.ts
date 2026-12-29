@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { groupApptech, todayOnly } from '../lib/apptech';
 import { dailyPosts, latestApptech } from '../lib/content';
-import { ACTIVE_ITEMS, BUILD_DATE, LEVELS, SORTERS, STATS, addDaysISO, categoryCounts, extraNeeds, formatDateLong, formatUpdatedAt, parseHint, type EventItem } from '../lib/events';
+import { ACTIVE_ITEMS, BUILD_DATE, LEVELS, SORTERS, STATS, addDaysISO, categoryCounts, extraNeeds, formatDateLong, formatUpdatedAt, isOpenEnded, parseHint, type EventItem } from '../lib/events';
 import { missingInfo } from '../lib/participation.mjs';
 import { homePicks } from '../lib/picks';
 import { SITE } from '../lib/site';
@@ -21,7 +21,7 @@ export const GET: APIRoute = async ({ site }) => {
     return `- [${oneLine(it.title)}](${url(`/deal/${it.id}/`)}): ${[
       it.org && `주최 ${oneLine(it.org)}`,
       it.reward && `경품 ${oneLine(it.reward)}`,
-      `마감 ${it.deadline}`,
+      isOpenEnded(it.deadline) ? '마감 소진 시까지(선착순)' : `마감 ${it.deadline}`,
       it.announce && `발표 ${it.announce}`,
       how && `참여 ${oneLine(how)}`,
       it.tags.includes('무로그인') && !how.includes('로그인') && '로그인 없이 참여',

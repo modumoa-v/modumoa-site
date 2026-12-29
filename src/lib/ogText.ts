@@ -4,7 +4,7 @@
  *   설명  농림식품기술기획평가원 · 1월 4일 마감 · 네이버폼
  */
 import { displayTitle } from './display';
-import { PLATFORMS, formatMonthDay, platformKeys, type EventItem } from './events';
+import { PLATFORMS, formatMonthDay, isOpenEnded, platformKeys, type EventItem } from './events';
 import { splitReward } from './prize';
 import { phoneName, phoneOrg, picOf } from './prizePic';
 
@@ -61,7 +61,7 @@ export function dealShare(it: EventItem): DealShare {
   const platform = PLATFORMS.find((p) => p.key === platformKeys(it)[0])?.label;
   return {
     title: [known ? name : event, count].filter(Boolean).join(' · '),
-    description: [org, `${formatMonthDay(it.deadline)} 마감`, platform].filter(Boolean).join(' · '),
+    description: [org, isOpenEnded(it.deadline) ? '선착순' : `${formatMonthDay(it.deadline)} 마감`, platform].filter(Boolean).join(' · '),
     name: known ? name : event,
     people: count,
     org,

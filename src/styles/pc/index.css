@@ -131,6 +131,8 @@
   /* 찜·완료 */
   /* 기록을 읽는 동안 바닥글이 올라와 있다가 밀리지 않게 */
   :is(#my-root, #hub-list)[data-wait] { min-height: 100vh; align-content: start; }
+  /* 큰 모니터: 목록이 준비되기 전에 화면 밖의 맨 아래가 올라오는 것이 보이지 않게 */
+  @media (scripting: enabled) { body:has(:is(#my-root, #hub-list)[data-wait]) footer { visibility: hidden; } }
   .index-note strong { font-weight: 700; }
   .index-none { margin-top: 26px; }
   .index-none > div { margin: 0; }
