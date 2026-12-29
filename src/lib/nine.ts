@@ -48,8 +48,8 @@ async function live(): Promise<Nine | null> {
   }
 }
 const was = await live();
-// 2026-12-30 00:05 배포가 이 차수의 「오늘 끝나요」를 다음 날 것으로 바꿔 적어 원래 셋으로 되돌린다. 다음 차수부터는 쓰이지 않는다
-if (was?.wave === '2026-12-29-2') was.sets.closing = [2153, 3089, 2509];
+// 2026-12-30 1차는 어제 나온 것과 이미 많이 참여한 것이 섞여 다시 골랐다 (사용자 결정). 다음 차수부터는 쓰이지 않는다
+if (was?.wave === '2026-12-30-1') was.sets = { picks: [2375, 3316, 3305], closing: [1325, 2373, 1321], fresh: [3575, 2781, 3095] };
 const same = was?.wave === WAVE;
 const past = !was ? [] : same ? was.past : [...KINDS.flatMap((k) => was.sets[k]), ...was.past].slice(0, 18);
 const sameDay = (wave: string) => wave.slice(0, 10) === WAVE.slice(0, 10) && wave !== WAVE;
