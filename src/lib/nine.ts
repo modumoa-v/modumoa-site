@@ -14,7 +14,9 @@ interface Nine {
   sets: Record<Kind, number[]>;
   past: number[];
   /** 그날 앞서 나온 차수의 세트. 폰에서 지난 차수의 폴더를 열 때 쓴다 */
-  before?: { wave: string; sets: Record<Kind, number[]> }[];
+  before?: { wave: string; sets: Record<Kind, number[]>; more?: Record<Kind, number[]> }[];
+  /** 세트 다음의 후보. 완료한 것 대신 받은 사람이 지난 차수를 열어도 그 칸이 비지 않게 함께 남긴다 */
+  more?: Record<Kind, number[]>;
 }
 const LISTS: Record<Kind, EventItem[]> = { picks: PICKS.many, closing: PICKS.closing, fresh: PICKS.fresh };
 const KINDS = Object.keys(LISTS) as Kind[];
@@ -33,7 +35,7 @@ const was = await live();
 const same = was?.wave === WAVE;
 const past = !was ? [] : same ? was.past : [...KINDS.flatMap((k) => was.sets[k]), ...was.past].slice(0, 18);
 const sameDay = (wave: string) => wave.slice(0, 10) === WAVE.slice(0, 10) && wave !== WAVE;
-const before = !was ? [] : [...(was.before ?? []), ...(same ? [] : [{ wave: was.wave, sets: was.sets }])].filter((b) => sameDay(b.wave) && KINDS.every((k) => Array.isArray(b.sets?.[k])));
+const before = !was ? [] : [...(was.before ?? []), ...(same ? [] : [{ wave: was.wave, sets: was.sets, more: was.more }])].filter((b) => sameDay(b.wave) && KINDS.every((k) => Array.isArray(b.sets?.[k])));
 
 /** 갈래마다 맨 앞의 셋이 이 차수의 세트이고, 뒤는 완료한 것 대신 채울 것이다 */
 export const NINE_LISTS = {} as Record<Kind, EventItem[]>;
@@ -53,10 +55,11 @@ export const NINE: Nine = {
   sets: Object.fromEntries(KINDS.map((k) => [k, NINE_LISTS[k].slice(0, 3).filter((it) => k !== 'closing' || it.deadline === BUILD_DATE).map((it) => it.id)])) as Nine['sets'],
   past,
   before,
+  more: Object.fromEntries(KINDS.map((k) => [k, NINE_LISTS[k].slice(3).map((it) => it.id)])) as Nine['sets'],
 };
-/** 폰 폴더: 그날 지난 차수(세트만) */
+/** 폰: 그날 지난 차수. 앞의 셋이 세트이고 뒤는 완료한 것 대신 받았을 후보다 */
 const every = new Map(ALL_ITEMS.map((it) => [it.id, it]));
-export const NINE_BEFORE = before.map(({ wave, sets }) => ({
+export const NINE_BEFORE = before.map(({ wave, sets, more }) => ({
   wave,
-  lists: Object.fromEntries(KINDS.map((k) => [k, sets[k].map((id) => every.get(id)).filter((it): it is EventItem => !!it)])) as Record<Kind, EventItem[]>,
+  lists: Object.fromEntries(KINDS.map((k) => [k, [...new Set([...sets[k], ...(more?.[k] ?? NINE_LISTS[k].map((it) => it.id))])].map((id) => every.get(id)).filter((it): it is EventItem => !!it)])) as Record<Kind, EventItem[]>,
 }));
