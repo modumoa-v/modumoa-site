@@ -1,0 +1,20 @@
+<svg aria-hidden="true" viewBox="0 0 120 104" fill="none">
+<g stroke="#232320" stroke-linecap="round" stroke-linejoin="round">
+<g stroke-width="1.9">
+<path d="m15 31-8-4m12-4-5-8M12 39l-7 1"/>
+<path d="m98 20 5-8m0 15 9-4m-7 12 9 1"/>
+</g>
+<g transform="rotate(-7 53 52)">
+<path d="M31 10h55q8 0 8 8v8H31Z" fill="#f4b352" stroke-width="2.5"/>
+<path d="M30 10h56q-7 1-7 9v72l-7-5-7 6-7-6-7 6-7-6-7 6-7-6-7 5V18q0-8 7-8Z" fill="#fffefb" stroke-width="2.7"/>
+<circle cx="51" cy="34" r="17" fill="#ffda70" stroke-width="2.3"/>
+<path d="m42 29 4 11 5-11 5 11 4-11m-20 4h22m-21 3h20" stroke-width="1.9"/>
+<path d="M32 57h38" stroke-width="1.5" stroke-dasharray="3 3"/>
+<path d="M32 64h16m12 0h10M32 71h12m12 0h14M32 78h24" stroke-width="2"/>
+</g>
+<g transform="rotate(8 89 70)">
+<path d="M87 48 68 62l19 14v-9q13 0 14 10 1 9-10 15 21-3 21-20 0-17-25-17Z" fill="#b6ebdc" stroke-width="2.7"/>
+<path d="M98 60q8 3 9 10" stroke-width="1.6"/>
+</g>
+</g>
+</svg>

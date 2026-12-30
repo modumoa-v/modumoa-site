@@ -1,0 +1,30 @@
+<svg aria-hidden="true" viewBox="0 0 120 104" fill="none">
+<g stroke="#232320" stroke-linecap="round" stroke-linejoin="round">
+<path d="m15 25-7-5m12-2-3-8M12 33l-7-1m97-13 6-5m-2 12 8-2m-7 9 7 2" stroke-width="2"/>
+<g transform="rotate(-18 46 34)">
+<rect x="20" y="14" width="54" height="39" rx="4" fill="#b6ebdc" stroke-width="2.6"/>
+<path d="M26 22q4 0 4-4h33q0 4 5 4v23q-5 0-5 4H30q0-4-4-4Z" stroke-width="1.4"/>
+<circle cx="47" cy="33" r="10" fill="#fffefb" stroke-width="1.8"/>
+<path d="m41 29 3 8 3-8 3 8 3-8m-13 4h14" stroke-width="1.5"/>
+</g>
+<g transform="rotate(5 74 31)">
+<rect x="48" y="11" width="49" height="37" rx="4" fill="#c5e3fa" stroke-width="2.6"/>
+<path d="M49 19h47v7H49Z" fill="#fffefb" stroke-width="1.7"/>
+<path d="M55 33h15m-15 5h8" stroke-width="1.6"/>
+</g>
+<g transform="rotate(-7 61 60)">
+<rect x="17" y="31" width="87" height="56" rx="8" fill="#f4b352" stroke-width="2.9"/>
+<rect x="17" y="36" width="87" height="54" rx="8" fill="#ffd9bc" stroke-width="2.9"/>
+<rect x="22" y="41" width="77" height="44" rx="5" stroke-width="1.2" stroke-dasharray="2.5 3"/>
+<path d="M32 52h16m-16 5h9" stroke-width="2"/>
+<path d="M89 53h15q4 0 4 4v13q0 4-4 4H89a10.5 10.5 0 1 1 0-21Z" fill="#ea4826" stroke-width="2.6"/>
+<circle cx="89" cy="63.5" r="4.3" fill="#ffda70" stroke-width="1.8"/>
+</g>
+<g transform="rotate(12 31 80)">
+<circle cx="31" cy="81" r="17" fill="#f4b352" stroke-width="2.5"/>
+<circle cx="31" cy="79" r="16.5" fill="#ffda70" stroke-width="2.4"/>
+<circle cx="31" cy="79" r="12.5" stroke-width="1.2"/>
+<path d="m23 73 3 12 5-12 5 12 3-12m-18 4h20m-19 4h18" stroke-width="1.9"/>
+</g>
+</g>
+</svg>

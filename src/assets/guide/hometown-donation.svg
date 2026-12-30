@@ -1,0 +1,16 @@
+<svg aria-hidden="true" viewBox="0 0 120 104" fill="none">
+<g stroke="#232320" stroke-linecap="round" stroke-linejoin="round">
+<path d="m20 29-9-5m15-3-5-10M15 38 5 37m93-14 6-9m-2 17 11-4m-8 13 10 2" stroke-width="2"/>
+<g transform="rotate(-5 60 55)">
+<rect x="77" y="17" width="15" height="29" rx="2.5" fill="#ffd9bc" stroke-width="2.6"/>
+<rect x="74" y="14" width="21" height="8" rx="2.5" fill="#ea4826" stroke-width="2.5"/>
+<path d="M24 44 60 17l36 27v42q0 6-6 6H30q-6 0-6-6Z" fill="#fffefb" stroke-width="2.9"/>
+<path d="M24 78v8q0 6 6 6h60q6 0 6-6v-8Z" fill="#b6ebdc" stroke-width="2.5"/>
+<path d="M12 44 55 10q5-4 10 0l43 34q4 3 1 7l-3 4q-3 3-7 0L60 25 21 55q-4 3-7 0l-3-4q-3-4 1-7Z" fill="#ea4826" stroke-width="2.9"/>
+<path d="M22 45 57 18q3-2 6 0l12 9" stroke="#ffd9bc" stroke-width="2.5"/>
+<path d="M60 49C49 35 34 44 37 57q2 9 23 23 21-14 23-23C86 44 71 35 60 49Z" fill="#ea4826" stroke-width="2.8"/>
+<path d="M44 55q0-7 7-7" stroke="#ffd9bc" stroke-width="3"/>
+<path d="M32 85h7m42 0h7" stroke-width="1.8"/>
+</g>
+</g>
+</svg>

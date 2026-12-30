@@ -14,5 +14,8 @@ export function dailyArt(title: string): string {
   const file = (n: string) => FILES[`../assets/daily/${n}.svg`];
   return file(KIN[name] ?? name) ?? file('giftbox') ?? file('icecream');
 }
+/** 폰 「오늘의 정리」의 가이드 그림: 글마다 하나 (src/assets/guide/글이름.svg). 아직 없는 글은 묶음의 그림을 쓴다 */
+const GUIDES = import.meta.glob<string>('../assets/guide/*.svg', { query: '?raw', import: 'default', eager: true });
+export const guidePic = (id: string, category: string): string => GUIDES[`../assets/guide/${id}.svg`] ?? guideArt(category);
 /** 가이드 티켓의 그림은 묶음마다 하나 */
 export const guideArt = (category: string): string => FILES[`../assets/daily/${{ '지원금·환급': 'wallet', '돈 관리': 'wallet', '당첨된 뒤': 'giftcard' }[category] ?? 'giftbox'}.svg`] ?? '';

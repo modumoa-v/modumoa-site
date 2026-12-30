@@ -1,0 +1,34 @@
+<svg aria-hidden="true" viewBox="0 0 120 104" fill="none">
+<g stroke="#232320" stroke-linecap="round" stroke-linejoin="round">
+<path d="m19 25-9-5m15-2-4-9M15 34 5 33m87-15 6-9m0 16 11-4m-6 12 11 2" stroke-width="2"/>
+<g transform="rotate(-5 53 52)">
+<path d="M18 34h73v46H18Z" fill="#fffefb" stroke-width="2.6"/>
+<g fill="#c5e3fa" stroke-width="2.4">
+<rect x="21" y="39" width="12" height="37" rx="2"/>
+<rect x="48" y="39" width="12" height="37" rx="2"/>
+<rect x="75" y="39" width="12" height="37" rx="2"/>
+</g>
+<path d="M27 45v24m27-24v24m27-24v24" stroke="#fffefb" stroke-width="2.5"/>
+<g fill="#b6ebdc" stroke-width="2.1">
+<rect x="18" y="36" width="18" height="7" rx="2"/>
+<rect x="45" y="36" width="18" height="7" rx="2"/>
+<rect x="72" y="36" width="18" height="7" rx="2"/>
+<rect x="18" y="72" width="18" height="7" rx="2"/>
+<rect x="45" y="72" width="18" height="7" rx="2"/>
+<rect x="72" y="72" width="18" height="7" rx="2"/>
+</g>
+<rect x="13" y="78" width="82" height="9" rx="3" fill="#c5e3fa" stroke-width="2.6"/>
+<rect x="9" y="86" width="90" height="8" rx="3" fill="#b6ebdc" stroke-width="2.7"/>
+<path d="M11 31 50 10q4-2 8 0l39 21q4 2 3 5-1 3-5 3H13q-4 0-5-3-1-3 3-5Z" fill="#c5e3fa" stroke-width="2.9"/>
+<path d="M22 32 54 15l32 17Z" fill="#fffefb" stroke-width="1.9"/>
+<circle cx="54" cy="26" r="5" fill="#ffda70" stroke-width="1.8"/>
+</g>
+<g transform="rotate(11 90 74)">
+<circle cx="90" cy="76" r="22" fill="#f4b352" stroke-width="2.8"/>
+<circle cx="90" cy="73" r="21.5" fill="#ffda70" stroke-width="2.7"/>
+<circle cx="90" cy="73" r="16.5" stroke-width="1.4"/>
+<path d="m80 65 4 16 6-16 6 16 4-16m-23 6h26m-25 5h24" stroke-width="2.3"/>
+</g>
+</g>
+<!-- 60px 실제 렌더링은 확인하지 않아 일부 가는 선이 흐려질 수 있습니다. -->
+</svg>

@@ -4,12 +4,15 @@ import { NINE_LISTS, NINE_NOW } from '../lib/nine';
 import { shortReward } from '../lib/picks';
 import { splitReward } from '../lib/prize';
 import { keepDot, phoneName, picOf, picSprite } from '../lib/prizePic';
+import { guidePosts, guideShort } from '../lib/content';
+import { guidePic } from '../lib/dailyArt';
 import { STAMPS, STAMP_SPRITE } from '../lib/stamps';
 
 /**
  * 폰 「오늘의 정리」 — 하루에 큰 티켓 한 장, 아홉 자리가 이벤트 아홉 개다. 완료하면 그 자리에 경품 도장이 찍힌다. 아침 글이 올라올 때 하루 한 번 바뀐다 (2026-12-30 사용자 결정).
  * 아홉 개는 누가 언제 열어도 같다 (lib/nine.ts). 이미 완료한 것도 바꾸지 않고 도장으로 보인다 (2026-12-29 사용자 결정). PC 의 세 칸(DayBoard.astro)도 여기서 정한 셋(window.daySets)을 쓴다.
  * PC 는 처음 볼 때 이미 완료한 것을 다음 것으로 바꾸고, 셋을 다 하면 다음에 열 때 바로 다음 셋을 고른다.
+ * 맨 아래 그림 줄에서 「가이드」를 고르면 같은 티켓에 최근 가이드 셋이 나온다. 오늘 것이 맨 위 (2026-12-30 사용자 결정, 기안 33-1). 그림 줄은 pages/daily/index.astro
  * 모양은 styles/phone/daily.css
  */
 const KINDS = [
@@ -23,6 +26,7 @@ const cell = (it: EventItem) => {
   return { it, name: keepDot(name) || it.title, people: name.endsWith(' 등') ? '' : part.people };
 };
 const kinds = KINDS.map((k) => ({ ...k, cells: [...new Set([...NINE_NOW[k.id], ...NINE_LISTS[k.id]])].map((it) => ({ ...cell(it), set: NINE_NOW[k.id].includes(it) })) }));
+const guides = (await guidePosts()).filter((g) => g.data.published <= BUILD_DATE).sort((a, b) => b.data.published.localeCompare(a.data.published)).slice(0, 3);
 const inks = picSprite(kinds.flatMap((k) => k.cells.map(({ it }) => picOf(it.reward))), true);
 ---
 
@@ -52,6 +56,17 @@ const inks = picSprite(kinds.flatMap((k) => k.cells.map(({ it }) => picOf(it.rew
               ))}
             </div>
           </div>
+        ))}
+      </div>
+    </section>
+    <section id="ds-guides" class="ds-board" aria-label="가이드" data-track-section="daily-guides" hidden>
+      <header><h2>{formatMonthDay(WAVE.slice(0, 10))}</h2></header>
+      <div class="ds-ticket">
+        {guides.map((g) => (
+          <a href={`/guides/${g.id}/`} class="ds-group ds-guide">
+            <span class="ds-spot"><Fragment set:html={guidePic(g.id, g.data.category)} /></span>
+            <b>{guideShort(g)}</b>
+          </a>
         ))}
       </div>
     </section>

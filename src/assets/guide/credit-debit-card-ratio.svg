@@ -1,0 +1,23 @@
+<svg aria-hidden="true" viewBox="0 0 120 104" fill="none">
+<g stroke="#232320" stroke-linecap="round" stroke-linejoin="round">
+<path d="m14 27-8-4m12-3-4-8M12 35l-7 1m95-15 6-7m-2 13 10-2m-10 9 8 3" stroke-width="2"/>
+<g transform="rotate(-14 55 43)">
+<rect x="14" y="19" width="82" height="53" rx="7" fill="#b6ebdc" stroke-width="2.8"/>
+<rect x="14" y="16" width="82" height="53" rx="7" fill="#c5e3fa" stroke-width="2.8"/>
+<path d="M15 27h80v11H15Z" fill="#fffefb" stroke-width="2"/>
+<path d="M23 45h34v7H23Z" fill="#fffefb" stroke-width="1.6"/>
+<path d="M64 48h8m4 0h3" stroke-width="1.8"/>
+</g>
+<g transform="rotate(9 66 64)">
+<rect x="25" y="40" width="82" height="53" rx="7" fill="#f4b352" stroke-width="2.8"/>
+<rect x="25" y="37" width="82" height="53" rx="7" fill="#ffda70" stroke-width="2.8"/>
+<path d="M33 46h21" stroke-width="2.5"/>
+<rect x="34" y="53" width="18" height="14" rx="3" fill="#fffefb" stroke-width="1.9"/>
+<path d="M40 53v5h7v-5m-7 14v-5h7v5m-13-7h6m7 0h5" stroke-width="1.4"/>
+<path d="M59 56q4 4 0 8m4-11q7 7 0 14m4-17q10 10 0 20" stroke-width="1.8"/>
+<path d="M34 78h9m5 0h9m5 0h9" stroke-width="1.8"/>
+<circle cx="87" cy="75" r="7.5" fill="#ea4826" stroke-width="1.9"/>
+<circle cx="96" cy="75" r="7.5" fill="#ffd9bc" stroke-width="1.9"/>
+</g>
+</g>
+</svg>

@@ -12,6 +12,7 @@ import { entryRows } from '../../lib/apptech';
 import { keepDot } from '../../lib/prizePic';
 import { breakLines } from '../../lib/lines';
 import { dailyArt, guideArt } from '../../lib/dailyArt';
+import { DAY_ART } from '../../lib/dayArt';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 import { pageOg } from '../../lib/ogCard';
 import '../../styles/pc/daily.css';
@@ -269,4 +270,37 @@ const jsonLd = [
 
     <AdSlot placement="bottom" class="mt-10" />
   </div>
+
+  <!-- 폰: 맨 아래 메뉴 바로 위에서 이벤트와 가이드를 고른다 (styles/phone/frame.css 의 .phone-dock) -->
+  <nav id="day-tabs" slot="dock" class="phone-dock sm:hidden" data-two aria-label="오늘의 정리 고르기">
+    <button type="button" data-label="오늘의 정리 이벤트" aria-pressed="true" style={`--mark:${DAY_ART.event.mark}`}><svg viewBox="0 0 76 66" aria-hidden="true" set:html={DAY_ART.event.art} /><span>이벤트</span></button>
+    <button type="button" data-label="오늘의 정리 가이드" aria-pressed="false" style={`--mark:${DAY_ART.guide.mark}`}><svg viewBox="0 0 76 66" aria-hidden="true" set:html={DAY_ART.guide.art} /><span>가이드</span></button>
+    <script is:inline>
+      // 누르거나 옆으로 밀어 바꾼다. 가이드를 읽고 돌아오면 가이드가 그대로 펼쳐져 있다
+      (function () {
+        var bar = document.getElementById('day-tabs'), btns = bar.querySelectorAll('button'), boxes = document.querySelectorAll('.ds-board'), at = 0;
+        var pick = function (n) {
+          if (n < 0 || n > 1 || n === at) return;
+          at = n;
+          for (var i = 0; i < 2; i++) { btns[i].setAttribute('aria-pressed', String(i === n)); boxes[i].hidden = i !== n; }
+        };
+        var choose = function (n) { pick(n); try { history.replaceState(Object.assign({}, history.state, { dayTab: at }), ''); } catch (e) {} };
+        pick((history.state && history.state.dayTab) || 0);
+        btns[0].addEventListener('click', function () { choose(0); });
+        btns[1].addEventListener('click', function () { choose(1); });
+        [bar, document.querySelector('.ds-boards')].forEach(function (el) {
+          var from = null;
+          el.addEventListener('touchstart', function (e) { from = e.touches.length === 1 ? e.touches[0] : null; }, { passive: true });
+          el.addEventListener('touchend', function (e) {
+            if (!from) return;
+            var x = e.changedTouches[0].clientX - from.clientX, y = e.changedTouches[0].clientY - from.clientY;
+            from = null;
+            if (Math.abs(x) < 44 || Math.abs(x) < Math.abs(y) * 2) return;
+            e.preventDefault();
+            choose(x < 0 ? 1 : 0);
+          });
+        });
+      })();
+    </script>
+  </nav>
 </BaseLayout>

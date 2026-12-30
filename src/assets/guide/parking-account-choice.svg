@@ -1,0 +1,21 @@
+<svg aria-hidden="true" viewBox="0 0 120 104" fill="none">
+<g stroke="#232320" stroke-linecap="round" stroke-linejoin="round">
+<g stroke-width="1.9">
+<path d="m14 34-8-4m12-4-5-8M12 42l-7 1"/>
+<path d="m101 17 5-8m0 15 8-4m-7 12 8 1"/>
+</g>
+<g transform="rotate(-6 60 52)">
+<path d="M20 15h79q6 0 6 6v33l6 30q1 6-6 6H15q-7 0-6-6l6-30V21q0-6 5-6Z" fill="#b6ebdc" stroke-width="2.7"/>
+<path d="M21 12h77q5 0 5 5v35H16V17q0-5 5-5Z" fill="#b6ebdc" stroke-width="2.6"/>
+<path d="M23 18h73v28H23Z" fill="#fffefb" stroke-width="1.8"/>
+<path d="M30 39V25m0 14h58" stroke-width="1.5"/>
+<path d="m35 35 13-8 10 5 12-10 14 15" stroke="#ea4826" stroke-width="4"/>
+<path d="m75 36 10 2-1-10" stroke="#ea4826" stroke-width="3.7"/>
+<path d="M16 52h87l5 28q1 5-5 5H17q-6 0-5-5Z" fill="#fffefb" stroke-width="2.5"/>
+<path d="M17 57h85l1 8H16Z" fill="#c5e3fa" stroke-width="1.5"/>
+<path d="M16 72h88M15 79h90M39 57l-1 26m25-26v26m22-26 1 26" stroke-width="1.3"/>
+<path d="M23 69h9m15 7h9m13-7h10m13 7h6" stroke-width="1.8"/>
+<path d="M16 52h87" stroke-width="2.8"/>
+</g>
+</g>
+</svg>
