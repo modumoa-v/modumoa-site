@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28T00:30:00+09:00",
+  "updated_at": "2026-12-30T23:30:00+09:00",
   "items": [
     {
       "id": "kakao-safebox",
@@ -126,7 +126,7 @@
     {
       "id": "daol-fi-ssamjitdon3",
       "bank": "다올저축은행",
-      "product": "Fi 쌈짓돈Ⅲ 통장",
+      "product": "Fi 파킹통장",
       "sector": "savings",
       "base_rate": 2.5,
       "max_rate": 5.0,
@@ -138,7 +138,7 @@
       "conditions": ["우대 조건 없음 (금액 구간별 기본금리)"],
       "interest_cycle": "monthly",
       "protected": true,
-      "url": "https://www.daolsb.com/",
+      "url": "https://www.daolsb.com/deposit/goods.do?gds_cd=DC215",
       "affiliate_url": "",
       "note": "2026.12.22 확인 — 100만 원 이하 연 5.00%, 5,000만 원까지 연 3.50%, 5,000만 원 초과분 연 2.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급"
     },
