@@ -114,7 +114,7 @@ const jsonLd = [
 
       {sample && <div class="mt-4"><SampleNotice what="이 글의 내용" /></div>}
 
-      <div class="prose-mm mt-6">{post.rendered?.html ? <ArticleBody html={post.rendered.html} /> : <Content />}</div>
+      <div class="prose-mm mt-6">{post.rendered?.html ? <ArticleBody html={post.rendered.html} guide /> : <Content />}</div>
 
       <AdSlot placement="article" class="mt-8" />
 

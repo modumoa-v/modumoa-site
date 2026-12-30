@@ -49,12 +49,12 @@ sources:
 | 종류 | 조회하는 곳 | 알아 둘 것 |
 | --- | --- | --- |
 | 국세 | <a href="https://www.hometax.go.kr/" target="_blank" rel="noopener">홈택스</a>·손택스 | 5년 안에 신청 |
-| 지방세 | <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a>, 서울은 <a href="https://etax.seoul.go.kr/" target="_blank" rel="noopener">이택스</a> | 5년 안에 신청 |
+| 지방세 | <a href="https://www.wetax.go.kr/" target="_blank" rel="noopener">위택스</a>·<a href="https://etax.seoul.go.kr/" target="_blank" rel="noopener">이택스</a>(서울) | 5년 안에 신청 |
 | 건강보험료 | <a href="https://www.nhis.or.kr/" target="_blank" rel="noopener">국민건강보험공단</a> | 문의 1577-1000 |
-| 통신비 | <a href="https://www.smartchoice.or.kr/" target="_blank" rel="noopener">스마트초이스</a> | 해지·번호 이동한 적이 있다면 |
+| 통신비 | <a href="https://www.smartchoice.or.kr/" target="_blank" rel="noopener">스마트초이스</a> | 해지·번호 이동 |
 | 휴면예금 | <a href="https://sleepmoney.kinfa.or.kr/" target="_blank" rel="noopener">휴면예금 찾아줌</a> | 문의 1397 |
-| 숨은 보험금 | <a href="https://cont.insure.or.kr/" target="_blank" rel="noopener">내보험찾아줌</a> | 만기가 지난 보험금 |
-| 카드 포인트 | <a href="https://www.cardpoint.or.kr/" target="_blank" rel="noopener">카드포인트 통합조회</a> | 1포인트부터 현금으로 |
+| 숨은 보험금 | <a href="https://cont.insure.or.kr/" target="_blank" rel="noopener">내보험찾아줌</a> | 만기 지난 것 |
+| 카드 포인트 | <a href="https://www.cardpoint.or.kr/" target="_blank" rel="noopener">카드포인트 통합조회</a> | 1포인트부터 |
 
 ## 세금과 건강보험료
 

@@ -22,6 +22,8 @@ interface Props {
   html: string;
   /** 제목 아래의 설명. 본문 첫 문단이 거의 같은 말이면 넓은 화면에서 첫 문단을 뺀다 (폰에는 설명이 없어 그대로 둔다) */
   lead?: string;
+  /** 가이드: 폰에서 표의 칸이 두 줄로 꺾이지 않게 한다 (fitTable) */
+  guide?: boolean;
 }
 
 const ITEM = /<li>([\s\S]*?)<\/li>/g;
@@ -79,11 +81,30 @@ const list = (tag: 'ol' | 'ul', name: string, shape: RegExp, each: (li: string) 
 /** 폰에서 쌓아 보일 넓은 표 — 칸마다 그 칸의 제목을 data-th 로 단다 */
 function wideTable(all: string): string {
   const heads = [...all.matchAll(/<th[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/"/g, '&quot;'));
-  if (heads.length < 4) return all;
-  return all.replace('<table>', '<table class="article-wide">').replace(/<tr>(?:(?!<\/tr>)[\s\S])*<\/tr>/g, (tr) => {
+  if (heads.length < 4 && !Astro.props.guide) return all;
+  return (Astro.props.guide ? fitTable(all) : all.replace('<table>', '<table class="article-wide">')).replace(/<tr>(?:(?!<\/tr>)[\s\S])*<\/tr>/g, (tr) => {
     let i = 0;
     return tr.replace(/<td/g, () => `<td data-th="${heads[i++] ?? ''}"`);
   });
+}
+
+/** 글자 폭의 어림(글자 크기를 1로). 줄바꿈이 적힌 칸은 가장 긴 줄로 잰다 */
+const em = (cell: string) =>
+  Math.max(...cell.split(/<br\s*\/?>/).map((line) => [...line.replace(/<[^>]+>/g, '').replace(/&[^;]+;/g, 'a').trim()].reduce((n, c) => n + (/[가-힣ㄱ-ㅎ]/.test(c) ? 0.87 : /[0-9A-Z+~]/.test(c) ? 0.65 : c === ' ' || c === '\u00a0' ? 0.25 : /[.,·:;'()\/|「」-]/.test(c) ? 0.36 : c === '→' || c === '%' ? 0.95 : 0.57) - 0.045, 0)));
+
+/**
+ * 가이드의 표: 폰에서 칸의 글이 두 줄로 꺾이면 글자와 여백을 조금 줄이고(article-tight), 그래도 꺾이면 한 줄씩 쌓는다(article-wide).
+ * 표 안의 첫 줄에서 바로 정하므로 그린 뒤에 바뀌지 않는다
+ */
+function fitTable(all: string): string {
+  const rows = [...all.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].map((r) => [...r[1].matchAll(/<(t[hd])[^>]*>([\s\S]*?)<\/\1>/g)].map((c) => ({ head: c[1] === 'th', w: em(c[2]) })));
+  const cols = rows[0]?.length ?? 0;
+  if (cols < 2) return all;
+  const need = (px: number, edge: number, gap: number) => Math.ceil(28 + edge * 2 + gap * 2 * (cols - 1) + rows[0]!.reduce((sum, _, i) => sum + Math.max(...rows.map((r) => (r[i]?.w ?? 0) * (r[i]?.head ? 14 : px))), 0));
+  // 칸이 넷 넘으면 폭과 상관없이 쌓는다
+  const [fit, tight] = cols > 3 ? [640, 640] : [need(16, 14, 7), need(15, 10, 5)];
+  const label = Math.max(...rows[0]!.slice(1).map((c) => c.w));
+  return all.replace(/<table([^>]*)>/, `<table$1 style="--th:${label.toFixed(1)}em"><script>(function(t,w){w<640&&w<${fit}&&t.classList.add(w<${tight}?'article-wide':'article-tight')})(document.currentScript.parentNode,innerWidth)</script>`);
 }
 
 /** 끝의 「저라면 이것부터」가 위에서 이미 소개한 이벤트뿐이면 표시해 둔다 (되풀이하지 않는다 — global.css) */
@@ -113,7 +134,7 @@ const body = dropGone(
   .replace(/<ol>((?:(?!<[ou]l>)[\s\S])*?)<\/ol>/g, stepList)
   .replace(/<ul>((?:(?!<[ou]l>)[\s\S])*?)<\/ul>/g, list('ul', 'article-pairs', PAIR, pairItem))
   .replace(/<table>(?=\s*<thead>\s*<tr>\s*<th[^>]*>[^<]*<\/th>\s*<th[^>]*>[^<]*<\/th>\s*<\/tr>)/g, '<table class="article-two">')
-  .replace(/<table>[\s\S]*?<\/table>/g, wideTable)
+  .replace(/<table[^>]*>[\s\S]*?<\/table>/g, wideTable)
   .replace(/<p><strong>팁<\/strong> ([\s\S]*?)<\/p>/g, tip)
   .replace(/(<h2[^>]*)>저라면[^<]*<\/h2>\s*(<ol class="article-ranks">[\s\S]*?<\/ol>)/g, again)
   // 「TOP 3」이 여러 제목에 되풀이되면 뜻이 없으므로 떼고, 하나뿐이면 색으로 강조한다

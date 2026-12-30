@@ -60,9 +60,9 @@
   .article-wide thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .article-page .article-wide tr { display: block; padding: 12px 0; border-bottom: 1px solid var(--color-slate-200); }
   .article-page .article-wide tr:first-child { padding-top: 0; }
-  .article-page .prose-mm .article-wide td { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 10px; padding: 3px 0; border: 0; text-wrap: pretty; }
-  .article-page .article-wide td::before { content: attr(data-th); color: var(--color-slate-500); font-size: 14.5px; }
-  .article-page .prose-mm .article-wide td:first-child { display: block; padding-bottom: 4px; font-size: 16.5px; font-weight: 700; }
+  .article-page .prose-mm .article-wide td { display: block; position: relative; padding: 3px 0 3px 84px; border: 0; text-wrap: pretty; }
+  .article-page .article-wide td::before { content: attr(data-th); position: absolute; left: 0; color: var(--color-slate-500); font-size: 14.5px; }
+  .article-page .prose-mm .article-wide td:first-child { padding: 3px 0 4px; font-size: 16.5px; font-weight: 700; }
   .article-page .article-wide td:first-child::before { content: none; }
   .article-page .prose-mm th { color: var(--color-slate-500); font-size: 14px; font-weight: 600; }
   .article-page .prose-mm .article-two :is(th, td):last-child { text-align: right; }
@@ -225,9 +225,16 @@
   .article-guide .prose-mm th { padding-block: 11px; border-bottom: 1px solid var(--color-slate-200); background: #eeece2; color: #55544d; font-size: 14px; font-weight: 700; line-height: 1.45; }
   .article-guide .prose-mm tr + tr > td { border-top: 1px solid var(--color-slate-200); }
   .article-guide .prose-mm td:first-child { font-weight: 700; }
-  .article-guide .prose-mm .article-wide tr { padding: 14px; }
+  .article-guide .prose-mm .article-tight { font-size: 15px; }
+  .article-guide .prose-mm .article-tight :is(th, td) { padding-inline: 5px; }
+  .article-guide .prose-mm .article-tight :is(th, td):first-child { padding-left: 10px; }
+  .article-guide .prose-mm .article-tight :is(th, td):last-child { padding-right: 10px; }
+  .article-guide .prose-mm .article-wide tr { padding: 15px 16px 14px; }
   .article-guide .prose-mm .article-wide tr:last-child { border: 0; }
-  .article-guide .prose-mm .article-wide td { padding: 3px 0; border: 0; }
+  .article-guide .prose-mm .article-wide td { padding: 3px 0 3px calc(var(--th) * 0.92 + 14px); border: 0; }
+  .article-guide .prose-mm .article-wide td:first-child { padding: 0 0 4px; font-size: 17px; font-weight: 700; }
+  .article-guide .prose-mm .article-wide td:last-child { padding-right: 0; font-weight: 400; text-align: left; }
+  .article-guide .prose-mm .article-wide td::before { line-height: 25px; white-space: nowrap; }
 
   /* 본문의 접는 줄: 해당되는 사람만 볼 표와 조건 — 글 끝의 「자주 묻는 질문」과 같은 모양 */
   .article-guide .article-fold { margin-top: 26px; border-block: 1px solid var(--color-slate-300); }
