@@ -1,0 +1,204 @@
+---
+/**
+ * PC·태블릿의 그날 정리 글 — 이벤트를 또 늘어놓는 대신 날마다 달라지는 세 가지를 한 장에 담는다 (2026-12-30 사용자 결정, 기안 32-1).
+ * 왼쪽: 오늘의 아홉 개(폰과 같은 것, lib/nine.ts). 오른쪽: 그날 당첨자를 발표하는 이벤트. 아래: 퀴즈 정답 여섯.
+ * 폰은 글 본문을 그대로 보인다. 모양은 styles/pc/day-sheet.css
+ */
+import { ALL_ITEMS, addDaysISO, formatMonthDay, parseHint, type EventItem } from '../lib/events';
+import { entryRows } from '../lib/apptech';
+import { latestApptech, type DailyPost } from '../lib/content';
+import { shortReward } from '../lib/picks';
+import { splitReward } from '../lib/prize';
+import { keepDot, phoneName } from '../lib/prizePic';
+import '../styles/pc/day-sheet.css';
+
+interface Props {
+  date: string;
+  nine: EventItem[][];
+  posts: DailyPost[];
+}
+const { date, nine, posts } = Astro.props;
+const TABS = ['가장 쉬워요', '오늘 끝나요', '새로 왔어요'];
+const day = formatMonthDay(date);
+const weekday = ['일', '월', '화', '수', '목', '금', '토'][new Date(`${date}T00:00:00Z`).getUTCDay()];
+
+/** 경품과 인원을 나눈다. 「커피 기프티콘 (10명 추첨)」 「케이크 (50명) 등」처럼 괄호에 적힌 인원도 뗀다 */
+const prize = (it: EventItem) => {
+  const short = shortReward(it.reward);
+  const m = short.match(/^([^(]+?)\s*\((\d[\d,]*명)(?:\s*추첨)?\)(\s등)?$/);
+  return m ? { name: m[1]! + (m[3] ?? ''), people: m[2]! } : splitReward(short);
+};
+const row = (it: EventItem) => {
+  const { name, people } = prize(it);
+  const { method, answer } = parseHint(it);
+  const [how, ...more] = method.split(/ · | — /);
+  return { it, name: keepDot(name), people, how, more, answer };
+};
+
+/** 발표 줄: 경품을 짧게, 인원은 첫 경품의 것. 많이 뽑는 것부터 */
+const told = (it: EventItem) => {
+  const { name, people } = prize(it);
+  return { it, name: keepDot(phoneName(name)), people: people.replace(/\s/g, ''), n: Number(people.replace(/\D/g, '')) };
+};
+const FIRST = 9;
+const on = (d: string) => ALL_ITEMS.filter((it) => it.announce === d && !it.same).map(told).sort((a, b) => b.n - a.n || a.it.id - b.it.id);
+const today = on(date);
+// 발표가 적은 날은 다가오는 발표를 날짜와 함께 채운다
+const later: (ReturnType<typeof told> & { when: string })[] = [];
+for (let i = 1; i <= 31 && today.length + later.length < FIRST; i += 1) {
+  const d = addDaysISO(date, i);
+  later.push(...on(d).slice(0, FIRST - today.length - later.length).map((x) => ({ ...x, when: formatMonthDay(d) })));
+}
+const rest = today.slice(FIRST);
+
+// 퀴즈 정답 여섯. 여섯이 안 되는 날은 그 앞날 것을 쓴다. 화면을 연 뒤에 오늘 들어온 정답으로 바꾼다
+const QUIZ = 6;
+const answered = (d: ReturnType<typeof latestApptech>) => (d?.slots ?? []).filter((q) => q.answer.trim());
+const app = [...new Set(posts.map((p) => p.data.date))].filter((d) => d <= date).slice(0, 14).map((d) => latestApptech(posts.filter((p) => p.data.date === d))).find((d) => entryRows(answered(d), QUIZ).length === QUIZ);
+const quiz = app ? entryRows(answered(app), QUIZ) : [];
+---
+
+<div class="sheet max-sm:hidden" data-date={date}>
+  <svg class="hidden" aria-hidden="true">
+    <symbol id="sheet-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
+    <symbol id="sheet-next" viewBox="0 0 12 14"><path d="m3 2 5 5-5 5" /></symbol>
+  </svg>
+  <div class="sheet-ticket">
+    <div class="sheet-main">
+      <header>
+        <div><p>오늘의 이벤트 정리</p><p class="sheet-date" role="heading" aria-level="1">{day} {weekday}요일</p></div>
+        <p class="sheet-count"><b>0</b> / {nine.flat().length}</p>
+      </header>
+      <section aria-labelledby="sheet-nine" data-track-section="sheet-nine">
+        <div class="sheet-bar">
+          <h2 id="sheet-nine">오늘의 {nine.flat().length}개</h2>
+          <div class="sheet-tabs" role="tablist" aria-label="오늘의 이벤트">
+            {TABS.map((t, i) => <button type="button" role="tab" id={`sheet-tab-${i}`} aria-controls={`sheet-set-${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? undefined : -1} data-label={`정리 글 ${t}`}>{t}</button>)}
+          </div>
+        </div>
+        <div class="sheet-sets">
+          {nine.map((set, k) => (
+            <ol id={`sheet-set-${k}`} role="tabpanel" aria-labelledby={`sheet-tab-${k}`} data-off={k > 0 ? '' : undefined}>
+              {set.map(row).map(({ it, name, people, how, more, answer }, i) => (
+                <li>
+                  <i>{k * 3 + i + 1}</i>
+                  <div>
+                    <a href={`/deal/${it.id}/`} aria-label={`${name}, ${it.title}`}><span>{name}</span>{people && <small>{people}</small>}</a>
+                    <p><b>{it.org || '주최사 미상'}</b>{how && <> · {how}</>}</p>
+                    <p>{answer && <span class="sheet-answer"><em>정답</em><strong>{answer}</strong></span>}{more.map((m) => <span>{m}</span>)}<span>{formatMonthDay(it.deadline)} 마감</span></p>
+                  </div>
+                  <button type="button" class="sheet-done" data-done-for={it.id} aria-pressed="false" aria-label={`완료: ${name}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>완료</button>
+                </li>
+              ))}
+            </ol>
+          ))}
+        </div>
+      </section>
+    </div>
+    <section class="sheet-told" aria-labelledby="sheet-told" data-track-section="sheet-announce">
+      <div class="sheet-bar">
+        <h2 id="sheet-told">
+          <svg viewBox="0 0 38 38" aria-hidden="true"><g transform="rotate(-12 19 19)" stroke="#232320" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M10 23h7l2 9q0 2-2 2h-3q-2 0-2-2Z" fill="#ffd9bc" /><path d="M7 14h8l13-7v22l-13-6H7q-3 0-3-3v-3q0-3 3-3Z" fill="#ffda70" /><path d="M14 14v9M7 14v9" fill="none" /><path d="M28 14q5 1 5 4.5T28 23" fill="#fffefb" /><path d="M28 5v26" fill="none" stroke-width="2.8" /></g><path d="m31 6 2-3m1 8 3-1" fill="none" stroke="#232320" stroke-width="2" stroke-linecap="round" /></svg>
+          {today.length > 0 ? <><span data-day={`${day} 발표`}>오늘 발표</span> <b>{today.length}건</b></> : '다가오는 발표'}
+        </h2>
+        {rest.length > 0 && <button type="button" class="sheet-more" aria-expanded="false" aria-controls="sheet-rest" data-label="오늘 발표 모두 보기"><span>{today.length}건 모두 보기</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></button>}
+      </div>
+      <ul>
+        {today.slice(0, FIRST).map((x) => <li><a href={x.it.url} target="_blank" rel="noopener noreferrer nofollow"><span><small>{x.it.org}</small><b>{x.name}</b></span><em>{x.people}</em><svg viewBox="0 0 12 14" aria-hidden="true"><use href="#sheet-next" /></svg></a></li>)}
+        {later.map((x) => <li><a href={x.it.url} target="_blank" rel="noopener noreferrer nofollow"><span><small>{x.it.org}</small><b>{x.name}</b></span><em>{x.when}</em><svg viewBox="0 0 12 14" aria-hidden="true"><use href="#sheet-next" /></svg></a></li>)}
+      </ul>
+    </section>
+  </div>
+  {rest.length > 0 && (
+    <section id="sheet-rest" class="sheet-rest" aria-label="나머지 발표" data-track-section="sheet-announce-all" hidden>
+      <ul>{rest.map((x) => <li><a href={x.it.url} target="_blank" rel="noopener noreferrer nofollow"><span><small>{x.it.org}</small><b>{x.name}</b></span><em>{x.people}</em><svg viewBox="0 0 12 14" aria-hidden="true"><use href="#sheet-next" /></svg></a></li>)}</ul>
+    </section>
+  )}
+  <script is:inline>
+    (function () {
+      var box = document.currentScript.parentElement, $ = function (q) { return [].slice.call(box.querySelectorAll(q)); };
+      // 자정이 지난 뒤에 열면 「오늘 발표」는 그날의 날짜로 적는다
+      if (box.dataset.date < new Date(Date.now() + 324e5).toISOString().slice(0, 10)) $('[data-day]').forEach(function (e) { e.textContent = e.dataset.day; });
+      var count = function () {
+        var ids = [];
+        try { ids = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
+        box.querySelector('.sheet-count > b').textContent = $('.sheet-done').filter(function (b) { return ids.indexOf(Number(b.dataset.doneFor)) >= 0; }).length;
+      };
+      count();
+      document.addEventListener('modumoa:change', count);
+      addEventListener('storage', count);
+      addEventListener('pageshow', function (e) { if (e.persisted) count(); });
+      // 고르는 단추: 세 묶음이 같은 자리에 겹쳐 있어 바꿔도 아래가 움직이지 않는다
+      var tabs = $('.sheet-tabs > button'), sets = $('.sheet-sets > ol');
+      var pick = function (n, focus) {
+        tabs.forEach(function (t, i) { t.setAttribute('aria-selected', String(i === n)); t.tabIndex = i === n ? 0 : -1; sets[i].toggleAttribute('data-off', i !== n); });
+        if (focus) tabs[n].focus();
+      };
+      tabs.forEach(function (t, i) {
+        t.addEventListener('click', function () { pick(i); });
+        t.addEventListener('keydown', function (e) { var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); pick((i + d + 3) % 3, true); } });
+      });
+      var more = box.querySelector('.sheet-more');
+      if (more) more.addEventListener('click', function () {
+        var open = more.getAttribute('aria-expanded') !== 'true';
+        more.setAttribute('aria-expanded', String(open));
+        more.dataset.all = more.dataset.all || more.firstElementChild.textContent;
+        more.firstElementChild.textContent = open ? '접기' : more.dataset.all;
+        document.getElementById('sheet-rest').hidden = !open;
+      });
+    })();
+  </script>
+
+  {quiz.length > 0 && app && (
+    <section class="sheet-quiz" aria-labelledby="sheet-quiz" data-track-section="sheet-quiz">
+      <div class="sheet-bar">
+        <h2 id="sheet-quiz">
+          <svg viewBox="0 0 36 36" aria-hidden="true"><g stroke="#232320" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 5h16q6 0 6 6v11q0 6-6 6H15l-7 5 1-5q-5-1-5-6V11q0-6 6-6Z" fill="#b6ebdc" /><path d="m11.5 16.5 4.5 4.3 8.5-9" fill="none" stroke-width="3" /></g></svg>
+          <span data-quiz-day>{app.date === date ? '오늘의' : formatMonthDay(app.date)}</span>퀴즈 정답 <b data-quiz-count>{answered(app).length}개</b>
+        </h2>
+        <a href="/quiz/" class="sheet-more" data-label="정리 글에서 퀴즈로">모두 보기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sheet-arrow" /></svg></a>
+      </div>
+      <ul id="sheet-answers" data-date={app.date} data-count={answered(app).length}>
+        {quiz.map((q) => <li><a href={q.href} data-label="정리 글에서 퀴즈 정답"><span>{q.name}</span><b>{q.answer}</b></a></li>)}
+      </ul>
+      <script is:inline>
+        // 지난 정답이 실려 있으면 오늘 것을 받아 볼 때까지 글자만 감춘다 (떴다가 바뀌지 않게). 늦으면 있는 것을 보인다
+        (function () {
+          var box = document.currentScript.previousElementSibling, sec = box.parentElement, day = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+          if (box.dataset.date >= day || !matchMedia('(width >= 640px)').matches) return;
+          var e = sec.querySelector('[data-quiz-day]');
+          e.textContent = Number(box.dataset.date.slice(5, 7)) + '월 ' + Number(box.dataset.date.slice(8)) + '일';
+          sec.dataset.wait = '';
+          setTimeout(function () { delete sec.dataset.wait; }, 1500);
+        })();
+      </script>
+    </section>
+  )}
+</div>
+
+<script>
+  import { entryRows, monthDay, todayOnly, uniqueQuiz, type QuizFeed } from '../lib/apptech';
+  import { kstToday } from '../scripts/store';
+  const box = document.getElementById('sheet-answers');
+  const sec = box?.parentElement;
+  const show = async () => {
+    if (!box || !sec || !matchMedia('(width >= 640px)').matches) return;
+    const res = await fetch('/api/quiz', { headers: { Accept: 'application/json' } });
+    const live = res.ok ? ((await res.json()) as QuizFeed) : null;
+    const at = Date.parse(live?.updated_at ?? '');
+    if (!live || !at || !Array.isArray(live.items)) return;
+    const day = new Date(at + 9 * 3600_000).toISOString().slice(0, 10);
+    const items = todayOnly(uniqueQuiz(live.items.filter((q) => q.answer.trim())));
+    const lines = [...box.querySelectorAll('a')];
+    // 여섯을 못 채우는 이른 새벽에는 실려 있는 것을 그대로 둔다 (줄 수가 달라지지 않게)
+    if (day < (box.dataset.date ?? '') || items.length < lines.length || (day === box.dataset.date && items.length <= Number(box.dataset.count))) return;
+    entryRows(items, lines.length).forEach((q, i) => {
+      lines[i]!.href = q.href;
+      lines[i]!.firstElementChild!.textContent = q.name;
+      lines[i]!.lastElementChild!.textContent = q.answer;
+    });
+    sec.querySelector('[data-quiz-day]')!.textContent = day === kstToday().iso ? '오늘의' : monthDay(day);
+    sec.querySelector('[data-quiz-count]')!.textContent = `${items.length}개`;
+  };
+  show().catch(() => {}).finally(() => delete sec?.dataset.wait);
+</script>
