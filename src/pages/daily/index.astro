@@ -5,13 +5,13 @@ import DayStamps from '../../components/DayStamps.astro';
 import DayBoard from '../../components/DayBoard.astro';
 import PrizePics from '../../components/PrizePics.astro';
 import AdSlot from '../../components/AdSlot.astro';
-import { ACTIVE_ITEMS, BUILD_DATE, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer, isClosed } from '../../lib/events';
-import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, isRoundup, latestApptech, roundOf } from '../../lib/content';
+import { ACTIVE_ITEMS, BUILD_DATE, STATS, UPDATED_AT, addDaysISO, formatMonthDay, formatUpdatedAt, hasAnswer } from '../../lib/events';
+import { dailyPosts, dailyLabel, dailyListTitle, dailyShortTitle, guidePosts, guideShort, isRoundup, latestApptech } from '../../lib/content';
 import { NINE_LISTS, NINE_NOW } from '../../lib/nine';
 import { entryRows } from '../../lib/apptech';
 import { keepDot } from '../../lib/prizePic';
 import { breakLines } from '../../lib/lines';
-import { dailyArt } from '../../lib/dailyArt';
+import { dailyArt, guideArt } from '../../lib/dailyArt';
 import { breadcrumb, itemList, webPage } from '../../lib/seo';
 import { pageOg } from '../../lib/ogCard';
 import '../../styles/pc/daily.css';
@@ -19,7 +19,7 @@ import '../../styles/phone/daily.css';
 
 /**
  * 「오늘의 정리」 허브 — 헤더의 첫 번째 탭.
- * 맨 위에 그날의 대표 글(「○월 ○일 이벤트 정리」)을 큰 티켓으로 두고,
+ * 맨 위에 그날 아침 정리 글을 큰 티켓으로, 그 밑에 그날 쓴 가이드를 접힌 줄로 두고,
  * 그 아래에 추천·오늘 끝나는 것·새로 올라온 것을 세 칸에 셋씩, 퀴즈 정답과 날짜별 글을 나란히 둔다(PC). 이벤트 목록은 현황판(메인)이 맡는다.
  * 휴대폰(640px 미만)은 따로 그린다: 하루에 티켓 한 장, 아홉 개를 놓고, 완료하면 도장이 찍힌다 (DayStamps.astro).
  */
@@ -27,43 +27,50 @@ const path = '/daily/';
 const dateLabel = formatMonthDay(BUILD_DATE);
 const posts = await dailyPosts();
 
-// 대표 글: 가장 최근의 「이벤트 정리」
-const roundup = posts.find(isRoundup);
-const sameDay = roundup ? posts.filter((p) => p.data.date === roundup.data.date && p.id !== roundup.id) : [];
-// 그날 정리가 아직 한 편뿐이면 어제 글을 한 장 붙인다 (하루 두 편이라 티켓이 늘 두 장). 어제 글 가운데 지금 참여할 수 있는 것이 가장 많은 글로, 다 끝났으면 붙이지 않는다
-const openIds = new Set(ACTIVE_ITEMS.filter((it) => !isClosed(it)).map((it) => String(it.id)));
-const openIn = (p: (typeof posts)[number]) => new Set([...(p.body ?? '').matchAll(/\/deal\/(\d+)\//g)].map((m) => m[1]!).filter((id) => openIds.has(id))).size;
-const before =
-  roundup && !sameDay.some(isRoundup)
-    ? posts.filter((p) => isRoundup(p) && p.data.date === addDaysISO(roundup.data.date, -1) && openIn(p) > 0).sort((a, b) => openIn(b) - openIn(a))[0]
-    : undefined;
-// 큰 티켓: 그날 글마다 한 장. 첫 장만 펼쳐 두고 나머지는 줄로 접는다. 소개 글은 첫 문장만 적고,
-// 제목은 「무료 경품 이벤트 — 내용」의 뒤쪽만 크게 적으며, 그림은 그 제목에 처음 나오는 경품으로 고른다
-const stories = (roundup ? [roundup, ...sameDay, ...(before ? [before] : [])] : []).map((p) => {
-  const line = dailyListTitle(p, { dropDate: true });
-  const cut = line.indexOf(' — ');
-  const headline = cut < 0 ? line : line.slice(cut + 3);
-  return {
-    href: `/daily/${p.id}/`,
-    tag: dailyLabel(p).replace(/^이벤트 정리 /, ''),
-    // 펼친 글에 맞춰 화면 제목의 날짜와 말도 바뀐다
-    date: `${p.data.date.slice(0, 4)}년 ${formatMonthDay(p.data.date)}`,
-    day: p === before ? '어제의' : '오늘의',
-    // 차수마다 티켓 색이 다르다 (styles/pc/daily.css)
-    tone: roundOf(p) % 3,
-    line: keepDot(p === before ? `어제의 이벤트 정리 — ${headline}` : line),
-    kicker: cut >= 0 ? line.slice(0, cut) : isRoundup(p) ? '이벤트 정리' : '',
-    headline,
-    summary: keepDot(p.data.description.split(/(?<=[.!?])\s+/)[0]),
-    art: dailyArt(headline),
-  };
-});
 /** 큰 제목의 줄: 경품 하나가 가운뎃점에서 갈라지지 않게(「커피·케이크 200명」) 숫자가 나올 때까지 묶고, 경품은 셋까지만 */
-const headLines = (headline: string) => {
+function headLines(headline: string): string[] {
   const parts = headline.split(/(?<=·)/).reduce<string[]>((out, p) => (out.length && /\d/.test(headline) && !/\d/.test(out.at(-1)!) ? [...out.slice(0, -1), out.at(-1) + p] : [...out, p]), []);
   const lines = breakLines(parts.slice(0, 3), 14.4);
   return parts.length > 3 ? lines.map((l, i) => (i === lines.length - 1 ? l.replace(/·$/, '') : l)) : lines;
-};
+}
+// 큰 티켓: 그날 아침 정리 글 한 장, 그 밑에 그날 쓴 가이드 한 줄 (2026-12-30 사용자 결정). 아침 글이 아직 없으면 가이드만, 가이드가 없는 날은 정리 글만 나온다
+const latest = posts.find(isRoundup);
+const guides = await guidePosts();
+const storyDate = [latest?.data.date ?? '', ...guides.map((g) => g.data.published).filter((d) => d <= BUILD_DATE)].sort().at(-1) || BUILD_DATE;
+const roundup = posts.filter((p) => isRoundup(p) && p.data.date === storyDate).at(-1);
+const guide = guides.find((g) => g.data.published === storyDate);
+const headDate = `${storyDate.slice(0, 4)}년 ${formatMonthDay(storyDate)}`;
+/** 설명 한 줄: **굵게** 만 태그로 바꾼다 */
+const bold = (line: string) => line.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const headlineOf = (p: (typeof posts)[number]) => dailyListTitle(p, { dropDate: true }).replace(/^.*? — /, '');
+// 펼친 티켓에 맞춰 화면 제목도 「오늘의 이벤트 정리」「오늘의 가이드 정리」로 바뀐다. 그림은 정리 글은 제목에 처음 나오는 경품, 가이드는 묶음으로 고른다
+const stories = [
+  ...(roundup
+    ? [{
+        kind: '이벤트',
+        href: `/daily/${roundup.id}/`,
+        read: '정리 글 읽기',
+        line: keepDot(headlineOf(roundup)),
+        head: headLines(headlineOf(roundup)),
+        // 아홉 개를 그대로 싣는 것은 12월 31일 글부터다
+        points: [storyDate > '2026-12-30' ? '매일 아침 **6시 반에 9개**를 골라요' : '매일 아침 **6시 반에** 새로 골라요', '퀴즈는 **정답까지** 적어 뒀어요'],
+        tone: 1,
+        art: dailyArt(headlineOf(roundup)),
+      }]
+    : []),
+  ...(guide
+    ? [{
+        kind: '가이드',
+        href: `/guides/${guide.id}/`,
+        read: '가이드 읽기',
+        line: guideShort(guide),
+        head: [guideShort(guide)],
+        points: guide.data.points.length ? guide.data.points : [...(guide.body ?? '').matchAll(/^## (?:\d+\. )?(.+)$/gm)].slice(0, 3).map((m) => m[1]!),
+        tone: 2,
+        art: guideArt(guide.data.category),
+      }]
+    : []),
+];
 const quizAll = ACTIVE_ITEMS.filter(hasAnswer);
 // 퀴즈 정답 네 줄. 화면을 연 뒤에 오늘 들어온 정답으로 바꾼다 (맨 아래 스크립트)
 // 정답이 네 개가 안 되는 날은 건너뛰고 그 전날 것을 쓴다 (옆의 날짜별 글 네 줄과 끝이 늘 맞게)
@@ -76,9 +83,6 @@ const topQuiz = entryRows(answered, 4);
 const { picks: picksMore, closing: closingMore, fresh: freshMore } = NINE_LISTS;
 const tomorrow = ACTIVE_ITEMS.filter((it) => it.deadline === addDaysISO(BUILD_DATE, 1)).length;
 const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${dateLabel}`;
-// 화면 제목의 날짜는 티켓에 담긴 글의 날짜다 (자정이 지나 새 글이 오르기 전에는 어제)
-const storyDate = roundup?.data.date ?? BUILD_DATE;
-const headDate = `${storyDate.slice(0, 4)}년 ${formatMonthDay(storyDate)}`;
 const title = `${fullDate} 오늘의 정리`;
 const description = `${fullDate} 이벤트 정리 글과 정답이 확인된 퀴즈 ${quizAll.length}건, 오늘 마감되는 이벤트를 한곳에 모았습니다. 날짜별 지난 글도 볼 수 있습니다.`;
 const trail = [
@@ -96,7 +100,7 @@ const jsonLd = [
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/' }} phone="root" />
     <header class="daily-top mt-4">
-      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span id="head-date" class="title-day max-sm:sr-only">{headDate}</span> <span><span id="head-day">오늘의</span> <span class="max-sm:hidden">이벤트 </span>정리</span></h1>
+      <h1 class="text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl"><span id="head-date" class="title-day max-sm:sr-only">{headDate}</span> <span>오늘의 <span id="head-kind" class="max-sm:hidden">{stories[0]?.kind ?? '이벤트'} </span>정리</span></h1>
       <p class="daily-deck mt-2 text-[15px] leading-relaxed text-slate-600 max-sm:contents">
         <time data-bar-time datetime={UPDATED_AT} class="ml-1 whitespace-nowrap text-slate-400">{formatUpdatedAt()} 갱신</time>
       </p>
@@ -112,20 +116,20 @@ const jsonLd = [
     <div class="daily-pc max-sm:hidden">
       <svg class="hidden" aria-hidden="true"><symbol id="daily-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol></svg>
       {
-        roundup && (
+        stories.length > 0 && (
           <section aria-labelledby="roundup-heading" data-track-section="roundup">
             {stories.map((t, i) => (
-              <div class="daily-fold" data-tone={t.tone} data-date={t.date} data-day={t.day} data-open={i === 0 ? '' : undefined}>
+              <div class="daily-fold" data-tone={t.tone} data-kind={t.kind} data-open={i === 0 ? '' : undefined}>
                 <div class="daily-line"><div>
-                  <a href={t.href} class="daily-same" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`story-${i}`} data-label={`오늘의 정리 ${t.tag} 펼치기`}><b>{t.tag}</b><span>{t.line}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
+                  <a href={t.href} class="daily-same" aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`story-${i}`} data-label={`오늘의 정리 ${t.kind} 펼치기`}><b>{t.kind}</b><span>{t.line}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg></a>
                 </div></div>
                 <div id={`story-${i}`} class="daily-panel"><div>
                   <article class="daily-story">
                     <div class="daily-copy">
-                      <p class="daily-edition"><b>{t.tag}</b>{t.kicker}</p>
-                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{headLines(t.headline).map((l) => <span>{l}</span>)}</h2>
-                      <p class="daily-summary">{breakLines(t.summary.split(/(?<= )/), 20).map((l) => <span>{l} </span>)}</p>
-                      <a href={t.href} class="daily-read">정리 글 읽기<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
+                      <p class="daily-edition"><b>{t.kind}</b></p>
+                      <h2 id={i === 0 ? 'roundup-heading' : undefined}>{t.head.map((l) => <span>{l}</span>)}</h2>
+                      <p class="daily-summary">{t.points.map((l) => <span set:html={bold(l)} />)}</p>
+                      <a href={t.href} class="daily-read">{t.read}<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#daily-arrow" /></svg></a>
                     </div>
                     <div class="daily-art" aria-hidden="true"><Fragment set:html={t.art} /></div>
                     <i class="daily-stub" aria-hidden="true"></i>
@@ -142,7 +146,7 @@ const jsonLd = [
                 // 가장 큰 티켓에 맞춘다. 보통은 정해 둔 높이(styles/pc/daily.css) 그대로이고, 제목이 유난히 긴 날에만 늘어난다
                 var fit = function () {
                   box.style.removeProperty('--tall');
-                  var size = folds.map(function (f) { return f.querySelector('.daily-story').offsetHeight; });
+                  var size = folds.map(function (f) { return Math.ceil(f.querySelector('.daily-story').getBoundingClientRect().height); });
                   box.style.setProperty('--tall', Math.max.apply(null, size) + 'px');
                 };
                 fit();
@@ -165,8 +169,7 @@ const jsonLd = [
                   fit();
                   var mine = line.closest('.daily-fold');
                   box.style.setProperty('--at', folds.indexOf(mine));
-                  document.getElementById('head-date').textContent = mine.dataset.date;
-                  document.getElementById('head-day').textContent = mine.dataset.day;
+                  document.getElementById('head-kind').textContent = mine.dataset.kind + ' ';
                   folds.forEach(function (f) {
                     f.toggleAttribute('data-open', f === mine);
                     f.querySelector('.daily-same').setAttribute('aria-expanded', String(f === mine));

@@ -14,3 +14,5 @@ export function dailyArt(title: string): string {
   const file = (n: string) => FILES[`../assets/daily/${n}.svg`];
   return file(KIN[name] ?? name) ?? file('giftbox') ?? file('icecream');
 }
+/** 가이드 티켓의 그림은 묶음마다 하나 */
+export const guideArt = (category: string): string => FILES[`../assets/daily/${{ '지원금·환급': 'wallet', '돈 관리': 'wallet', '당첨된 뒤': 'giftcard' }[category] ?? 'giftbox'}.svg`] ?? '';

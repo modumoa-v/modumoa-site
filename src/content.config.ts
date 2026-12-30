@@ -63,6 +63,8 @@ const guides = defineCollection({
     order: z.number().int().positive().default(99),
     published: ymd,
     updated: ymd.optional(),
+    /** 「오늘의 정리」 PC 티켓에 적는 세 줄. 한 줄에 한 문장, 26자 안쪽, 굵게 할 곳은 **표시**. 없으면 본문 소제목 셋을 쓴다 */
+    points: z.array(z.string().min(5).max(40)).max(3).default([]),
     /** 글 끝에 붙일 FAQ (FAQPage 구조화 데이터로도 출력) */
     faq: z.array(z.object({ q: z.string(), a: z.string() })).default([]),
     /** 이 태그가 달린 진행 중 이벤트를 글 아래에 추천한다 (events.json 의 tags 값) */

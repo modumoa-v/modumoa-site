@@ -59,7 +59,8 @@ const KIND_LABEL: Record<DailyPost['data']['kind'], string> = {
   event: '큰 이벤트',
   note: '소식',
 };
-export const dailyLabel = (post: DailyPost): string => (isRoundup(post) ? `${KIND_LABEL.roundup} ${roundOf(post)}차` : KIND_LABEL[post.data.kind]);
+/** 2026-12-30 부터는 정리 글이 하루 한 편이라 차수를 적지 않는다. 두세 편이던 날은 구별되게 그대로 둔다 */
+export const dailyLabel = (post: DailyPost): string => (isRoundup(post) && post.data.date < '2026-12-30' ? `${KIND_LABEL.roundup} ${roundOf(post)}차` : KIND_LABEL[isRoundup(post) ? 'roundup' : post.data.kind]);
 
 /**
  * 정리 글 제목의 경품 앞에 붙은 주최사 이름을 뺀다 (「NH농협손보 네이버페이 5천 원」 → 「네이버페이 5천 원」).
@@ -92,8 +93,8 @@ export function dailyListTitle(post: DailyPost, opts: { dropDate?: boolean } = {
   if (isRoundup(post)) t = prizesOnly(t, post);
   return t.length >= 4 ? t : full;
 }
-/** 정리 글이 줄줄이 나오는 자리의 제목: 날짜와, 줄마다 되풀이되는 「무료 경품 이벤트」를 뺀 뒷내용만 */
-export const dailyShortTitle = (post: DailyPost) => dailyListTitle(post, { dropDate: true }).replace(/^무료 경품 이벤트\s*[—–-]\s*/, '');
+/** 정리 글이 줄줄이 나오는 자리의 제목: 날짜와, 줄마다 되풀이되는 「무료 경품 이벤트」「쉬운 무료 이벤트」를 뺀 뒷내용만 */
+export const dailyShortTitle = (post: DailyPost) => dailyListTitle(post, { dropDate: true }).replace(/^(?:무료 경품|쉬운 무료) 이벤트\s*[—–-]\s*/, '');
 
 export interface ApptechSlot extends QuizSlot {
   /** 이 자리가 적힌 글 */

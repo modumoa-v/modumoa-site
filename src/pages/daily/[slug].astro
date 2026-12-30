@@ -234,7 +234,7 @@ const jsonLd = [
         <nav class="article-past max-sm:hidden" aria-labelledby="past-heading" data-track-section="daily-others">
           <p id="past-heading" class="article-side-head">다른 정리 글</p>
           <ul>
-            {others.map((p) => <li><a href={`/daily/${p.id}/`}><small>{formatMonthDay(p.data.date)} {dailyLabel(p).replace('이벤트 정리 ', '')}</small><span>{dailyShortTitle(p)}</span></a></li>)}
+            {others.map((p) => <li><a href={`/daily/${p.id}/`}><small>{formatMonthDay(p.data.date)} {dailyLabel(p).replace(/^이벤트 정리 ?/, '')}</small><span>{dailyShortTitle(p)}</span></a></li>)}
           </ul>
         </nav>
       )}
