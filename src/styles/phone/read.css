@@ -201,6 +201,26 @@
   .article-guide .prose-mm > h2 { display: flex; align-items: flex-start; gap: 9px; margin: 40px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.055em; }
   .article-guide .prose-mm > h2::before { content: ''; flex: none; width: 23px; height: 16px; margin-top: 7px; border-radius: 3px; background: linear-gradient(#23232060 0 2px, transparent 2px 4px) 15px 0 / 1px 4px repeat-y, var(--accent); mask: radial-gradient(circle 3px at 0 50%, transparent 92%, #000 100%) left / 51% 100% no-repeat, radial-gradient(circle 3px at 100% 50%, transparent 92%, #000 100%) right / 51% 100% no-repeat; }
   .article-guide .prose-mm > h2 + * { margin-top: 13px; }
+  /* 접어 둔 소제목: 한 줄에 제목과 화살표. 할 일이 있는 칸만 처음부터 펼쳐 둔다 (pages/guides/[slug].astro) */
+  .article-guide .prose-mm > h2:not([data-keep]) { align-items: center; min-height: 60px; margin: 0; padding: 12px 28px 12px 0; border-top: 1px solid var(--color-slate-300); background: var(--down) right center / 20px no-repeat; font-size: 18px; line-height: 1.4; }
+  .article-guide .prose-mm > h2:not([data-keep])::before { margin-top: 0; }
+  .article-guide .prose-mm > h2[data-open] { background-image: var(--up); }
+  .article-guide .prose-mm > h2[data-open] + * { margin-top: 4px; }
+  .article-guide .prose-mm > [data-open]:has(+ h2), .article-guide .prose-mm > [data-open]:last-child { margin-bottom: 26px; }
+  .article-guide .prose-mm > [data-keep]:has(+ h2) { margin-bottom: 30px; }
+  .article-guide .prose-mm:has(> [data-keep='top']) { display: flex; flex-direction: column; }
+  .article-guide .prose-mm > [data-keep='top'] { order: -1; }
+  .article-guide .prose-mm:has(> [data-keep='top']) > p:first-child { order: -2; }
+  .article-guide .prose-mm > h2[data-keep] { margin-top: 32px; }
+
+  /* 할 일 차례: 흰 종이에 번호와 할 일만. 누르면 설명이 펼쳐진다 */
+  .article-guide .prose-mm .article-steps { counter-reset: step; margin-inline: -6px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 2px #2323200b; list-style: none; }
+  .article-guide .prose-mm .article-steps > li { counter-increment: step; position: relative; margin: 0; padding: 0 0 0 36px; }
+  .article-guide .prose-mm .article-steps > li + li { border-top: 1px solid var(--color-slate-200); }
+  .article-steps > li::before { content: counter(step); position: absolute; top: 14px; left: 4px; font-size: 21px; font-weight: 800; line-height: 30px; }
+  .article-steps > li > strong { position: relative; display: flex; align-items: center; min-height: 58px; padding: 10px 26px 10px 0; background: var(--down) right center / 20px no-repeat; font-size: 17px; line-height: 1.4; letter-spacing: -0.045em; }
+  .article-steps > li[data-open] > strong { background-image: var(--up); }
+  .article-steps > li > .step-more { display: block; padding: 0 10px 17px 0; }
   .article-guide .prose-mm > h3 { margin-top: 28px; font-size: 18px; font-weight: 800; }
   .article-guide .prose-mm > h3 + * { margin-top: 8px; }
 
@@ -232,12 +252,13 @@
 
   /* 글 끝: 질문(접은 줄) · 출처(각주) · 이어 볼 가이드 하나 · 이벤트로 가는 한 줄 */
   .article-guide .article-main { display: flex; flex-direction: column; }
-  .article-guide .article-faq { order: 1; margin: 34px 6px 0; }
+  .article-guide .article-faq { order: 1; margin: 0 6px; }
   .article-guide .article-src { order: 2; margin: 0 6px; padding: 0; border: 0; border-radius: 0; background: none; }
   .article-guide .article-faq h2 { display: flex; align-items: center; min-height: 54px; padding: 0 26px 0 0; border-top: 1px solid var(--color-slate-300); background: var(--down) right center / 20px no-repeat; font-size: 17px; }
   .article-guide .article-faq h2[data-open] { background-image: var(--up); }
   .article-guide .article-faq .faq > div { margin: 0 -4px; padding-bottom: 8px; }
-  .article-guide .article-src h2 { padding: 18px 0 4px; border-top: 1px solid var(--color-slate-300); color: var(--color-slate-500); font-size: 15px; font-weight: 700; line-height: 1.5; }
+  .article-guide .article-src h2 { display: flex; align-items: center; min-height: 54px; padding: 0 26px 0 0; border-block: 1px solid var(--color-slate-300); background: var(--down) right center / 20px no-repeat; color: var(--color-slate-900); font-size: 17px; font-weight: 800; letter-spacing: -0.04em; }
+  .article-guide .article-src h2[data-open] { border-bottom: 0; background-image: var(--up); }
   .article-guide .article-src ul { display: block; margin: 0; }
   .article-guide .article-src a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border: 0; border-radius: 0; color: var(--color-slate-600); font-size: 14px; font-weight: 500; line-height: 1.55; letter-spacing: -0.035em; text-decoration: underline; text-decoration-color: var(--color-slate-300); text-underline-offset: 4px; }
   .article-guide .article-src a > span { display: none; }

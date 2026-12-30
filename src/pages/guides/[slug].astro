@@ -114,13 +114,26 @@ const jsonLd = [
 
       {sample && <div class="mt-4"><SampleNotice what="이 글의 내용" /></div>}
 
-      <div class="prose-mm mt-6">{post.rendered?.html ? <ArticleBody html={post.rendered.html} /> : <Content />}</div>
+      <div class="prose-mm mt-6" data-folds>{post.rendered?.html ? <ArticleBody html={post.rendered.html} /> : <Content />}</div>
+      <script is:inline>
+        // 폰: 할 일 차례가 있는 칸(없으면 첫 칸)만 펼쳐 맨 위에 두고, 나머지는 소제목 줄로 접어 둔다 (그리기 전에 정한다. 접고 펴는 일은 scripts/fold.ts)
+        (function (box) {
+          var steps = box.querySelector(':scope > .article-steps'), head = steps || box.querySelector(':scope > h2');
+          while (head && head.tagName !== 'H2') head = head.previousElementSibling;
+          if (!head) return;
+          var moved = head !== box.querySelector(':scope > h2'), el = head;
+          do {
+            el.setAttribute('data-keep', moved ? 'top' : '');
+            el = el.nextElementSibling;
+          } while (el && el.tagName !== 'H2');
+        })(document.currentScript.previousElementSibling);
+      </script>
 
       <AdSlot placement="article" class="mt-8" />
 
       {
         sources.length > 0 && (
-          <section class="article-src mt-8 rounded-2xl border border-slate-200 bg-white p-4" aria-labelledby="src-heading">
+          <section data-folds class="article-src mt-8 rounded-2xl border border-slate-200 bg-white p-4" aria-labelledby="src-heading">
             <h2 id="src-heading" class="text-sm font-bold text-slate-700">공식 창구·출처</h2>
             <ul class="mt-2 flex flex-wrap gap-2">
               {sources.map((s) => (

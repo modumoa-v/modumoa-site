@@ -3,6 +3,7 @@
  * 화면이 뜬 뒤에 접히며 밀리는 일이 없다. PC 와 스크립트를 쓸 수 없는 폰에서는 모두 펼쳐져 있다.
  */
 const phone = matchMedia('(width < 640px)');
+const steps = [...document.querySelectorAll<HTMLElement>('[data-folds] .article-steps > li')];
 const heads = [...document.querySelectorAll<HTMLElement>('[data-folds] h2:not([data-keep])')];
 
 function toggle(head: HTMLElement, on: boolean): void {
@@ -23,6 +24,21 @@ function setup(): void {
       btn.append(...head.childNodes);
       btn.addEventListener('click', () => toggle(head, !head.hasAttribute('data-open')));
       head.append(btn);
+    }
+  }
+  // 할 일 차례: 할 일을 누르면 그 설명이 펼쳐진다
+  for (const li of steps) {
+    const name = li.querySelector('strong')!;
+    const old = name.querySelector('.fold-btn');
+    if (!phone.matches) old?.replaceWith(...old.childNodes);
+    else if (!old) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'fold-btn';
+      btn.setAttribute('aria-expanded', String(li.hasAttribute('data-open')));
+      btn.append(...name.childNodes);
+      btn.addEventListener('click', () => btn.setAttribute('aria-expanded', String(li.toggleAttribute('data-open'))));
+      name.append(btn);
     }
   }
 }
