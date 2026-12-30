@@ -35,7 +35,6 @@
 }
 @media (width < 640px) and (scripting: enabled) {
   [data-folds] h2:not([data-keep]) ~ :not(h2, [data-keep], [data-open]) { display: none; }
-  [data-folds] .article-steps > li:not([data-open]) > .step-more { display: none; }
 }
 
 @media (width < 640px) {

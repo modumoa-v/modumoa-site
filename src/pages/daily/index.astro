@@ -285,7 +285,7 @@ const jsonLd = [
           for (var i = 0; i < 2; i++) { btns[i].setAttribute('aria-pressed', String(i === n)); boxes[i].hidden = i !== n; }
         };
         var choose = function (n) { pick(n); try { history.replaceState(Object.assign({}, history.state, { dayTab: at }), ''); } catch (e) {} };
-        pick((history.state && history.state.dayTab) || 0);
+        pick(history.state && 'dayTab' in history.state ? history.state.dayTab : location.hash === '#guide' ? 1 : 0); // #guide: 가이드를 이어 읽다가 돌아올 때 (Breadcrumb.astro)
         btns[0].addEventListener('click', function () { choose(0); });
         btns[1].addEventListener('click', function () { choose(1); });
         [bar, document.querySelector('.ds-boards')].forEach(function (el) {

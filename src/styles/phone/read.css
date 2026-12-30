@@ -185,8 +185,9 @@
   .article-page.article-guide .article-head .article-kind { grid-area: 1 / 1; align-self: end; margin-bottom: 7px; font-size: 14px; line-height: 1.4; }
   .article-page.article-guide .article-head h1 { grid-area: 2 / 1; align-self: start; margin: 0; font-size: 24px; font-weight: 800; line-height: 1.34; letter-spacing: -0.055em; }
 
-  .article-guide .prose-mm { --accent: #ffdb70; margin-top: 0; padding: 0 6px; font-size: 16px; line-height: 1.83; letter-spacing: -0.032em; }
-  .article-guide .prose-mm > p:first-child { position: relative; margin-inline: -6px; padding: 20px 20px 23px; border-radius: 0 0 18px 18px; background: radial-gradient(circle at 0 0, var(--color-slate-100) 8px, transparent 8.5px), radial-gradient(circle at 100% 0, var(--color-slate-100) 8px, transparent 8.5px), var(--paper); box-shadow: 0 2px 2px #2323200d; font-size: 17px; line-height: 1.74; letter-spacing: -0.04em; }
+  .article-guide .prose-mm { --accent: #ffdb70; margin-top: 0; padding: 0 6px; font-size: 17px; line-height: 1.68; letter-spacing: -0.022em; }
+  .article-guide .prose-mm > * + :is(p, ul, ol, table) { margin-top: 22px; }
+  .article-guide .prose-mm > p:first-child { position: relative; margin-inline: -6px; padding: 20px 20px 23px; border-radius: 0 0 18px 18px; background: radial-gradient(circle at 0 0, var(--color-slate-100) 8px, transparent 8.5px), radial-gradient(circle at 100% 0, var(--color-slate-100) 8px, transparent 8.5px), var(--paper); box-shadow: 0 2px 2px #2323200d; font-size: 17px; line-height: 1.68; letter-spacing: -0.022em; }
   .article-guide .prose-mm > p:first-child::before { content: ''; position: absolute; inset: 0 12px auto; border-top: 1.5px dashed var(--color-slate-300); }
   .article-guide .prose-mm > p:first-child strong { background: linear-gradient(transparent 62%, #ffdb7080 62% 96%, transparent 96%); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
@@ -198,36 +199,23 @@
   .article-guide .prose-mm > :nth-child(6 of h2), .article-guide .prose-mm > :nth-child(6 of h2) ~ * { --accent: #93dfe0; }
   .article-guide .prose-mm > :nth-child(7 of h2), .article-guide .prose-mm > :nth-child(7 of h2) ~ * { --accent: #ffb9cd; }
   .article-guide .prose-mm > :nth-child(8 of h2), .article-guide .prose-mm > :nth-child(8 of h2) ~ * { --accent: #ebbdf0; }
-  .article-guide .prose-mm > h2 { display: flex; align-items: flex-start; gap: 9px; margin: 40px 0 0; font-size: 21px; font-weight: 800; letter-spacing: -0.055em; }
+  .article-guide .prose-mm > h2 { display: flex; align-items: flex-start; gap: 9px; margin: 54px 0 0; font-size: 22px; font-weight: 800; line-height: 1.4; letter-spacing: -0.04em; }
   .article-guide .prose-mm > h2::before { content: ''; flex: none; width: 23px; height: 16px; margin-top: 7px; border-radius: 3px; background: linear-gradient(#23232060 0 2px, transparent 2px 4px) 15px 0 / 1px 4px repeat-y, var(--accent); mask: radial-gradient(circle 3px at 0 50%, transparent 92%, #000 100%) left / 51% 100% no-repeat, radial-gradient(circle 3px at 100% 50%, transparent 92%, #000 100%) right / 51% 100% no-repeat; }
-  .article-guide .prose-mm > h2 + * { margin-top: 13px; }
-  /* 접어 둔 소제목: 한 줄에 제목과 화살표. 할 일이 있는 칸만 처음부터 펼쳐 둔다 (pages/guides/[slug].astro) */
-  .article-guide .prose-mm > h2:not([data-keep]) { align-items: center; min-height: 60px; margin: 0; padding: 12px 28px 12px 0; border-top: 1px solid var(--color-slate-300); background: var(--down) right center / 20px no-repeat; font-size: 18px; line-height: 1.4; }
-  .article-guide .prose-mm > h2:not([data-keep])::before { margin-top: 0; }
-  .article-guide .prose-mm > h2[data-open] { background-image: var(--up); }
-  .article-guide .prose-mm > h2[data-open] + * { margin-top: 4px; }
-  .article-guide .prose-mm > [data-open]:has(+ h2), .article-guide .prose-mm > [data-open]:last-child { margin-bottom: 26px; }
-  .article-guide .prose-mm > [data-keep]:has(+ h2) { margin-bottom: 30px; }
-  .article-guide .prose-mm:has(> [data-keep='top']) { display: flex; flex-direction: column; }
-  .article-guide .prose-mm > [data-keep='top'] { order: -1; }
-  .article-guide .prose-mm:has(> [data-keep='top']) > p:first-child { order: -2; }
-  .article-guide .prose-mm > h2[data-keep] { margin-top: 32px; }
-
-  /* 할 일 차례: 흰 종이에 번호와 할 일만. 누르면 설명이 펼쳐진다 */
-  .article-guide .prose-mm .article-steps { counter-reset: step; margin-inline: -6px; padding: 0 16px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 2px #2323200b; list-style: none; }
-  .article-guide .prose-mm .article-steps > li { counter-increment: step; position: relative; margin: 0; padding: 0 0 0 36px; }
+  .article-guide .prose-mm > h2 + * { margin-top: 16px; }
+  /* 할 일 차례: 흰 종이에 번호 · 할 일 · 설명 */
+  .article-guide .prose-mm .article-steps { counter-reset: step; margin-inline: -6px; padding: 4px 18px; border-radius: 16px; background: var(--paper); box-shadow: 0 1px 2px #2323200b; list-style: none; }
+  .article-guide .prose-mm .article-steps > li { counter-increment: step; position: relative; margin: 0; padding: 16px 0 17px 30px; }
   .article-guide .prose-mm .article-steps > li + li { border-top: 1px solid var(--color-slate-200); }
-  .article-steps > li::before { content: counter(step); position: absolute; top: 14px; left: 4px; font-size: 21px; font-weight: 800; line-height: 30px; }
-  .article-steps > li > strong { position: relative; display: flex; align-items: center; min-height: 58px; padding: 10px 26px 10px 0; background: var(--down) right center / 20px no-repeat; font-size: 17px; line-height: 1.4; letter-spacing: -0.045em; }
-  .article-steps > li[data-open] > strong { background-image: var(--up); }
-  .article-steps > li > .step-more { display: block; padding: 0 10px 17px 0; }
-  .article-guide .prose-mm > h3 { margin-top: 28px; font-size: 18px; font-weight: 800; }
+  .article-steps > li::before { content: counter(step); position: absolute; top: 14px; left: 0; font-size: 20px; font-weight: 800; line-height: 29px; }
+  .article-steps > li > strong { display: block; font-size: 18px; line-height: 1.45; letter-spacing: -0.035em; }
+  .article-steps > li > .step-more { display: block; margin-top: 4px; }
+  .article-guide .prose-mm > h3 { margin-top: 34px; font-size: 19px; font-weight: 800; }
   .article-guide .prose-mm > h3 + * { margin-top: 8px; }
 
   .article-guide .prose-mm ul { padding: 0; list-style: none; }
   .article-guide .prose-mm ul > li { position: relative; padding-left: 18px; }
   .article-guide .prose-mm ul > li::before { content: ''; position: absolute; top: 11px; left: 1px; width: 7px; height: 7px; border-radius: 2px; background: var(--accent); box-shadow: inset 0 0 0 1px #23232018; }
-  .article-guide .prose-mm li + li { margin-top: 12px; }
+  .article-guide .prose-mm li + li { margin-top: 14px; }
 
   /* 표만 흰 종이에 */
   .article-guide .prose-mm table { width: calc(100% + 12px); max-width: none; margin-inline: -6px; overflow: hidden; border-collapse: separate; border-spacing: 0; border-radius: 14px; background: var(--paper); box-shadow: 0 1px 2px #2323200b; font-size: 16px; line-height: 1.55; letter-spacing: -0.045em; }
@@ -242,7 +230,7 @@
   .article-guide .prose-mm .article-wide td { padding: 3px 0; border: 0; }
 
   /* 본문의 접는 줄: 해당되는 사람만 볼 표와 조건 — 글 끝의 「자주 묻는 질문」과 같은 모양 */
-  .article-guide .article-fold { margin-top: 20px; border-block: 1px solid var(--color-slate-300); }
+  .article-guide .article-fold { margin-top: 26px; border-block: 1px solid var(--color-slate-300); }
   .article-guide .prose-mm > .article-fold + .article-fold { margin-top: 0; border-top: 0; }
   .article-guide .article-fold > summary { display: flex; align-items: center; min-height: 52px; padding: 8px 28px 8px 0; background: var(--down) right center / 20px no-repeat; color: var(--color-slate-900); font-size: 16px; font-weight: 700; line-height: 1.45; }
   .article-guide .article-fold[open] > summary { background-image: var(--up); }
@@ -252,13 +240,12 @@
 
   /* 글 끝: 질문(접은 줄) · 출처(각주) · 이어 볼 가이드 하나 · 이벤트로 가는 한 줄 */
   .article-guide .article-main { display: flex; flex-direction: column; }
-  .article-guide .article-faq { order: 1; margin: 0 6px; }
+  .article-guide .article-faq { order: 1; margin: 34px 6px 0; }
   .article-guide .article-src { order: 2; margin: 0 6px; padding: 0; border: 0; border-radius: 0; background: none; }
   .article-guide .article-faq h2 { display: flex; align-items: center; min-height: 54px; padding: 0 26px 0 0; border-top: 1px solid var(--color-slate-300); background: var(--down) right center / 20px no-repeat; font-size: 17px; }
   .article-guide .article-faq h2[data-open] { background-image: var(--up); }
   .article-guide .article-faq .faq > div { margin: 0 -4px; padding-bottom: 8px; }
-  .article-guide .article-src h2 { display: flex; align-items: center; min-height: 54px; padding: 0 26px 0 0; border-block: 1px solid var(--color-slate-300); background: var(--down) right center / 20px no-repeat; color: var(--color-slate-900); font-size: 17px; font-weight: 800; letter-spacing: -0.04em; }
-  .article-guide .article-src h2[data-open] { border-bottom: 0; background-image: var(--up); }
+  .article-guide .article-src h2 { padding: 18px 0 4px; border-top: 1px solid var(--color-slate-300); color: var(--color-slate-500); font-size: 15px; font-weight: 700; line-height: 1.5; }
   .article-guide .article-src ul { display: block; margin: 0; }
   .article-guide .article-src a { display: flex; align-items: center; min-height: 44px; padding: 4px 0; border: 0; border-radius: 0; color: var(--color-slate-600); font-size: 14px; font-weight: 500; line-height: 1.55; letter-spacing: -0.035em; text-decoration: underline; text-decoration-color: var(--color-slate-300); text-underline-offset: 4px; }
   .article-guide .article-src a > span { display: none; }
