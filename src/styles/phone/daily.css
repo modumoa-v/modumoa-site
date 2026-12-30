@@ -49,7 +49,8 @@
   /* 완료했거나 끝난 것은 인원·남은 날 대신 그 말만 적는다 */
   .ds-cell:is([data-done], [data-end]) .ds-meta > span { display: none; }
   .ds-cell:is([data-done], [data-end]) .ds-meta::after { content: '마감'; font-weight: 700; }
-  .ds-cell[data-done] .ds-meta::after { content: '완료'; }
+  /* 완료는 초록 형광펜. 줄 높이는 날짜와 같아 완료해도 자리가 그대로다 (2026-12-30 사용자 결정, 기안 34-1 다) */
+  .ds-cell[data-done] .ds-meta::after { content: '완료'; display: inline-block; padding: 0 7px; background: linear-gradient(#8fe3b4 0 0) 0 100% / 100% 64% no-repeat; color: #0f5f39; font-weight: 800; line-height: inherit; vertical-align: top; }
   .ds-cell[data-end] { opacity: 0.4; }
 
   /* 가이드 셋: 이벤트와 같은 세 단에 그림과 제목만. 단 전체가 누르는 자리다 */
