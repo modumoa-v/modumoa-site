@@ -569,6 +569,7 @@ const LEVEL_HELP: Record<string, string> = {
          * 한 쪽 안에서는 아주 쉬움이 쉬움보다 위에 온다.
          * 첫 두 쪽(16개)은 오늘·내일 끝나는 쉬운 것이고, 들어올 때마다 둘이 번갈아 첫 쪽이 된다 (첫 방문은 아무 쪽부터). 셋째 쪽은 그 밖의 쉬운 것으로 늘 셋째다
          * (2026-12-30 사용자 결정: 끝나 가는 것을 사람들이 못 보고 지나치지 않게). 오늘 들어온 것(셋에서 여섯)은 세 쪽에 고르게 넣는다.
+         * 쉬운 것이 여덟 개 이하면 모두 첫 쪽에 모으고 돌지 않는다.
          * have 는 이미 보이고 있는 줄의 번호로, 그대로 두고 뒤만 채운다
          */
         window.mixRows = function (list, have) {
@@ -590,9 +591,15 @@ const LEVEL_HELP: Record<string, string> = {
           soon = soon.concat(rest.filter(function (c) { return soon.indexOf(c) < 0; })).slice(0, big * 2 - sets[0].length - sets[1].length);
           soon.sort(easier).forEach(function (c) { sets[sets[1].length < sets[0].length ? 1 : 0].push(c); });
           sets[2] = sets[2].concat(rest.filter(function (c) { return soon.indexOf(c) < 0; }).slice(0, big - sets[2].length).sort(easier));
+          // 쉬운 것이 한 쪽(8개)을 못 넘으면 나누지 않고 모두 첫 쪽에 모은다. 번갈아 돌지도 않는다 (2026-12-30 사용자 결정)
+          var few = list.filter(function (c) { return hard(c) < 2 && (isNew(c) || c.dataset.win); }), one = few.length <= big;
+          if (one) {
+            few = few.concat(rest.filter(function (c) { return few.indexOf(c) < 0; }));
+            sets = [few.slice(0, big), few.slice(big, big * 2), few.slice(big * 2, big * 3)];
+          }
           var ids = [];
           for (var k = 0; k < 3; k++) {
-            var set = sets[k < 2 ? (window.mixTurn + k) % 2 : 2], rows = set.filter(function (c) { return !isNew(c); });
+            var set = sets[k < 2 && !one ? (window.mixTurn + k) % 2 : k], rows = set.filter(function (c) { return !isNew(c); });
             set.filter(isNew).forEach(function (c, i) { rows.splice(4 + i * 3, 0, c); }); // NEW 는 다섯째·여덟째 줄에
             // 난이도가 같으면 BEST 가 찍히는 앞의 셋은 그대로고, NEW 가 더 쉬울 때만 위로 올라간다
             rows.sort(easier).forEach(function (c) { ids.push(Number(c.dataset.id)); });
