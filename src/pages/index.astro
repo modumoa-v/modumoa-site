@@ -566,6 +566,7 @@ const LEVEL_HELP: Record<string, string> = {
         // PC: 앞의 8개(태블릿은 20개)만 보인다 (그 뒤로는 아래 스크립트가 맡는다). 빌드한 뒤 마감이 지난 카드는 세지 않는다
         /**
          * PC 첫 세 쪽 (2026-12-29 사용자 결정). list 는 완료·찜한 것을 뺀 순서 — 쉬운 것부터, 그 안에서는 많이 뽑는 순(data-win), 그 뒤는 추천순.
+         * 한 쪽 안에서는 아주 쉬움이 쉬움보다 위에 온다.
          * 맨 앞의 24개를 좋은 것과 오늘 들어온 것(셋에서 여섯)이 고르게 가도록 여덟씩 세 쪽으로 나누고, 들어올 때마다 다음 쪽이 첫 쪽이 된다 (첫 방문은 아무 쪽부터).
          * have 는 이미 보이고 있는 줄의 번호로, 그대로 두고 뒤만 채운다
          */
@@ -577,14 +578,18 @@ const LEVEL_HELP: Record<string, string> = {
           var fresh = all.slice(0, Math.min(6, Math.max(3, list.slice(0, big * 3).filter(isNew).length)));
           var sets = [[], [], []];
           fresh.forEach(function (c, i) { sets[i % 3].push(c); });
-          list.filter(function (c) { return !isNew(c); }).slice(0, big * 3 - fresh.length).forEach(function (c) {
+          // 한 쪽 안에서는 아주 쉬움 → 쉬움 → 그 밖. 같은 난이도는 받은 순서(많이 뽑는 순) 그대로 (2026-12-30 사용자 지적)
+          var hard = function (c) { var f = ' ' + c.dataset.facets + ' '; return f.indexOf(' lv:간단 ') >= 0 ? 0 : f.indexOf(' lv:쉬움 ') >= 0 ? 1 : 2; };
+          var easier = function (a, b) { return hard(a) - hard(b); };
+          list.filter(function (c) { return !isNew(c); }).slice(0, big * 3 - fresh.length).sort(easier).forEach(function (c) {
             sets.reduce(function (a, b) { return b.length < a.length ? b : a; }).push(c);
           });
           var ids = [];
           for (var k = 0; k < 3; k++) {
             var set = sets[(window.mixTurn + k) % 3], rows = set.filter(function (c) { return !isNew(c); });
             set.filter(isNew).forEach(function (c, i) { rows.splice(4 + i * 3, 0, c); }); // NEW 는 다섯째·여덟째 줄에
-            rows.forEach(function (c) { ids.push(Number(c.dataset.id)); });
+            // BEST 가 찍히는 앞의 셋은 두고 그 아래만 다시 맞춘다
+            rows.slice(0, 3).concat(rows.slice(3).sort(easier)).forEach(function (c) { ids.push(Number(c.dataset.id)); });
           }
           return have.concat(ids.filter(function (n) { return have.indexOf(n) < 0; })).slice(0, big * 3);
         };
