@@ -183,7 +183,7 @@ for (const it of active) {
   if (!levels.length) err('난이도 태그가 없음 (간단·쉬움·보통·복잡 중 하나)', it);
   if (tags.includes('무로그인') && tags.includes('로그인필요')) err('무로그인 + 로그인필요', it);
 
-  if (levels.length === 1 && levels[0] !== levelOf(it)) note('난이도가 화면과 다름 (화면에는 화살표 뒤로 나옴 — participation.mjs 의 levelOf)', it, `${levels[0]} → ${levelOf(it)}`);
+  if (levels.length === 1 && levels[0] !== levelOf(it)) err('난이도가 화면과 다름 — 화살표 뒤의 것으로 (규칙은 participation.mjs 의 levelOf)', it, `${levels[0]} → ${levelOf(it)}`);
 
   // 참여 방법(hint·detail.steps)과 태그의 정합성
   const mission = missionText(it);
