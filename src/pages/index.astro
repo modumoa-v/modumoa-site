@@ -433,6 +433,8 @@ const LEVEL_HELP: Record<string, string> = {
         <span class="mr-0.5 whitespace-nowrap text-xs font-semibold text-slate-400">적용된 조건</span>
         <!-- 칩은 스크립트가 채운다. 줄(조건 종류)마다 색이 다르고, 칩을 누르면 그 조건만 풀린다 -->
         <div id="active-chips" class="contents"></div>
+        <!-- 찾은 방법이 친 말과 다를 때 한 줄 (전체에서 찾음 · 고친 말로 찾음 · 끝난 것만 있음). 이미 있는 줄에 적어 목록이 밀리지 않는다 -->
+        <p id="search-note" aria-live="polite"></p>
         <button id="clear-filters" type="button" class="ml-auto inline-flex min-h-8 shrink-0 items-center whitespace-nowrap rounded-full px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-slate-800">모두 지우기</button>
       </div>
     </div>
@@ -679,6 +681,7 @@ const LEVEL_HELP: Record<string, string> = {
       <p class="text-2xl sm:hidden" aria-hidden="true">🔍</p>
       <p id="empty-title" class="mt-2 text-base font-bold text-slate-800">조건에 맞는 이벤트가 없습니다</p>
       <p id="empty-hint" class="mt-1 text-sm text-slate-500">필터를 바꾸거나 검색어를 지워 보세요.</p>
+      <button id="mean-query" type="button" hidden data-label="고친 말로 찾기" class="mr-1 mt-4 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"></button>
       <button id="keep-query" type="button" hidden class="mr-1 mt-4 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50">조건 없이 다시 찾기</button>
       <button id="reset-filters" type="button" class="mt-4 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700">필터 초기화</button>
     </div>
@@ -836,6 +839,7 @@ const LEVEL_HELP: Record<string, string> = {
 </style>
 
 <script>
+  import { askOf, fromKeys, hayOf, hits as hitsWord, meantOf, type Ask } from '../lib/searchWords';
   import { syncAll, warmCards } from '../scripts/cards';
   import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, HIDE_SAVED_KEY, FILTERS_OPEN_KEY, SAVED_KEY, SORT_KEY, addDays, kstToday, readFlag, readSet, readText, writeFlag, writeText } from '../scripts/store';
 
@@ -928,6 +932,14 @@ const LEVEL_HELP: Record<string, string> = {
     const turnBox = document.getElementById('deal-turn');
     const resetBtn = document.getElementById('reset-filters') as HTMLButtonElement | null;
     const keepBtn = document.getElementById('keep-query');
+    const meanBtn = document.getElementById('mean-query') as HTMLButtonElement | null;
+    const noteEl = document.getElementById('search-note');
+    const insideEl = headForm ? document.createElement('p') : null;
+    if (insideEl) {
+      insideEl.id = 'search-inside';
+      insideEl.innerHTML = '<b></b> 안에서 찾는 중<button type="button" data-label="검색창에서 조건 끄기">끄기</button>';
+      headForm!.append(insideEl);
+    }
     const emptyTitle = document.getElementById('empty-title');
     const emptyHint = document.getElementById('empty-hint');
     const moreWrap = document.getElementById('more-wrap');
@@ -1038,7 +1050,6 @@ const LEVEL_HELP: Record<string, string> = {
         const parts = [textOf(card, '.ec-head > span'), textOf(card, '.event-title'), card.querySelector('.event-title a')?.getAttribute('aria-label') || '', d.category === '설문·퀴즈' ? '' : d.category || '', textOf(card, '.ec-reward'), d.tags || '', answer ? '정답' : ''];
         // 「서울특별시의회」는 「서울시의회」로도 찾는다
         parts.push(...parts.filter((x) => /(특별자치|특별|광역)[시도]/.test(x)).map((x) => x.replace(/(특별자치|특별|광역)(?=[시도])/g, '')));
-        const hay = parts.join(' ').toLowerCase().replace(/\s+/g, ' ').trim();
         INFO.set(card, {
           id: Number(d.id || 0),
           deadline: d.deadline || '',
@@ -1047,8 +1058,7 @@ const LEVEL_HELP: Record<string, string> = {
           best: Number(d.best || 0),
           added: d.added || '',
           answer,
-          hay,
-          tight: parts.map((x) => x.toLowerCase().replace(/\s+/g, '')).join('|'),
+          ...hayOf(parts),
           facets: new Set((d.facets || '').split(' ')),
         });
         if (Number(d.id) > freshFrom) card.classList.add('is-new');
@@ -1268,17 +1278,62 @@ const LEVEL_HELP: Record<string, string> = {
       (turnBox.children[2] as HTMLButtonElement).disabled = last >= hits;
     }
 
+    // ── 끝난 이벤트: 검색에 걸리면 취소선과 회색 「마감」 도장으로 맨 밑에 보여 준다 (자료는 partials/closed.json) ──
+    const OVER_ROWS = 8;
+    interface Over { id: number; org: string; title: string; name: string; people: string; deadline: string; day: string; prize: string; how: string; where: string; hay: string; tight: string }
+    let over: Over[] | null = null;
+    let overAsked = false;
+    const asOver = (v: [number, string, string, string, string, string, string, string, string, string]): Over => {
+      const [id, org, title, name, people, deadline, day, prize, how, where] = v;
+      return { id, org, title, name, people, deadline, day, prize, how, where, ...hayOf([org, title, name]) };
+    };
+    function ensureOver() {
+      if (overAsked) return;
+      overAsked = true;
+      fetch('/partials/closed.json')
+        .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
+        .then((rows) => (over = rows.map(asOver)))
+        .catch(() => (over = [])) // 못 받으면 진행 중인 것만 보여 준다
+        .then(() => apply());
+    }
+    /** 사이트를 만든 뒤에 날이 바뀌어 끝난 것 */
+    const lapsed = (today: string): Over[] =>
+      cards.filter((c) => info(c).deadline < today).map((c) => asOver([info(c).id, textOf(c, '.ec-head > span'), textOf(c, '.event-title a').trim(), textOf(c, '.ec-t'), textOf(c, '.ec-n').replace(/[()]/g, '').trim(), info(c).deadline, textOf(c, '.ec-when small'), c.querySelector('.ec-tile')?.className.match(/pz-([a-z]+)/)?.[1] || 'etc', textOf(c, '.ec-how b'), textOf(c, '.ec-how small')]));
+    function overRow(o: Over): HTMLElement {
+      const el = document.createElement('article');
+      el.className = 'event-card group relative is-over';
+      el.innerHTML = `<span class="ec-tile pz-${o.prize}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#p-${o.prize}" /></svg></span><h3 class="event-title"><a href="/deal/${o.id}/" class="outline-none after:absolute after:inset-0"></a></h3><div class="ec-reward flex"><span class="ec-name"><span class="ec-t"></span><span class="ec-n"></span></span></div><div class="ec-how"><b></b><small></small></div><div class="ec-when"><b>끝남</b><small></small></div><div class="ec-foot flex"><span class="mark-btn over-mark">마감</span></div>`;
+      const put = (q: string, v: string) => (el.querySelector(q)!.textContent = v);
+      put('.event-title a', o.title);
+      put('.ec-t', o.name);
+      put('.ec-n', o.people);
+      put('.ec-how b', o.how);
+      put('.ec-how small', o.where);
+      put('.ec-when small', o.day);
+      return el;
+    }
+
     function apply() {
       const { iso: today, dow } = kstToday();
       weekEnd = addDays(today, (7 - dow) % 7);
       const words = query.trim().toLowerCase();
-      const terms = words.split(/\s+/).filter(Boolean);
+      let ask = askOf(words);
+      const terms = ask ? ask.words : [];
       const loaded = cards.length >= total || !grid!.dataset.restUrl;
       const date = dateIn(words);
-      const found = (i: Info) => terms.every((t) => i.hay.includes(t)) || (date !== null && i.deadline.endsWith(date.day) && date.rest.every((t) => i.hay.includes(t)));
-      // 적은 그대로는 하나도 없을 때만 띄어쓰기를 빼고 다시 찾는다 (「모두의AI」 → 「모두의 AI」)
-      const loose = terms.length > 0 && loaded && !cards.some((c) => info(c).deadline >= today && found(info(c)));
-      const packed = words.replace(/\s+/g, '');
+      const dateRest = date ? askOf(date.rest.join(' ')) : null;
+      const found = (i: Info) => (ask !== null && hitsWord(ask, i)) || (date !== null && i.deadline.endsWith(date.day) && (!dateRest || hitsWord(dateRest, i)));
+      // 끝난 이벤트는 찾을 때만 받는다 (태블릿·PC)
+      const past = terms.length > 0 && !narrow.matches;
+      if (past && loaded) ensureOver();
+      // 적은 그대로는 하나도 없으면 한/영을 바꾸지 않고 친 말로 보고 다시 찾는다
+      const some = () => cards.some((c) => info(c).deadline >= today && found(info(c))) || (ask !== null && past && (over ?? []).some((o) => hitsWord(ask!, o)));
+      let typed = '';
+      if (terms.length && loaded && (typed = fromKeys(words)) && !some()) {
+        const was = ask;
+        ask = askOf(typed);
+        if (!some()) (ask = was), (typed = '');
+      } else typed = '';
       const picked = FACETS.filter((f) => sel[f]);
       const filtering = picked.length > 0 || terms.length > 0 || hiding();
       const counts = new Map<HTMLButtonElement, number>(chipEls.map((b) => [b, 0]));
@@ -1289,13 +1344,15 @@ const LEVEL_HELP: Record<string, string> = {
       const plain = sortKey === 'best' && !picked.length && !terms.length;
       const matched: HTMLElement[] = [];
       const late: HTMLElement[] = [];
+      const anyway: HTMLElement[] = []; // 고른 조건과 상관없이 검색어에는 맞는 것
       let skipped = 0; // 폰: 조건에는 맞지만 완료해서 뺀 수. 건수에는 넣고 「더 보기」에서는 뺀다
       for (const card of cards) {
         const i = info(card);
         if (i.deadline < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
         if ('extra' in card.dataset && !wide.matches && !loaded && !restFailed) continue; // PC 첫 세 쪽에 쓰려고 미리 담은 것
         if ((noDone() && oldDone.has(i.id)) || (noSaved() && oldSaved.has(i.id))) continue;
-        if (terms.length && !(loose ? i.tight.includes(packed) : found(i))) continue;
+        if (terms.length && !found(i)) continue;
+        if (terms.length && picked.length && !(narrow.matches && oldDone.has(i.id))) anyway.push(card);
         // 고른 조건 중 이 카드가 못 맞춘 줄
         let missed: Facet | '' = '';
         let misses = 0;
@@ -1324,6 +1381,9 @@ const LEVEL_HELP: Record<string, string> = {
           }
         }
       }
+      // 고른 조건 안에 없으면 전체에서 찾은 것을 바로 보여 준다 (2026-12-30 사용자 결정)
+      const wider = loaded && !matched.length && !skipped && anyway.length > 0;
+      if (wider) matched.push(...anyway);
       // 나머지 카드를 다 불러온 뒤에만 숫자를 바꾼다 (그 전에는 서버가 센 전체 기준 숫자)
       // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
       document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
@@ -1413,6 +1473,10 @@ const LEVEL_HELP: Record<string, string> = {
         warmCards();
       }
 
+      // 진행 중인 것이 한 쪽을 다 못 채우면 남는 줄에 끝난 것을 붙인다. 쪽은 늘지 않는다
+      const gone = past && loaded && ask && over ? [...lapsed(today), ...over].filter((o) => hitsWord(ask!, o)).slice(0, Math.max(0, OVER_ROWS - matched.length)) : [];
+      for (const o of gone) grid!.append(overRow(o));
+
       // 인피드 광고는 정해 둔 개수(AD_AFTER)만큼 카드가 나온 뒤에 둔다 (결과가 적으면 목록 끝)
       if (adEl) {
         const before = shownCards.length > AD_AFTER ? shownCards[AD_AFTER] : null;
@@ -1459,7 +1523,7 @@ const LEVEL_HELP: Record<string, string> = {
       // 「오늘 마감」은 건수를 미리 알아도 보여 줄 만큼 카드가 모일 때까지 기다린다 — 몇 장만 보였다가 「더 보기」가 밀려나지 않게
       const enough = filtering ? matched.length >= Math.min(upTo(), knownTotal - skipped) : upTo() <= cards.length;
       if (!loading && canSort && (loaded || restFailed || enough)) delete document.documentElement.dataset.filterWait;
-      if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading || few;
+      if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading || few || gone.length > 0 || (past && loaded && over === null);
       // 다 받지 못했으면 「없다」고 하지 않는다
       const partial = restFailed && !loaded;
       if (emptyTitle) emptyTitle.textContent = partial ? '이벤트를 다 불러오지 못했습니다' : skipped ? '모두 완료했어요' : '조건에 맞는 이벤트가 없습니다';
@@ -1467,6 +1531,24 @@ const LEVEL_HELP: Record<string, string> = {
       if (emptyEl && resetBtn) {
         (emptyEl.firstElementChild as HTMLElement).hidden = skipped > 0;
         resetBtn.hidden = skipped > 0 && !filtering; // 풀 조건이 없다
+      }
+      const names = picked.map((f) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label || sel[f] || '');
+      const within = names.length === 1 ? `「${names[0]}」` : `조건 ${names.length}개`;
+      if (noteEl) {
+        const only = !matched.length && gone.length > 0;
+        noteEl.textContent = [typed && `「${typed}」로 찾았어요.`, wider && `${within}에는 없어서 전체에서 찾았어요.`, only && '지금 하는 것은 없고 끝난 것만 있어요.'].filter(Boolean).join(' ');
+        noteEl.toggleAttribute('data-none', only);
+      }
+      // 폰은 줄을 따로 두지 않고 「N건 보기」 단추에 적는다
+      document.getElementById('filters-done')?.toggleAttribute('data-wider', wider);
+      if (insideEl) insideEl.firstElementChild!.textContent = within;
+      if (insideEl) insideEl.toggleAttribute('data-on', picked.length > 0 && !wider);
+      if (meanBtn) {
+        const mean = emptyEl && !emptyEl.hidden && !partial && !skipped && terms.length ? meantOf(words, cards.filter((c) => info(c).deadline >= today).map((c) => info(c).hay)) : '';
+        meanBtn.hidden = !mean;
+        meanBtn.dataset.q = mean;
+        meanBtn.textContent = `「${mean}」 찾기`;
+        if (mean && emptyHint) emptyHint.textContent = `혹시 「${mean}」를 찾으셨나요?`.replace(/([가-힣])」를/, (_, c) => `${c}」${(c.charCodeAt(0) - 0xac00) % 28 ? '을' : '를'}`);
       }
       if (keepBtn) {
         keepBtn.hidden = !terms.length || !(picked.length || hiding());
@@ -1752,6 +1834,20 @@ const LEVEL_HELP: Record<string, string> = {
     });
     clearAllBtn?.addEventListener('click', resetAll);
     // 결과가 없을 때: 검색어는 그대로 두고 고른 조건만 푼다
+    // PC 검색창에 들어가 있는 동안, 켜진 조건이 있으면 바로 밑에 알려 준다. 겹쳐 띄우므로 아무것도 밀리지 않는다
+    insideEl?.addEventListener('mousedown', (e) => e.preventDefault()); // 검색창에서 빠져나가지 않게
+    insideEl?.querySelector('button')!.addEventListener('click', () => {
+      for (const f of FACETS) delete sel[f];
+      update();
+      headInput?.focus();
+    });
+    // 끝난 이벤트 자료는 검색창에 들어올 때 미리 받아, 치고 난 뒤에 줄이 늦게 붙지 않게 한다
+    for (const el of [headInput, searchInput]) el?.addEventListener('focus', () => { if (!narrow.matches) ensureOver(); }, { once: true });
+    meanBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = meanBtn.dataset.q || '';
+      query = meanBtn.dataset.q || '';
+      update();
+    });
     keepBtn?.addEventListener('click', () => {
       showAll();
       for (const f of FACETS) delete sel[f];

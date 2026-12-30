@@ -588,6 +588,15 @@ html[data-sort-wait] #event-grid {
 #head-search input:hover { border-color: var(--color-slate-400); }
 #head-search:focus-within { color: var(--ink); }
 #head-search input:focus { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+/* 조건이 켜진 채 검색창에 들어가면 바로 밑에 뜬다 (pages/index.astro) */
+#search-inside { position: absolute; top: calc(100% + 7px); left: 0; z-index: 50; display: none; align-items: center; height: 34px; padding: 0 5px 0 12px; border-radius: 8px; background: var(--ink); color: var(--paper); font-size: 14px; letter-spacing: -0.03em; white-space: nowrap; }
+#search-inside > b { margin-right: 0.3em; color: #ffda70; font-weight: 700; }
+#search-inside > button { height: 26px; margin-left: 10px; padding: 0 9px; border-radius: 6px; background: color-mix(in srgb, var(--paper) 18%, transparent); font-weight: 700; }
+#head-search:focus-within > #search-inside[data-on] { display: flex; }
+/* 검색: 친 말과 다르게 찾았을 때의 한 줄 */
+#search-note { margin: 0 0 0 6px; color: var(--color-slate-700); font-size: 14px; font-weight: 600; letter-spacing: -0.03em; }
+#search-note:empty { display: none; }
+#filters-done[data-wider]::before { content: '전체에서 '; }
 
 /* 상세 화면의 공유 (PC·태블릿): 「지금 어디인지」 줄의 오른쪽 끝 */
 @media (width >= 640px) {
@@ -847,6 +856,14 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
   .ec-mk em[data-lv='쉬움'] { background: #e2d9ff; color: #574184; }
   .ec-mk .ec-cond { background: #ffe5da; color: #aa3417; font-weight: 700; }
   .ec-when b[data-dday] { background: none; color: var(--color-slate-900); }
+  /* 끝난 이벤트 (검색에서만): 흐린 글자에 취소선, 완료 도장과 같은 모양의 회색 「마감」 도장 */
+  .event-card.is-over { color: #77736b; }
+  .event-card.is-over .ec-tile { background: #e9e6de; color: #98948b; }
+  .event-card.is-over :is(.ec-reward, .event-title, .ec-n, .ec-how b, .ec-how small, .ec-when b, .ec-when small) { color: #77736b; }
+  .event-card.is-over .ec-t { text-decoration: line-through; text-decoration-thickness: 1.5px; }
+  .event-card.is-over .ec-foot { justify-content: flex-end; min-width: 118px; } /* 찜·완료 단추가 있는 줄과 칸이 맞게 */
+  .event-card.is-over .over-mark { justify-content: center; width: 72px; border-color: #8f8b83; background: none; box-shadow: inset 0 0 0 0.7px #8f8b83; color: #77736b; font-weight: 800; rotate: -5deg; pointer-events: none; }
+  .event-card.is-over .over-mark::after { content: ''; position: absolute; inset: 2.5px; border: 1px solid; border-radius: 4px; opacity: 0.4; }
   .ec-when b.bg-rose-500 { color: var(--brand-ink); }
   .event-card .ec-foot { grid-area: foot; align-self: center; margin: 0; padding: 0; }
   .event-card .mark-set { align-items: center; gap: 8px; }

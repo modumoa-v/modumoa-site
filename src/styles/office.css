@@ -190,6 +190,10 @@
   html[data-office] .mark-toast { border: 1px solid var(--paper); background: var(--solid); color: var(--on); }
   html[data-office] .mark-toast :is(a, button) { color: var(--on); text-decoration: underline; text-underline-offset: 3px; }
   html[data-office] .event-card.is-done > :not(.ec-foot) { opacity: 0.85; }
+  /* 검색에 나온 끝난 이벤트: 「마감」 도장을 완료 단추 자리에 */
+  html[data-office] .event-card.is-over .ec-foot { justify-content: flex-end; min-width: 0; padding-right: 12px; }
+  html[data-office] .event-card.is-over .over-mark { width: 44px; padding: 0; border-color: var(--color-slate-500); background: none; box-shadow: none; color: var(--color-slate-500); font-weight: 700; }
+  html[data-office] .event-card.is-over .event-title { color: var(--color-slate-500); }
   html[data-office] .prose-mm code { background: var(--color-slate-100); }
 
   /* ── 묶음 제목 ── */

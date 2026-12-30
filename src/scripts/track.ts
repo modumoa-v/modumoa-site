@@ -489,7 +489,7 @@ function checkEmpty(term: string): void {
     if (term === lastEmpty) return;
     const none = document.getElementById('empty-state');
     const status = document.querySelector<HTMLElement>('[data-list-search-status]:not([hidden])');
-    if (!((none && !none.hidden) || (status && !/^\d/.test(status.textContent || '1')))) return;
+    if (!((none && !none.hidden) || document.querySelector('#search-note[data-none]') || (status && !/^\d/.test(status.textContent || '1')))) return;
     lastEmpty = term;
     track('search_empty', { search_term: term }, { ownOnly: true });
   }, 1500);
