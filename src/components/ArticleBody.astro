@@ -47,7 +47,7 @@ function rankItem(li: string): string {
   pics.push(pic);
   const [, how, comma, due] = rest.match(DUE) ?? [, rest, '', ''];
   return (
-    `<li class="article-rank"${live ? '' : ' data-end'}${event ? ` data-due="${event.deadline}"` : ''}><span class="article-ticket pz-${kind}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#p-${kind}"/></svg></span>` +
+    `<li class="article-rank"${live ? '' : ' data-end'}${event ? ` data-id="${event.id}" data-due="${event.deadline}"` : ''}><span class="article-ticket pz-${kind}" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#p-${kind}"/></svg></span>` +
     `<svg class="article-only-phone article-pic" viewBox="0 0 64 64" aria-hidden="true"><use href="#g-${pic}"/></svg>` +
     `<a${live ? ` href="${href}"` : ''}><span class="article-name">${name}</span><span class="article-only-phone" aria-hidden="true">${phoneName(name)}</span>${people && `<span class="article-people">${open}${people}${close}</span>`}</a>${off(' — ')}<span class="article-how">${how}</span>` +
     `${due && `${off(comma)}<span class="article-due"${due.startsWith(today) ? ' data-today' : ''}>${due}</span>`}` +
@@ -149,6 +149,7 @@ const body = dropGone(
     (function () {
       var done = [], today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
       try { done = JSON.parse(localStorage.getItem('modumoa:done:v1')) || []; } catch (e) {}
+      endTimes(document);
       document.querySelectorAll('.article-rank').forEach(function (li) {
         var a = li.querySelector('a'), b = li.querySelector('.article-did');
         if (li.dataset.due < today) { li.dataset.end = ''; a.removeAttribute('href'); }

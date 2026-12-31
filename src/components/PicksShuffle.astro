@@ -28,6 +28,7 @@
         var idOf = function (li) { return Number(li.dataset.pick || li.dataset.id); };
         var nine = matchMedia('(width >= 1024px)').matches && list.querySelector('[data-nine]');
         if (!nine) list.querySelectorAll('[data-nine-only]').forEach(function (li) { li.remove(); });
+        endTimes(list);
         var all = [].slice.call(list.children);
         (list.pickAll = list.pickAll || all).forEach(function (li) {
           if (nine && li.dataset.nine) li.querySelector('span').textContent = li.dataset.kind = ['가장 쉬워요', '오늘 끝나요', '새로 왔어요'][Math.floor(li.dataset.nine / 3)];

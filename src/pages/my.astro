@@ -119,7 +119,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             return b;
           };
           /** 마감이 지났거나 목록에서 내려간 것 */
-          const ended = (it) => !!it.gone || it.deadline < today;
+          const timeUp = (it) => it.deadline === today && (window.endedIds || []).includes(String(it.id));
+          const ended = (it) => !!it.gone || it.deadline < today || timeUp(it);
           /** 폰 티켓의 글과 그림 (이벤트 카드와 같은 모양 — styles/phone/my.css). 완료 목록은 마감 대신 발표일을 적는다 */
           const ticket = (it, d, inDone) => {
             const n = inDone && it.announce ? days(it.announce) : null;
@@ -145,7 +146,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
             return out;
           };
           const row = (it, isSaved, isDone, inDone) => {
-            const d = days(it.deadline);
+            const d = timeUp(it) ? -1 : days(it.deadline);
             const over = !isDone && !inDone && ended(it);
             const li = el('li', `index-item group relative grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 px-4 py-3 transition-colors hover:bg-slate-50${over ? ' my-over' : ''}`);
             const meta = el('p', 'index-meta col-span-2 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 sm:col-span-1');

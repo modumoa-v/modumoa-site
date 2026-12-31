@@ -83,6 +83,7 @@ const inks = picSprite(kinds.flatMap((k) => k.cells.map(({ it }) => picOf(it.rew
 
     // 아홉 개를 정하고 완료한 자리에 도장을 찍는다. 그리기 전에 하므로 뜬 뒤에 바뀌지 않는다
     var draw = function () {
+      endTimes(board);
       var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10), phone = innerWidth < 640;
       var date = phone ? wave.slice(0, 10) : today; // 폰은 자정이 지나도 다음 아침 글이 올라올 때까지 그날의 날짜로 본다
       var done = (read('modumoa:done:v1') || []).map(Number), isDone = function (id) { return done.indexOf(id) >= 0; };

@@ -617,6 +617,7 @@ const LEVEL_HELP: Record<string, string> = {
         window.cardRead = function (last) {
           var me = document.currentScript, grid = me.parentNode, picks = document.getElementById('home-picks');
           var today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
+          endTimes(grid);
           var live = [].filter.call(grid.children, function (c) { return c.dataset.deadline >= today; });
           if (window.fixDays) fixDays();
           var pc = matchMedia('(width >= 640px)').matches, per = Number(getComputedStyle(document.documentElement).getPropertyValue('--per')) || 5, wide = matchMedia('(width >= 1024px)').matches, size = wide ? big : mid, gone = [];
@@ -1043,6 +1044,7 @@ const LEVEL_HELP: Record<string, string> = {
     const textOf = (card: HTMLElement, q: string) => card.querySelector(q)?.textContent || '';
     function prepare(list: HTMLElement[]) {
       for (const card of list) {
+        (window as unknown as { endTimes: (el: HTMLElement) => void }).endTimes(card);
         const d = card.dataset;
         const answer = d.answer === '1';
         // 「설문·퀴즈」 분야 이름은 뺀다 — 넣으면 「설문」으로 찾을 때 퀴즈만 있는 이벤트까지 나온다
@@ -1345,12 +1347,16 @@ const LEVEL_HELP: Record<string, string> = {
       const matched: HTMLElement[] = [];
       const late: HTMLElement[] = [];
       const anyway: HTMLElement[] = []; // 고른 조건과 상관없이 검색어에는 맞는 것
+      const tucked: HTMLElement[] = []; // 완료·찜해서 숨겼지만 검색어에는 맞는 것
       let skipped = 0; // 폰: 조건에는 맞지만 완료해서 뺀 수. 건수에는 넣고 「더 보기」에서는 뺀다
       for (const card of cards) {
         const i = info(card);
         if (i.deadline < today) continue; // 빌드 이후 날짜가 바뀌어 마감된 카드는 목록에서 뺀다
         if ('extra' in card.dataset && !wide.matches && !loaded && !restFailed) continue; // PC 첫 세 쪽에 쓰려고 미리 담은 것
-        if ((noDone() && oldDone.has(i.id)) || (noSaved() && oldSaved.has(i.id))) continue;
+        if ((noDone() && oldDone.has(i.id)) || (noSaved() && oldSaved.has(i.id))) {
+          if (terms.length && found(i)) tucked.push(card);
+          continue;
+        }
         if (terms.length && !found(i)) continue;
         if (terms.length && picked.length && !(narrow.matches && oldDone.has(i.id))) anyway.push(card);
         // 고른 조건 중 이 카드가 못 맞춘 줄
@@ -1384,6 +1390,9 @@ const LEVEL_HELP: Record<string, string> = {
       // 고른 조건 안에 없으면 전체에서 찾은 것을 바로 보여 준다 (2026-12-30 사용자 결정)
       const wider = loaded && !matched.length && !skipped && anyway.length > 0;
       if (wider) matched.push(...anyway);
+      // 숨긴 것에만 있으면 없다고 하지 않고 보여 준다 (2026-12-31 사용자 결정)
+      const untucked = loaded && !matched.length && !skipped && tucked.length > 0;
+      if (untucked) matched.push(...tucked);
       // 나머지 카드를 다 불러온 뒤에만 숫자를 바꾼다 (그 전에는 서버가 센 전체 기준 숫자)
       // 「오늘 마감」만 보는 동안에는 카드마다 같은 D-DAY 가 붙으므로 감춘다 (global.css)
       document.documentElement.toggleAttribute('data-today-only', sel.st === 'today');
@@ -1536,13 +1545,13 @@ const LEVEL_HELP: Record<string, string> = {
       const within = names.length === 1 ? `「${names[0]}」` : `조건 ${names.length}개`;
       if (noteEl) {
         const only = !matched.length && gone.length > 0;
-        noteEl.textContent = [typed && `「${typed}」로 찾았어요.`, wider && `${within}에는 없어서 전체에서 찾았어요.`, only && '지금 하는 것은 없고 끝난 것만 있어요.'].filter(Boolean).join(' ');
+        noteEl.textContent = [typed && `「${typed}」로 찾았어요.`, wider && `${within}에는 없어서 전체에서 찾았어요.`, untucked && '숨긴 것에서 찾았어요.', only && '지금 하는 것은 없고 끝난 것만 있어요.'].filter(Boolean).join(' ');
         noteEl.toggleAttribute('data-none', only);
       }
       // 폰은 줄을 따로 두지 않고 「N건 보기」 단추에 적는다
       document.getElementById('filters-done')?.toggleAttribute('data-wider', wider);
       if (insideEl) insideEl.firstElementChild!.textContent = within;
-      if (insideEl) insideEl.toggleAttribute('data-on', picked.length > 0 && !wider);
+      if (insideEl) insideEl.toggleAttribute('data-on', picked.length > 0 && !wider && !untucked);
       if (meanBtn) {
         const mean = emptyEl && !emptyEl.hidden && !partial && !skipped && terms.length ? meantOf(words, cards.filter((c) => info(c).deadline >= today).map((c) => info(c).hay)) : '';
         meanBtn.hidden = !mean;

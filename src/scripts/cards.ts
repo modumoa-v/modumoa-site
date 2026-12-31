@@ -9,6 +9,7 @@ const DDAY_COLORS = ['bg-rose-500', 'text-white', 'bg-amber-100', 'text-amber-80
 
 export function refreshDdays(root: ParentNode = document): void {
   const today = kstToday().iso;
+  (window as unknown as { endTimes: (root: ParentNode) => void }).endTimes(root); // 마감 시간이 지난 것 (BaseLayout.astro)
   root.querySelectorAll<HTMLElement>('[data-dday]').forEach((badge) => {
     const deadline = badge.closest<HTMLElement>('[data-deadline]')?.dataset.deadline;
     if (!deadline) return;

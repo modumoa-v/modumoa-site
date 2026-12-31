@@ -92,6 +92,25 @@ export const ACTIVE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >=
 /** 상세 페이지를 만드는 항목: 진행 중 + 최근 마감분 */
 export const PAGE_ITEMS: EventItem[] = ALL_ITEMS.filter((it) => it.deadline >= addDaysISO(BUILD_DATE, -CLOSED_KEEP_DAYS));
 
+/**
+ * 마감 날에 적힌 시간(「12/31 오후 2시 마감」)이 있으면 그 시각. 하루의 끝(23:59·24시)이거나 적힌 것이 없으면 ''.
+ * 화면은 이 시각이 지나면 마감한 것으로 본다 (BaseLayout.astro 의 endTimes)
+ */
+export function closeTime(it: EventItem): string {
+  const texts = [it.hint, ...Object.values(it.detail ?? {}).flat()].filter((x): x is string => typeof x === 'string');
+  for (const m of texts.join('\n').matchAll(/(\d{1,2})(?:\/|월\s*)(\d{1,2})일?\s*(오전|오후|낮|밤|저녁)?\s*(\d{1,2})(?::(\d{2})|시(?:\s*(\d{1,2})분)?)\s*마감/g)) {
+    if (`${m[1]!.padStart(2, '0')}-${m[2]!.padStart(2, '0')}` !== it.deadline.slice(5)) continue;
+    let h = Number(m[4]);
+    if (m[3] && m[3] !== '오전' && h < 12) h += 12;
+    if (m[3] === '오전' && h === 12) h = 0;
+    const at = `${String(h).padStart(2, '0')}:${(m[5] ?? m[6] ?? '0').padStart(2, '0')}`;
+    if (at < '23:59') return at;
+  }
+  return '';
+}
+/** 곧 마감하는 것 가운데 시간이 적힌 것: [번호, 끝나는 때] */
+export const CLOSE_TIMES: [number, string][] = ACTIVE_ITEMS.filter((it) => it.deadline <= addDaysISO(BUILD_DATE, 3) && closeTime(it)).map((it) => [it.id, `${it.deadline}T${closeTime(it)}:00+09:00`]);
+
 export const isClosed = (it: EventItem): boolean => it.deadline < BUILD_DATE;
 export const isIndexable = (it: EventItem): boolean => it.deadline >= addDaysISO(BUILD_DATE, -CLOSED_INDEX_DAYS);
 /** 구글에 올리는 상세. 짧은 상세를 한꺼번에 열었다가 사이트 전체의 노출이 줄어(2026-12-24~) 쉬운 것과 내용이 있는 것만 남긴다 */

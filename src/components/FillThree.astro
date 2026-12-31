@@ -13,6 +13,7 @@
       if (!('wide' in box.dataset) && !matchMedia('(width < 640px)').matches) return;
       var gone = [], today = new Date(Date.now() + 324e5).toISOString().slice(0, 10);
       try { gone = JSON.parse(localStorage.getItem('modumoa:done:v1') || '[]').map(Number); } catch (e) {}
+      endTimes(box);
       var all = (box.fillAll = box.fillAll || [].slice.call(box.children)), out = [];
       var ok = all.filter(function (el) {
         var fine = gone.indexOf(Number(el.dataset.id || el.dataset.pick)) < 0 && ('today' in box.dataset ? el.dataset.deadline === today : el.dataset.deadline >= today);

@@ -133,7 +133,7 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
   <div class="page-content mx-auto max-w-site px-4 pt-1 sm:px-6 sm:pt-6">
     <Breadcrumb trail={trail} back={{ name: '이벤트 목록', path: '/', follow: true }} phone="read" phoneShare={false} />
 
-    <article class="deal-page mt-4" data-deadline={item.deadline}>
+    <article class="deal-page mt-4" data-id={item.id} data-deadline={item.deadline}>
       <PrizePics items={[item, ...related]} />
       <!-- 진행 중: 제목 → 경품 → 정답·방법 → 참여 버튼 → 비슷한 이벤트. 마감: 제목 → 원문(발표 확인) → 비슷한 이벤트 → 지난 내용 -->
       <header class="deal-top">
@@ -193,8 +193,9 @@ const shownTitle = bareTitle.match(/^\([^)]*\)\s*「([^「」]+)」$/)?.[1] ?? b
               (function () {
                 var me = document.currentScript, a = me.previousElementSibling;
                 me.remove();
-                if (!window.staleDay || a.closest('.deal-page').dataset.deadline >= staleDay) return;
+                if (!window.staleDay) return;
                 fixDays();
+                if (a.closest('.deal-page').dataset.deadline >= staleDay) return;
                 delete a.dataset.askId;
                 a.classList.remove('deal-join', 'bg-emerald-600', 'text-white', 'hover:bg-emerald-700');
                 a.classList.add('bg-white', 'text-slate-600');
