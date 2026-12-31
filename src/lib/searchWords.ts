@@ -80,6 +80,8 @@ export interface Ask {
   whole: string[];
 }
 const variants = (w: string): string[] => {
+  // 「5000」처럼 단위 없이 친 금액은 「5,000원」으로도 찾는다
+  if (/^[1-9]\d*000$/.test(w)) return [w, flat(`${w}원`)];
   const out = new Set([w]);
   // 말 전체가 줄임말이면 그 이름으로만 찾는다 (「문상」이 「방문상담」에 걸리지 않게)
   const exact = SAME.find(([says]) => says.includes(w));
