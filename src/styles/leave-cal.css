@@ -1,29 +1,50 @@
-/* 연차 달력 (가이드 2027-holidays-annual-leave): 이어 쉬는 날은 옅은 띠, 연차 낼 날은 동그란 도장 */
-.leave-cal { --lv-band: #f6efe4; margin-top: 22px; font-variant-numeric: tabular-nums; }
-.lv-one { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 30px; }
-.lv-one + .lv-one { margin-top: 26px; }
-.lv-top { display: flex; flex-direction: column; gap: 6px; padding-top: 26px; color: var(--color-slate-900); white-space: nowrap; }
-.lv-name { font-size: 18px; font-weight: 700; line-height: 1.4; }
-.lv-sum { font-size: 27px; font-weight: 800; line-height: 1.35; letter-spacing: -0.05em; }
-.lv-sum em { margin-right: 8px; color: var(--color-emerald-500); font-style: normal; }
-.lv-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
-.lv-w { margin-bottom: 8px; color: var(--color-slate-500); font-size: 12px; line-height: 18px; }
-.lv-d { height: 58px; color: var(--color-slate-900); }
-.lv-n { display: grid; place-items: center; height: 38px; background: var(--lv-band); font-size: 19px; font-weight: 700; }
-.lv-d.is-l .lv-n { border-radius: 19px 0 0 19px; }
-.lv-d.is-r .lv-n { border-radius: 0 19px 19px 0; }
-.lv-d.is-l.is-r .lv-n { border-radius: 19px; }
-.lv-d small { display: block; font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: -0.05em; white-space: nowrap; }
-.lv-n b { position: relative; isolation: isolate; display: grid; place-items: center; width: 42px; height: 42px; margin-block: -2px; color: var(--paper); font-weight: 800; rotate: -6deg; }
-.lv-n b::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-emerald-500); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M97.6 50.0C97.7 58.0 95.7 67.2 91.7 74.1C87.8 81.0 80.9 87.3 73.9 91.4C66.9 95.4 58.0 98.4 50.0 98.4C42.0 98.4 33.1 95.4 26.2 91.3C19.2 87.3 12.3 80.9 8.3 74.0C4.4 67.2 2.5 58.0 2.5 50.0C2.5 42.0 4.2 32.8 8.2 25.9C12.1 18.9 19.1 12.4 26.0 8.5C33.0 4.6 42.0 2.4 50.0 2.3C58.0 2.2 67.3 4.2 74.2 8.2C81.0 12.1 87.5 19.1 91.4 26.1C95.3 33.1 97.5 42.0 97.6 50.0z'/%3E%3C/svg%3E") center / contain no-repeat; }
-@media (width < 640px) {
-  .leave-cal { --lv-band: var(--paper); }
-  .lv-one { display: block; }
-  .lv-one + .lv-one { margin-top: 30px; }
-  .lv-top { flex-direction: row; align-items: baseline; justify-content: space-between; margin-bottom: 14px; padding-top: 0; }
-  .lv-sum { font-size: 25px; }
-  .lv-w { font-size: 14px; }
+/* 연차 달력 (가이드 2027-holidays-annual-leave): 고양이 배가 곧 달력. 빨강은 쉬는 날, 검정은 일하는 날, 발바닥은 연차 낼 날. 크기는 모두 고양이 폭(cqi)을 따른다 */
+.leave-cal { --lv-ink: #232320; --lv-paper: #fffefa; --lv-red: #e74724; --lv-off: #c9280f; width: 100%; margin-top: 20px; container: lv-cal / inline-size; color: var(--lv-ink); font-weight: 700; line-height: 1; letter-spacing: -0.04em; }
+.leave-cal * { box-sizing: border-box; }
+.lv-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.lv-cat { --lv-fur: #95dfdd; --lv-band: #d5f2f1; container-type: inline-size; position: relative; isolation: isolate; width: min(100%, 380px); margin: 0 auto; }
+.lv-pink { --lv-fur: #ffb8cf; --lv-band: #ffe1ea; }
+.lv-gold { --lv-fur: #ffdb6e; --lv-band: #ffefbe; }
+.lv-cat + .lv-cat { margin-top: 12px; }
+.lv-art { position: absolute; fill: var(--lv-fur); stroke: var(--lv-ink); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.lv-head { top: 1cqi; left: 1.5cqi; width: 36cqi; }
+.lv-up { top: 0; right: 0; z-index: -1; width: 23cqi; }
+.lv-foot { right: 10cqi; bottom: 0; width: 15cqi; stroke-width: 4; }
+.lv-body { margin: 0 0.5cqi; padding: 10cqi 0 9.5cqi; }
+.lv-body::before { content: ''; position: absolute; inset: 9cqi 0.5cqi 1.5cqi; z-index: -1; border: 3px solid var(--lv-ink); border-radius: 13cqi 11cqi 11cqi; background: var(--lv-fur); }
+.lv-top { display: flex; flex-wrap: wrap; align-items: center; align-content: center; gap: 2cqi 2.6cqi; height: 23cqi; padding-left: 39cqi; white-space: nowrap; }
+.lv-top i { padding: 1.3cqi 2.5cqi 1.5cqi; border-radius: 2.6cqi; background: var(--lv-ink); color: var(--lv-fur); font-size: 6.6cqi; font-style: normal; font-weight: 800; }
+.lv-top b { font-size: 8.4cqi; font-weight: 800; letter-spacing: -0.06em; }
+.lv-top span { display: flex; align-items: center; gap: 1.4cqi; flex-basis: 100%; font-size: 5cqi; }
+.lv-top .lv-pad { width: 5.6cqi; }
+.lv-pad { fill: var(--lv-red); }
+.lv-days { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 1.2cqi; margin: 0 4.5cqi; padding: 3cqi 2.4cqi; border-radius: 7cqi; background: var(--lv-paper); text-align: center; }
+.lv-days em { padding-bottom: 0.6cqi; font-size: max(11px, 3.9cqi); font-style: normal; }
+.lv-days em:is(:nth-child(1), :nth-child(7)) { color: var(--lv-off); }
+.lv-days span { position: relative; isolation: isolate; display: grid; place-items: center; height: 11.4cqi; font-size: 6cqi; }
+.lv-days .is-off { color: var(--lv-off); }
+.lv-days .is-run { font-weight: 800; }
+.lv-days .is-run::before { content: ''; position: absolute; inset: 0.7cqi 0; z-index: -2; background: var(--lv-band); }
+.lv-days .is-first::before { left: 0.6cqi; border-top-left-radius: 5cqi; border-bottom-left-radius: 5cqi; }
+.lv-days .is-last::before { right: 0.6cqi; border-top-right-radius: 5cqi; border-bottom-right-radius: 5cqi; }
+.lv-days .is-leave { padding-top: 3.6cqi; color: #fff; font-size: 5.2cqi; }
+.lv-days .lv-pad { position: absolute; top: 50%; left: 50%; z-index: -1; width: 12.6cqi; translate: -50% -50%; rotate: -6deg; }
+@container lv-cal (width < 680px) { .is-extra { display: none !important; } }
+@container lv-cal (width >= 680px) {
+  .lv-cat { float: left; width: calc((100% - 28px) / 3); margin: 0; }
+  .lv-cat + .lv-cat { margin: 0 0 0 14px; }
 }
-@media (640px <= width < 1024px) { .lv-one { grid-template-columns: 210px minmax(0, 1fr); gap: 20px; } }
-@media (width < 360px) { .lv-sum { font-size: 23px; } .lv-d small { font-size: 11px; } }
-html[data-office] .leave-cal { --lv-band: var(--color-slate-100); }
+.leave-cal::after { content: ''; display: block; clear: both; }
+/* 회사 모드: 고양이는 숨기고 달력만 */
+@media (width >= 1024px) {
+  html[data-office] .leave-cal { --lv-ink: var(--color-slate-900); --lv-off: var(--color-slate-900); }
+  html[data-office] .leave-cal svg { display: none; }
+  html[data-office] .lv-body { padding: 0; }
+  html[data-office] .lv-body::before { inset: 0; border: 0; border-radius: 6px; background: var(--color-slate-100); }
+  html[data-office] .lv-top { height: auto; padding: 5cqi 7cqi 0; }
+  html[data-office] .lv-top i { padding: 0; background: none; color: inherit; }
+  html[data-office] .lv-top span { flex-basis: auto; margin-left: auto; }
+  html[data-office] .lv-days { background: none; color: var(--color-slate-400); }
+  html[data-office] .lv-days .is-run::before { background: var(--color-slate-200); }
+  html[data-office] .lv-days .is-leave { padding: 0; color: var(--accent); font-size: 6cqi; }
+}
