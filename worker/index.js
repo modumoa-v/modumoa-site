@@ -4,6 +4,7 @@
  *   POST /api/log    방문 로그 수신 (src/scripts/track.ts 가 보낸다)
  *   GET  /api/pull   쌓인 로그 내려받기 (운영자 전용 — tools/logs.mjs 가 쓴다)
  *   POST /api/completions  운영자의 완료 행사 번호 합치기
+ *   POST /api/done   완료 맞추기: 내 PC·폰·데이터 DB 가 바뀐 완료 번호를 보내고 합친 목록을 받는다 (OWNER_MARK 필요)
  *   GET  /api/popular  많이 본 이벤트(ids)와 많이 참여한 이벤트(joined)의 번호만 순서대로 (사람 수·접속 정보는 내보내지 않는다 — 사이트를 만들 때 src/lib/nine.ts 가 joined 를 읽는다)
  *   GET  /api/quiz   그날 올라온 앱 퀴즈 정답 (KV) — 퀴즈 화면이 빌드 없이 새 정답을 합치는 데 쓴다
  *   POST /api/quiz   퀴즈 정답 올리기 (QUIZ_PUSH_TOKEN 필요. 보낸 목록으로 통째로 바뀐다)
@@ -79,16 +80,15 @@ const EVENT_NAMES = new Set([
   'dead_click',
   'copy',
   'perf',
-  // 기록 연동(운영자용): 연동 문구를 넣은 브라우저가 보내는 완료·찜 번호 목록 (src/scripts/sync.ts).
-  // 방문 로그에는 저장하지 않고, 문구가 OWNER_MARK 와 같을 때만 완료 목록(completed_web)에 반영한다.
-  'my_sync',
 ]);
-/** 기록 연동 문구(환경 변수 OWNER_MARK)의 최소 길이 — 이보다 짧으면 연동을 받지 않는다 */
-const MIN_OWNER_MARK = 12;
-/** 한 묶음이 나뉠 수 있는 최대 줄 수 */
-const SYNC_PARTS_MAX = 40;
-/** my_sync 의 번호 목록(ids)은 다른 글자 항목보다 길게 받는다 */
-const SYNC_IDS_MAX = 2400;
+/** 완료 맞추기 문구(환경 변수 OWNER_MARK)의 최소 길이 — 이보다 짧으면 받지 않는다 */
+const MIN_OWNER_MARK = 24;
+const DONE_MAX_BODY = 64 * 1024;
+const DONE_ADD_MAX = 2000; // 한 번에 더하는 최대 번호 수
+const DONE_REMOVE_MAX = 50; // 한 번에 푸는 최대 번호 수 — 잘못 보낸 요청 하나로 목록이 비지 않게
+const DONE_LIST_MAX = 20000;
+const DONE_LOCK_MS = 30 * 1000; // 문구를 한 번 틀린 IP 를 잠그는 시간
+const DONE_KEEP_DAYS = 14; // 하루 첫 변경 앞의 목록을 남겨 두는 기간
 /** 목록에서 실제로 화면에 보인 이벤트 번호(page_leave 의 seen)도 길게 받는다 */
 const SEEN_IDS_MAX = 480;
 /** 받아도 저장하지 않는 항목 (다른 값과 겹치거나 길기만 한 것) */
@@ -169,11 +169,7 @@ function cleanEvent(raw) {
       if (kept >= MAX_FIELDS) break;
       // 브라우저가 보낸 항목 이름은 글자로 시작해야 한다 (_ 로 시작하는 이름은 서버가 붙이는 값)
       if (!/^[a-z][a-z_]{0,23}$/.test(k) || DROP_KEYS.has(k)) continue;
-      if (n === 'my_sync' && k === 'ids') {
-        // 번호와 쉼표만 받는다
-        if (typeof v !== 'string' || v.length > SYNC_IDS_MAX || !/^[0-9,]*$/.test(v)) return null;
-        d[k] = v;
-      } else if (n === 'page_leave' && k === 'seen') {
+      if (n === 'page_leave' && k === 'seen') {
         if (typeof v !== 'string' || v.length > SEEN_IDS_MAX || !/^[0-9,]*$/.test(v)) continue;
         d[k] = v;
       } else if (typeof v === 'string') d[k] = clip(v, 100);
@@ -195,8 +191,8 @@ async function handleLog(request, env, url) {
     // 이 사이트의 화면에서 보낸 것만 받는다
     const from = request.headers.get('Origin') || request.headers.get('Referer') || '';
     if (!from || new URL(from).host !== url.host) return done;
-    // 추적 거부 신호가 켜져 있으면 방문 로그는 저장하지 않는다 (직접 켠 기록 연동만 아래에서 처리)
-    const gpc = request.headers.get('Sec-GPC') === '1';
+    // 추적 거부 신호가 켜져 있으면 저장하지 않는다
+    if (request.headers.get('Sec-GPC') === '1') return done;
     const ua = request.headers.get('User-Agent') || '';
     const device = deviceOf(ua);
     if (device === 'bot') return done;
@@ -206,9 +202,7 @@ async function handleLog(request, env, url) {
     if (!text || text.length > MAX_BODY) return done;
     const body = JSON.parse(text);
     const list = Array.isArray(body?.b) ? body.b.slice(0, MAX_BATCH) : [body];
-    const cleaned = list.map(cleanEvent).filter(Boolean);
-    await applySync(env, cleaned.filter((e) => e.n === 'my_sync')).catch(() => {});
-    const events = gpc ? [] : cleaned.filter((e) => e.n !== 'my_sync');
+    const events = list.map(cleanEvent).filter(Boolean);
     // 화면 조회에만 브라우저·운영체제·지역·통신사를 붙인다 (서버가 붙이는 값은 _ 로 시작)
     const cf = request.cf || {};
     const meta = { _br: browserOf(ua), _os: osOf(ua), _area: areaOf(request) };
@@ -234,23 +228,36 @@ const hex = (bytes) => [...bytes].map((b) => b.toString(16).padStart(2, '0')).jo
 
 /** 길이를 드러내지 않고 두 값을 견준다 */
 /**
- * 기록 연동: 운영자 브라우저가 보낸 완료 번호 목록을 완료 목록에 반영한다.
- * 문구(d.owner)가 환경 변수 OWNER_MARK 와 같은 줄만 쓰고, 그 밖의 줄은 버린다. 찜(saved)은 쓰지 않는다.
+ * 완료 맞추기: 바뀐 번호만 받아 목록에 합치고, 합친 목록 전체를 돌려준다.
+ * 내 PC·폰(src/scripts/sync.ts)과 데이터 DB 가 같은 주소를 쓴다. 문구가 틀리면 null (없는 주소와 똑같이 응답).
  */
-async function applySync(env, syncs) {
-  if (!syncs.length) return;
+async function handleDone(request, env) {
+  if (request.method !== 'POST') return null;
   const mark = typeof env.OWNER_MARK === 'string' ? env.OWNER_MARK : '';
-  if (mark.length < MIN_OWNER_MARK) return;
-  const rows = [];
-  for (const { d } of syncs) {
-    if (d.kind !== 'done' || typeof d.owner !== 'string' || !(await sameSecret(d.owner, mark))) continue;
-    // 하루 넘게 앞선 시각은 받지 않는다 (잘못된 값이 최신 묶음으로 굳지 않게)
-    if (!Number.isSafeInteger(d.sync) || d.sync <= 0 || d.sync > Date.now() + 86400000) continue;
-    if (!Number.isInteger(d.part) || !Number.isInteger(d.parts) || d.part < 1 || d.part > d.parts || d.parts > SYNC_PARTS_MAX) continue;
-    const ids = [...new Set(String(d.ids || '').split(',').filter(Boolean).map(Number))].filter((id) => Number.isSafeInteger(id) && id > 0);
-    rows.push({ sync: d.sync, part: d.part, parts: d.parts, last: d.part === d.parts, ids });
+  if (mark.length < MIN_OWNER_MARK) return null;
+  const header = request.headers.get('Authorization') || '';
+  if (!header.startsWith('Bearer ')) return null;
+  const ok = await sameSecret(header.slice(7).trim(), mark);
+  const lockKey = hex(await sha256(`done|${ipOf(request) || 'unknown'}|${mark}`)).slice(0, 40);
+  if (!ok) {
+    await store(env).doneFail(lockKey);
+    return null;
   }
-  if (rows.length) await store(env).syncDone(rows);
+  let input = null;
+  if (!(Number(request.headers.get('content-length')) > DONE_MAX_BODY)) {
+    const text = await request.text();
+    if (text.length <= DONE_MAX_BODY) {
+      try {
+        input = JSON.parse(text);
+      } catch {}
+    }
+  }
+  const ids = (v, max) => v === undefined || (Array.isArray(v) && v.length <= max && v.every((id) => Number.isSafeInteger(id) && id > 0));
+  if (!input || typeof input !== 'object' || !ids(input.add, DONE_ADD_MAX) || !ids(input.remove, DONE_REMOVE_MAX) ||
+      (input.restore !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(input.restore))) return adminJson({ error: 'invalid_request' }, 400);
+  const done = await store(env).doneSync(lockKey, input.add ?? [], input.remove ?? [], input.restore ?? '');
+  if (!done) return null;
+  return adminJson(done, done.error ? 400 : 200);
 }
 
 async function sameSecret(a, b) {
@@ -324,6 +331,11 @@ export default {
     if (url.pathname === '/api/quiz') {
       const res = await handleQuiz(request, env);
       if (res) return res;
+    }
+    if (url.pathname === '/api/done') {
+      const res = await handleDone(request, env).catch(() => null);
+      // 본문을 이미 읽었을 수 있어 주소만으로 다시 묻는다
+      return res ?? env.ASSETS.fetch(new Request(request.url));
     }
     if (url.pathname === '/api/pull' || url.pathname === '/api/completions') {
       const res = await handleAdmin(request, env, url).catch(() => null);
@@ -451,8 +463,6 @@ export class LogStore extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS auth_lock (k TEXT PRIMARY KEY, until INTEGER NOT NULL)');
     // 운영자 완료 이력은 공개 방문 로그 및 35일 정리 대상과 분리한다.
     this.sql.exec('CREATE TABLE IF NOT EXISTS completed (id INTEGER PRIMARY KEY)');
-    // 운영자 브라우저의 「완료」 목록(기록 연동). sync = 그 번호가 들어 있던 가장 최근 묶음의 시각
-    this.sql.exec('CREATE TABLE IF NOT EXISTS completed_web (id INTEGER PRIMARY KEY, sync INTEGER NOT NULL)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v INTEGER NOT NULL)');
     // 많이 본 이벤트를 시간대로 쪼개 세어 둔 것. id = 센 로그의 첫 번호, v = { 이벤트 번호: [본 횟수, [접속 표시…]] }. 한 번 적으면 고치지 않는다
     this.sql.exec('CREATE TABLE IF NOT EXISTS seen (id INTEGER PRIMARY KEY, d TEXT NOT NULL, v TEXT NOT NULL)');
@@ -558,35 +568,50 @@ export class LogStore extends DurableObject {
     return rows.length;
   }
 
-  /**
-   * 기록 연동: 운영자 브라우저가 보낸 완료 목록(그때의 전체)을 반영한다.
-   * 묶음(sync)의 마지막 줄을 받으면 그보다 오래된 묶음에만 있던 번호를 지운다 — 완료를 푼 것이 반영된다.
-   * 이미 받은 것보다 오래된 묶음은 버린다.
-   */
-  syncDone(rows) {
-    // 목록 전체가 한 번에 왔으면 바뀐 번호만 쓴다 (하나를 눌러도 수백 줄을 다시 쓰지 않게)
-    const { sync, parts } = rows[0];
-    if (rows.length === parts && rows.every((r, i) => r.sync === sync && r.part === i + 1)) {
-      if (sync < (this.kvGet('web_sync') ?? 0)) return;
-      this.kvSet('web_sync', sync);
-      const all = JSON.stringify(rows.flatMap((r) => r.ids));
-      this.sql.exec('DELETE FROM completed_web WHERE id NOT IN (SELECT value FROM json_each(?))', all);
-      this.sql.exec('INSERT OR IGNORE INTO completed_web (id, sync) SELECT value, ? FROM json_each(?)', sync, all);
-      return;
+  /** 완료 맞추기: 문구가 틀린 IP 를 잠깐 잠근다 */
+  doneFail(key) {
+    const now = Date.now();
+    if (this.doneLocked(key, now)) return;
+    this.sql.exec('DELETE FROM auth_lock WHERE until <= ?', now);
+    this.sql.exec('INSERT INTO auth_lock (k, until) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET until = excluded.until', key, now + DONE_LOCK_MS);
+  }
+
+  doneLocked(key, now) {
+    return (this.sql.exec('SELECT until FROM auth_lock WHERE k = ?', key).toArray()[0]?.until ?? 0) > now;
+  }
+
+  /** 완료 목록은 kv 한 줄에 둔다 (맞출 때마다 읽기 한 줄) */
+  doneList() {
+    try {
+      const list = JSON.parse(this.kvGet('done_list') ?? '[]');
+      return Array.isArray(list) ? list : [];
+    } catch {
+      return [];
     }
-    for (const r of rows) {
-      const latest = this.sql.exec("SELECT v FROM kv WHERE k = 'web_sync'").toArray()[0]?.v ?? 0;
-      if (r.sync < latest) continue;
-      if (r.sync > latest) this.sql.exec("INSERT INTO kv (k, v) VALUES ('web_sync', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v", r.sync);
-      if (r.ids.length) {
-        this.sql.exec(
-          'INSERT INTO completed_web (id, sync) SELECT value, ? FROM json_each(?) WHERE true ON CONFLICT(id) DO UPDATE SET sync = excluded.sync',
-          r.sync,
-          JSON.stringify(r.ids),
-        );
-      }
-      if (r.last) this.sql.exec('DELETE FROM completed_web WHERE sync < ?', r.sync);
+  }
+
+  /** 바뀐 번호를 합치고 합친 목록을 돌려준다. 그날 처음 바뀔 때는 바꾸기 전 목록을 남긴다. 잠긴 동안에는 null */
+  doneSync(key, add, remove, restore) {
+    const now = Date.now();
+    if (this.doneLocked(key, now)) return null;
+    const old = this.doneList();
+    let set = new Set(old);
+    if (restore) {
+      const kept = this.kvGet(`done_bak:${restore}`);
+      if (!kept) return { error: 'no_backup' };
+      set = new Set(JSON.parse(kept));
     }
+    for (const id of remove) set.delete(id);
+    for (const id of add) set.add(id);
+    if (set.size > DONE_LIST_MAX) return { error: 'too_many' };
+    const done = [...set].sort((a, b) => a - b);
+    if (JSON.stringify(done) !== JSON.stringify(old)) {
+      const day = kstDay(now);
+      this.sql.exec('INSERT OR IGNORE INTO kv (k, v) VALUES (?, ?)', `done_bak:${day}`, JSON.stringify(old));
+      this.sql.exec("DELETE FROM kv WHERE k >= 'done_bak:' AND k < ?", `done_bak:${addDays(day, -DONE_KEEP_DAYS)}`);
+      this.kvSet('done_list', JSON.stringify(done));
+    }
+    return { done };
   }
 
   complete(ids) {
@@ -713,7 +738,7 @@ export class LogStore extends DurableObject {
       }
     }
     // 운영자가 올린 번호(/api/completions)와 운영자 브라우저에서 완료한 번호(기록 연동)를 합쳐서 내려 준다
-    const completed_ids = this.sql.exec('SELECT id FROM completed UNION SELECT id FROM completed_web ORDER BY id').toArray().map(row => row.id);
+    const completed_ids = [...new Set([...this.sql.exec('SELECT id FROM completed').toArray().map((row) => row.id), ...this.doneList()])].sort((a, b) => a - b);
     return { rows, next: rows.length ? rows[rows.length - 1].id : after, more, keepDays: LOG_KEEP_DAYS, completed_ids };
   }
 

@@ -1,4 +1,4 @@
-/** 브라우저 저장소(localStorage) 접근 — 여기서는 서버로 아무것도 보내지 않는다 (기록 연동을 켠 브라우저의 전송은 sync.ts) */
+/** 브라우저 저장소(localStorage) 접근 — 여기서는 서버로 아무것도 보내지 않는다 (완료 맞추기를 켠 브라우저의 전송은 sync.ts) */
 export const DONE_KEY = 'modumoa:done:v1';
 export const SAVED_KEY = 'modumoa:saved:v1';
 export const HIDE_DONE_KEY = 'modumoa:hideDone:v1';
@@ -12,9 +12,11 @@ export const FILTERS_OPEN_KEY = 'modumoa:filtersOpen:v2';
 export const PAGE_SIZE_KEY = 'modumoa:pageSize:v1';
 /** 이벤트 목록 정렬 ('best' 추천순 · 'deadline' 마감 임박순) */
 export const SORT_KEY = 'modumoa:sort:v2';
-/** 기록 연동(운영자용) 문구와 마지막으로 보낸 시각 — src/scripts/sync.ts */
+/** 완료 맞추기(운영자용) 문구와 마지막으로 맞춘 시각 — src/scripts/sync.ts */
 export const OWNER_KEY = 'modumoa:owner:v1';
 export const OWNER_SENT_KEY = 'modumoa:ownerSent:v1';
+/** 지난번에 서버와 맞춘 완료 목록 — 그 뒤 바뀐 것만 보내는 기준 */
+export const SYNC_BASE_KEY = 'modumoa:syncBase:v1';
 export const CHANGE_EVENT = 'modumoa:change';
 
 export function readSet(key: string): Set<number> {

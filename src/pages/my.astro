@@ -442,11 +442,12 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
       <!-- 기록 연동(운영자용): /my/#owner 로 열었거나 이미 켜 둔 브라우저에서만 보인다 -->
       <section id="owner-box" hidden class="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5" aria-labelledby="owner-heading">
         <h2 id="owner-heading" class="index-head text-base font-extrabold text-slate-900">기록 연동 <span class="text-sm font-medium text-slate-400">운영자용</span></h2>
-        <p class="mt-1 text-sm text-slate-600">연동 문구를 저장하면 이 브라우저의 완료·찜 번호 목록을 사이트 서버로 보냅니다. 완료·찜을 바꿀 때마다 다시 보냅니다. 문구는 영문·숫자·-·_ 로 12~40자입니다.</p>
+        <p class="mt-1 text-sm text-slate-600">같은 문구를 저장한 기기끼리 완료가 같아집니다. 이벤트 번호만 오가고, 다른 기기에서 누른 완료는 다음에 여는 화면부터 보입니다.</p>
         <div class="mt-3 flex flex-wrap gap-2">
-          <input id="owner-mark" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="40" placeholder="연동 문구" aria-label="연동 문구" class="w-full rounded-xl sm:w-auto sm:min-w-0 sm:flex-1 border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-800 focus:border-emerald-500 focus:outline-none" />
-          <button id="owner-save" type="button" class={BTN}>저장하고 보내기</button>
-          <button id="owner-send" type="button" class={BTN}>지금 보내기</button>
+          <input id="owner-mark" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" placeholder="연동 문구" aria-label="연동 문구" class="w-full rounded-xl sm:w-auto sm:min-w-0 sm:flex-1 border border-slate-300 bg-slate-50 px-3 py-2 font-mono text-sm text-slate-800 focus:border-emerald-500 focus:outline-none" />
+          <button id="owner-save" type="button" class={BTN}>저장하고 맞추기</button>
+          <button id="owner-send" type="button" class={BTN}>지금 맞추기</button>
+          <button id="owner-new" type="button" class={BTN}>새 문구 만들기</button>
           <button id="owner-off" type="button" class:list={[BTN, 'text-rose-600 hover:border-rose-300 hover:text-rose-700']}>연동 끄기</button>
         </div>
         <p id="owner-msg" class="mt-2 text-xs text-slate-500" aria-live="polite"></p>
@@ -483,7 +484,7 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
 </BaseLayout>
 
 <script>
-  import { CHANGE_EVENT, DONE_KEY, OWNER_KEY, OWNER_SENT_KEY, SAVED_KEY, readSet, readText, writeSet, writeText } from '../scripts/store';
+  import { CHANGE_EVENT, DONE_KEY, OWNER_KEY, OWNER_SENT_KEY, SAVED_KEY, SYNC_BASE_KEY, readSet, readText, writeSet, writeText } from '../scripts/store';
   import { cachedMine, refreshMine, type Lite } from '../scripts/mine';
   import { OWNER_RE, ownerMark, syncMine } from '../scripts/sync';
 
@@ -560,6 +561,8 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
         return;
       }
       writeSet(SAVED_KEY, new Set());
+      // 완료 맞추기를 켠 기기에서는 이 기기만 비우고, 다음에 맞출 때 다시 받는다
+      if (ownerMark()) writeText(SYNC_BASE_KEY, '');
       writeSet(DONE_KEY, new Set());
       btn.dataset.armed = '0';
       btn.textContent = '기록 모두 지우기';
@@ -577,29 +580,44 @@ const BTN = 'index-btn inline-flex items-center justify-center rounded-xl border
       };
       const status = (text?: string) => {
         const on = Boolean(ownerMark());
-        ownerMsg.textContent = text ?? (on ? `연동 켜짐 · 완료 ${readSet(DONE_KEY).size}건 · 찜 ${readSet(SAVED_KEY).size}건${sentLabel() ? ` · 마지막 전송 ${sentLabel()}` : ''}` : '연동 꺼짐');
+        // 저장한 문구는 화면에 다시 보여 주지 않는다
+        ownerInput.placeholder = on ? '저장됨' : '연동 문구';
+        ownerMsg.textContent = text ?? (on ? `연동 켜짐 · 완료 ${readSet(DONE_KEY).size}건${sentLabel() ? ` · 마지막으로 맞춘 때 ${sentLabel()}` : ''}` : '연동 꺼짐');
       };
-      const send = () => status(syncMine() ? undefined : '보내지 못했습니다. 잠시 뒤 다시 눌러 주세요.');
+      const send = async (pressed: boolean) => {
+        if (pressed) status('맞추는 중입니다.');
+        const before = [...readSet(DONE_KEY)].join();
+        const got = await syncMine();
+        status(got === 'wrong' ? '문구가 서버의 것과 다릅니다. 30초 뒤에 다시 해 주세요.' : got === 'fail' ? '연결하지 못했습니다. 잠시 뒤 다시 눌러 주세요.' : undefined);
+        // 직접 눌렀을 때만 바로 목록을 바꾼다. 저절로 맞춘 것은 다음에 열 때 보인다
+        if (pressed && before !== [...readSet(DONE_KEY)].join()) document.dispatchEvent(new CustomEvent(CHANGE_EVENT, { detail: { key: DONE_KEY } }));
+      };
       const show = () => {
         if (location.hash !== '#owner' && !ownerMark()) return;
         ownerBox.hidden = false;
-        ownerInput.value = ownerMark();
         status();
       };
       show();
       window.addEventListener('hashchange', show);
-      // 켜 둔 브라우저는 이 화면을 열 때마다 한 번 보낸다
-      if (ownerMark()) send();
+      // 켜 둔 브라우저는 이 화면을 열 때마다 한 번 맞춘다
+      if (ownerMark()) void send(false);
+      document.getElementById('owner-new')?.addEventListener('click', () => {
+        const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789-_-_-_-';
+        ownerInput.value = [...crypto.getRandomValues(new Uint8Array(32))].map((n) => abc[n % 64]).join('');
+        ownerInput.select();
+        status('새 문구입니다. 서버에 같은 문구를 넣은 뒤 저장해 주세요.');
+      });
       document.getElementById('owner-save')?.addEventListener('click', () => {
         const v = ownerInput.value.trim();
-        if (!OWNER_RE.test(v)) return status('문구는 영문·숫자·-·_ 로 12~40자여야 합니다.');
+        if (!OWNER_RE.test(v)) return status('문구는 영문·숫자·-·_ 로 24~64자여야 합니다.');
         writeText(OWNER_KEY, v);
-        send();
+        writeText(SYNC_BASE_KEY, '');
+        ownerInput.value = '';
+        void send(true);
       });
-      document.getElementById('owner-send')?.addEventListener('click', () => (ownerMark() ? send() : status('먼저 연동 문구를 저장해 주세요.')));
+      document.getElementById('owner-send')?.addEventListener('click', () => (ownerMark() ? void send(true) : status('먼저 연동 문구를 저장해 주세요.')));
       document.getElementById('owner-off')?.addEventListener('click', () => {
-        writeText(OWNER_KEY, '');
-        writeText(OWNER_SENT_KEY, '');
+        for (const key of [OWNER_KEY, OWNER_SENT_KEY, SYNC_BASE_KEY]) writeText(key, '');
         ownerInput.value = '';
         status();
       });
