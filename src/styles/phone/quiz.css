@@ -1,7 +1,7 @@
 /* 폰 퀴즈 화면(전체 · 앱별) — 앱 고르는 줄, 그 아래 앱마다 티켓 한 장: 줄마다 문제 이름 / 정답 / 문제 | 복사. 줄 사이는 절취선 */
 @media (width < 640px) {
   /* 첫 화면을 꽉 채우는 틀. 맨 아래에 앱 고르는 그림이 메뉴에 붙어 있다 — 「오늘의 정리」와 같은 자리, 같은 높이 */
-  .quiz-first { --picks: clamp(104px, 20.5svh, 174px); --fold: calc(100svh - 113px - env(safe-area-inset-bottom)); display: flex; flex-direction: column; min-height: var(--fold); margin-inline: -14px; }
+  .quiz-first { --picks: var(--dock); --fold: calc(100svh - 113px - env(safe-area-inset-bottom)); display: flex; flex-direction: column; min-height: var(--fold); margin-inline: -14px; }
   .quiz-first > :not(.quiz-apps) { margin-inline: 14px; }
   .quiz-head:has([data-quiz-basis]:not(:empty)) ~ .quiz-first { --fold: calc(100svh - 143px - env(safe-area-inset-bottom)); }
   .quiz-head { margin: 0; }
@@ -16,11 +16,11 @@
   [data-app='rest'] { --mark: #99e5c3; }
 
   /* 앱 고르는 그림: 크기·진하기·밑줄은 넘긴 만큼(--on 0~1) 따라간다 (scripts/quiz-phone.ts) */
-  .quiz-apps { position: sticky; bottom: 0; z-index: 5; flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--picks); margin-top: auto; padding: 0 clamp(2px, 2vw, 8px); background: var(--color-slate-100); -webkit-tap-highlight-color: transparent; }
+  .quiz-apps { position: sticky; bottom: 0; z-index: 5; flex: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); height: var(--picks); margin-top: auto; padding: 0 6px; background: var(--color-slate-100); -webkit-tap-highlight-color: transparent; }
   .quiz-apps::before { content: ''; position: absolute; top: 0; right: 16px; left: 16px; height: 2px; background: var(--color-slate-900); }
-  .quiz-apps > a { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(3px, 1.1svh, 10px); min-width: 0; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); touch-action: manipulation; }
-  .quiz-apps svg { overflow: visible; width: min(16.4vw, 9.4svh); height: min(16.4vw, 9.4svh); opacity: calc(0.4 + 0.6 * var(--on)); scale: calc(1 + 0.12 * var(--on)); }
-  .quiz-apps span { padding: 0 4px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 11px no-repeat; scale: calc(1 + 0.1 * var(--on)); font-size: clamp(14px, 4vw, 16.5px); font-weight: 800; line-height: 25px; letter-spacing: -0.06em; white-space: nowrap; }
+  .quiz-apps > a { --on: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: calc(var(--picks) * 0.045); min-width: 0; padding-bottom: 5px; color: color-mix(in srgb, var(--color-slate-900) calc(var(--on) * 100%), #6a675e); touch-action: manipulation; }
+  .quiz-apps svg { overflow: visible; width: calc(var(--picks) * 0.47); height: calc(var(--picks) * 0.47); opacity: calc(0.4 + 0.6 * var(--on)); scale: calc(1 + 0.12 * var(--on)); }
+  .quiz-apps span { padding: 0 4px; background: linear-gradient(color-mix(in srgb, var(--mark) calc(var(--on) * 100%), transparent) 0 0) 0 88% / 100% 11px no-repeat; scale: calc(1 + 0.1 * var(--on)); font-size: clamp(13.5px, 3.8vw, 15px); font-weight: 800; line-height: 22px; letter-spacing: -0.06em; white-space: nowrap; }
 
   /* 새 정답을 확인하는 짧은 동안 정답 칸을 비워 둔다 — 뜬 뒤에 밀리지 않고 한꺼번에 나온다 (QuizHead · scripts/quiz-live.ts) */
   [data-quiz-wait] :is(.quiz-first, .quiz-first ~ *) { visibility: hidden; }
