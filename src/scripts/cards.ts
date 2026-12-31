@@ -157,14 +157,14 @@ function notify(key: string, id: number, on: boolean, returned = false): void {
 }
 
 /**
- * 폰: 상세에서 완료하면 방금 보던 화면(목록·오늘의 정리 등)으로 돌아가고, 알림과 되돌리기는 돌아간 화면에 띄운다.
+ * 상세에서 완료하면 방금 보던 화면(목록·오늘의 정리 등)으로 돌아가고, 알림과 되돌리기는 돌아간 화면에 띄운다.
  * 검색이나 공유 링크로 바로 들어와 우리 화면이 앞에 없으면 상세에 그대로 있는다.
  */
 const RETURN_KEY = 'modumoa:return:v1';
 let returnTimer = 0;
 let leaving = false;
 function returnFrom(id: number): boolean {
-  if (!matchMedia('(width < 640px)').matches || !location.pathname.startsWith(`/deal/${id}/`)) return false;
+  if (!location.pathname.startsWith(`/deal/${id}/`)) return false;
   if (history.length < 2 || !document.referrer || new URL(document.referrer).origin !== location.origin) return false;
   try {
     sessionStorage.setItem(RETURN_KEY, String(id));
