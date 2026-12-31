@@ -400,7 +400,7 @@ export function addedDate(it: EventItem): string {
 /** 오늘 목록에 들어온 것 — PC 목록의 「NEW」 */
 export const isNewToday = (it: EventItem): boolean => addedDate(it) === BUILD_DATE;
 /** 오늘 들어온 것 가운데 쉬운 것(SNS·가입·공모 빼고). PC 첫 세 쪽에 나눠 섞는다 (pages/index.astro 의 mixRows) */
-export const isEasyNew = (it: EventItem): boolean => isNewToday(it) && burdenOf(it) <= 1 && !forSomeOnly(it);
+export const isEasyNew = (it: EventItem): boolean => isNewToday(it) && burdenOf(it) === 0 && !forSomeOnly(it);
 /**
  * 가장 최근 정리 글의 날짜. 파일 이름으로 안다. 아홉 개는 그날 첫 글(아침)이 올라올 때 한 번만 바뀌고, 오후 글이 올라와도 그대로다 (2026-12-30 사용자 결정)
  */

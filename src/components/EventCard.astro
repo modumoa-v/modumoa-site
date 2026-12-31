@@ -1,6 +1,7 @@
 ---
 import '../styles/phone/card.css';
 import type { EventItem } from '../lib/events';
+import { isEasy, isLongSurvey } from '../lib/participation.mjs';
 import { addedDate, hasCondition, isEasyNew, isNewToday, winRank, bestRank, bonusScore, cardBadges, ddayLabel, easeRank, facetTokens, formatDateShort, topScore, rewardValue, shortSteps, stepText, daysBetween, hasAnswer, levelLabel, BUILD_DATE, CARD_PLATFORM_TAGS, LEVELS } from '../lib/events';
 import { displayTitle } from '../lib/display';
 import { prizeOf, splitReward } from '../lib/prize';
@@ -100,6 +101,7 @@ const phoneTag = (t: string) =>
   data-added={addedDate(item) || undefined}
   data-win={winRank(item) || undefined}
   data-mix={isEasyNew(item) ? 'new' : undefined}
+  data-long={isEasy(item) && isLongSurvey(item) ? '' : undefined}
   data-extra={extra ? '' : undefined}
   data-facets={facetTokens(item)}
   hidden={hidden || undefined}

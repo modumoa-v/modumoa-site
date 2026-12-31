@@ -47,8 +47,11 @@ const unread = (it) => /원문 공지에서 확인/.test(methodOf(it.hint)) && !
 
 /** 태그에는 없지만 참여 방법에 적힌 손이 가는 조건 (2026-12-29 확정: 소감·주관식·회원가입·본인인증 등 → 보통. 여러 날 출석, 학번·패널처럼 정해진 사람만 되는 것도) */
 const DEMANDING = /소감|서술|주관식|캡차|자동입력|회원 ?가입|앱 ?설치|본인 ?인증|간편 ?인증|카톡 ?인증|PASS ?인증|SMS ?인증|문자 ?인증|휴대폰 ?인증|실명 ?인증|NICE ?인증|후기|셋 다|모두 해야|\d+일[^,·]{0,6}출석|출석[^,·]{0,6}\d+일|학번|패널/;
+const asks = (/** @type {string} */ hint) => Math.max(0, ...[...methodOf(hint).matchAll(/(\d+)\s*(?:여\s*)?문항/g)].map((m) => Number(m[1])));
 /** 50문항 이상은 보통 — 2026-12-29 확정: 객관식 무로그인 설문은 50문항 미만까지 간단 */
 const manyQuestions = (hint) => [...methodOf(hint).matchAll(/(\d+)\s*(?:여\s*)?문항/g)].some((m) => Number(m[1]) >= 50);
+/** 정답이 없는 8문항 이상(또는 5분 이상으로 적힌) 설문 — 「아주 쉬움」이라고 부르지 않고, 첫 두 쪽에서 짧은 것 뒤에 둔다 (2026-12-31) @param {Item} it */
+export const isLongSurvey = (it) => !answerOf(it.hint) && (asks(it.hint) >= 8 || (it.tags.includes('설문') && Number(methodOf(it.hint).match(/(\d+)\s*분\)/)?.[1] ?? 0) >= 5));
 /** 답을 댓글로 남기는 곳 */
 const SNS_PLACE = ['인스타', '유튜브', '네이버블로그', '카페', '페이스북'];
 const FORMS = ['네이버폼', '구글폼'];
@@ -236,6 +239,7 @@ export const isEasy = (it) => ['간단', '쉬움'].includes(levelOf(it));
 
 /**
  * 화면에서 쓰는 태그 — 원본의 난이도 태그를 떼고 levelOf 로 정한 하나를 붙인다.
+ * 긴 설문은 자료의 난이도가 「간단」이어도 화면에서는 「쉬움」이다 (2026-12-31).
  * 「무로그인」은 난이도가 아니라 로그인이 필요 없다는 표시로만 남긴다 (첫 화면의 ?lv=무로그인 이 쓴다).
  * 좌담회 모집 글에 붙은 「무로그인」·「실물」은 맞지 않아 바꾼다.
  * 공모전 상금과 좌담회 사례비는 응모해서 뽑히는 경품이 아니므로 「고보상」에 넣지 않는다.
@@ -244,7 +248,8 @@ export const isEasy = (it) => ['간단', '쉬움'].includes(levelOf(it));
 export const tagsOf = (it) => {
   const drop = [...RETIRED_TAGS, ...LEVELS, ...(isRecruit(it) ? ['무로그인'] : []), ...(isRecruit(it) || ['공모전', '좌담회·실물'].includes(it.category) ? ['고보상'] : [])];
   const rest = it.tags.filter((t) => !drop.includes(t)).map((t) => (t === '실물' && isRecruit(it) ? '현금' : t));
-  return [...new Set([...rest, levelOf(it)])];
+  const level = levelOf(it);
+  return [...new Set([...rest, level === '간단' && isLongSurvey(it) ? '쉬움' : level])];
 };
 
 /** 정답 칸에 있지만 정답이 아닌 글자 — 문제 형식(OX 3문항) · 빈칸이 남은 문제와 보기 · 초성 힌트 · 문장에서 잘못 잘린 조각 · 「정보 확보」 같은 안내 문구 */

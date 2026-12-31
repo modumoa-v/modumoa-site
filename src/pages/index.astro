@@ -571,7 +571,7 @@ const LEVEL_HELP: Record<string, string> = {
          * 한 쪽 안에서는 아주 쉬움이 쉬움보다 위에 온다.
          * 첫 두 쪽(16개)은 오늘·내일 끝나는 쉬운 것이고, 들어올 때마다 둘이 번갈아 첫 쪽이 된다 (첫 방문은 아무 쪽부터). 셋째 쪽은 그 밖의 쉬운 것으로 늘 셋째다
          * (2026-12-30 사용자 결정: 끝나 가는 것을 사람들이 못 보고 지나치지 않게). 오늘 들어온 것(셋에서 여섯)은 세 쪽에 고르게 넣는다.
-         * 쉬운 것이 여덟 개 이하면 모두 첫 쪽에 모으고 돌지 않는다.
+         * 짧고 쉬운 것이 열여섯 개가 안 되면 첫 쪽부터 채우고 돌지 않는다. 긴 설문(data-long)은 짧은 것 뒤, 보통 앞에 온다.
          * have 는 이미 보이고 있는 줄의 번호로, 그대로 두고 뒤만 채운다
          */
         window.mixRows = function (list, have) {
@@ -583,18 +583,18 @@ const LEVEL_HELP: Record<string, string> = {
           var sets = [[], [], []];
           fresh.forEach(function (c, i) { sets[i % 3].push(c); });
           // 한 쪽 안에서는 아주 쉬움 → 쉬움 → 그 밖. 같은 난이도는 받은 순서(많이 뽑는 순) 그대로 (2026-12-30 사용자 지적)
-          var hard = function (c) { var f = ' ' + c.dataset.facets + ' '; return f.indexOf(' lv:간단 ') >= 0 ? 0 : f.indexOf(' lv:쉬움 ') >= 0 ? 1 : 2; };
+          var hard = function (c) { var f = ' ' + c.dataset.facets + ' '; return 'long' in c.dataset ? 1.5 : f.indexOf(' lv:간단 ') >= 0 ? 0 : f.indexOf(' lv:쉬움 ') >= 0 ? 1 : 2; };
           var easier = function (a, b) { return hard(a) - hard(b); };
           var rest = list.filter(function (c) { return !isNew(c); }), day = new Date(Date.now() + 1188e5).toISOString().slice(0, 10);
           // 오늘·내일 끝나는 쉬운 것 먼저. 모자라면 쉬운 것 가운데 마감이 가까운 것으로 채운다
-          var easy = rest.filter(function (c) { return c.dataset.win && hard(c) < 2; });
+          var easy = rest.filter(function (c) { return c.dataset.win && hard(c) < 1.5; });
           var soon = easy.filter(function (c) { return c.dataset.deadline <= day; });
           soon = soon.concat(easy.filter(function (c) { return soon.indexOf(c) < 0; }).sort(function (a, b) { return a.dataset.deadline < b.dataset.deadline ? -1 : a.dataset.deadline > b.dataset.deadline ? 1 : 0; }));
           soon = soon.concat(rest.filter(function (c) { return soon.indexOf(c) < 0; })).slice(0, big * 2 - sets[0].length - sets[1].length);
           soon.sort(easier).forEach(function (c) { sets[sets[1].length < sets[0].length ? 1 : 0].push(c); });
           sets[2] = sets[2].concat(rest.filter(function (c) { return soon.indexOf(c) < 0; }).slice(0, big - sets[2].length).sort(easier));
-          // 쉬운 것이 한 쪽(8개)을 못 넘으면 나누지 않고 모두 첫 쪽에 모은다. 번갈아 돌지도 않는다 (2026-12-30 사용자 결정)
-          var few = list.filter(function (c) { return hard(c) < 2 && (isNew(c) || c.dataset.win); }), one = few.length <= big;
+          // 짧고 쉬운 것이 두 쪽(16개)이 안 되면 나누지 않고 첫 쪽부터 채운다. 번갈아 돌지도 않는다 (2026-12-30 사용자 결정, 12-31 에 8개에서 16개로)
+          var few = list.filter(function (c) { return hard(c) < 1.5 && (isNew(c) || c.dataset.win); }), one = few.length < big * 2;
           if (one) {
             few = few.concat(rest.filter(function (c) { return few.indexOf(c) < 0; }));
             sets = [few.slice(0, big), few.slice(big, big * 2), few.slice(big * 2, big * 3)];
