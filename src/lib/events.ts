@@ -575,9 +575,11 @@ export function topScore(it: EventItem): number {
     KNOWN_REWARD.test(it.reward) && !isLocalVoucher(it) && winnersOf(it) >= 20;
   return ok ? easyWinners(it) : 0;
 }
+/** 해외 프로그램 이용권. 응모는 쉬워도 쓸 사람이 적어 추천과 추천순 목록에서 맨 뒤로 보낸다 (2026-12-31 사용자 결정) */
+export const foreignKey = (it: EventItem) => Number(/라이선스|\d년 키/.test(it.reward) && !/[가-힣]/.test(it.org));
 /**
  * 「추천순」의 순서 — 작을수록 앞. BEST 도장 후보가 맨 앞에, 점수가 높은 것부터 온다(음수). 그다음은 백의 자리가 묶음이고, 묶음 안에서는 점수가 높을수록 앞이다.
- *   0 간단 D-5 이내 → 1 간단 D-10 이내 → 2 쉬움 D-5 이내 → 3 쉬움 D-10 이내 → 4 더 남은 간단·쉬움 → 5~10 버거운 순서(participation.mjs 의 burdenOf) → 12~18 정보가 빠졌거나 정해진 사람만 → 20 복잡하거나 AI·자동화를 금지한 것
+ *   0 간단 D-5 이내 → 1 간단 D-10 이내 → 2 쉬움 D-5 이내 → 3 쉬움 D-10 이내 → 4 더 남은 간단·쉬움 → 5~10 버거운 순서(participation.mjs 의 burdenOf) → 12~18 정보가 빠졌거나 정해진 사람만 → 20 복잡하거나 AI·자동화를 금지한 것 → 21 해외 프로그램 이용권
  * 쉬움이라도 인스타 팔로우나 새로 가입해야 하는 것은 burdenOf 를 따라 뒤로 간다. 폼·퀴즈를 다 한 사람에게 인스타가 먼저 뜨던 것을 고쳤다 (2026-12-29).
  * 간단 D-5 가 첫 화면(12~16개)을 못 채우는 날에는 다음 묶음이 저절로 이어서 채운다. 경품·방법이 빠진 것과 정해진 사람만 참여하는 것은 0~6 에 넣지 않는다.
  * 점수: 마감 D-2 이내 2 / 당첨 300명 이상 3 · 100명 이상 2 · 30명 이상 1 / 이름을 아는 경품 2 / 빠진 정보마다 -3
@@ -594,7 +596,8 @@ export function bestRank(it: EventItem): number {
   const easy = has('간단') ? 0 : has('쉬움') ? 2 : -1;
   const burden = burdenOf(it);
   const group =
-    has('복잡') || bansAutomation(it) ? 20
+    foreignKey(it) ? 21
+    : has('복잡') || bansAutomation(it) ? 20
     : missing || forSomeOnly(it) ? 12 + burden
     : burden > 0 ? 4 + burden
     : left > 10 ? 4 : easy + (left <= 5 ? 0 : 1);

@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
-import { ACTIVE_ITEMS, ALL_ITEMS, BUILD_DATE, WAVE, addDaysISO, addedDate, isClosed, type EventItem } from './events';
+import { ACTIVE_ITEMS, ALL_ITEMS, BUILD_DATE, WAVE, addDaysISO, addedDate, foreignKey, isClosed, type EventItem } from './events';
 import { burdenOf } from './participation.mjs';
-import { PICKS, allowed, easiest, foreignKey, weakPrize } from './picks';
+import { PICKS, allowed, easiest, weakPrize } from './picks';
 
 /**
  * 「오늘의 정리」의 아홉 개 — 하루에 한 세트. PC 와 폰, 누가 언제 열어도 같은 아홉 개가 나온다. 아침 글이 올라올 때 바뀐다 (events.ts 의 WAVE).
