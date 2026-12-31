@@ -4,8 +4,14 @@ import { guideShort, guidesInOrder } from '../lib/content';
 import { guidePic } from '../lib/guidePic';
 import { picSprite } from '../lib/prizePic';
 
-/** 폰: 가이드 세 편. 그리기 전에 순서를 섞어 열 때마다 다른 것이 보인다 (모양은 styles/phone/lists.css) */
-const guides = (await guidesInOrder()).filter((g) => !g.data.sample);
+/** 폰: 가이드 세 편. 첫 칸은 그날 올린 가이드(없으면 가장 새 글), 나머지 둘은 그리기 전에 섞어 열 때마다 다른 것이 보인다 (모양은 styles/phone/lists.css) */
+interface Props {
+  date: string;
+}
+const { date } = Astro.props;
+const all = (await guidesInOrder()).filter((g) => !g.data.sample);
+const first = all.find((g) => g.data.published === date) ?? [...all].sort((a, b) => b.data.published.localeCompare(a.data.published))[0];
+const guides = first ? [first, ...all.filter((g) => g !== first)] : [];
 ---
 
 {
@@ -17,7 +23,7 @@ const guides = (await guidesInOrder()).filter((g) => !g.data.sample);
       <script is:inline>
         (function () {
           var box = document.currentScript.parentElement;
-          var all = [].slice.call(box.querySelectorAll('a'));
+          var all = [].slice.call(box.querySelectorAll('a'), 1);
           while (all.length) box.append(all.splice(Math.floor(Math.random() * all.length), 1)[0]);
         })();
       </script>

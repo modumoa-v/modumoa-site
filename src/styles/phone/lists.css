@@ -22,7 +22,7 @@
   /* 글 끝의 가이드 세 편 (components/GuideThree.astro) — 섞은 뒤 앞의 셋만 보인다 */
   .guide-three { margin-top: 22px; }
   .guide-three > h2 { padding: 0 4px; color: var(--color-slate-900); font-size: 18px; font-weight: 800; line-height: 1.5; letter-spacing: -0.04em; }
-  .guide-three > .tk[href] { display: flex; align-items: center; gap: 14px; min-height: 78px; margin-top: 10px; padding: 9px calc(var(--stub) + 8px) 9px 14px; color: var(--color-slate-900); }
+  .guide-three > .tk[href] { display: flex; align-items: center; justify-content: flex-start; gap: 14px; min-height: 78px; margin-top: 10px; padding: 9px calc(var(--stub) + 8px) 9px 14px; color: var(--color-slate-900); }
   .guide-three > .tk[href]:nth-of-type(n + 4) { display: none; }
   .guide-three > .tk > span { font-size: 17px; font-weight: 700; line-height: 1.4; letter-spacing: -0.045em; text-wrap: balance; }
 
