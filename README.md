@@ -126,7 +126,7 @@ npm run logs:serve    # 조회 화면을 띄워 두고 10분마다 자동으로 
 | `dead_click` | 링크·단추가 아닌 글자·그림을 누를 때, 화면마다 3번까지 (자체 로그에만) | `label`, `section` |
 | `copy` | 글자를 복사할 때 (자체 로그에만, 내용은 남기지 않음) | `section`, `item_id` |
 | `search_empty` | 검색 결과가 0건일 때 (자체 로그에만) | `search_term` |
-| `perf` | 화면을 떠날 때 한 번 (자체 로그에만, GA4 로는 보내지 않음) | `ttfb`, `fcp`, `lcp`, `load`, `cls`(×1000) |
+| `perf` | 화면을 떠날 때 한 번 (자체 로그에만, GA4 로는 보내지 않음) | `ttfb`(나눈 것 `pre`·`dns`·`tcp`·`tls`·`wait`·`body`), `fcp`, `lcp`, `load`, `cls`(×1000) |
 | `pwa_install` · `js_error` | 홈 화면 추가, 스크립트 오류 | |
 
 개인정보를 덜 남기기 위해 다음을 지킵니다.

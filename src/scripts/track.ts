@@ -664,6 +664,7 @@ function displayInfo(): Params {
 /**
  * 실제 방문자 기준 속도 — 화면마다 한 번, 화면을 떠날 때 보낸다 (자체 로그 전용).
  * 숫자만 남긴다: ttfb·fcp·lcp·dcl·load 는 밀리초, cls 는 1000 을 곱한 정수.
+ * 첫 응답(ttfb)이 어디서 걸렸는지 나눈 것: pre 요청 전 대기 · dns 주소 찾기 · tcp 연결 · tls 암호 맞추기 · wait 요청 뒤 서버 답 · body 내용 받기. 0(이어 쓴 연결)은 남기지 않는다.
  */
 function watchPerf(): void {
   if (!ENDPOINT || !enabled || typeof PerformanceObserver !== 'function') return;
@@ -695,8 +696,15 @@ function watchPerf(): void {
     sent = true;
     const ms = (n: number | undefined): number | undefined => (typeof n === 'number' && n > 0 && n < 600000 ? Math.round(n) : undefined);
     const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+    const gap = (from: number | undefined, to: number | undefined): number | undefined => (from && to ? ms(to - from) : undefined);
     const params: Params = {
       ttfb: ms(nav?.responseStart),
+      pre: ms(nav?.domainLookupStart),
+      dns: gap(nav?.domainLookupStart, nav?.domainLookupEnd),
+      tcp: gap(nav?.connectStart, nav?.secureConnectionStart),
+      tls: gap(nav?.secureConnectionStart, nav?.connectEnd),
+      wait: gap(nav?.requestStart, nav?.responseStart),
+      body: gap(nav?.responseStart, nav?.responseEnd),
       fcp: ms(fcp),
       lcp: ms(lcp),
       dcl: ms(nav?.domContentLoadedEventEnd),
