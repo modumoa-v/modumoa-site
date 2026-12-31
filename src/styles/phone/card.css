@@ -39,9 +39,10 @@
   .ec-on { white-space: nowrap; }
 
   /* BEST 티켓의 바탕. 테두리는 안쪽에 그려 크기가 그대로다. 회사 모드는 색 없이 도장만 */
-  html:not([data-office]) #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden])):has(.ec-best) { background: #fff3d3; box-shadow: inset 0 0 0 1.5px #ffd66b, 0 1px 3px #23232012; }
-  /* BEST 도장 — 추천순 맨 위 한 장에만. 빈자리에 겹쳐 찍어 줄 높이와 글자 자리는 그대로다 */
-  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden])) .ec-best {
+  html:not([data-office]) #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) { background: #fff3d3; box-shadow: inset 0 0 0 1.5px #ffd66b, 0 1px 3px #23232012; }
+  /* BEST 도장 — 추천순에서 완료하지 않은 맨 위 한 장에 늘 (2027-01-01 사용자 결정). 빈자리에 겹쳐 찍어 줄 높이와 글자 자리는 그대로다 */
+  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-foot::before {
+    content: 'BEST';
     position: absolute;
     top: 7px;
     right: calc(var(--stub) + 11px);
@@ -81,6 +82,10 @@
   .event-card.is-done .event-title { text-decoration: none; }
   .event-card.is-done .ec-s { text-decoration: line-through; text-decoration-color: var(--color-slate-400); }
   .event-card.is-done .ec-foot { opacity: 1; }
+}
+/* 좁은 폰: 두 줄 이름의 끝 글자에 닿지 않게 도장을 조금 작게 */
+@media (width < 380px) {
+  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-foot::before { top: 4px; right: calc(var(--stub) + 9px); width: 48px; height: 22px; font-size: 12.5px; mask-size: 100% 100%; }
 }
 @media (width < 350px) {
   .event-card:not([hidden]) { --stub: 50px; grid-template-columns: 46px auto minmax(0, 1fr) var(--stub); column-gap: 6px; padding-left: 9px; }

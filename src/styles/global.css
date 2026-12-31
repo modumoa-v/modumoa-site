@@ -1151,9 +1151,9 @@ main nav[aria-label='현재 위치'] + * { margin-top: 0.5rem; }
 .article-did { cursor: pointer; }
 .article-did i { border-color: var(--done); box-shadow: inset 0 0 0 1.5px var(--paper, #fffefa), inset 0 0 0 2.5px var(--done); color: var(--done); }
 .article-rank:not([data-did]) > .article-did, .article-rank:not([data-end]) > .article-end:not(.article-did), .article-rank:is([data-did], [data-end]) > :is(.article-save, .article-only-phone:has(.mark-set)), .article-rank[data-did] > .article-end:not(.article-did) { display: none; }
-/* 도장 — 폰의 BEST 는 추천순 맨 위 티켓에만(styles/phone/card.css). PC 는 추천순 첫 쪽에서 아직 완료하지 않은 맨 위 세 줄에 늘 BEST(완료하면 다음 줄로 옮겨 간다),
+/* 도장 — 폰의 BEST 는 추천순에서 완료하지 않은 맨 위 티켓에 늘(styles/phone/card.css). PC 는 추천순 첫 쪽에서 아직 완료하지 않은 맨 위 세 줄에 늘 BEST(완료하면 다음 줄로 옮겨 간다),
    그 밖에 오늘 들어온 줄에는 같은 자리에 NEW. 겹쳐 찍어 줄 높이는 그대로고, 회사 모드에는 없다 */
-.ec-best, .ec-w { display: none; }
+.ec-w { display: none; }
 @media (width >= 1024px) {
   html:not([data-office]) #event-grid[data-ranked]:not([data-from]:not([data-from='0'])) > :nth-child(-n + 3 of .event-card:not([hidden], .is-done))::before,
   html:not([data-office]) .event-card .ec-new {
