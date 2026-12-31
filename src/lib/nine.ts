@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content';
 import { ACTIVE_ITEMS, ALL_ITEMS, BUILD_DATE, WAVE, addDaysISO, addedDate, isClosed, type EventItem } from './events';
 import { burdenOf } from './participation.mjs';
-import { PICKS, allowed, easiest, weakPrize } from './picks';
+import { PICKS, allowed, easiest, foreignKey, weakPrize } from './picks';
 
 /**
  * 「오늘의 정리」의 아홉 개 — 하루에 한 세트. PC 와 폰, 누가 언제 열어도 같은 아홉 개가 나온다. 아침 글이 올라올 때 바뀐다 (events.ts 의 WAVE).
@@ -74,7 +74,7 @@ function choose(day: string, set0: Nine['sets'] | null, shown: number[]): Record
     const set = (set0?.[kind] ?? []).map((id) => byId.get(id)).filter((it): it is EventItem => !!it && fits(it) && !tooHard(it));
     const seen = (it: EventItem) => Number(shown.includes(it.id));
     // 새로 왔어요는 새로 온 쉬운 것이 먼저고, 모자라면 며칠 된 쉬운 것이 새로 온 어려운 것보다 앞이다. 추천에 못 올리는 것과 버거운 것은 맨 뒤
-    const own = (it: EventItem) => (tooHard(it) ? 4 : !allowed(it) ? 3 : burdenOf(it) > 2 ? 2 : Number(kind === 'fresh' && !isFresh(it)));
+    const own = (it: EventItem) => (foreignKey(it) ? 5 : tooHard(it) ? 4 : !allowed(it) ? 3 : burdenOf(it) > 2 ? 2 : Number(kind === 'fresh' && !isFresh(it)));
     const order = lists[kind].filter((it) => fits(it) && !used.has(it.id)).sort((a, b) => own(a) - own(b) || burdenOf(a) - burdenOf(b) || seen(a) - seen(b) || weakPrize(a) - weakPrize(b) || (crowd.get(a.id) ?? 0) - (crowd.get(b.id) ?? 0));
     while (set.length < 3) {
       const left = order.filter((it) => !set.includes(it));

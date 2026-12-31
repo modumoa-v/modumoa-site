@@ -43,8 +43,10 @@ const place = (it: EventItem) => sns(it) * 2 + weakPrize(it);
 const good = (a: EventItem, b: EventItem) => place(a) - place(b) || tier(a) - tier(b) || simple(b) - simple(a) || free(b) - free(a) || score(b) - score(a) || Number(usable(b)) - Number(usable(a)) || SORTERS.best(a, b);
 /** 추천에 올리지 않는 것: 그 지역에서만 쓰는 상품권, 정해진 사람만 되는 것, 경품·방법을 모르는 것, AI·자동화를 금지한 것 */
 export const allowed = (it: EventItem) => !isClosed(it) && !isLocalVoucher(it) && !/전용/.test(it.reward) && !forSomeOnly(it) && !missingInfo(it) && !bansAutomation(it);
+/** 해외 프로그램 이용권. 응모는 쉬워도 쓸 사람이 적어 추천에서는 맨 뒤로 보낸다 (2026-12-31 사용자 결정) */
+export const foreignKey = (it: EventItem) => Number(/라이선스|\d년 키/.test(it.reward) && !/[가-힣]/.test(it.org));
 /** 버거운 정도가 낮은 것부터, 그 안에서는 추천과 같은 순서로. 추천에 못 올리는 것은 맨 뒤 */
-export const easiest = (list: EventItem[]): EventItem[] => [...list].sort((a, b) => Number(!allowed(a)) - Number(!allowed(b)) || burdenOf(a) - burdenOf(b) || good(a, b));
+export const easiest = (list: EventItem[]): EventItem[] => [...list].sort((a, b) => foreignKey(a) - foreignKey(b) || Number(!allowed(a)) - Number(!allowed(b)) || burdenOf(a) - burdenOf(b) || good(a, b));
 
 /** 갈래마다 담아 두는 수. 앞의 셋을 보이고, 나머지는 찜·완료한 것과 지난번에 보여 준 것 대신 올라온다 */
 const ROOM = { many: 9, today: 8, tomorrow: 6, fresh: 9 };
@@ -91,7 +93,7 @@ function choose(): Record<keyof typeof ROOM, EventItem[]> {
   };
   for (const list of Object.values(out)) list.sort((a, b) => place(a) - place(b) || (list === out.fresh ? stage(a) - stage(b) : 0) || tier(a) - tier(b) || simple(b) - simple(a) || free(b) - free(a) || shown(b) - shown(a));
   for (const [kind, date] of [['today', BUILD_DATE], ['tomorrow', tomorrow]] as const) {
-    const rest = ACTIVE_ITEMS.filter((it) => it.deadline === date && !isClosed(it) && !isLocalVoucher(it) && !forSomeOnly(it) && !used.has(it.id)).sort((a, b) => sns(a) - sns(b) || SORTERS.best(a, b));
+    const rest = ACTIVE_ITEMS.filter((it) => it.deadline === date && !isClosed(it) && !isLocalVoucher(it) && !forSomeOnly(it) && !used.has(it.id)).sort((a, b) => foreignKey(a) - foreignKey(b) || sns(a) - sns(b) || SORTERS.best(a, b));
     for (const it of rest.slice(0, ROOM[kind] - out[kind].length)) {
       used.add(it.id);
       out[kind].push(it);
