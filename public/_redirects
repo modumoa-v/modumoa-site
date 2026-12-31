@@ -29,6 +29,9 @@
 /events/tomorrow/ /?sort=deadline#filters 301
 /events / 301
 /events/ / 301
+# 만든 적 없는 주소인데 하루 스무 명쯤 바로 들어온다 (2027-01-01 사용자 결정: 홈으로)
+/deadline / 301
+/deadline/ / 301
 # 없앤 금액별 화면 — 계산기와 파킹통장 화면으로 넘긴다
 /calc/salary/3000 /calc/salary/ 301
 /calc/salary/3000/ /calc/salary/ 301
