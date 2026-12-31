@@ -1,0 +1,29 @@
+/* 연차 달력 (가이드 2027-holidays-annual-leave): 이어 쉬는 날은 옅은 띠, 연차 낼 날은 동그란 도장 */
+.leave-cal { --lv-band: #f6efe4; margin-top: 22px; font-variant-numeric: tabular-nums; }
+.lv-one { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 30px; }
+.lv-one + .lv-one { margin-top: 26px; }
+.lv-top { display: flex; flex-direction: column; gap: 6px; padding-top: 26px; color: var(--color-slate-900); white-space: nowrap; }
+.lv-name { font-size: 18px; font-weight: 700; line-height: 1.4; }
+.lv-sum { font-size: 27px; font-weight: 800; line-height: 1.35; letter-spacing: -0.05em; }
+.lv-sum em { margin-right: 8px; color: var(--color-emerald-500); font-style: normal; }
+.lv-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.lv-w { margin-bottom: 8px; color: var(--color-slate-500); font-size: 12px; line-height: 18px; }
+.lv-d { height: 58px; color: var(--color-slate-900); }
+.lv-n { display: grid; place-items: center; height: 38px; background: var(--lv-band); font-size: 19px; font-weight: 700; }
+.lv-d.is-l .lv-n { border-radius: 19px 0 0 19px; }
+.lv-d.is-r .lv-n { border-radius: 0 19px 19px 0; }
+.lv-d.is-l.is-r .lv-n { border-radius: 19px; }
+.lv-d small { display: block; font-size: 12px; font-weight: 500; line-height: 18px; letter-spacing: -0.05em; white-space: nowrap; }
+.lv-n b { position: relative; isolation: isolate; display: grid; place-items: center; width: 42px; height: 42px; margin-block: -2px; color: var(--paper); font-weight: 800; rotate: -6deg; }
+.lv-n b::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--color-emerald-500); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M97.6 50.0C97.7 58.0 95.7 67.2 91.7 74.1C87.8 81.0 80.9 87.3 73.9 91.4C66.9 95.4 58.0 98.4 50.0 98.4C42.0 98.4 33.1 95.4 26.2 91.3C19.2 87.3 12.3 80.9 8.3 74.0C4.4 67.2 2.5 58.0 2.5 50.0C2.5 42.0 4.2 32.8 8.2 25.9C12.1 18.9 19.1 12.4 26.0 8.5C33.0 4.6 42.0 2.4 50.0 2.3C58.0 2.2 67.3 4.2 74.2 8.2C81.0 12.1 87.5 19.1 91.4 26.1C95.3 33.1 97.5 42.0 97.6 50.0z'/%3E%3C/svg%3E") center / contain no-repeat; }
+@media (width < 640px) {
+  .leave-cal { --lv-band: var(--paper); }
+  .lv-one { display: block; }
+  .lv-one + .lv-one { margin-top: 30px; }
+  .lv-top { flex-direction: row; align-items: baseline; justify-content: space-between; margin-bottom: 14px; padding-top: 0; }
+  .lv-sum { font-size: 25px; }
+  .lv-w { font-size: 14px; }
+}
+@media (640px <= width < 1024px) { .lv-one { grid-template-columns: 210px minmax(0, 1fr); gap: 20px; } }
+@media (width < 360px) { .lv-sum { font-size: 23px; } .lv-d small { font-size: 11px; } }
+html[data-office] .leave-cal { --lv-band: var(--color-slate-100); }

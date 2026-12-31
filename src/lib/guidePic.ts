@@ -20,5 +20,6 @@ const PICS: Record<string, string> = {
   '2027-changes': 'calendar',
   'credit-debit-card-ratio': 'pay',
   'subsidy24-bokjiro': 'cash',
+  '2027-holidays-annual-leave': 'plane',
 };
 export const guidePic = (id: string): string => PICS[id] ?? 'book';
