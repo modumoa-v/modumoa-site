@@ -319,6 +319,7 @@ const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map((s) => String
  */
 const SAID_IN_LIMITS = [/만 ?\d+세/, /1인 ?(1회|\S*1권)|중복/, /선착순/, /비공개/, /교환 불가/, /[34]종|각각 참여/, /모두/];
 const realCaution = (s: string, limits: string): boolean => {
+  if (/참여 전 승인|승인 ?대기|폰 ?대기/.test(s)) return false; // 모으는 쪽의 메모. 참여자에게는 「승인을 받아야 한다」로 읽힌다
   if (/확률|선택 사항|변동될 수|참가자 책임|힌트는|게재됩니다|사칭|DM으로 개인정보/.test(s)) return false;
   if (/동의|개인정보 항목/.test(s) && /필수|거부|반드시/.test(s)) return false;
   if (/당첨자|수령자|발표|결과는|당첨 안내|개별/.test(s) && !/취소|제외|유지|부담|미제출|미회신/.test(s)) return false;
