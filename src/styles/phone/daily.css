@@ -56,9 +56,13 @@
   /* 가이드 셋: 이벤트와 같은 세 단에 그림과 제목만. 단 전체가 누르는 자리다 */
   .ds-guide { --g: clamp(50px, calc((var(--fill) - var(--head) - var(--foot)) / 3 - 30px - 4.6svh), 122px); grid-template-rows: var(--g) auto; justify-items: center; gap: clamp(3px, 1svh, 10px); text-align: center; }
   .ds-guide > .ds-spot { width: var(--g); height: var(--g); }
-  .ds-guide svg { overflow: visible; width: calc(var(--g) * 1.04); height: calc(var(--g) * 0.9); }
+  .ds-guide > .ds-spot svg { overflow: visible; width: calc(var(--g) * 1.04); height: calc(var(--g) * 0.9); }
   .ds-guide > b { max-width: 100%; overflow: hidden; font-size: clamp(16.5px, 4.7vw, 19px); font-weight: 800; line-height: 1.4; letter-spacing: -0.06em; text-overflow: ellipsis; white-space: nowrap; }
   .ds-guide:active > .ds-spot { scale: 0.96; }
+  /* 그날 올린 글의 NEW 도장. 그림을 가리지 않게 티켓 왼쪽 위 모서리에 겹쳐 찍는다 (기안 43-1 가) */
+  .ds-new { position: absolute; top: 15px; left: 13px; overflow: visible; width: 56px; height: 26px; fill: none; stroke: #1d5a91; rotate: -12deg; }
+  .ds-new > path { stroke: var(--tint); stroke-width: 2.2; }
+  .ds-new > text { fill: #1d5a91; stroke: none; font-size: 15px; font-weight: 900; letter-spacing: 0.2px; text-anchor: middle; }
 
   /* 도장: 자리마다 테두리·색·기울기가 정해져 있다 */
   .ds-boards { --red: #c8432b; --redp: #ffe1d6; --pur: #6e51a6; --purp: #e9e2ff; --gre: #177b64; --grep: #d5f4e7; --ora: #bd5a16; --orap: #fff0c6; }
