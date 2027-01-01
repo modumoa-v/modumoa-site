@@ -337,7 +337,7 @@ details[open] .faq-chevron {
 }
 
 html[data-mix-wait] #event-grid > .event-card { visibility: hidden; } /* PC 첫 쪽의 열 줄을 고르는 동안 (pages/index.astro 의 mixRows) */
-.ec-new { display: none; } /* 오늘 들어온 것 (lib/events.ts 의 isNewToday). PC 목록에서만 */
+.ec-new { display: none; } /* 오늘 들어온 것 (lib/events.ts 의 isNewToday). PC 목록과 폰 목록(styles/phone/card.css)에서만 */
 /* 「지난 방문 이후 새로 올라온 이벤트」 표시 */
 .event-card.is-new .new-badge {
   display: inline-flex;

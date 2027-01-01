@@ -41,7 +41,8 @@
   /* BEST 티켓의 바탕. 테두리는 안쪽에 그려 크기가 그대로다. 회사 모드는 색 없이 도장만 */
   html:not([data-office]) #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) { background: #fff3d3; box-shadow: inset 0 0 0 1.5px #ffd66b, 0 1px 3px #23232012; }
   /* BEST 도장 — 추천순에서 완료하지 않은 맨 위 한 장에 늘 (2027-01-01 사용자 결정). 빈자리에 겹쳐 찍어 줄 높이와 글자 자리는 그대로다 */
-  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-foot::before {
+  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-foot::before,
+  .event-card .ec-new {
     content: 'BEST';
     position: absolute;
     top: 7px;
@@ -65,6 +66,10 @@
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='26'%3E%3Cpath fill-rule='evenodd' d='M0 0h56v26H0zM5 3h3v1H5zM19 1h4v1h-4zM44 5h2v1h-2zM12 17h2v1h-2zM31 22h5v1h-5zM49 14h1v3h-1zM25 9h1v2h-1zM38 14h2v1h-2zM8 23h2v2H8zM52 1h2v1h-2z'/%3E%3C/svg%3E");
   }
 
+  /* NEW 도장 — 오늘 들어온 것에 BEST 와 같은 자리, 같은 모양. BEST 가 찍힌 티켓과 완료한 티켓에는 없다 */
+  .event-card .ec-new { color: #1d5a91; }
+  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-new, .event-card.is-done .ec-new, #event-grid[data-new-only] .ec-new { display: none; }
+
   /* 오른쪽 조각: 절취선과 위아래 반달 */
   .event-card .ec-foot { grid-area: foot; position: static; align-self: stretch; }
   .event-card .mark-set { position: absolute; inset: 3px 0 3px auto; flex-direction: column; gap: 0; width: var(--stub); }
@@ -85,10 +90,11 @@
 }
 /* 좁은 폰: 두 줄 이름의 끝 글자에 닿지 않게 도장을 조금 작게 */
 @media (width < 380px) {
-  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-foot::before { top: 4px; right: calc(var(--stub) + 9px); width: 48px; height: 22px; font-size: 12.5px; mask-size: 100% 100%; }
+  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-foot::before, .event-card .ec-new { top: 4px; right: calc(var(--stub) + 9px); width: 48px; height: 22px; font-size: 12.5px; mask-size: 100% 100%; }
 }
 @media (width < 350px) {
   .event-card:not([hidden]) { --stub: 50px; grid-template-columns: 46px auto minmax(0, 1fr) var(--stub); column-gap: 6px; padding-left: 9px; }
   .ec-pic { width: 46px; height: 46px; margin-right: 3px; }
   .ec-s { font-size: 17px; }
+  #event-grid[data-ranked] > :nth-child(1 of .event-card:not([hidden], .is-done)) .ec-foot::before, .event-card .ec-new { right: calc(var(--stub) + 7px); width: 40px; height: 20px; font-size: 11px; }
 }
