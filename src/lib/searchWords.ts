@@ -121,10 +121,16 @@ export const hayOf = (parts: string[]): Hay => ({
   hay: parts.join(' ').normalize('NFC').toLowerCase().replace(/\s+/g, ' ').trim(),
   tight: parts.map(flat).join('|'),
 });
+/** 「한줄」로 「한 줄」도 찾는다. 두 글자가 다 홀로 선 낱말일 때만 (「신한 전자」는 「한전」이, 「내 일상」은 「내일」이 아니다) */
+const apart = (w: string, text: string): boolean => {
+  const alone = (c?: string) => !/[\p{L}\p{N}]/u.test(c || '');
+  for (let at = text.indexOf(`${w[0]} ${w[1]}`); at >= 0; at = text.indexOf(`${w[0]} ${w[1]}`, at + 1)) if (alone(text[at - 1]) && alone(text[at + 3])) return true;
+  return false;
+};
 const inside = (w: string, h: Hay): boolean => {
   const text = w.length > 2 ? h.tight : h.hay;
   // 숫자로 시작하면 「5만원」이 「15만원」에 걸리지 않게 앞에 숫자가 없는 자리만
-  if (!/^\d/.test(w)) return text.includes(w);
+  if (!/^\d/.test(w)) return text.includes(w) || (w.length === 2 && apart(w, text));
   for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) if (!/\d/.test(text[at - 1] || '')) return true;
   return false;
 };
