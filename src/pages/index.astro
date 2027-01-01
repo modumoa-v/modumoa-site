@@ -683,7 +683,6 @@ const LEVEL_HELP: Record<string, string> = {
     </div>
 
     <div id="empty-state" hidden class="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
-      <p class="text-2xl sm:hidden" aria-hidden="true">🔍</p>
       <p id="empty-title" class="mt-2 text-base font-bold text-slate-800">조건에 맞는 이벤트가 없습니다</p>
       <p id="empty-hint" class="mt-1 text-sm text-slate-500">필터를 바꾸거나 검색어를 지워 보세요.</p>
       <button id="mean-query" type="button" hidden data-label="고친 말로 찾기" class="mr-1 mt-4 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-sm font-semibold text-emerald-700 hover:bg-emerald-50"></button>
@@ -1543,11 +1542,14 @@ const LEVEL_HELP: Record<string, string> = {
       if (emptyEl) emptyEl.hidden = matched.length !== 0 || loading || few || gone.length > 0 || (past && loaded && over === null);
       // 다 받지 못했으면 「없다」고 하지 않는다
       const partial = restFailed && !loaded;
-      if (emptyTitle) emptyTitle.textContent = partial ? '이벤트를 다 불러오지 못했습니다' : skipped ? '모두 완료했어요' : '조건에 맞는 이벤트가 없습니다';
-      if (emptyHint) emptyHint.textContent = partial ? '통신 상태를 확인하고 새로 고쳐 주세요.' : skipped ? '완료한 이벤트는 찜·완료에 있어요.' : '필터를 바꾸거나 검색어를 지워 보세요.';
+      // 폰에서 검색만 했으면 필터 이야기를 하지 않는다 (2027-01-01 사용자 결정)
+      const typedOnly = narrow.matches && terms.length > 0 && !picked.length && !partial && !skipped;
+      const typedText = query.trim();
+      if (emptyTitle) emptyTitle.textContent = typedOnly ? `「${typedText.length > 20 ? `${typedText.slice(0, 20)}…` : typedText}」 이벤트가 없습니다` : partial ? '이벤트를 다 불러오지 못했습니다' : skipped ? '모두 완료했어요' : '조건에 맞는 이벤트가 없습니다';
+      if (emptyHint) emptyHint.textContent = typedOnly ? '다른 말로 찾아 보세요.' : partial ? '통신 상태를 확인하고 새로 고쳐 주세요.' : skipped ? '완료한 이벤트는 찜·완료에 있어요.' : '필터를 바꾸거나 검색어를 지워 보세요.';
       if (emptyEl && resetBtn) {
-        (emptyEl.firstElementChild as HTMLElement).hidden = skipped > 0;
         resetBtn.hidden = skipped > 0 && !filtering; // 풀 조건이 없다
+        resetBtn.textContent = typedOnly ? '전체 보기' : '필터 초기화';
       }
       const names = picked.map((f) => chipEls.find((b) => b.dataset.facet === f && b.dataset.value === sel[f])?.dataset.label || sel[f] || '');
       const within = names.length === 1 ? `「${names[0]}」` : `조건 ${names.length}개`;

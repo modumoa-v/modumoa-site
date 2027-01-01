@@ -45,6 +45,12 @@
   #event-grid > * { min-width: 0; min-height: 0; scroll-margin-left: 14px; scroll-snap-align: start; scroll-snap-stop: always; }
   #event-grid[data-first], #event-grid[data-first] * { touch-action: pan-right pan-y pinch-zoom; }
   #home-list:has(> #empty-state:not([hidden])) > #event-grid { display: none; }
+  /* 찾은 것이 없을 때: 상자 없이 머리글과 아래 그림 사이의 한가운데 (높이는 my.css 의 .index-blank 와 같다) */
+  #empty-state:not([hidden]) { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 0 8px; height: calc(100dvh - 136px - var(--dock) - env(safe-area-inset-bottom)); margin: 12px 0 0; padding: 0 14px; border: 0; background: none; }
+  #empty-state > p { flex: 0 0 100%; overflow-wrap: anywhere; }
+  #empty-title { margin: 0; font-size: 18px; line-height: 1.4; letter-spacing: -0.03em; }
+  #empty-hint { margin-top: 4px; color: var(--color-slate-600); font-size: 15px; line-height: 1.55; letter-spacing: -0.03em; }
+  #empty-state > button { min-height: 44px; margin: 16px 0 0; padding: 0 18px; border-radius: 22px; font-size: 15px; }
   #deal-turn:not([hidden]) { display: flex; align-items: center; justify-content: center; gap: 6px; height: 36px; margin-top: -3px; touch-action: pan-y pinch-zoom; }
   #deal-turn > p { min-width: 104px; color: var(--color-slate-900); font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; text-align: center; white-space: nowrap; }
   #deal-turn > button { position: relative; display: grid; place-items: center; width: 48px; height: 36px; color: var(--color-slate-900); }
