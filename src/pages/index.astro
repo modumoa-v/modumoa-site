@@ -261,7 +261,7 @@ const LEVEL_HELP: Record<string, string> = {
                   list.split(',').every(function (x) {
                     x = x.split('.');
                     id -= x[0];
-                    if (id > from && parseInt(x[1], 36) >= today && gone.indexOf(id) < 0) n++;
+                    if (id > from && parseInt(x[1], 36) >= today && gone.indexOf(id) < 0 && endedIds.indexOf(String(id)) < 0) n++;
                     return id > from;
                   });
                   window.freshen(document.querySelector('#quick-chips [data-value="new"]'));
@@ -269,21 +269,24 @@ const LEVEL_HELP: Record<string, string> = {
               })();
             </script>
             <script is:inline define:vars={{ top: STATS.maxId, day: BUILD_DATE }}>
-              // PC·태블릿: 완료·찜해서 숨기는 것과 마감이 지난 것을 뺀 건수를 그리기 전에 넣는다 — 숫자가 떴다가 줄어들지 않게 (세는 법은 아래 apply() 와 같다)
+              // 완료·찜해서 숨기는 것(폰은 건수에 넣는다)과 마감이 지난 것을 뺀 건수를 그리기 전에 넣는다 — 숫자가 떴다가 줄어들지 않게 (세는 법은 아래 apply() 와 같다)
               (function () {
-                if (!matchMedia('(width >= 640px)').matches) return;
+                var phone = !matchMedia('(width >= 640px)').matches;
                 try {
                   var ids = function (k) { return JSON.parse(localStorage.getItem('modumoa:' + k + ':v1') || '[]').map(Number); };
-                  var gone = localStorage.getItem('modumoa:hideDone:v1') !== '0' ? ids('done') : [];
+                  var gone = !phone && localStorage.getItem('modumoa:hideDone:v1') !== '0' ? ids('done') : [];
                   if (localStorage.getItem('modumoa:hideSaved:v1') === '1' && matchMedia('(width >= 1024px)').matches) gone = gone.concat(ids('saved'));
+                  gone = gone.concat(endedIds.map(Number)); // 오늘 마감 시각이 이미 지난 것 (BaseLayout.astro)
+                  var mine = phone ? ids('done') : []; // 폰은 완료한 것을 넘기는 줄에서만 뺀다
                   var past = Math.round((Date.parse(new Date(Date.now() + 324e5).toISOString().slice(0, 10)) - Date.parse(day)) / 864e5), id = top;
-                  var n = { all: 0, today: 0, new: 0, recent: 0, 간단: 0, 무로그인: 0, high: 0 };
+                  var n = { all: 0, turn: 0, today: 0, new: 0, recent: 0, 간단: 0, 무로그인: 0, high: 0 };
                   window.dealList.split(',').forEach(function (x) {
                     x = x.split('.');
                     id -= x[0];
                     var left = parseInt(x[1], 36) - past, bit = Number(x[2] || 0);
                     if (left < 0 || gone.indexOf(id) >= 0) return;
                     n.all++;
+                    if (mine.indexOf(id) < 0) n.turn++;
                     if (!left) n.today++;
                     if (bit & 1) n['간단']++;
                     if (bit & 2) n.high++;
@@ -478,6 +481,7 @@ const LEVEL_HELP: Record<string, string> = {
         <span id="result-count" class="sm:sr-only whitespace-nowrap font-semibold text-slate-900"><span id="result-shown"><span class="sm:hidden"><span data-what>진행 중</span> <em>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}건</em></span></span><span id="result-total" hidden class="max-sm:hidden"> (전체 <span data-live-total>{ACTIVE_ITEMS.length.toLocaleString('ko-KR')}</span>개 중)</span></span>
         <button type="button" id="phone-clear" hidden class="sm:hidden" aria-label="조건 모두 지우기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5" /></svg></button>
       </p>
+      <script is:inline>if (window.dealCount) document.querySelector('#result-shown em').textContent = dealCount.all.toLocaleString('ko-KR') + '건';</script>
       <div class="flex shrink-0 items-center gap-2 max-sm:gap-1 sm:contents">
         <!-- 정렬 (이 브라우저에 기억). 선택지·기본값은 src/lib/ui.ts 의 LIST.sorts · LIST.defaultSort -->
         <label class="relative inline-flex items-center sm:order-1 max-sm:hidden lg:hidden">
@@ -674,7 +678,7 @@ const LEVEL_HELP: Record<string, string> = {
       <p></p>
       <button type="button" aria-label="다음" data-label="목록 다음"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></button>
       <script is:inline define:vars={{ all: ACTIVE_ITEMS.length }}>
-        document.currentScript.parentNode.children[1].textContent = '1–' + getComputedStyle(document.documentElement).getPropertyValue('--per').trim() + ' / ' + all.toLocaleString('ko-KR');
+        document.currentScript.parentNode.children[1].textContent = '1–' + getComputedStyle(document.documentElement).getPropertyValue('--per').trim() + ' / ' + (window.dealCount ? dealCount.turn : all).toLocaleString('ko-KR');
       </script>
     </div>
 
@@ -840,7 +844,7 @@ const LEVEL_HELP: Record<string, string> = {
 </style>
 
 <script>
-  import { askOf, fromKeys, hayOf, hits as hitsWord, meantOf, type Ask } from '../lib/searchWords';
+  import { askOf, flat, fromKeys, hayOf, hits as hitsWord, meantOf, type Ask } from '../lib/searchWords';
   import { syncAll, warmCards } from '../scripts/cards';
   import { CHANGE_EVENT, DONE_KEY, HIDE_DONE_KEY, HIDE_SAVED_KEY, FILTERS_OPEN_KEY, SAVED_KEY, SORT_KEY, addDays, kstToday, readFlag, readSet, readText, writeFlag, writeText } from '../scripts/store';
 
@@ -872,7 +876,9 @@ const LEVEL_HELP: Record<string, string> = {
   if (grid) {
     let cards = Array.from(grid.querySelectorAll<HTMLElement>('.event-card'));
     const total = Number(grid.dataset.total || cards.length);
-    const todayTotal = Number(grid.dataset.today || 0);
+    /** 마감 시각이 지난 것까지 빼고 미리 센 건수 (위의 스크립트) */
+    const early = (window as unknown as { dealCount?: { all: number; turn: number; today: number } }).dealCount;
+    const todayTotal = early?.today ?? Number(grid.dataset.today || 0);
     /** 조건을 거는 단추 전부 */
     const facetEls = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-facet]'));
     const chipEls = facetEls;
@@ -1189,8 +1195,8 @@ const LEVEL_HELP: Record<string, string> = {
 
     /** 카드가 그 칩의 조건에 맞는지. 날짜에 따라 달라지는 것(오늘 신규·오늘 마감)은 접속한 날짜로 판단한다 */
     let weekEnd = '';
-    function has(card: HTMLElement, f: string, v: string, today: string): boolean {
-      const i = info(card);
+    const has = (card: HTMLElement, f: string, v: string, today: string): boolean => fits(info(card), f, v, today);
+    function fits(i: Info, f: string, v: string, today: string): boolean {
       if (f === 'st') {
         if (v === 'new') return i.added === newDate;
         if (v === 'recent') return i.added >= recentFrom;
@@ -1324,7 +1330,9 @@ const LEVEL_HELP: Record<string, string> = {
       const loaded = cards.length >= total || !grid!.dataset.restUrl;
       const date = dateIn(words);
       const dateRest = date ? askOf(date.rest.join(' ')) : null;
-      const found = (i: Info) => (ask !== null && hitsWord(ask, i)) || (date !== null && i.deadline.endsWith(date.day) && (!dateRest || hitsWord(dateRest, i)));
+      // 「오늘 마감」처럼 단추 이름을 치면 그 단추를 누른 것과 같은 것을 찾는다 (이 이름들은 이벤트 글에 적혀 있지 않다)
+      const named = terms.length ? chipEls.find((b) => b.dataset.facet === 'st' && flat(b.dataset.label ?? '') === flat(words)) : undefined;
+      const found = (i: Info) => (named !== undefined && fits(i, 'st', named.dataset.value ?? '', today)) || (ask !== null && hitsWord(ask, i)) || (date !== null && i.deadline.endsWith(date.day) && (!dateRest || hitsWord(dateRest, i)));
       // 끝난 이벤트는 찾을 때만 받는다 (태블릿·PC)
       const past = terms.length > 0 && !narrow.matches;
       if (past && loaded) ensureOver();
@@ -1428,7 +1436,7 @@ const LEVEL_HELP: Record<string, string> = {
       if (canSort) {
         matched.sort(SORTERS[sortKey] || SORTERS.deadline);
         // 새로 온 것을 고르면 쉬운 것부터 (정렬은 그 안에서 그대로)
-        if (sortKey === 'best' && ['new', 'fresh', 'recent'].includes(sel.st || '')) {
+        if (sortKey === 'best' && ['new', 'fresh', 'recent'].includes(sel.st || named?.dataset.value || '')) {
           const easyFirst = (c: HTMLElement) => Number(!info(c).facets.has('lv:간단') && !info(c).facets.has('lv:쉬움'));
           matched.sort((a, b) => easyFirst(a) - easyFirst(b));
         }
@@ -1502,7 +1510,7 @@ const LEVEL_HELP: Record<string, string> = {
       // 나머지 카드를 아직 못 불러온 상태에서는 서버가 알려 준 전체 건수를 그대로 쓴다
       // 「오늘 마감」 하나만 켠 화면은 빌드한 날이 그대로면 서버가 센 수가 맞다 (다 불러오기 전에 적은 수가 잠깐 보이지 않게)
       const onlyToday = picked.length === 1 && sel.st === 'today' && !terms.length && !hiding() && today === newDate;
-      const knownTotal = loaded ? matched.length + skipped : onlyToday && !restFailed ? todayTotal : filtering ? matched.length + skipped : total;
+      const knownTotal = loaded ? matched.length + skipped : onlyToday && !restFailed ? todayTotal : filtering ? matched.length + skipped : early?.all ?? total;
       const loading = filtering && !loaded && !restFailed && !onlyToday;
       // 다 세기 전에도 조건이 하나면 서버가 그 단추에 세어 둔 수를 쓰고, 여럿이면 앞의 수를 그대로 둔다 (「…」가 스치지 않게)
       const one = loading && picked.length === 1 && !terms.length && !hiding() ? chipEls.filter((b) => b.dataset.facet === picked[0] && b.dataset.value === sel[picked[0]!]).map((b) => b.querySelector('[data-count]')?.textContent || b.dataset.n).find(Boolean) : '';
@@ -1569,7 +1577,7 @@ const LEVEL_HELP: Record<string, string> = {
         moreCount.textContent = remaining.toLocaleString('ko-KR');
       }
       slots = shownCards.length + (picksEl && picksEl.parentElement === grid && !picksEl.hidden ? 1 : 0);
-      hits = loading ? NaN : knownTotal - skipped;
+      hits = loading ? NaN : early && narrow.matches && !loaded && !filtering ? early.turn : knownTotal - skipped;
       if (narrow.matches) mind();
       if (pager && wide.matches && !loading) {
         const pages = Math.max(1, Math.ceil(knownTotal / pageSize));

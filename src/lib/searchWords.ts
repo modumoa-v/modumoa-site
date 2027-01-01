@@ -128,7 +128,8 @@ const apart = (w: string, text: string): boolean => {
   return false;
 };
 const inside = (w: string, h: Hay): boolean => {
-  const text = w.length > 2 ? h.tight : h.hay;
+  // 기호가 든 말(S&B)은 기호를 뺀 글에 없으므로 적은 그대로의 글에서 찾는다
+  const text = w.length > 2 && !/[^\p{L}\p{N}|]/u.test(w) ? h.tight : h.hay;
   // 숫자로 시작하면 「5만원」이 「15만원」에 걸리지 않게 앞에 숫자가 없는 자리만
   if (!/^\d/.test(w)) return text.includes(w) || (w.length === 2 && apart(w, text));
   for (let at = text.indexOf(w); at >= 0; at = text.indexOf(w, at + 1)) if (!/\d/.test(text[at - 1] || '')) return true;
