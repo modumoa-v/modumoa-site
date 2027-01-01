@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T14:45:00+09:00",
+  "updated_at": "2027-01-01T15:20:00+09:00",
   "items": [
     {
       "id": "kakao-safebox",
@@ -72,7 +72,7 @@
       "protected": true,
       "url": "https://www.standardchartered.co.kr/np/kr/pl/se/SavingDetail.jsp?id=6340",
       "affiliate_url": "",
-      "note": "2026.12.22 기준 — 매일 최종 잔액을 50%씩 스마트박스(기본 3.00%+우대, 최고 5.00%)와 기본박스(0.30%)로 나눠 계산. 조건을 모두 채운 경우의 통장 전체 실효금리는 2억 원 미만 연 2.40%, 2억 원 이상 연 2.65%. 조건이 없으면 실효 연 1.65%"
+      "note": "2027.01.01 기준 — 매일 최종 잔액을 50%씩 스마트박스(기본 3.00%+우대, 최고 5.00%)와 기본박스(0.30%)로 나눠 계산. 조건을 모두 채운 경우의 통장 전체 실효금리는 2억 원 미만 연 2.40%, 2억 원 이상 연 2.65%. 조건이 없으면 실효 연 1.65%"
     },
     {
       "id": "kyobosbi-life-parking",
@@ -140,7 +140,7 @@
       "protected": true,
       "url": "https://www.daolsb.com/deposit/goods.do?gds_cd=DC215",
       "affiliate_url": "",
-      "note": "2026.12.22 확인 — 100만 원 이하 연 5.00%, 5,000만 원까지 연 3.50%, 5,000만 원 초과분 연 2.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급"
+      "note": "2027.01.01 확인 — 100만 원 이하 연 5.00%, 5,000만 원까지 연 3.50%, 5,000만 원 초과분 연 2.50%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급"
     },
     {
       "id": "kb-savings-pangpang-mini",
@@ -213,9 +213,9 @@
       ],
       "interest_cycle": "monthly",
       "protected": true,
-      "url": "https://www.welcomebank.co.kr/ib20/mnu/IBNFPMDSP001?ib20_wc=IBNFPMDSP001_00:IBNFPMCMN001_00&prdCd=1110211002&sysDsCd=01",
+      "url": "https://pay.naver.com/savings/detail/712fcec8b15a92d0febe738eefafcaec",
       "affiliate_url": "",
-      "note": "2026.12.28 확인 — 조건을 모두 채우면 3억 원까지 연 3.50%, 3억 원 초과분은 마케팅 동의 우대만 더해 연 1.00%(세전). 조건이 없으면 연 0.80%. 매월 셋째 주 토요일 직전 영업일 결산 후 다음 날 지급"
+      "note": "2027.01.01 확인 — 조건을 모두 채우면 3억 원까지 연 3.50%, 3억 원 초과분은 마케팅 동의 우대만 더해 연 1.00%(세전). 조건이 없으면 연 0.80%. 매월 셋째 주 토요일 직전 영업일 결산 후 다음 날 지급"
     },
     {
       "id": "hb-haru-plus",
@@ -249,6 +249,116 @@
       "url": "https://www.hbsb.co.kr/deposit/haru-plus",
       "affiliate_url": "",
       "note": "2027.01.01 확인(금리는 2026.11.28 기준 고시) — 100만 원 이하 연 5.00%, 1,000만 원까지 연 4.00%, 1,000만 원 초과분 연 3.00%(세전). 이자는 3·6·9·12월 셋째 주 토요일 결산 후 다음 날 지급"
+    },
+    {
+      "id": "acuon-free",
+      "bank": "애큐온저축은행",
+      "product": "고수익자유예금",
+      "sector": "savings",
+      "base_rate": 3.5,
+      "max_rate": 3.5,
+      "tiers": [
+        {
+          "up_to": null,
+          "rate": 3.5
+        }
+      ],
+      "conditions": [
+        "우대 조건 없음 (금액 구간 제한 없음)"
+      ],
+      "interest_cycle": "quarterly",
+      "protected": true,
+      "url": "https://pay.naver.com/savings/detail/0bef572c9436cfa19ca17c4c81b60960",
+      "affiliate_url": "",
+      "note": "2027.01.01 확인(금리 2026.12.29 기준) — 금액 구간 없이 연 3.50%(세전). 이자는 3·6·9·12월 셋째 주 금요일 결산 후 다음 날 지급, 1인 1계좌"
+    },
+    {
+      "id": "woori-savings-first",
+      "bank": "우리금융저축은행",
+      "product": "첫번째 저축예금",
+      "sector": "savings",
+      "base_rate": 3.5,
+      "max_rate": 3.5,
+      "tiers": [
+        {
+          "up_to": 200000000,
+          "rate": 3.5
+        },
+        {
+          "up_to": null,
+          "rate": 1.1
+        }
+      ],
+      "conditions": [
+        "우대 조건 없음 (금액 구간별 기본금리)"
+      ],
+      "interest_cycle": "quarterly",
+      "protected": true,
+      "url": "https://m.woorisavingsbank.com/deposite-interest/view.do",
+      "affiliate_url": "",
+      "note": "2027.01.01 확인 — 2억 원 이하 연 3.50%, 2억 원 초과분 연 1.10%(세전). 이자는 3·6·9·12월 셋째 주 토요일 결산 후 다음 날 지급, 1인 1계좌"
+    },
+    {
+      "id": "jt-chinae-plus",
+      "bank": "JT친애저축은행",
+      "product": "비대면 플러스입출금통장",
+      "sector": "savings",
+      "base_rate": 3.5,
+      "max_rate": 3.5,
+      "tiers": [
+        {
+          "up_to": 50000000,
+          "rate": 3.5
+        },
+        {
+          "up_to": 100000000,
+          "rate": 3.2
+        },
+        {
+          "up_to": null,
+          "rate": 0.1
+        }
+      ],
+      "conditions": [
+        "우대 조건 없음 (금액 구간별 기본금리)",
+        "스마트폰 앱에서만 가입"
+      ],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://pay.naver.com/savings/detail/6412a5fea9bb8a14ee2397c49bb26883",
+      "affiliate_url": "",
+      "note": "2027.01.01 확인 — 5,000만 원 이하 연 3.50%, 5,000만 원 초과~1억 원 연 3.20%, 1억 원 초과분 연 0.10%(세전). 매월 셋째 주 토요일 결산 후 다음 날 지급"
+    },
+    {
+      "id": "daol-fi-mini",
+      "bank": "다올저축은행",
+      "product": "Fi 파킹통장mini",
+      "sector": "savings",
+      "base_rate": 5.0,
+      "max_rate": 7.0,
+      "tiers": [
+        {
+          "up_to": 300000,
+          "rate": 7.0
+        },
+        {
+          "up_to": 500000,
+          "rate": 3.5
+        },
+        {
+          "up_to": null,
+          "rate": 2.5
+        }
+      ],
+      "conditions": [
+        "토스·카카오페이·네이버페이·페이코 중 1곳 이상 계좌 등록 +2.0%p",
+        "1인 1계좌"
+      ],
+      "interest_cycle": "monthly",
+      "protected": true,
+      "url": "https://pay.naver.com/savings/detail/9b2f7afcad27ac348fbcb160f0e8f3cf",
+      "affiliate_url": "",
+      "note": "2027.01.01 확인 — 간편결제 등록 시 30만 원 이하 연 7.00%, 50만 원까지 연 3.50%, 50만 원 초과분 연 2.50%(세전). 등록하지 않으면 연 5.00%·1.50%·0.50%. 매월 셋째 주 토요일 결산 후 다음 날 지급"
     }
   ]
 }
