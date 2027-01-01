@@ -1911,7 +1911,8 @@ const LEVEL_HELP: Record<string, string> = {
     let shift = 0;
     /** 빠진 줄의 높이만 적어 두고 돌아왔을 때 그만큼 옮긴다 (폰은 떠나는 순간의 스크롤 위치를 읽을 수도 바꿀 수도 없다) */
     function tidy() {
-      const all = [...grid!.querySelectorAll<HTMLElement>('.event-card')].filter((c) => c.offsetHeight);
+      // 검색에 나온 「마감」 줄(overRow)은 INFO 에 없다
+      const all = [...grid!.querySelectorAll<HTMLElement>('.event-card')].filter((c) => INFO.has(c) && c.offsetHeight);
       const at = (el: HTMLElement) => el.getBoundingClientRect().top - grid!.getBoundingClientRect().top;
       const from = opened ? all.findIndex((c) => c.dataset.id === opened) : all.findIndex((c) => c.getBoundingClientRect().bottom > 60);
       const was = all[from] ? at(all[from]) : 0;
