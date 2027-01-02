@@ -208,7 +208,7 @@ const FIELD = 'w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 te
         // 줄은 지우지 않고 표만 감춘다 — PC 에서 아래 내용이 튀어 오르지 않게
         byId('b-total').textContent = '—';
         byId('b-now').textContent = '';
-        byId('b-until').textContent = '아이 개월 수를 0~120 사이로 입력해 주세요.';
+        byId('b-until').textContent = '아이 개월 수를 0~120 사이의 정수로 입력해 주세요.';
         byId('b-split').setAttribute('data-off', '');
         fitResult(byId('b-box'), 'b-total');
         return;

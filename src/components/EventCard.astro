@@ -153,11 +153,11 @@ const phoneTag = (t: string) =>
   <div class="ec-foot mt-auto flex items-center justify-between pt-3 max-sm:gap-2 max-sm:whitespace-nowrap max-sm:pt-1.5">
     <span class="ec-more text-xs font-medium text-slate-400 transition group-hover:text-emerald-600 max-sm:font-semibold max-sm:text-slate-600">{answer ? '정답·참여 방법 →' : '상세 보기 →'}</span>
     <span class="mark-set">
-      <button type="button" class="mark-btn save-toggle" data-save-for={item.id} data-short aria-pressed="false">
+      <button type="button" class="mark-btn save-toggle" data-save-for={item.id} data-short aria-pressed="false" aria-label={`찜: ${shownTitle}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bookmark" /></svg>
         <span data-label>찜</span>
       </button>
-      <button type="button" class="mark-btn done-toggle" data-done-toggle aria-pressed="false">
+      <button type="button" class="mark-btn done-toggle" data-done-toggle aria-pressed="false" aria-label={`완료: ${shownTitle}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-check" /></svg>
         <span>완료</span>
       </button>
