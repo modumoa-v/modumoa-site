@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { groupApptech, todayOnly } from '../lib/apptech';
+import { groupApptech, isGuess, todayOnly } from '../lib/apptech';
 import { dailyPosts, latestApptech } from '../lib/content';
-import { ACTIVE_ITEMS, BUILD_DATE, LEVELS, SORTERS, STATS, addDaysISO, categoryCounts, extraNeeds, formatDateLong, formatUpdatedAt, isOpenEnded, parseHint, type EventItem } from '../lib/events';
+import { ACTIVE_ITEMS, BUILD_DATE, LEVELS, SORTERS, STATS, addDaysISO, categoryCounts, closeTime, extraNeeds, formatDateLong, formatUpdatedAt, isOpenEnded, parseHint, rulesOf, type EventItem } from '../lib/events';
 import { missingInfo } from '../lib/participation.mjs';
 import { homePicks } from '../lib/picks';
 import { SITE } from '../lib/site';
@@ -21,9 +21,10 @@ export const GET: APIRoute = async ({ site }) => {
     return `- [${oneLine(it.title)}](${url(`/deal/${it.id}/`)}): ${[
       it.org && `주최 ${oneLine(it.org)}`,
       it.reward && `경품 ${oneLine(it.reward)}`,
-      isOpenEnded(it.deadline) ? '마감 소진 시까지(선착순)' : `마감 ${it.deadline}`,
+      isOpenEnded(it.deadline) ? '마감 소진 시까지(선착순)' : `마감 ${[it.deadline, closeTime(it)].filter(Boolean).join(' ')}`,
       it.announce && `발표 ${it.announce}`,
       how && `참여 ${oneLine(how)}`,
+      rulesOf(it).length > 0 && `제한 ${oneLine(rulesOf(it).join(', '))}`,
       it.tags.includes('무로그인') && !how.includes('로그인') && '로그인 없이 참여',
       level && `난이도 ${level}`,
     ].filter(Boolean).join(' / ')}`;
@@ -36,7 +37,7 @@ export const GET: APIRoute = async ({ site }) => {
   const quiz = latestApptech(await dailyPosts());
   const { apps, rest } = groupApptech(quiz?.slots ?? []);
   const answers = [...apps.flatMap((a) => todayOnly(a.slots).map((q) => ({ q, label: a.label }))), ...rest.map((q) => ({ q, label: '' }))];
-  const quizLines = quiz && answers.length ? [`## 앱테크 퀴즈 정답 (${quiz.date})`, '', `새 정답은 하루에 여러 번 올라옵니다. 최신 정답: ${url('/quiz/')}`, '', ...answers.map(({ q, label }) => `- ${label && !q.name.includes(label.split(' ')[0]) ? `${label} ` : ''}${oneLine(q.name)}: ${oneLine(q.answer)}`), ''] : [];
+  const quizLines = quiz && answers.length ? [`## 앱테크 퀴즈 정답 (${quiz.date})`, '', `새 정답은 하루에 여러 번 올라옵니다. 최신 정답: ${url('/quiz/')}`, '', ...answers.map(({ q, label }) => `- ${label && !q.name.includes(label.split(' ')[0]) ? `${label} ` : ''}${oneLine(q.name)}: ${oneLine(q.answer)}${isGuess(q) ? ' (예상, 확인된 정답 아님)' : ''}`), ''] : [];
   const body = [
     `# ${SITE.name} — 진행 중인 이벤트 전체 목록`,
     '',

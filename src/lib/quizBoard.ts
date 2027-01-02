@@ -4,7 +4,7 @@
  * 모양은 styles/pc/quiz-ticket.css. 태블릿과 회사 모드는 앱별 묶음(QuizCard.astro)을 그대로 쓴다.
  */
 import { APPTECH_APPS, REST, type QuizSlot } from './apptech';
-import { DAILY, REST_NAME, partsOf, phoneGroups, type PhoneGroup, type PhoneQuiz } from './quizPhone';
+import { DAILY, REST_NAME, partsOf, phoneGroups, tagOf, type PhoneGroup, type PhoneQuiz } from './quizPhone';
 
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 /** 글자 폭의 어림: 한글 1, 숫자·영문 0.6, 띄어쓰기 0.3. 큰 정답의 글자 크기를 칸에 맞출 때 쓴다 */
@@ -20,7 +20,7 @@ const nameOf = (r: PhoneQuiz) => {
   const word = r.app === 'kb' ? '' : (APPTECH_APPS.find((a) => a.key === r.app)?.label.split(' ')[0] ?? '');
   return (word && r.name.startsWith(`${word} `) ? r.name.slice(word.length + 1) : r.name).replace(' — ', ' ').replace(/(오전|오후) (?=\d)/, '$1\u00a0');
 };
-const line = (r: PhoneQuiz) => `<li><span>${esc(nameOf(r))}${r.since ? ` <i>${esc(r.since)}</i>` : ''}</span>${answers(r)}</li>`;
+const line = (r: PhoneQuiz) => `<li><span>${esc(nameOf(r))}${tagOf(r) ? ` <i>${esc(tagOf(r))}</i>` : ''}</span>${answers(r)}</li>`;
 
 /** 날마다 나오는 퀴즈는 정해진 차례의 자리에 놓고, 아직 안 올라온 것은 이름만 적어 둔다 — 정답이 늘어도 다른 줄이 움직이지 않는다 */
 function fixedRows(g: PhoneGroup, today: boolean): string[] {
@@ -48,7 +48,7 @@ const side = (key: string, label: string, n = 0) => {
 const PICK_FROM = 6;
 /** 캐시워크에서 고른 문제. local: 화면에 이미 있는 그림인지 (아니면 모아 둔 파일에서 부른다) */
 export const heroHtml = (r: PhoneQuiz, local: (pic: string) => boolean): string =>
-  `<div class="qb-hero"><div><p><b>${esc(r.title)}</b>${r.since ? `<i>${esc(r.since)}</i>` : ''}</p>${answers(r)}</div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="${local(r.pic) ? '' : '/quiz-pics.svg'}#g-${r.pic}"/></svg></div>`;
+  `<div class="qb-hero"><div><p><b>${esc(r.title)}</b>${tagOf(r) ? `<i>${esc(tagOf(r))}</i>` : ''}</p>${answers(r)}</div><svg viewBox="0 0 64 64" aria-hidden="true"><use href="${local(r.pic) ? '' : '/quiz-pics.svg'}#g-${r.pic}"/></svg></div>`;
 
 /** pick: 고른 문제의 이름 (다시 그려도 보던 것을 그대로 둔다). today: 자료의 날짜가 오늘인지 — 지난 날짜면 「아직 없어요」를 적지 않는다 */
 export function boardHtml(items: QuizSlot[], date: string, today: boolean, local: (pic: string) => boolean, pick = ''): string {

@@ -5,7 +5,7 @@ import Faq from '../../components/Faq.astro';
 import NextPicks from '../../components/NextPicks.astro';
 import { BUILD_DATE, UPDATED_AT, daysBetween, formatMonthDay } from '../../lib/events';
 import { apptechDays, dailyPosts } from '../../lib/content';
-import { APPTECH_APPS, fullRow, groupRows, quizName } from '../../lib/apptech';
+import { APPTECH_APPS, answerText, fullRow, groupRows, quizName } from '../../lib/apptech';
 import '../../styles/pc/quiz.css';
 import '../../styles/pc/quiz-app.css';
 import '../../styles/phone/quiz.css';
@@ -45,7 +45,7 @@ const fullDate = `${BUILD_DATE.slice(0, 4)}년 ${formatMonthDay(BUILD_DATE)}`;
 // 날짜는 정답이 마지막으로 올라온 날. 오늘 정답이 없는데 오늘 날짜를 적으면 들어온 사람이 헛걸음한다
 const title = `${quizName(app, days[0]?.slots ?? [])} 정답 ${formatMonthDay(days[0]?.date ?? BUILD_DATE)}`;
 const kinds = [...new Set(days.flatMap((d) => d.slots).map((q) => q.name.split(' — ')[0].replace(/\s*\(?(오전|오후)\)?$/, '').trim()))].slice(0, 3);
-const description = `${fullDate} ${name} 정답${today ? ` ${today.slots.length}개를 확인했습니다` : '은 아직 올라오지 않았습니다'}. ${kinds.join(', ')} 정답을 날짜별로 볼 수 있습니다.`;
+const description = `${fullDate} ${name} 정답${today ? ` ${today.slots.length}개를 정리했습니다` : '은 아직 올라오지 않았습니다'}. ${kinds.join(', ')} 정답을 날짜별로 볼 수 있습니다.`;
 // 정답이 일주일 넘게 없으면 빈 화면이 검색에 걸리지 않게 한다
 const stale = !days[0] || daysBetween(days[0].date, BUILD_DATE) > 7;
 
@@ -61,7 +61,7 @@ const FAQ = [
 const faqLd = [
   ...(today?.slots ?? []).map((q) => ({
     q: `${fullDate} ${q.name} 정답은 무엇인가요?`,
-    a: `${q.question ? `문제: ${q.question} ` : ''}정답은 "${q.answer}"입니다. 회차에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.`,
+    a: `${q.question ? `문제: ${q.question} ` : ''}${answerText(q)} 회차에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.`,
   })),
   ...FAQ,
 ];

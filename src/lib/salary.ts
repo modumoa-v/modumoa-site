@@ -2,12 +2,12 @@
  * 연봉 실수령액 계산 — 빌드(정적 페이지)와 브라우저 스크립트가 같은 함수를 쓴다.
  *
  * 숫자는 모두 데이터 파일에서 읽는다. 요율·상한이 바뀌면 코드가 아니라 데이터를 고친다.
- *  - src/data/payroll-2026.json          4대보험 요율·상하한 (출처·확인일 포함)
+ *  - src/data/payroll-2027.json          4대보험 요율·상하한 (출처·확인일 포함)
  *  - src/data/income-tax-table-2026.json 소득세법 시행령 [별표 2] 근로소득 간이세액표 전체
  *
  * 금액은 원 단위. 보험료·세액의 10원 미만은 버린다.
  */
-import PAYROLL from '../data/payroll-2026.json' with { type: 'json' };
+import PAYROLL from '../data/payroll-2027.json' with { type: 'json' };
 import TAX from '../data/income-tax-table-2026.json' with { type: 'json' };
 
 export const SALARY_YEAR: number = PAYROLL.year;
@@ -22,7 +22,7 @@ const TABLE_TOP = 10_000_000;
 
 /** 요율(%)을 곱하고 10원 미만을 버린다. 소수 오차가 끼지 않게 정수로 계산한다 */
 function pctFloor10(base: number, ratePct: number): number {
-  const r = Math.round(ratePct * 1000); // 4.75% → 4750
+  const r = Math.round(ratePct * 1000); // 3.595% → 3595
   return Math.floor((Math.round(base) * r) / 1_000_000) * 10;
 }
 

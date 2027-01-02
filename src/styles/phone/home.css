@@ -11,6 +11,10 @@
   /* 조건을 고르면 건수가 주홍. 무엇을 골랐는지는 낭독기에만 읽어 준다 */
   #result-bar:has(#phone-clear:not([hidden])) em { color: var(--brand); font-weight: 700; }
   #result-count [data-what] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* 검색했을 때만 찾은 말을 건수 앞에 적는다. 길면 말을 줄이고 건수는 남긴다 */
+  #result-count:has([data-word]), #result-count:has([data-word]) > #result-shown { display: flex; gap: 5px; min-width: 0; }
+  #result-count [data-what][data-word] { position: static; flex: 0 1 auto; width: auto; min-width: 0; height: auto; clip-path: none; color: var(--color-slate-900); text-overflow: ellipsis; white-space: nowrap; }
+  #result-count:has([data-word]) em { flex: none; }
   #phone-clear { display: none; }
   #sort-flip { display: flex; align-items: center; gap: 2px; height: 44px; padding: 0 6px; color: var(--color-slate-700); font-size: 15px; font-weight: 600; }
   #sort-flip > svg { width: 16px; height: 16px; color: var(--color-slate-500); }

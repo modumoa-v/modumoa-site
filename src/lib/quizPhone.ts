@@ -3,7 +3,7 @@
  * 빌드할 때(components/QuizPhone.astro)와 브라우저에서 새 정답을 합치거나 찾을 때(scripts/quiz-phone.ts) 같이 쓰므로 이벤트 자료나 astro 모듈을 불러오지 않는다.
  * 모양은 styles/phone/quiz-phone.css
  */
-import { REST, dayOfOld, fullRow, groupApptech, groupRows, monthDay, noteOf, todayOnly, type QuizSlot } from './apptech';
+import { REST, dayOfOld, fullRow, groupApptech, groupRows, isGuess, monthDay, noteOf, todayOnly, type QuizSlot } from './apptech';
 import { PM_ART } from './quizArt';
 import { quizPic } from './quizPic';
 
@@ -17,6 +17,8 @@ export interface PhoneQuiz {
   question: string;
   /** 며칠 전부터 있던 문제면 그 날짜 */
   since: string;
+  /** 확인된 정답이 아니라 예상한 답 */
+  guess?: boolean;
   /** 찾은 결과에 적는 앱과 날짜 */
   where?: string;
   pic: string;
@@ -56,6 +58,7 @@ export function phoneGroups(items: QuizSlot[], date: string): PhoneGroup[] {
       answer: r.answer,
       question: r.question,
       since: sinceOf(slots[i], date),
+      guess: isGuess(slots[i]) || undefined,
       pic: quizPic(r.title, r.answer, i),
     }));
   return [
@@ -67,6 +70,8 @@ export function phoneGroups(items: QuizSlot[], date: string): PhoneGroup[] {
   ];
 }
 
+/** 이름 옆에 적는 말: 며칠 전 문제인지와 「예상」 */
+export const tagOf = (r: PhoneQuiz): string => [r.where ?? r.since, r.guess && '예상'].filter(Boolean).join(' · ');
 const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 export const COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8.5" y="8.5" width="12" height="12" rx="2.5"/><path d="M15.5 5.5V5a2 2 0 0 0-2-2h-8A2.5 2.5 0 0 0 3 5.5v8a2 2 0 0 0 2 2h.5"/></svg>';
 /** 정답은 모두 같은 크기로 적고, 아주 긴 것만 줄인다 */
@@ -87,7 +92,7 @@ export const PER = 3;
 /** 티켓 한 장. local: 화면에 이미 들어 있는 그림인지 (아니면 폰에서만 모아 둔 파일을 부른다 — scripts/quiz-phone.ts 의 far) */
 export function ticketHtml(r: PhoneQuiz, local: (pic: string) => boolean): string {
   const parts = partsOf(r);
-  const day = r.where ?? r.since;
+  const day = tagOf(r);
   const pic = `<svg viewBox="0 0 64 64" aria-hidden="true"><use ${local(r.pic) ? 'href="' : 'data-far="/quiz-pics.svg'}#g-${r.pic}"/></svg>`;
   return (
     `<div class="qp-t" data-app="${r.app}">` +

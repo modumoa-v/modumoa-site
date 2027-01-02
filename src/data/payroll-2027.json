@@ -1,0 +1,80 @@
+{
+  "_comment": "연봉 실수령액 계산기(/calc/salary/)가 쓰는 2027년 4대보험 요율. 값을 바꿀 때는 sources 의 출처·확인일도 함께 고친다. 금액은 원, 요율은 %.",
+  "year": 2027,
+  "checked": "2027-01-02",
+  "pension": {
+    "rate": 10,
+    "employee_rate": 5,
+    "min_base": 410000,
+    "max_base": 6590000,
+    "base_period": "2026.7.1.~2027.6.30.",
+    "prev_min_base": 400000,
+    "prev_max_base": 6370000,
+    "prev_base_period": "2025.7.1.~2026.6.30."
+  },
+  "health": {
+    "rate": 7.19,
+    "employee_rate": 3.595,
+    "premium_cap_total": 9431580,
+    "premium_floor_total": 20160
+  },
+  "care": {
+    "rate_of_income": 0.9994,
+    "ratio_to_health": 13.9
+  },
+  "employment": {
+    "employee_rate": 1
+  },
+  "meal_nontax": 200000,
+  "local_tax_ratio": 10,
+  "sources": [
+    {
+      "item": "국민연금 보험료율 10%(근로자 5%)",
+      "name": "국민연금공단 「2027년 국민연금 보험료율」(2026. 12. 23.)",
+      "url": "https://www.npsonair.kr/advantages/4062",
+      "checked": "2027-01-02"
+    },
+    {
+      "item": "국민연금 기준소득월액 하한 41만 원·상한 659만 원(2026.7.1.~2027.6.30.)",
+      "name": "4대사회보험 정보연계센터 「4대사회보험료 모의계산」 국민연금 기준(2026.7.1. 기준)",
+      "url": "https://www.4insure.or.kr/pbiz/ntcn/inscSmlCalcView.do",
+      "checked": "2026-12-21"
+    },
+    {
+      "item": "건강보험료율 7.19%(근로자 3.595%)",
+      "name": "정책브리핑 「2027년 건강보험료율 동결」(2026. 9. 11.)",
+      "url": "https://www.korea.kr/news/policyNewsView.do?newsId=148971715",
+      "checked": "2026-12-28"
+    },
+    {
+      "item": "장기요양보험료율 0.9994%(건강보험료의 13.90%)",
+      "name": "보건복지부 「내년도 장기요양보험료율 0.9994% 확정」(2026. 12. 22.)",
+      "url": "https://www.mohw.go.kr/board.es?mid=a10503000000&bid=0027&act=view&list_no=1493144",
+      "checked": "2027-01-02"
+    },
+    {
+      "item": "고용보험 실업급여 보험료율 2.0%(근로자 1.0%)",
+      "name": "고용노동부 「고용보험법 시행령 등 국무회의 의결」(2026. 12. 29., 시행 2027. 1. 1.)",
+      "url": "https://www.moel.go.kr/news/enews/report/enewsView.do?news_seq=20490",
+      "checked": "2027-01-02"
+    },
+    {
+      "item": "건강보험 보수월액보험료 상한 월 9,431,580원·하한 월 20,160원(근로자는 절반 부담), 2027년 1월분부터 적용",
+      "name": "월별 건강보험료액의 상한과 하한에 관한 고시 (보건복지부고시 제2026-280호, 시행 2027. 1. 1.)",
+      "url": "https://www.law.go.kr/행정규칙/월별 건강보험료액의 상한과 하한에 관한 고시",
+      "checked": "2027-01-02"
+    },
+    {
+      "item": "식대 비과세 월 20만 원",
+      "name": "소득세법 제12조 제3호 러목 (시행 2026. 7. 1., 국가법령정보센터)",
+      "url": "https://www.law.go.kr/LSW/lsLinkCommonInfo.do?lsJoLnkSeq=1019111039&chrClsCd=010202",
+      "checked": "2026-12-21"
+    },
+    {
+      "item": "소득세(근로소득 간이세액표 100%), 8~20세 자녀 세액공제",
+      "name": "소득세법 시행령 [별표 2] 근로소득 간이세액표 <개정 2026. 2. 27.>",
+      "url": "https://www.law.go.kr/LSW/flDownload.do?flSeq=164357181&bylClsCd=110201",
+      "checked": "2026-12-21"
+    }
+  ]
+}

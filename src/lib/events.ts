@@ -312,6 +312,8 @@ export function limitsOf(it: EventItem): string {
   const limits = it.detail?.limits;
   return Array.isArray(limits) ? limits.map((s) => String(s).trim()).filter(Boolean).join(', ') : '';
 }
+/** AI 용 목록의 「제한」: 마감 시각은 따로 적으므로 되풀이하지 않고, 뽑는 방식(「추첨」)도 뺀다 */
+export const rulesOf = (it: EventItem): string[] => listOf(it.detail?.limits).filter((s) => !/\d.*마감$|추첨$/.test(s));
 const listOf = (v: unknown): string[] => (Array.isArray(v) ? v.map((s) => String(s).trim()).filter(Boolean) : []);
 /**
  * 유의 사항에는 모르고 하면 참여가 무효가 되거나 경품을 못 받는 것만 남긴다.

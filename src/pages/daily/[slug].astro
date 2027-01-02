@@ -11,6 +11,7 @@ import QuizSide from '../../components/QuizSide.astro';
 import ArticleAside from '../../components/ArticleAside.astro';
 import ArticleBody from '../../components/ArticleBody.astro';
 import Faq from '../../components/Faq.astro';
+import { answerText } from '../../lib/apptech';
 import { BUILD_DATE, byId, formatDateLong, formatMonthDay, isClosed, parseHint, type EventItem } from '../../lib/events';
 import { dailyPosts, dailyTime, dailyLabel, dailyListTitle, dailyShortTitle, type DailyPost } from '../../lib/content';
 import { missingInfo } from '../../lib/participation.mjs';
@@ -63,7 +64,7 @@ const noteOf = (note?: string) => (note ?? '').replace(new RegExp(`^${dm}월 ${d
 const faqAll = [
   ...apptech.map((q) => ({
     q: `${dateLabel} ${q.name} 정답은 무엇인가요?`,
-    a: `${q.question ? `문제: ${q.question} ` : ''}정답은 "${q.answer}"입니다.${q.note ? ` ${q.note}` : ''} 회차에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.`,
+    a: `${q.question ? `문제: ${q.question} ` : ''}${answerText(q)}${q.note ? ` ${q.note}` : ''} 회차에 따라 문제가 다를 수 있으니 앱에 나온 문제와 대조해 주세요.`,
   })),
   ...faq,
 ];

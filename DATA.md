@@ -326,7 +326,7 @@ git config core.hooksPath .githooks            # 받은 곳마다 한 번 — ev
 }
 ```
 
-## 계산기 기준값 — `payroll-2026.json` · `income-tax-table-2026.json` · `parental-leave-2026.json`
+## 계산기 기준값 — `payroll-2027.json` · `income-tax-table-2026.json` · `parental-leave-2026.json`
 
 연봉 실수령액·육아휴직 급여 계산기가 쓰는 요율과 상한입니다. 수집 파이프라인이 매일 바꾸는 파일이 아니라, **법령·고시가 바뀔 때 사람이 원문을 확인하고 고치는 파일**입니다.
 

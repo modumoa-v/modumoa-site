@@ -70,6 +70,11 @@ export function noteOf(q: QuizSlot, date: string): string {
   return day && note.startsWith(day) && /^(?:$|[\s·])/.test(note.slice(day.length)) ? note.slice(day.length).replace(/^\s*·?\s*/, '') : note;
 }
 
+/** 아직 확인된 정답이 아니라 미리 짚은 답인지 (토스 1등 찍기의 메모 「투표 1위 예상」) */
+export const isGuess = (q: { note?: string }): boolean => /예상/.test(q.note ?? '');
+/** 검색에 내보내는 「○○ 정답은?」의 답. 예상한 답은 정답이라고 적지 않는다 */
+export const answerText = (q: { answer: string; note?: string }): string => (isGuess(q) ? `아직 확인된 정답은 없고, 예상한 답은 "${q.answer}"입니다.` : `정답은 "${q.answer}"입니다.`);
+
 export interface QuizRow {
   title: string;
   sub: string;
@@ -90,11 +95,11 @@ export function shownOf<T extends QuizSlot>(key: string, slots: T[]): T[] {
   const now = todayOnly(slots);
   return key === 'cashwalk' && now.length < slots.length ? [...now, ...slots.filter((q) => dayOfOld(q)).slice(0, PAST_SHOWN)] : now;
 }
-/** 전체 화면의 줄: 앱 이름은 묶음 제목에 있으므로 뗀다 (「KB Pay」 는 붙여 쓰는 이름이라 그대로 둔다). 문제와 메모는 앱별 화면에서 보여 주고, 지난 문제만 날짜를 적는다 */
+/** 전체 화면의 줄: 앱 이름은 묶음 제목에 있으므로 뗀다 (「KB Pay」 는 붙여 쓰는 이름이라 그대로 둔다). 문제와 메모는 앱별 화면에서 보여 주고, 지난 문제의 날짜와 「예상」만 적는다 */
 export function briefRow(q: QuizSlot, label = ''): QuizRow {
   const title = label && label !== 'KB' && q.name.startsWith(`${label} `) ? q.name.slice(label.length + 1) : q.name;
   const day = dayOfOld(q);
-  return { title, sub: day ? `${day} 문제` : '', question: '', answer: q.answer };
+  return { title, sub: day ? `${day} 문제` : isGuess(q) ? '예상' : '', question: '', answer: q.answer };
 }
 /** 전체 화면에서 한 앱의 줄. 정답이 하나뿐이면 폰의 큰 티켓에 문제도 적는다 */
 export const briefRows = (slots: QuizSlot[], label: string): QuizRow[] =>
@@ -143,6 +148,6 @@ export function entryRows(slots: QuizSlot[], n: number): { name: string; href: s
   return [...new Set([...firsts, ...now])].slice(0, n).map((q) => {
     const key = appOf(q);
     // 하루에 여러 문제인 것은 어느 문제인지까지 적는다: 「캐시워크 상품 이름」 「이모지 퀴즈 오전 8시」
-    return { name: q.name.replace('돈버는퀴즈 — ', '').replace(' — ', ' '), href: key ? `/quiz/${key}/` : '/quiz/', answer: q.answer };
+    return { name: q.name.replace('돈버는퀴즈 — ', '').replace(' — ', ' ') + (isGuess(q) ? ' 예상' : ''), href: key ? `/quiz/${key}/` : '/quiz/', answer: q.answer };
   });
 }

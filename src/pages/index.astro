@@ -1141,8 +1141,8 @@ const LEVEL_HELP: Record<string, string> = {
         clearAllBtn.dataset.active = String(none);
         clearAllBtn.setAttribute('aria-pressed', String(none));
       }
-      // 폰의 그림은 하나만 켠다
-      const tab = dockBtns.find((b) => b.dataset.facet === 'st' && sel.st === b.dataset.value) ?? dockBtns.find((b) => b.dataset.facet === 'lv' && sel.lv === b.dataset.value) ?? dockBtns[0];
+      // 폰의 그림은 하나만 켠다. 검색한 결과는 「전체」가 아니므로 아무것도 켜지 않는다
+      const tab = dockBtns.find((b) => b.dataset.facet === 'st' && sel.st === b.dataset.value) ?? dockBtns.find((b) => b.dataset.facet === 'lv' && sel.lv === b.dataset.value) ?? (query.trim() ? undefined : dockBtns[0]);
       for (const b of dockBtns) b.setAttribute('aria-pressed', String(b === tab));
       // 켜진 조건 요약
       if (activeBox && activeChips) {
@@ -1521,10 +1521,11 @@ const LEVEL_HELP: Record<string, string> = {
       // PC 는 건수가 제목에 있으므로 화면 낭독기에만 읽어 준다. 다 불러오지 못했을 때만 보인다
       document.getElementById('result-count')?.classList.toggle('sm:sr-only', !(filtering && restFailed && !loaded));
       if (countEl && narrow.matches) {
-        // 「진행 중 813건」, 조건이 하나면 「오늘 마감 70건」, 여럿이면 「조건 3개 12건」
+        // 검색했으면 「커피 75건」(찾은 말이 보인다. styles/phone/home.css). 그 밖에는 낭독기에만 「진행 중 813건」, 조건이 하나면 「오늘 마감 70건」, 여럿이면 「조건 3개 12건」
         const what = document.createElement('span');
         what.dataset.what = '';
-        what.textContent = phoneNames.length === 0 ? '진행 중' : phoneNames.length === 1 ? phoneNames[0] : `조건 ${phoneNames.length}개`;
+        what.toggleAttribute('data-word', Boolean(query.trim()));
+        what.textContent = query.trim() ? query.trim() : phoneNames.length === 0 ? '진행 중' : phoneNames.length === 1 ? phoneNames[0] : `조건 ${phoneNames.length}개`;
         const num = document.createElement('em');
         num.textContent = loading ? (served ? `${served}건` : countEl.querySelector('em')?.textContent || '') : `${filtering && restFailed && !loaded ? '일부 ' : ''}${knownTotal.toLocaleString('ko-KR')}건`;
         countEl.replaceChildren(what, ' ', num);
