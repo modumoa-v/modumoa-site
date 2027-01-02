@@ -200,6 +200,7 @@ for (const it of active) {
 
   if (methodUnclear(it) && rewardUnclear(it)) note('경품과 참여 방법이 모두 불명확 — 먼저 확인할 것', it);
   if (rawAnswer(it.hint) && !answerOf(it.hint)) note('정답 칸에 정답이 아닌 글자 (화면에는 정답으로 나오지 않음)', it, rawAnswer(it.hint));
+  if (/로그인|형식으로|['‘’"“”]$/.test(answerOf(it.hint))) err('정답에 조건이나 안내가 섞임 — 정답은 hint 맨 끝에 답만', it, answerOf(it.hint));
   if (/…\s*$/.test(String(it.reward)) && !it.reward_override) note('경품 글자가 잘림 (reward_override 에 전체를 적을 것)', it, String(it.reward).slice(-30));
   if (rewardUnclear(it) || VAGUE_REWARD.test(String(it.reward ?? ''))) note('경품이 비었거나 모호', it, String(it.reward || '(빈칸)'));
   const hint = String(it.hint || '').replace(/ · (네이버 )?로그인 필요$/, '').trim();

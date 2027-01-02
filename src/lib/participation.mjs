@@ -17,8 +17,17 @@ const SNS_TAGS = ['팔로우', '구독', '이웃추가', '좋아요', '댓글', 
 /** @type {Record<string, string>} */
 const STEP_LABEL = { 출석: '출석 체크', 공모: '공모 접수', 이메일: '이메일 제출', 캡처: '캡처 첨부', 응모: '응모 신청', 폼제출: '폼 작성' };
 
+/**
+ * 정답 뒤에 붙은 「 · 로그인 필요」는 정답이 아니라 조건이고, 「'정답: 그레인' 형식으로 작성」은 따옴표 안만 정답이다. 정답이 늘 맨 끝에 오게 고쳐 읽는다 (2027-01-02)
+ * @param {string} hint
+ */
+const answerLast = (hint) =>
+  String(hint || '')
+    .replace(/['‘"“]정답:\s*([^'’"”]+)['’"”]\s*(?:형식으로\s*)?(.*)$/, '정답 $2 · 정답: $1')
+    .replace(/ · (정답:.*?)((?: · (?:\S+ )?(?:로그인 필요|무로그인))+)$/, '$2 · $1');
+
 /** 정답 앞까지의 참여 방법 @param {string} hint */
-export const methodOf = (hint) => String(hint || '').replace(/\s*·?\s*정답:.*$/, '').trim();
+export const methodOf = (hint) => answerLast(hint).replace(/\s*·?\s*정답:.*$/, '').trim();
 
 /** 해야 하는 일의 목록. 태그로 알 수 없으면 빈 배열 @param {Item} it @returns {string[]} */
 export function steps(it) {
@@ -255,7 +264,7 @@ export const tagsOf = (it) => {
 /** 정답 칸에 있지만 정답이 아닌 글자 — 문제 형식(OX 3문항) · 빈칸이 남은 문제와 보기 · 초성 힌트 · 문장에서 잘못 잘린 조각 · 「정보 확보」 같은 안내 문구 */
 const NOT_ANSWER = /^(OX|객관식|주관식|퀴즈)?\s*(총\s*)?\d+\s*문항$|□|[ㄱ-ㅎ]{2,}|^(만 기입|부|단어|공개 영상|(정답\s*)?정보\s*확보|(정답\s*)?확인\s*(중|필요)|미정|추후(\s.*)?|.*(시청|청취|확인|참고)\s*필요)$/i;
 /** hint 의 「정답:」 뒤 글자 그대로 @param {string} hint */
-export const rawAnswer = (hint) => String(hint || '').match(/정답:\s*(.+)$/)?.[1].trim() ?? '';
+export const rawAnswer = (hint) => answerLast(hint).match(/정답:\s*(.+)$/)?.[1].trim() ?? '';
 /** 정답으로 보여 줘도 되는 것만. 아니면 '' @param {string} hint */
 export function answerOf(hint) {
   const answer = rawAnswer(hint);
